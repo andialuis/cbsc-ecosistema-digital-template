@@ -1,0 +1,274 @@
+<style>
+  :root {
+    --cbsc-navy: #0A2540;
+    --cbsc-navy-light: #16385C;
+    --cbsc-navy-dark: #06182B;
+    --cbsc-gold: #D4AF37;
+    --cbsc-gold-light: #F9E79F;
+    --cbsc-bg: #F8FAFC;
+    --cbsc-card: #FFFFFF;
+    --cbsc-border: #E2E8F0;
+    --cbsc-text: #0F172A;
+    --cbsc-muted: #64748B;
+    --font-base: 15px;
+  }
+
+  /* Modo Oscuro Institucional CBSC */
+  [data-theme="dark"] {
+    --cbsc-navy: #4B90D8;
+    --cbsc-navy-light: #60A5FA;
+    --cbsc-navy-dark: #07121E;
+    --cbsc-gold: #F3C853;
+    --cbsc-gold-light: #FDE68A;
+    --cbsc-bg: #07121E;
+    --cbsc-card: #0D1F33;
+    --cbsc-border: #1C3857;
+    --cbsc-text: #F1F5F9;
+    --cbsc-muted: #94A3B8;
+  }
+
+  /* Modo Texto Grande (Accesibilidad A+) */
+  [data-text-size="large"] {
+    --font-base: 17.5px;
+  }
+  [data-text-size="large"] body {
+    font-size: 17.5px !important;
+  }
+  [data-text-size="large"] table th,
+  [data-text-size="large"] table td {
+    font-size: 0.95rem !important;
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+  [data-text-size="large"] button {
+    min-height: 48px;
+    font-size: 0.95rem;
+  }
+  [data-text-size="large"] input,
+  [data-text-size="large"] select {
+    font-size: 1rem !important;
+    padding: 0.65rem 0.85rem !important;
+  }
+
+  /* Animaciones */
+  .loader {
+    border-top-color: #0A2540;
+    -webkit-animation: spinner 1.5s linear infinite;
+    animation: spinner 1.5s linear infinite;
+  }
+  @keyframes spinner {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ==============================================================
+     CUADRÍCULA DE SEMÁFORO DE ALTO CONTRASTE (WCAG AAA)
+     ============================================================== */
+  .estado-verde {
+    background-color: #ECFDF5 !important;
+    color: #065F46 !important;
+    border: 1px solid #A7F3D0 !important;
+    font-weight: 700;
+  }
+  [data-theme="dark"] .estado-verde {
+    background-color: rgba(5, 150, 105, 0.25) !important;
+    color: #34D399 !important;
+    border-color: #059669 !important;
+  }
+
+  .estado-amarillo {
+    background-color: #FFFBEB !important;
+    color: #92400E !important;
+    border: 1px solid #FDE68A !important;
+    font-weight: 700;
+  }
+  [data-theme="dark"] .estado-amarillo {
+    background-color: rgba(217, 119, 6, 0.25) !important;
+    color: #FBBF24 !important;
+    border-color: #D97706 !important;
+  }
+
+  .estado-rojo {
+    background-color: #FEF2F2 !important;
+    color: #991B1B !important;
+    border: 1px solid #FECACA !important;
+    font-weight: 700;
+  }
+  [data-theme="dark"] .estado-rojo {
+    background-color: rgba(220, 38, 38, 0.25) !important;
+    color: #F87171 !important;
+    border-color: #DC2626 !important;
+  }
+
+  .estado-morado {
+    background-color: #FAF5FF !important;
+    color: #6B21A8 !important;
+    border: 1px solid #E9D5FF !important;
+    font-weight: 700;
+  }
+  [data-theme="dark"] .estado-morado {
+    background-color: rgba(147, 51, 234, 0.25) !important;
+    color: #C084FC !important;
+    border-color: #9333EA !important;
+  }
+
+  .estado-negro {
+    background-color: #0F172A !important;
+    color: #F8FAFC !important;
+    border: 1px solid #334155 !important;
+    font-weight: 700;
+  }
+  [data-theme="dark"] .estado-negro {
+    background-color: #020617 !important;
+    color: #E2E8F0 !important;
+    border-color: #475569 !important;
+  }
+
+  .estado-azul {
+    background-color: #EFF6FF !important;
+    color: #1E40AF !important;
+    border: 1px solid #BFDBFE !important;
+    font-weight: 700;
+  }
+  [data-theme="dark"] .estado-azul {
+    background-color: rgba(37, 99, 235, 0.25) !important;
+    color: #60A5FA !important;
+    border-color: #2563EB !important;
+  }
+
+  /* Pestañas de Configuración */
+  .tab-config-btn {
+    transition: all 0.2s ease-in-out;
+    border-bottom: 2px solid transparent;
+  }
+  .tab-config-btn.active {
+    background-color: #e8eaf6;
+    color: #0A2540;
+    border-bottom: 2px solid #0A2540;
+    font-weight: 700;
+  }
+  [data-theme="dark"] .tab-config-btn.active {
+    background-color: #122842;
+    color: #F3C853;
+    border-bottom-color: #F3C853;
+  }
+
+  /* Modo tabla compacta */
+  .table-compact th, .table-compact td {
+    padding-top: 0.4rem !important;
+    padding-bottom: 0.4rem !important;
+    padding-left: 0.6rem !important;
+    padding-right: 0.6rem !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* Toggle Switch */
+  .toggle-checkbox:checked {
+    right: 0;
+    border-color: #0A2540;
+  }
+  .toggle-checkbox:checked + .toggle-label {
+    background-color: #0A2540;
+  }
+
+  /* ==============================================================
+     ADAPTACIÓN DE TAILWIND AL MODO OSCURO INSTITUCIONAL
+     ============================================================== */
+  [data-theme="dark"] body {
+    background-color: #07121E !important;
+    color: #F1F5F9 !important;
+  }
+
+  [data-theme="dark"] .bg-white {
+    background-color: #0D1F33 !important;
+    color: #F1F5F9 !important;
+    border-color: #1C3857 !important;
+  }
+
+  [data-theme="dark"] .bg-gray-50 {
+    background-color: #07121E !important;
+  }
+
+  [data-theme="dark"] .bg-gray-100 {
+    background-color: #122842 !important;
+    color: #F1F5F9 !important;
+  }
+
+  [data-theme="dark"] .bg-gray-200 {
+    background-color: #1C3857 !important;
+  }
+
+  [data-theme="dark"] .text-gray-800,
+  [data-theme="dark"] .text-gray-700,
+  [data-theme="dark"] .text-gray-600 {
+    color: #E2E8F0 !important;
+  }
+
+  [data-theme="dark"] .text-gray-500,
+  [data-theme="dark"] .text-gray-400 {
+    color: #94A3B8 !important;
+  }
+
+  [data-theme="dark"] .border-gray-200,
+  [data-theme="dark"] .border-gray-100,
+  [data-theme="dark"] .border-gray-300,
+  [data-theme="dark"] .border {
+    border-color: #1C3857 !important;
+  }
+
+  [data-theme="dark"] table th {
+    background-color: #122842 !important;
+    color: #FDE68A !important;
+    border-color: #1C3857 !important;
+  }
+
+  [data-theme="dark"] table td {
+    border-color: #1C3857 !important;
+    color: #F1F5F9 !important;
+  }
+
+  [data-theme="dark"] table tr:hover td {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+  }
+
+  [data-theme="dark"] input,
+  [data-theme="dark"] select,
+  [data-theme="dark"] textarea {
+    background-color: #091929 !important;
+    border-color: #1C3857 !important;
+    color: #F1F5F9 !important;
+  }
+
+  [data-theme="dark"] input:focus,
+  [data-theme="dark"] select:focus,
+  [data-theme="dark"] textarea:focus {
+    border-color: #F3C853 !important;
+    box-shadow: 0 0 0 2px rgba(243, 200, 83, 0.25) !important;
+  }
+
+  [data-theme="dark"] aside#sidebar {
+    background-color: #06121E !important;
+    border-right: 2px solid #1C3857 !important;
+  }
+
+  [data-theme="dark"] .shadow-sm,
+  [data-theme="dark"] .shadow-md,
+  [data-theme="dark"] .shadow-lg,
+  [data-theme="dark"] .shadow-2xl {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  /* Modales en modo oscuro */
+  [data-theme="dark"] .bg-white.rounded-xl,
+  [data-theme="dark"] .bg-white.rounded-2xl {
+    background-color: #0D1F33 !important;
+    border: 1px solid #1C3857 !important;
+  }
+</style>

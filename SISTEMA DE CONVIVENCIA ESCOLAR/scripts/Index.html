@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <base target="_top">
+  <title>CBSC — Sistema de Convivencia Escolar y Sociometría</title>
+  <script>
+    (function() {
+      try {
+        var temaGuardado = localStorage.getItem('cbsc_theme');
+        if (temaGuardado) {
+          document.documentElement.setAttribute('data-theme', temaGuardado);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        var tamanoGuardado = localStorage.getItem('cbsc_text_size');
+        if (tamanoGuardado) {
+          document.documentElement.setAttribute('data-text-size', tamanoGuardado);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <?!= include('CBSC_Head_Meta'); ?>
+  <?!= include('CBSC_Design_Tokens'); ?>
+  <?!= include('CSS'); ?>
+</head>
+<body>
+
+  <!-- Header Institucional y Navegación Sticky -->
+  <div class="sticky-header-group">
+    <header class="header-institucional">
+      <div class="header-left">
+        <div class="logo-escudo">
+          <i class="fa-solid fa-handshake-angle" style="font-size: 1.3rem;"></i>
+        </div>
+        <div class="header-titles">
+          <h1>
+            Colegio Británico Santa Cruz
+            <span class="tag-tool">Convivencia Escolar &amp; Sociometría ARS</span>
+          </h1>
+          <p>
+            Screening Socioemocional Preventivo, Dianas Concéntricas &amp; Analítica Gemini IA &middot; Nivel Secundaria
+            <span style="display: inline-block; margin-left: 0.5rem; background: rgba(212, 175, 55, 0.2); color: var(--cbsc-gold); padding: 0.1rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">
+              <i class="fa-solid fa-location-dot" style="margin-right: 3px;"></i> Santa Cruz de la Sierra, Bolivia
+            </span>
+          </p>
+        </div>
+      </div>
+      <div class="header-actions" id="cbsc-header-actions">
+        <!-- Botón de Instalación PWA (PC, Android, iOS) -->
+        <?!= include('CBSC_PWA_Install'); ?>
+
+        <!-- Tutorial Institucional -->
+        <button class="cbsc-btn-help" onclick="abrirModalTutorialCBSC('sociometria')" title="Guía de Sociometría y Convivencia Escolar" type="button" style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+          <i class="fa-solid fa-circle-question" style="color: var(--cbsc-gold, #D4AF37);"></i> <span>Tutorial & Guía</span>
+        </button>
+
+        <!-- Reloj en vivo y Accesibilidad CBSC -->
+        <div class="header-accessibility-bar" style="display: flex; gap: 0.4rem; align-items: center;">
+          <span class="live-clock-badge" id="liveClockConvivencia">--:--:-- (UTC-4)</span>
+          <button id="btnTextSizeConvivencia" class="btn-header-tool" title="Ajustar tamaño de texto (Normal / A+)" onclick="alternarTamanoTexto()">
+            <i class="fa-solid fa-text-height"></i> <span id="lblTextSizeConvivencia" style="font-weight: 700; font-size: 0.75rem;">A+</span>
+          </button>
+          <button id="btnThemeConvivencia" class="btn-header-tool" title="Alternar modo oscuro / claro" onclick="alternarTema()">
+            <i class="fa-solid fa-moon" id="iconThemeConvivencia"></i>
+          </button>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="cargarCursos()">
+          <i class="fa-solid fa-arrows-rotate"></i> <span>Actualizar</span>
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="abrirModalConfig()">
+          <i class="fa-solid fa-gear"></i> <span>Configuración</span>
+        </button>
+        <div style="font-size: 0.78rem; background: rgba(255,255,255,0.12); padding: 0.35rem 0.75rem; border-radius: 9999px; cursor: pointer; border: 1px solid rgba(255,255,255,0.25); display: flex; align-items: center; gap: 0.4rem; color: white;" id="lbl-operador-convivencia" onclick="abrirSelectorCuentaGoogleCBSC()" title="Clic para cambiar cuenta Google o verificar perfil">
+          <i class="fa-solid fa-arrows-rotate" style="font-size: 0.7rem; color: var(--cbsc-gold, #D4AF37);"></i>
+          <span id="user-email-convivencia">Cuenta CBSC</span>
+        </div>
+        <!-- Botón Lanzador Apps CBSC integrado en la barra sin superposición -->
+        <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+          <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Barra de Navegación Principal: Cursos vs Estudiantes -->
+    <nav class="main-nav-bar">
+      <div class="nav-tabs-container">
+        <button id="navTabCursos" class="main-nav-tab active" onclick="cambiarVistaPrincipal('cursos')">
+          📚 Cursos y Formularios
+        </button>
+        <button id="navTabEstudiantes" class="main-nav-tab" onclick="cambiarVistaPrincipal('estudiantes')">
+          👤 Búsqueda por Estudiante
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Contenedor Principal -->
+  <main class="container">
+
+    <!-- Banner de Deslinde Ético-Pedagógico Institucional -->
+    <div class="disclaimer-banner-pedagogico">
+      <div style="font-size: 1.3rem; line-height: 1;">🛡️</div>
+      <div>
+        <strong>Aviso Pedagógico y Ético:</strong> Este sistema es una herramienta de <em>screening socioemocional preventivo</em> y análisis de dinámicas relacionales de aula. <strong>NO constituye un diagnóstico clínico, psicopatológico ni médico</strong>. Sus métricas y alertas orientan exclusivamente la labor de tutoría docente, la conformación formativa de equipos de aprendizaje y el cuidado integral de la convivencia escolar.
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- VISTA 1: CURSOS Y FORMULARIOS -->
+    <!-- ======================================================== -->
+    <div id="vistaCursos">
+      <!-- Tarjetas de Estadísticas Globales -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-card-title">Cursos de Secundaria</span>
+          <span class="stat-card-value" id="statTotalCursos">-</span>
+          <span class="stat-card-desc">Paralelos TM y TT en Drive</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-title">Formularios con Respuestas</span>
+          <span class="stat-card-value" id="statConRespuestas" style="color: #10B981;">-</span>
+          <span class="stat-card-desc">Hojas de cálculo vinculadas</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-title">Muestra Total Evaluada</span>
+          <span class="stat-card-value" id="statTotalRespuestas" style="color: #0070F3;">-</span>
+          <span class="stat-card-desc">Estudiantes que han respondido</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-title">Modo de Operación</span>
+          <span class="stat-card-value" style="font-size: 1.25rem; color: #D4AF37;">HITL Activo</span>
+          <span class="stat-card-desc">Supervisión humana en 4 etapas</span>
+        </div>
+      </section>
+
+      <!-- Lista de Cursos Monitoreados -->
+      <section>
+        <div class="section-header">
+          <h2 class="section-title">📚 Monitoreo de Formularios Sociométricos por Curso</h2>
+        </div>
+
+        <div id="dashboardLoading" class="loading-overlay">
+          <div class="spinner"></div>
+          <p>Escaneando carpeta de Drive y hojas vinculadas...</p>
+        </div>
+
+        <div id="cursosGrid" class="cursos-grid" style="display: none;">
+          <!-- Se llena dinámicamente con JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- VISTA 2: BÚSQUEDA Y PERFIL INDIVIDUAL POR ESTUDIANTE -->
+    <!-- ======================================================== -->
+    <div id="vistaEstudiantes" style="display: none;">
+      
+      <div class="student-search-bar-wrap">
+        <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+          <input id="searchEstudianteInput" type="text" class="student-search-input" style="flex: 1; min-width: 280px;"
+                 placeholder="🔍 Escribe nombre de estudiante, curso o rol (e.g. Angelo Stefano, 1ro Tarde, Líder, Mediación)..." 
+                 oninput="filtrarDirectorioEstudiantes()">
+          <button class="btn btn-outline btn-sm" onclick="limpiarFiltroEstudiante()">Limpiar</button>
+          <button class="btn btn-primary btn-sm" id="btnSyncTodos" onclick="sincronizarTodosLosCursosBatch()" title="Sincroniza y enriquece las redes de todos los cursos con respuestas en Drive hacia la base de datos">
+            ⚡ Sincronizar Redes en Lote
+          </button>
+        </div>
+        <div class="chips-row">
+          <span class="filter-chip active" data-filter="TODOS" onclick="aplicarChipFiltro('TODOS')">Todos</span>
+          <span class="filter-chip chip-roja" data-filter="ROJA" onclick="aplicarChipFiltro('ROJA')">🔴 Acompañamiento Prioritario</span>
+          <span class="filter-chip chip-naranja" data-filter="NARANJA" onclick="aplicarChipFiltro('NARANJA')">🟠 Acompañamiento Cercano</span>
+          <span class="filter-chip chip-amarilla" data-filter="AMARILLA" onclick="aplicarChipFiltro('AMARILLA')">🟡 Acompañamiento Focalizado</span>
+          <span class="filter-chip chip-verde" data-filter="VERDE" onclick="aplicarChipFiltro('VERDE')">🟢 Convivencia Favorable</span>
+          <span class="filter-chip" data-filter="ANIMO_BAJO" onclick="aplicarChipFiltro('ANIMO_BAJO')">⭐ Ánimo Vulnerable (≤2★)</span>
+        </div>
+      </div>
+
+      <div id="estudiantesLoading" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+        <p>Cargando directorio sociométrico de estudiantes...</p>
+      </div>
+
+      <div class="student-search-layout">
+        <!-- Columna Izquierda: Lista de Alumnos Filtrados -->
+        <div>
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--cbsc-text-muted); margin-bottom: 0.5rem;" id="estudiantesConteoLabel">
+            Mostrando estudiantes...
+          </div>
+          <div id="estudiantesListaContainer" class="student-list-col">
+            <!-- Se llena con JS -->
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Ficha 360° y Sociograma de Red del Alumno -->
+        <div>
+          <div id="estudianteDetalleContainer">
+            <div style="background: white; border: 1px dashed #CBD5E1; padding: 3rem; text-align: center; border-radius: 12px; color: var(--cbsc-text-muted);">
+              <div style="font-size: 3rem; margin-bottom: 0.5rem;">👤</div>
+              <h3 style="color: var(--cbsc-navy); margin-bottom: 0.4rem;">Selecciona un Estudiante</h3>
+              <p style="font-size: 0.85rem; max-width: 420px; margin: 0 auto; line-height: 1.5;">
+                Haz clic en cualquier estudiante de la lista izquierda para visualizar su radiografía sociométrica 360°, su grafo interactivo de elecciones y las orientaciones pedagógicas de apoyo para el aula.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Modal HITL (Human-in-the-Loop) en 4 Etapas -->
+  <div id="modalHITL" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalCursoTitulo">Gestión Sociométrica de Curso</h3>
+        <button class="close-btn" onclick="cerrarModalHITL()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Pestañas de las 4 Etapas -->
+        <div class="hitl-tabs">
+          <div id="tabEtapa1" class="hitl-tab active" onclick="cambiarTabEtapa(1)">
+            1. Ingesta y Muestra
+          </div>
+          <div id="tabEtapa2" class="hitl-tab" onclick="cambiarTabEtapa(2)">
+            2. Sociometría ARS
+          </div>
+          <div id="tabEtapa3" class="hitl-tab" onclick="cambiarTabEtapa(3)">
+            3. Informe Gemini (HITL)
+          </div>
+          <div id="tabEtapa4" class="hitl-tab" onclick="cambiarTabEtapa(4)">
+            4. Exportación y Trazabilidad
+          </div>
+        </div>
+
+        <!-- Contenido Etapa 1 -->
+        <div id="viewEtapa1">
+          <div id="etapa1Content"></div>
+        </div>
+
+        <!-- Contenido Etapa 2 -->
+        <div id="viewEtapa2" style="display: none;">
+          <div id="etapa2Content"></div>
+        </div>
+
+        <!-- Contenido Etapa 3 -->
+        <div id="viewEtapa3" style="display: none;">
+          <div id="etapa3Content"></div>
+        </div>
+
+        <!-- Contenido Etapa 4 -->
+        <div id="viewEtapa4" style="display: none;">
+          <div id="etapa4Content"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline" style="color: #64748B; border-color: #CBD5E1;" onclick="cerrarModalHITL()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configuración -->
+  <div id="modalConfig" class="modal-overlay">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3>⚙️ Configuración del Sistema</h3>
+        <button class="close-btn" onclick="cerrarModalConfig()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div>
+            <label style="font-weight: 700; font-size: 0.85rem;">Google Gemini API Key (AI Studio):</label>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.3rem;">
+              <input id="cfgApiKey" type="password" placeholder="Pega tu API Key de Gemini aquí" style="flex: 1; padding: 0.5rem; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 0.9rem;">
+              <span id="cfgApiKeyEstado" style="align-self: center; font-size: 0.8rem; font-weight: bold;"></span>
+            </div>
+            <small style="color: #64748B;">La clave se almacena de forma segura en las Propiedades del Script.</small>
+          </div>
+
+          <div>
+            <label style="font-weight: 700; font-size: 0.85rem;">ID de Carpeta de Google Drive (Formularios):</label>
+            <input id="cfgCarpetaDrive" type="text" style="width: 100%; padding: 0.5rem; border: 1px solid #CBD5E1; border-radius: 6px; margin-top: 0.3rem; font-size: 0.9rem;">
+            <small style="color: #64748B;">ID predeterminado: TU_GOOGLE_ID_AQUI</small>
+          </div>
+
+          <div>
+            <label style="font-weight: 700; font-size: 0.85rem;">ID de Hoja de Cálculo (Trazabilidad Holística):</label>
+            <input id="cfgHojaTrazabilidad" type="text" placeholder="ID de la hoja destino o déjalo vacío para usar la hoja activa" style="width: 100%; padding: 0.5rem; border: 1px solid #CBD5E1; border-radius: 6px; margin-top: 0.3rem; font-size: 0.9rem;">
+            <small style="color: #64748B;">Si se deja en blanco, se inyectará en la hoja de cálculo donde esté vinculado el script.</small>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" style="color: #64748B; border-color: #CBD5E1;" onclick="cerrarModalConfig()">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarConfiguracion()">Guardar Configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Multicanal: Compartir Cuestionario Sociométrico (WhatsApp / Correo Grupal / Classroom) -->
+  <div id="modalCompartirCuestionario" class="modal-overlay">
+    <div class="modal-content" style="max-width: 780px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+            📤 Compartir Cuestionario Sociométrico
+            <span id="shareCursoNombreBadge" class="curso-badge badge-info" style="font-size: 0.78rem;">Curso</span>
+          </h3>
+        </div>
+        <button class="close-btn" onclick="cerrarModalCompartirCuestionario()">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 1.25rem 1.5rem;">
+        <!-- Barra superior: Enlace Público del Formulario (/viewform) y Tutor de Curso -->
+        <div class="share-link-banner">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem;">
+            <span style="font-size: 0.78rem; font-weight: 800; color: var(--cbsc-navy); text-transform: uppercase;">
+              🔗 Enlace Público para Estudiantes (Vista de Respuesta)
+            </span>
+            <span id="shareEstadoSincronizacion" style="font-size: 0.75rem; color: #0D9488; font-weight: 700;"></span>
+          </div>
+          <div class="share-link-row">
+            <input id="shareUrlFormulario" type="text" class="share-link-input" readonly placeholder="Cargando enlace del cuestionario...">
+            <button type="button" class="btn btn-outline btn-sm" style="color: #0F172A; border-color: #CBD5E1; font-weight: 700;" onclick="copiarEnlaceCuestionario()">
+              📋 Copiar Link
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="abrirEnlaceCuestionario()">
+              🌐 Abrir ↗
+            </button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.35rem; padding-top: 0.45rem; border-top: 1px dashed #BAE6FD; font-size: 0.8rem;">
+            <div>
+              <span style="color: #475569; font-weight: 700;">👨‍🏫 Tutor(a) de Curso:</span>
+              <span id="shareTutorCursoBadge" style="margin-left: 0.35rem; font-weight: 800; color: #0F172A;">Pendiente de registrar</span>
+            </div>
+            <button type="button" class="filter-chip" style="font-size: 0.72rem; padding: 0.2rem 0.55rem;" onclick="editarTutorCursoDesdeModal()">
+              ✏️ Registrar / Editar Tutor
+            </button>
+          </div>
+        </div>
+
+        <!-- Resumen rápido de cobertura del curso -->
+        <div class="share-kpi-strip">
+          <div class="share-kpi-box">
+            <div id="shareKpiTotalAlumnos" class="share-kpi-val">-</div>
+            <div class="share-kpi-lbl">Estudiantes Curso</div>
+          </div>
+          <div class="share-kpi-box">
+            <div id="shareKpiConCorreo" class="share-kpi-val" style="color: #2563EB;">-</div>
+            <div class="share-kpi-lbl">Con Correo CBSC</div>
+          </div>
+          <div class="share-kpi-box">
+            <div id="shareKpiRespondieron" class="share-kpi-val" style="color: #10B981;">-</div>
+            <div class="share-kpi-lbl">Ya Respondieron</div>
+          </div>
+          <div class="share-kpi-box">
+            <div id="shareKpiPendientes" class="share-kpi-val" style="color: #D97706;">-</div>
+            <div class="share-kpi-lbl">Pendientes</div>
+          </div>
+        </div>
+
+        <!-- Selector de Canal: WhatsApp | Correo al Grupo | Google Classroom -->
+        <div class="share-channel-tabs">
+          <button type="button" id="tabBtnShareWa" class="share-channel-tab tab-wa active" onclick="cambiarCanalCompartir('whatsapp')">
+            📱 1. WhatsApp
+          </button>
+          <button type="button" id="tabBtnShareMail" class="share-channel-tab tab-mail" onclick="cambiarCanalCompartir('correo')">
+            📧 2. Correo al Grupo
+          </button>
+          <button type="button" id="tabBtnShareCla" class="share-channel-tab tab-cla" onclick="cambiarCanalCompartir('classroom')">
+            🎓 3. Aula Classroom
+          </button>
+        </div>
+
+        <!-- PANEL 1: WHATSAPP CON MENSAJE PREDETERMINADO -->
+        <div id="panelShareWhatsapp">
+          <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem;">
+              <div>
+                <label style="font-size: 0.78rem; font-weight: 700; color: #334155; display: block; margin-bottom: 0.25rem;">
+                  📋 Plantilla de Mensaje Predeterminado:
+                </label>
+                <select id="shareWaPlantilla" class="share-form-select" onchange="aplicarPlantillaWhatsapp()">
+                  <option value="general">📢 Invitación General al Curso (Estudiantes)</option>
+                  <option value="recordatorio">⏰ Recordatorio para Estudiantes Pendientes</option>
+                  <option value="padres">👨‍👩‍👧‍👦 Comunicado para Grupo de Padres / Tutores</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.78rem; font-weight: 700; color: #334155; display: block; margin-bottom: 0.25rem;">
+                  📞 Teléfono Destino (Opcional — Vacío para elegir Grupo):
+                </label>
+                <input id="shareWaTelefono" type="text" class="share-form-input" placeholder="Ej: 70012345 (o deja vacío para elegir Grupo de WhatsApp)">
+              </div>
+            </div>
+
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: #334155; display: block; margin-bottom: 0.25rem;">
+                💬 Mensaje Predeterminado (Editable antes de enviar):
+              </label>
+              <textarea id="shareWaMensaje" class="share-form-textarea" style="min-height: 145px;"></textarea>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: flex-end; padding-top: 0.25rem;">
+              <button type="button" class="btn btn-outline" style="color: #0F172A; border-color: #CBD5E1;" onclick="copiarMensajeWhatsapp()">
+                📋 Copiar Mensaje + Link
+              </button>
+              <button type="button" class="btn btn-success" style="background: #16A34A; font-weight: 800;" onclick="enviarCuestionarioPorWhatsapp()">
+                📲 Abrir WhatsApp y Enviar Ahora
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: CORREO AL GRUPO DE ESTUDIANTES DEL CURSO -->
+        <div id="panelShareCorreo" style="display: none;">
+          <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.35rem;">
+                <label style="font-size: 0.78rem; font-weight: 800; color: #1E40AF;">
+                  👥 Destinatarios del Curso (<span id="shareCountCorreosSeleccionados">0</span> seleccionados):
+                </label>
+                <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                  <button type="button" class="filter-chip" onclick="seleccionarEstudiantesCorreo('todos')">☑️ Todos</button>
+                  <button type="button" class="filter-chip" onclick="seleccionarEstudiantesCorreo('pendientes')">⏳ Solo Pendientes</button>
+                  <button type="button" class="filter-chip" onclick="seleccionarEstudiantesCorreo('ninguno')">⬜ Ninguno</button>
+                  <button type="button" class="filter-chip" onclick="copiarCorreosSeleccionados()">📋 Copiar Correos</button>
+                </div>
+              </div>
+
+              <input id="shareFiltroEstudiantes" type="text" class="share-form-input" style="margin-bottom: 0.4rem; padding: 0.4rem 0.65rem; font-size: 0.8rem;" placeholder="🔍 Filtrar estudiante por nombre o correo..." oninput="filtrarChecklistEstudiantesCorreo()">
+
+              <div id="shareListaEstudiantesCorreo" class="share-checklist-box">
+                <div style="padding: 1.5rem; text-align: center; color: #64748B; font-size: 0.85rem;">
+                  ⏳ Cargando nómina y correos institucionales del curso...
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label style="font-size: 0.76rem; font-weight: 700; color: #475569; display: block; margin-bottom: 0.2rem;">
+                ➕ Correos adicionales opcionales (separados por coma, ej. tutor o regente):
+              </label>
+              <input id="shareCorreosExtra" type="text" class="share-form-input" placeholder="ejemplo@tu-colegio.edu.bo, tutor@tu-colegio.edu.bo" oninput="actualizarContadorCorreosSeleccionados()">
+            </div>
+
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: #334155; display: block; margin-bottom: 0.2rem;">
+                📌 Asunto del Correo Institucional:
+              </label>
+              <input id="shareEmailAsunto" type="text" class="share-form-input">
+            </div>
+
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: #334155; display: block; margin-bottom: 0.2rem;">
+                ✉️ Mensaje para el Grupo (se enviará con diseño institucional y botón directo al cuestionario):
+              </label>
+              <textarea id="shareEmailMensaje" class="share-form-textarea" style="min-height: 100px;"></textarea>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: flex-end; padding-top: 0.25rem;">
+              <button type="button" class="btn btn-outline" style="color: #1E40AF; border-color: #93C5FD;" onclick="abrirBorradorGmailGrupo()">
+                ✉️ Abrir en Gmail Web (BCC) ↗
+              </button>
+              <button type="button" id="btnEnviarCorreoGrupo" class="btn btn-primary" style="font-weight: 800;" onclick="ejecutarEnvioCorreoGrupo()">
+                🚀 Enviar Correo al Grupo Ahora
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 3: GOOGLE CLASSROOM DEL CURSO -->
+        <div id="panelShareClassroom" style="display: none;">
+          <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem;">
+              <div>
+                <label style="font-size: 0.78rem; font-weight: 700; color: #334155; display: block; margin-bottom: 0.25rem;">
+                  📌 Tipo de Publicación en Classroom:
+                </label>
+                <select id="shareClassroomTipo" class="share-form-select">
+                  <option value="ANUNCIO">📢 Anuncio en el Tablón (Novedades del Curso)</option>
+                  <option value="MATERIAL">📚 Material en Trabajo de Clase (Con Enlace Adjunto)</option>
+                  <option value="TAREA">📝 Tarea Evaluable (100 pts con Enlace Adjunto)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 0.78rem; font-weight: 700; color: #334155; display: block; margin-bottom: 0.25rem;">
+                  🏷️ Título de la Publicación:
+                </label>
+                <input id="shareClassroomTitulo" type="text" class="share-form-input">
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.35rem;">
+                <label style="font-size: 0.78rem; font-weight: 800; color: #92400E;">
+                  🏫 Aulas de Google Classroom de este Curso — Gestión 2026 (<span id="shareCountAulasSeleccionadas">0</span> seleccionadas):
+                </label>
+                <div style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
+                  <button type="button" class="filter-chip" onclick="seleccionarAulasClassroom(true)">☑️ Todas del Curso (2026)</button>
+                  <button type="button" class="filter-chip" onclick="seleccionarAulasClassroom(false)">⬜ Desmarcar</button>
+                  <label style="font-size: 0.75rem; color: #475569; display: inline-flex; align-items: center; gap: 0.25rem; cursor: pointer; margin-left: 0.35rem;">
+                    <input type="checkbox" id="chkMostrarTodasAulasClassroom" onchange="renderizarListaAulasClassroom()">
+                    Ver otras aulas de Secundaria 2026
+                  </label>
+                </div>
+              </div>
+
+              <input id="shareFiltroAulasClassroom" type="text" class="share-form-input" style="margin-bottom: 0.4rem; padding: 0.4rem 0.65rem; font-size: 0.8rem;" placeholder="🔍 Buscar aula por materia, sección o docente..." oninput="renderizarListaAulasClassroom()">
+
+              <div id="shareListaAulasClassroom" class="share-checklist-box">
+                <div style="padding: 1.5rem; text-align: center; color: #64748B; font-size: 0.85rem;">
+                  ⏳ Buscando aulas virtuales de Google Classroom para este curso...
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: #334155; display: block; margin-bottom: 0.2rem;">
+                📝 Instrucciones para el Aula Virtual (el enlace al formulario se adjunta automáticamente como tarjeta interactiva):
+              </label>
+              <textarea id="shareClassroomMensaje" class="share-form-textarea" style="min-height: 95px;"></textarea>
+            </div>
+
+            <div id="shareClassroomResultadoBox" style="display: none;"></div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: flex-end; padding-top: 0.25rem;">
+              <button type="button" class="btn btn-outline" style="color: #92400E; border-color: #FCD34D;" onclick="compartirPopupOficialClassroom()">
+                🌐 Selector Web de Classroom ↗
+              </button>
+              <button type="button" id="btnPublicarClassroom" class="btn btn-primary" style="background: #D97706; font-weight: 800;" onclick="ejecutarPublicacionClassroom()">
+                🚀 Publicar Directamente en Classroom
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline" style="color: #64748B; border-color: #CBD5E1;" onclick="cerrarModalCompartirCuestionario()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor para Notificaciones Toast -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher'); ?>
+
+  <!-- Componente Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal'); ?>
+
+  <!-- Componente Universal: Ayuda y Onboarding Institucional -->
+  <?!= include('CBSC_Help_Tutorial'); ?>
+
+  <!-- Componente Universal: Instalador PWA -->
+  <?!= include('CBSC_PWA_Install'); ?>
+
+  <!-- CBSC Copilot Universal -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+
+  <?!= include('JS'); ?>
+</body>
+</html>

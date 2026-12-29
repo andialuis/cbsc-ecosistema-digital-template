@@ -1,0 +1,293 @@
+<style>
+/* =====================================================================================
+   SISTEMA DE ADMISIONES • TEMA INSTITUCIONAL v3 (Colegio Británico)
+   -------------------------------------------------------------------------------------
+   Las variables --inst-* y --acento-* son sobrescritas en runtime por App.html
+   con los valores del Panel Superadmin (hoja Config: COLOR_PRIMARIO, etc.).
+   Incluye: base, componentes, estados, reglas TOUCH para tablet y estilos de IMPRESIÓN.
+   ===================================================================================== */
+
+:root {
+  --inst-900: #071F3F;
+  --inst-800: #0B2F5E;
+  --inst-700: #11437F;
+  --inst-600: #1558A2;
+  --inst-500: #1F6FD0;
+  --inst-100: #EAF2FC;
+  --acento-700: #9D0C24;
+  --acento-600: #C8102E;
+  --acento-100: #FDECEF;
+  --exito: #198754;
+  --aviso: #FFC107;
+  --tinta: #1E293B;
+  --tinta-suave: #64748B;
+  --fondo: #F4F7FC;
+  --borde: #DCE4EF;
+  --radio: 14px;
+  --sombra: 0 .5rem 1.2rem rgba(7, 31, 63, .08);
+}
+
+/* ---------- BASE ---------- */
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a, .btn, .nav-link {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- NAVBAR INSTITUCIONAL ---------- */
+.navbar-inst {
+  background: linear-gradient(135deg, var(--inst-900), var(--inst-700));
+  border-bottom: 4px solid var(--acento-600);
+}
+.navbar-inst .navbar-brand,
+.navbar-inst .navbar-text { color: #fff; }
+.navbar-inst .logo-colegio { height: 34px; width: auto; border-radius: 6px; }
+.navbar-user {
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: .9rem;
+}
+.badge-rol {
+  background: var(--acento-600);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---------- PESTAÑAS ---------- */
+.nav-tabs { border-bottom: 2px solid var(--borde); }
+.nav-tabs .nav-link {
+  color: var(--inst-700);
+  font-weight: 600;
+  border: none;
+  padding: 12px 18px;
+}
+.nav-tabs .nav-link.active {
+  color: var(--inst-900);
+  background: #fff;
+  border: none;
+  border-bottom: 3px solid var(--acento-600);
+}
+.nav-pills .nav-link { color: var(--inst-700); font-weight: 600; }
+.nav-pills .nav-link.active { background: var(--inst-700); color: #fff; }
+
+/* ---------- TARJETAS ---------- */
+.card-inst {
+  border: none;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+.card-inst > .card-header {
+  background: var(--inst-100);
+  color: var(--inst-900);
+  font-weight: 700;
+  border-bottom: 2px solid var(--inst-600);
+}
+
+/* Tarjetas KPI */
+.stat-azul        { background: linear-gradient(135deg, var(--inst-800), var(--inst-500)); color: #fff; }
+.stat-acento      { background: linear-gradient(135deg, var(--acento-700), var(--acento-600)); color: #fff; }
+.stat-blanco      { background: #fff; border-top: 5px solid var(--inst-700); color: var(--tinta); }
+.stat-blanco-acento { background: #fff; border-top: 5px solid var(--acento-600); color: var(--tinta); }
+
+/* ---------- BOTONES ---------- */
+.btn-inst {
+  background: var(--inst-700);
+  border: 1px solid var(--inst-700);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.btn-inst:hover, .btn-inst:focus { background: var(--inst-600); border-color: var(--inst-600); color: #fff; }
+.btn-inst-acento {
+  background: var(--acento-600);
+  border: 1px solid var(--acento-600);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.btn-inst-acento:hover, .btn-inst-acento:focus { background: var(--acento-700); border-color: var(--acento-700); color: #fff; }
+.btn-inst-outline {
+  background: transparent;
+  border: 1px solid var(--inst-700);
+  color: var(--inst-700);
+  font-weight: 600;
+  border-radius: 10px;
+}
+.btn-inst-outline:hover { background: var(--inst-700); color: #fff; }
+
+/* ---------- BADGES / CHIPS DE ETAPAS ---------- */
+.chip-ok   { background: var(--inst-600); color: #fff; }
+.chip-off  { background: var(--acento-600); color: #fff; }
+.chip-pend { background: #CFD8E3; color: #5A6B7F; }
+.chip-oro  { background: var(--aviso); color: #4A3800; }
+
+/* ---------- ALERTAS ---------- */
+.alert-item {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-left: 5px solid var(--inst-500);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.alert-critico    { border-left-color: var(--acento-600); background: var(--acento-100); }
+.alert-advertencia{ border-left-color: var(--aviso); background: #FFF9E6; }
+.alert-exito      { border-left-color: var(--exito); background: #EAF7F0; }
+
+/* ---------- TABLAS ---------- */
+.table-inst thead th {
+  background: var(--inst-100);
+  color: var(--inst-900);
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  border-bottom: 2px solid var(--inst-600);
+  white-space: nowrap;
+}
+.table-inst tbody tr:hover { background: rgba(234, 242, 252, .6); }
+
+/* ---------- FORMULARIOS ---------- */
+.form-control, .form-select {
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--inst-600);
+  box-shadow: 0 0 0 .2rem rgba(21, 88, 162, .15);
+}
+
+/* ---------- MODALES ---------- */
+.modal-inst .modal-header {
+  background: linear-gradient(135deg, var(--inst-800), var(--inst-700));
+  color: #fff;
+  border-bottom: 4px solid var(--acento-600);
+}
+.modal-inst .modal-title { font-weight: 700; }
+.modal-inst .btn-close { filter: invert(1); }
+
+/* ---------- PROGRESO ---------- */
+.progress { background: #E3EAF3; border-radius: 999px; }
+.progress-bar { background: var(--inst-600); }
+.progress-bar-acento { background: var(--acento-600); }
+
+/* ---------- SCROLLBARS ---------- */
+.table-responsive::-webkit-scrollbar,
+.scroll-suave::-webkit-scrollbar { height: 8px; width: 8px; }
+.table-responsive::-webkit-scrollbar-thumb,
+.scroll-suave::-webkit-scrollbar-thumb {
+  background: var(--inst-600);
+  border-radius: 4px;
+}
+
+/* =====================================================================================
+   REGLAS TOUCH (TABLET / MÓVIL): objetivos ≥ 48 px, sin zoom accidental
+   ===================================================================================== */
+@media (pointer: coarse) {
+  .btn, .form-control, .form-select {
+    min-height: 48px;
+    font-size: 1rem;
+    padding: 10px 16px;
+  }
+  .btn-sm { min-height: 42px; padding: 8px 14px; }
+  .nav-tabs .nav-link, .nav-pills .nav-link { padding: 14px 20px; font-size: .95rem; }
+  .table-inst td, .table-inst th { padding: 14px 10px; }
+  .badge { font-size: .8rem; padding: 8px 10px; }
+  .navbar-user { padding: 10px 18px; }
+  .list-group-item { padding: 16px; }
+  .modal-dialog { margin: .5rem; }
+  .form-check-input { width: 1.4em; height: 1.4em; }
+}
+
+@media (max-width: 1024px) {
+  .container-fluid { padding-left: 10px; padding-right: 10px; }
+  .card-inst .card-body { padding: 14px; }
+  .stat-azul h3, .stat-acento h3, .stat-blanco h3 { font-size: 1.55rem; }
+  .nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* Evita el zoom automático de iOS/Android al enfocar inputs */
+  input, select, textarea { font-size: 16px !important; }
+  .navbar-user .nombre-largo { display: none; }
+}
+
+/* =====================================================================================
+   ESTILOS DE IMPRESIÓN (expedientes y reportes)
+   ===================================================================================== */
+@media print {
+  .no-print, .navbar-inst, .nav-tabs, .btn, .modal { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .card-inst {
+    box-shadow: none !important;
+    border: 1px solid #bbb !important;
+    break-inside: avoid;
+  }
+  .print-header {
+    border-bottom: 3px solid var(--acento-600);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+  .table-inst thead th { background: #eee !important; color: #000 !important; }
+  a { text-decoration: none; color: #000; }
+}
+
+/* ========== COMPLEMENTO DE COMPONENTES v2 (paridad con diseño productivo) ========== */
+.navbar-user-chip { background: rgba(255,255,255,.15); color:#fff; padding:6px 14px; border-radius:999px; display:inline-flex; align-items:center; gap:8px; font-size:.9rem; }
+.card { border:none; border-radius: var(--radio); box-shadow: var(--sombra); background:#fff; }
+.card-header-institucional { background: var(--inst-100); color: var(--inst-900); font-weight:700; border-bottom:2px solid var(--inst-600); border-radius: var(--radio) var(--radio) 0 0 !important; padding:12px 18px; }
+.stat-card { border-radius: var(--radio); padding:16px; color:#fff; display:flex; flex-direction:column; justify-content:space-between; min-height:105px; box-shadow: var(--sombra); }
+.stat-card .titulo { font-size:.85rem; text-transform:uppercase; letter-spacing:.5px; font-weight:600; opacity:.9; }
+.stat-card .valor { font-size:1.85rem; font-weight:800; line-height:1; }
+.stat-blanco, .stat-blanco-acento { color: var(--tinta); }
+.banner-responsable { background: var(--inst-100); border-left:4px solid var(--inst-700); padding:10px 14px; border-radius:8px; margin-bottom:16px; font-size:.88rem; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.banner-responsable .badge-cargo { background: var(--inst-800); color:#fff; padding:4px 10px; border-radius:6px; font-weight:700; font-size:.78rem; }
+.etapa-dot { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; }
+.etapa-dot.completado { background:#198754; box-shadow:0 0 6px rgba(25,135,84,.5); }
+.etapa-dot.proceso { background:#ffc107; box-shadow:0 0 6px rgba(255,193,7,.5); }
+.etapa-dot.pendiente { background:#ced4da; }
+.etapa-dot.exento { background:#0dcaf0; }
+.etapa-dot.rechazado { background:#dc3545; }
+.foto-estudiante { width:58px; height:58px; object-fit:cover; border-radius:50%; border:2px solid var(--inst-600); background:var(--inst-100); }
+.card-postulante { border-left:5px solid var(--inst-600); margin-bottom:12px; transition:transform .15s ease, box-shadow .15s ease; }
+.card-postulante:hover { transform:translateY(-2px); box-shadow:0 8px 22px rgba(7,31,63,.12); }
+.pdf-viewer-frame { width:100%; height:75vh; border:none; border-radius:8px; background:#f8f9fa; }
+.toast-container-custom { position:fixed; top:20px; right:20px; z-index:9999; }
+.btn-xs { padding:.15rem .4rem; font-size:.75rem; border-radius:.25rem; }
+.bg-purple-rec { background-color:#6f42c1 !important; color:#fff !important; }
+.text-purple-rec { color:#6f42c1 !important; }
+.avatar-72 { width:72px !important; height:72px !important; object-fit:cover !important; }
+.avatar-64 { width:64px !important; height:64px !important; object-fit:cover !important; }
+.col-accion-cupo { width:100px !important; }
+#modalFichaPostulante { z-index:1060; }
+.firma-linea { border-top:1px solid #000 !important; }
+/* Aislamiento de impresión de Ficha Oficial */
+@media print {
+  body.imprimiendo-ficha > *:not(#modalFichaPostulante) { display:none !important; }
+  body.imprimiendo-ficha #modalFichaPostulante { position:static !important; display:block !important; opacity:1 !important; overflow:visible !important; width:100% !important; }
+  body.imprimiendo-ficha #modalFichaPostulante .modal-dialog { max-width:100% !important; margin:0 !important; }
+  body.imprimiendo-ficha #modalFichaPostulante .modal-content { border:none !important; box-shadow:none !important; }
+  body.imprimiendo-ficha #modalFichaPostulante .modal-header,
+  body.imprimiendo-ficha #modalFichaPostulante .modal-footer { display:none !important; }
+  body.imprimiendo-ficha #modalFichaPostulante .modal-body { padding:0 !important; }
+  .ficha-imprimible { font-size:11px !important; color:#000 !important; }
+  .ficha-imprimible table th, .ficha-imprimible table td { padding:3px 5px !important; font-size:10px !important; }
+  .ficha-imprimible .badge { border:1px solid #777 !important; color:#000 !important; background:transparent !important; }
+}
+</style>

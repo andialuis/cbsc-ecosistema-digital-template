@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, sans-serif; }
+    body { background: #F8FAFC; color: #1E293B; padding: 18px; font-size: 13px; line-height: 1.45; }
+    
+    .header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; border-bottom: 2px solid #E2E8F0; padding-bottom: 12px; }
+    .header-icon { width: 38px; height: 38px; background: linear-gradient(135deg, #0A2540, #0284C7); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #FFFFFF; flex-shrink: 0; }
+    .header-title { font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 700; color: #0A2540; line-height: 1.2; }
+    .header-sub { font-size: 11.5px; color: #64748B; margin-top: 2px; }
+
+    .form-group { margin-bottom: 13px; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.3px; }
+    
+    select, input[type="text"] {
+      width: 100%; padding: 9px 12px; border: 1.5px solid #CBD5E1; border-radius: 8px;
+      font-size: 13px; background: #FFFFFF; color: #0F172A; transition: all .2s; outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: #0284C7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15); }
+    
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .radio-card {
+      background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 8px; padding: 10px 12px;
+      cursor: pointer; display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; transition: all .2s;
+    }
+    .radio-card:hover { border-color: #0284C7; background: #F0F9FF; }
+    .radio-card input { margin-top: 2px; }
+    .radio-card-title { font-weight: 700; font-size: 12px; color: #0A2540; }
+    .radio-card-desc { font-size: 11px; color: #64748B; margin-top: 1px; }
+
+    .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; padding-top: 12px; border-top: 1px solid #E2E8F0; }
+    .btn {
+      padding: 9px 18px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      border: none; transition: all .2s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-secondary { background: #E2E8F0; color: #475569; }
+    .btn-secondary:hover { background: #CBD5E1; color: #1E293B; }
+    .btn-primary { background: linear-gradient(135deg, #0A2540, #0284C7); color: #FFFFFF; box-shadow: 0 4px 12px rgba(10, 37, 64, 0.2); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(10, 37, 64, 0.3); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    #spinnerBox { display: none; text-align: center; padding: 10px 0; color: #0284C7; font-weight: 600; font-size: 12px; }
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 2.5px solid #CBD5E1; border-top-color: #0284C7; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .alert-box { padding: 8px 12px; border-radius: 6px; font-size: 11.5px; margin-bottom: 12px; display: none; }
+    .alert-danger { background: #FEE2E2; border: 1px solid #FCA5A5; color: #991B1B; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-icon">📑</div>
+    <div>
+      <div class="header-title">Generador de Reporte con Filtros</div>
+      <div class="header-sub">Selecciona Nivel, Turno y Curso para generar la lista en la hoja</div>
+    </div>
+  </div>
+
+  <div id="alertBox" class="alert-box alert-danger"></div>
+
+  <form id="filterForm" onsubmit="ejecutar(event)">
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="selNivel">Nivel</label>
+        <select id="selNivel" onchange="actualizarCursosSegunFiltros()">
+          <option value="TODOS">Todos los Niveles</option>
+          <option value="SECUNDARIA" selected>Secundaria</option>
+          <option value="PRIMARIA">Primaria</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="selTurno">Turno</label>
+        <select id="selTurno" onchange="actualizarCursosSegunFiltros()">
+          <option value="TODOS" selected>Todos los Turnos</option>
+          <option value="TM">Mañana (TM)</option>
+          <option value="TT">Tarde (TT)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="selCurso">Curso / Grado</label>
+      <select id="selCurso">
+        <option value="5TO_6TO" selected>⭐ 5to y 6to (Recomendado / Consolidado)</option>
+        <option value="5TO">Solo 5to de Secundaria / Primaria</option>
+        <option value="6TO">Solo 6to de Secundaria / Primaria</option>
+        <option value="TODOS">Todos los Cursos (1ro a 6to)</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-top: 14px;">
+      <label>Criterio de Inclusión</label>
+      
+      <label class="radio-card">
+        <input type="radio" name="criterioRep" value="SOLO_REPROBADOS" checked>
+        <div>
+          <div class="radio-card-title">Solo estudiantes con materias &lt; 51</div>
+          <div class="radio-card-desc">Filtra alumnos que reprobaron al menos 1 materia en 1T o 2T con nota y conducta</div>
+        </div>
+      </label>
+
+      <label class="radio-card">
+        <input type="radio" name="criterioRep" value="TODOS_ESTUDIANTES">
+        <div>
+          <div class="radio-card-title">Todos los estudiantes del curso</div>
+          <div class="radio-card-desc">Nómina completa con materias reprobadas, promedios 1T/2T y notas de conducta</div>
+        </div>
+      </label>
+    </div>
+
+    <div id="spinnerBox">
+      <span class="spinner"></span> Procesando base de datos y generando pestaña...
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" onclick="google.script.host.close()">Cancelar</button>
+      <button type="submit" id="btnGenerar" class="btn btn-primary">
+        <span>🚀 Generar Reporte en Hoja</span>
+      </button>
+    </div>
+  </form>
+
+  <script>
+    var todosLosCursos = [];
+
+    // Cargar cursos disponibles al iniciar
+    window.onload = function() {
+      google.script.run
+        .withSuccessHandler(function(data) {
+          if (data && data.cursos) {
+            todosLosCursos = data.cursos;
+            actualizarCursosSegunFiltros();
+          }
+        })
+        .withFailureHandler(function(err) {
+          console.warn("No se pudieron pre-cargar cursos:", err);
+        })
+        .obtenerOpcionesFiltroReporte();
+    };
+
+    function actualizarCursosSegunFiltros() {
+      var nivel = document.getElementById("selNivel").value;
+      var turno = document.getElementById("selTurno").value;
+      var selCurso = document.getElementById("selCurso");
+
+      // Mantener opciones estándar fijas
+      var html = '<option value="5TO_6TO" selected>⭐ 5to y 6to (Recomendado / Consolidado)</option>' +
+                 '<option value="5TO">Solo 5to de ' + (nivel === "TODOS" ? "Primaria y Secundaria" : nivel) + '</option>' +
+                 '<option value="6TO">Solo 6to de ' + (nivel === "TODOS" ? "Primaria y Secundaria" : nivel) + '</option>' +
+                 '<option value="TODOS">Todos los Cursos (' + (nivel === "TODOS" ? "1ro a 6to" : nivel) + ')</option>';
+
+      if (todosLosCursos && todosLosCursos.length > 0) {
+        html += '<optgroup label="Cursos Específicos Detectados">';
+        for (var i = 0; i < todosLosCursos.length; i++) {
+          var c = todosLosCursos[i];
+          var cUpper = c.toUpperCase();
+          
+          if (nivel !== "TODOS") {
+            if (nivel === "PRIMARIA" && cUpper.indexOf("PRIM") === -1) continue;
+            if (nivel === "SECUNDARIA" && cUpper.indexOf("SEC") === -1) continue;
+          }
+          if (turno !== "TODOS") {
+            if (turno === "TM" && cUpper.indexOf("TM") === -1 && cUpper.indexOf("MANANA") === -1) continue;
+            if (turno === "TT" && cUpper.indexOf("TT") === -1 && cUpper.indexOf("TARDE") === -1) continue;
+          }
+
+          html += '<option value="' + c + '">' + c + '</option>';
+        }
+        html += '</optgroup>';
+      }
+
+      selCurso.innerHTML = html;
+    }
+
+    function ejecutar(e) {
+      e.preventDefault();
+      var btn = document.getElementById("btnGenerar");
+      var spinner = document.getElementById("spinnerBox");
+      var alertBox = document.getElementById("alertBox");
+
+      btn.disabled = true;
+      spinner.style.display = "block";
+      alertBox.style.display = "none";
+
+      var radios = document.getElementsByName("criterioRep");
+      var criterio = "SOLO_REPROBADOS";
+      for (var r = 0; r < radios.length; r++) {
+        if (radios[r].checked) criterio = radios[r].value;
+      }
+
+      var filtros = {
+        nivel: document.getElementById("selNivel").value,
+        turno: document.getElementById("selTurno").value,
+        curso: document.getElementById("selCurso").value,
+        soloReprobados: criterio === "SOLO_REPROBADOS"
+      };
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          google.script.host.close();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          spinner.style.display = "none";
+          alertBox.innerText = "Error: " + err.message;
+          alertBox.style.display = "block";
+        })
+        .ejecutarReporteConFiltrosUI(filtros);
+    }
+  </script>
+</body>
+</html>

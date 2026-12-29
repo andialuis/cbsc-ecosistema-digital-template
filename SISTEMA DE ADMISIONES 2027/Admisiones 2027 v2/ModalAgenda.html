@@ -1,0 +1,50 @@
+<!-- =====================================================================================
+     ModalAgenda.html • BLOQUE FAMILIAR PARALELO (Entrevista padres + Evaluación hijos)
+     ===================================================================================== -->
+<div class="modal fade modal-inst" id="modalAgenda" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-calendar-plus me-2"></i>Agendar Bloque Familiar</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info py-2 px-3 small">
+          <i class="fas fa-info-circle me-1"></i>
+          El bloque reserva <strong>en paralelo</strong> la entrevista de padres y la evaluación de los hijos.
+          Solo se ofrecen franjas publicadas por entrevistadores/evaluadores. Con política
+          <code>POR_NIVEL</code>, los hermanos de distintos niveles generan un bloque por nivel.
+        </div>
+
+        <div class="row g-2 mb-2">
+          <div class="col-md-6"><label class="form-label small fw-bold">Postulación principal (código)</label><input type="text" id="mAgendaCodigo" class="form-control font-monospace"></div>
+          <div class="col-md-6"><label class="form-label small fw-bold">Hermanos adicionales (códigos, separados por coma)</label><input type="text" id="mAgendaHermanos" class="form-control font-monospace" placeholder="ADM27-012, ADM27-013"></div>
+        </div>
+
+        <div class="row g-2 mb-2">
+          <div class="col-md-3"><label class="form-label small fw-bold">Fecha</label><input type="date" id="mAgendaFecha" class="form-control"></div>
+          <div class="col-md-3"><label class="form-label small fw-bold">Hora inicio</label><input type="time" id="mAgendaHora" class="form-control"></div>
+          <div class="col-md-6 d-flex align-items-end">
+            <button class="btn btn-inst-outline w-100" onclick="sugerirFranjasUI()"><i class="fas fa-magic me-1"></i>Sugerir franjas disponibles (intersección de agendas)</button>
+          </div>
+          <div class="col-12"><div id="mAgendaSugerencias" class="mt-1"></div></div>
+        </div>
+
+        <div class="row g-2 mb-2">
+          <div class="col-md-6"><label class="form-label small fw-bold">Responsable de Entrevista (padres)</label><select id="mAgendaRespEntrevista" class="form-select"></select></div>
+          <div class="col-md-6"><label class="form-label small fw-bold">Responsable de Evaluación (hijos)</label><select id="mAgendaRespPrueba" class="form-select"></select></div>
+        </div>
+
+        <div class="row g-2 mb-2">
+          <div class="col-md-6"><label class="form-label small fw-bold">Lugar de Entrevista</label><input type="text" id="mAgendaLugarEntrevista" class="form-control" value="Secretaría de Admisiones"></div>
+          <div class="col-md-6"><label class="form-label small fw-bold">Lugar de Evaluación</label><input type="text" id="mAgendaLugarPrueba" class="form-control" value="Aulas de evaluación"></div>
+        </div>
+
+        <div class="mb-2"><label class="form-label small fw-bold">Observaciones</label><textarea id="mAgendaObs" class="form-control" rows="2" placeholder="Indicaciones para la familia..."></textarea></div>
+      </div>
+      <div class="modal-footer bg-light py-2">
+        <button class="btn btn-inst ms-auto" onclick="guardarBloqueAgendaUI()"><i class="fas fa-calendar-check me-1"></i>Agendar y Notificar</button>
+      </div>
+    </div>
+  </div>
+</div>

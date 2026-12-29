@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Informes y Generador PDF</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --purple: #7c3aed;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body { 
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+      background: var(--bg); 
+      padding: 16px; 
+      color: var(--text); 
+      line-height: 1.5;
+    }
+
+    .container { max-width: 920px; margin: 0 auto; }
+
+    .header-section {
+      text-align: center; margin-bottom: 16px; padding: 20px;
+      background: #ffffff; border-radius: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+    }
+
+    .school-logo { height: 50px; margin-bottom: 6px; }
+
+    h2 {
+      color: var(--primary); margin: 4px 0; font-size: 18px;
+      font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    .subtitle { color: var(--muted); font-size: 12px; font-weight: 600; }
+
+    .user-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 8px;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge-admin { background: #2563eb; }
+    .badge-docente { background: #10b981; }
+    .badge-padres { background: #f59e0b; }
+
+    .confidential-banner {
+      background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+      border: 1.5px solid #ef4444; border-radius: 8px;
+      padding: 7px 14px; margin-bottom: 14px; text-align: center;
+      font-weight: 800; color: #991b1b; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.6px;
+    }
+
+    /* BARRA DE CONTROL GLOBAL */
+    .master-control {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 620px) {
+      .control-grid { grid-template-columns: 1fr; }
+    }
+
+    /* PESTAÑAS DE NAVEGACIÓN */
+    .tab-nav {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 2px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border: none;
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border-radius: 8px 8px 0 0;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid transparent;
+      border-bottom: none;
+    }
+
+    .tab-btn:hover {
+      color: var(--accent);
+      background: #f1f5f9;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      background: #eff6ff;
+      border-color: var(--border);
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .section {
+      background: var(--card-bg); padding: 20px; border-radius: 14px;
+      margin-bottom: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      border: 1.5px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 13.5px; font-weight: 800; color: var(--primary);
+      margin: 0 0 12px 0; padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    label {
+      font-weight: 800; color: var(--primary); display: block;
+      margin: 10px 0 5px; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    select, input {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 13px; color: var(--text);
+      background-color: #f8fafc; transition: all 0.2s ease;
+    }
+
+    select:focus, input:focus {
+      outline: none; border-color: var(--accent);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    select[size] { height: 160px; margin-top: 8px; cursor: pointer; }
+    select[size] option { padding: 6px 10px; border-bottom: 1px solid #f1f5f9; }
+
+    .btn {
+      padding: 11px 16px; border: none; border-radius: 8px;
+      font-size: 12.5px; font-weight: 800; cursor: pointer;
+      transition: all 0.2s ease; display: inline-flex;
+      align-items: center; justify-content: center; gap: 8px;
+      color: #ffffff; text-decoration: none;
+    }
+
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+
+    .btn-blue { background: var(--accent); }
+    .btn-blue:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+
+    .btn-success { background: var(--success); }
+    .btn-success:hover:not(:disabled) { background: #059669; transform: translateY(-1px); }
+
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: #dc2626; transform: translateY(-1px); }
+
+    .btn-warning { background: var(--warning); }
+    .btn-warning:hover:not(:disabled) { background: #d97706; transform: translateY(-1px); }
+
+    .btn-purple { background: var(--purple); }
+    .btn-purple:hover:not(:disabled) { background: #6d28d9; transform: translateY(-1px); }
+
+    .btn-gray { background: #64748b; }
+    .btn-gray:hover:not(:disabled) { background: #475569; transform: translateY(-1px); }
+
+    .btn:disabled {
+      background: #cbd5e1; color: #94a3b8; cursor: not-allowed; transform: none; box-shadow: none;
+    }
+
+    .btn-group { 
+      display: grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap: 10px; 
+      margin-top: 14px; 
+    }
+
+    .btn-group-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 650px) {
+      .btn-group, .btn-group-3 { grid-template-columns: 1fr; }
+    }
+
+    #loader {
+      display: none; text-align: center; color: var(--accent);
+      margin: 12px 0; font-weight: 800; font-size: 13px;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+    /* FICHA DEL ESTUDIANTE */
+    .preview-card {
+      display: none; background: #f0f9ff; border: 1.5px solid #bae6fd;
+      border-radius: 10px; padding: 14px 18px; margin-top: 14px;
+    }
+
+    .preview-card h4 {
+      margin: 0 0 10px 0; color: var(--primary); font-size: 13px; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .preview-item {
+      display: flex; justify-content: space-between;
+      padding: 6px 0; border-bottom: 1px solid #e0f2fe;
+    }
+    .preview-item:last-child { border-bottom: none; }
+
+    .preview-label { font-weight: 800; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .preview-value { font-weight: 700; color: var(--text); font-size: 12.5px; }
+
+    .tri-chip {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    /* CAJA DE ÉXITO Y ENLACE DIRECTO (ANTI POP-UP BLOCKER) */
+    .resultado-doc-box {
+      display: none;
+      background: #ecfdf5;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .resultado-doc-box h4 {
+      color: #065f46;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .resultado-doc-box p {
+      color: #047857;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .btn-action-open {
+      background: #059669;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.2);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-action-open:hover {
+      background: #047857;
+      transform: translateY(-1px);
+    }
+
+    .progress-bar {
+      width: 100%; height: 22px; background: #e2e8f0;
+      border-radius: 12px; overflow: hidden; margin: 14px 0; display: none;
+    }
+
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--success), #059669);
+      transition: width 0.3s ease; display: flex; align-items: center;
+      justify-content: center; color: #ffffff; font-weight: 800; font-size: 11px;
+    }
+
+    .status-message {
+      padding: 12px 16px; border-radius: 8px; margin-top: 14px;
+      font-weight: 700; font-size: 12.5px; display: none; white-space: pre-line;
+    }
+
+    .status-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .status-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .status-warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+    .pagos-table {
+      width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 14px;
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    .pagos-table th {
+      background: #f8fafc; padding: 10px 12px; border: 1px solid var(--border);
+      text-align: left; font-weight: 800; font-size: 11px; text-transform: uppercase; color: var(--muted);
+    }
+    .pagos-table td { padding: 8px 12px; border: 1px solid var(--border); }
+
+    .estado-badge {
+      padding: 3px 10px; border-radius: 12px; font-weight: 800; font-size: 10.5px; display: inline-block;
+    }
+    .estado-AL_DIA { background: #d1fae5; color: #047857; }
+    .estado-MOROSO { background: #fef3c7; color: #b45309; }
+    .estado-BLOQUEADO { background: #fee2e2; color: #991b1b; }
+    .estado-EXENTO { background: #dbeafe; color: #1e40af; }
+    .estado-SIN_REGISTRO { background: #f1f5f9; color: #64748b; }
+
+    .form-container {
+      display: none; background: #f0fdf4; border: 1.5px solid #bbf7d0;
+      border-radius: 10px; padding: 16px; margin-bottom: 14px;
+    }
+    .form-container h4 { margin: 0 0 10px 0; color: #065f46; font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <div class="container" id="mainContainer">
+    
+    <div class="header-section">
+      <img src="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png" alt="Logo Colegio Británico" class="school-logo">
+      <h2>Generador de Informes Holísticos</h2>
+      <p class="subtitle">Colegio Británico Santa Cruz · Nivel Inicial 2026</p>
+      <div id="userBadge" class="user-badge" style="display: none;"></div>
+    </div>
+
+    <div class="confidential-banner">🔒 Módulo de Gestión Interna y Emisión de Informes</div>
+
+    <!-- CONTROL PRINCIPAL DE CURSO Y TRIMESTRE GLOBAL -->
+    <div class="master-control">
+      <div class="control-grid">
+        <div>
+          <label for="cursoSelect">1. Curso / Paralelo</label>
+          <select id="cursoSelect" onchange="onCambioCurso()">
+            <option value="">-- Elige un Curso --</option>
+          </select>
+        </div>
+        <div>
+          <label for="triGlobal">2. Trimestre Activo</label>
+          <select id="triGlobal" onchange="onCambioTrimestre()">
+            <option value="1">1er Trimestre (1T)</option>
+            <option value="2">2do Trimestre (2T)</option>
+            <option value="3">3er Trimestre (3T)</option>
+          </select>
+        </div>
+      </div>
+      <div id="loader">Cargando datos... ⏳</div>
+    </div>
+
+    <!-- PESTAÑAS DE NAVEGACIÓN -->
+    <div class="tab-nav">
+      <button class="tab-btn active" id="tabBtnIndividual" onclick="cambiarPestana('individual')">
+        👤 Alumno Individual
+      </button>
+      <button class="tab-btn" id="tabBtnMasivo" onclick="cambiarPestana('masivo')">
+        👥 Curso Completo
+      </button>
+      <button class="tab-btn" id="tabBtnRegistros" onclick="cambiarPestana('registros')">
+        📊 Registros y Modas
+      </button>
+      <button class="tab-btn" id="tabBtnPagos" style="display: none;" onclick="cambiarPestana('pagos')">
+        💳 Control de Pagos
+      </button>
+      <button class="tab-btn" id="tabBtnIA" style="display: none;" onclick="cambiarPestana('ia')">
+        🤖 Asistente Gemini AI
+      </button>
+    </div>
+
+    <!-- PESTAÑA 1: ALUMNO INDIVIDUAL -->
+    <div class="section" id="tabContenidoIndividual">
+      <div class="section-title">
+        <span>👤 Emisión e Impresión Individual</span>
+        <span class="tri-chip" id="lblTriChipIndividual">1er Trimestre (1T)</span>
+      </div>
+
+      <label for="busquedaEstudiante">Buscar Estudiante por Nombre o Código:</label>
+      <input type="text" id="busquedaEstudiante" placeholder="Escribe para filtrar estudiantes..." onkeyup="filtrarEstudiantes()" disabled>
+
+      <!-- SEMÁFORO DE ALERTA DEL CURSO PARA ESTE TRIMESTRE -->
+      <div id="cursoStatsSemaforo" style="display: none; margin: 12px 0 10px 0; padding: 10px 14px; border-radius: 8px; font-size: 12px; background: #f8fafc; border: 1.5px solid var(--border); justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <span style="font-weight: 800; color: var(--primary);">🚦 Alerta Temprana en este Trimestre:</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <span id="statVerde" style="background: #d1fae5; color: #047857; padding: 3px 10px; border-radius: 12px; font-weight: 800;">🟢 0 Óptimo</span>
+          <span id="statAmarillo" style="background: #fef3c7; color: #b45309; padding: 3px 10px; border-radius: 12px; font-weight: 800;">🟡 0 Acompañamiento</span>
+          <span id="statRojo" style="background: #fee2e2; color: #991b1b; padding: 3px 10px; border-radius: 12px; font-weight: 800;">🔴 0 Alerta Gabinete</span>
+        </div>
+      </div>
+
+      <label for="estudianteSelect">Selecciona al Estudiante:</label>
+      <select id="estudianteSelect" size="6" onchange="cargarPrevisualizacion()" disabled>
+        <option value="">Selecciona un curso primero</option>
+      </select>
+
+      <!-- FICHA PREVIA DEL ESTUDIANTE -->
+      <div class="preview-card" id="previewCard">
+        <h4>
+          <span>📋 Ficha del Estudiante Seleccionado</span>
+          <span class="tri-chip" id="prevTriBadge">1ER TRIMESTRE</span>
+        </h4>
+        <div class="preview-item">
+          <span class="preview-label">Código SIS:</span>
+          <span class="preview-value" id="prevCod">-</span>
+        </div>
+        <div class="preview-item">
+          <span class="preview-label">Estudiante:</span>
+          <span class="preview-value" id="prevNombre" style="color: var(--accent); font-weight: 800;">-</span>
+        </div>
+        <div class="preview-item">
+          <span class="preview-label">Asistencia:</span>
+          <span class="preview-value" id="prevAsistencia">-</span>
+        </div>
+        <div class="preview-item">
+          <span class="preview-label">Conducta:</span>
+          <span class="preview-value" id="prevConductaNum">-</span>
+        </div>
+        <div class="preview-item">
+          <span class="preview-label">Criterio General:</span>
+          <span class="preview-value" id="prevCriterio" style="font-size: 11.5px; max-width: 65%; text-align: right;">-</span>
+        </div>
+      </div>
+
+      <!-- BOTONES DE ACCIÓN INDIVIDUAL -->
+      <div class="btn-group-3" id="accionesIndividuales" style="margin-top: 14px;">
+        <button class="btn btn-blue" id="btnGenerarInterno" onclick="generarDocumentoIndividual('interno')" disabled title="Generar PDF del expediente interno completo">
+          📄 PDF INTERNO
+        </button>
+        <button class="btn btn-success" id="btnGenerarPadres" onclick="generarDocumentoIndividual('padres')" disabled title="Generar PDF del informe oficial para padres de familia">
+          👨‍👩‍👧 PDF para PADRES
+        </button>
+        <button class="btn btn-purple" id="btnImprimirDirecto" onclick="imprimirVistaRapida('padres')" disabled title="Abre vista optimizada y lanza diálogo de impresión directa del navegador">
+          🖨️ Imprimir Rápido
+        </button>
+      </div>
+
+      <div class="btn-group" style="margin-top: 10px;">
+        <button class="btn" style="background: #0f766e; display: none;" id="btnGenerarPuente" onclick="generarInformePuenteIndividual()" disabled title="Informe Puente de Transición a 1° de Primaria (Kinder)">
+          🎓 Informe Puente (Kinder)
+        </button>
+        <button class="btn" style="background: #4338ca;" id="btnAbrirAppWeb" onclick="abrirExpedienteAppWeb()" disabled title="Abrir expediente interactivo completo en la aplicación web">
+          🌐 Abrir en App Web
+        </button>
+      </div>
+
+      <!-- CAJA DE DESCARGA / ENLACE DIRECTO (RESISTENTE A POP-UP BLOCKER) -->
+      <div class="resultado-doc-box" id="resultadoDocIndividual">
+        <h4 id="resDocTitulo">✅ Documento Generado con Éxito</h4>
+        <p id="resDocSub">El informe está listo para visualización e impresión.</p>
+        <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+          <a href="#" target="_blank" id="btnEnlaceDirectoPDF" class="btn-action-open">
+            📥 Abrir / Imprimir PDF en Nueva Pestaña
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 2: GENERACIÓN MASIVA (CURSO COMPLETO) -->
+    <div class="section" id="tabContenidoMasivo" style="display: none;">
+      <div class="section-title">
+        <span>👥 Generación Masiva por Curso Completo</span>
+        <span class="tri-chip" id="lblTriChipMasivo">1er Trimestre (1T)</span>
+      </div>
+      
+      <p style="font-size: 12.5px; color: var(--muted); margin-bottom: 12px;">
+        Genera un único archivo PDF que compila las fichas de todos los estudiantes del curso para el trimestre activo seleccionado en la parte superior.
+      </p>
+
+      <div id="infoCursoMasivo" style="background: #f8fafc; border: 1.5px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; font-size: 12.5px;">
+        Curso seleccionado: <strong id="lblCursoMasivoTexto">Ninguno</strong> · Trimestre: <strong id="lblTriMasivoTexto">1T</strong>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btnGenerarMasivoInterno" onclick="generarDocumentoMasivo('interno')" disabled>
+          📚 Curso Completo (Interno)
+        </button>
+        <button class="btn btn-warning" id="btnGenerarMasivoPadres" onclick="generarDocumentoMasivo('padres')" disabled>
+          👨‍👩‍👧 Curso Completo (Padres)
+        </button>
+      </div>
+
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill" style="width: 0%;">0%</div>
+      </div>
+
+      <!-- CAJA DE ENLACE DIRECTO MASIVO -->
+      <div class="resultado-doc-box" id="resultadoDocMasivo">
+        <h4>✅ Lote de Curso Completo Generado</h4>
+        <p id="resMasivoSub">Se ha emitido el documento consolidado.</p>
+        <a href="#" target="_blank" id="btnEnlaceDirectoMasivo" class="btn-action-open">
+          📥 Abrir / Imprimir Lote PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 3: REGISTROS Y PLANILLAS DE EVALUACIÓN -->
+    <div class="section" id="tabContenidoRegistros" style="display: none;">
+      <div class="section-title">
+        <span>📊 Registros y Planillas del Curso</span>
+        <span class="tri-chip" id="lblTriChipRegistros">1er Trimestre (1T)</span>
+      </div>
+      
+      <p style="font-size: 12.5px; color: var(--muted); margin-bottom: 12px;">
+        Descarga las planillas oficiales del curso: el <strong>Centralizador con Modas</strong> o la <strong>Planilla para Calificación Manual</strong> de indicadores en aula para el trimestre activo.
+      </p>
+
+      <div class="btn-group">
+        <button class="btn btn-purple" id="btnCentralizador" onclick="generarRegistroCentralizador()" disabled>
+          📊 Registro Centralizador (Modas)
+        </button>
+        <button class="btn btn-blue" id="btnPlanillaManual" onclick="generarPlanillaManual()" disabled>
+          📝 Planilla Calificación Manual (PDF)
+        </button>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 4: GESTIÓN DE PAGOS (ADMIN) -->
+    <div class="section" id="tabContenidoPagos" style="display: none;">
+      <h3 class="section-title">💳 Control de Pagos y Accesos</h3>
+      
+      <p style="font-size: 12.5px; color: var(--muted); margin-bottom: 12px;">
+        Administra los estados de matrícula y pagos. Solo estudiantes <strong>AL_DIA</strong> o <strong>EXENTO</strong> tienen acceso habilitado.
+      </p>
+
+      <div class="btn-group" style="margin-bottom: 14px;">
+        <button class="btn btn-purple" id="btnCargarPagos" onclick="cargarListaPagos()">
+          📋 Cargar Lista de Pagos
+        </button>
+        <button class="btn btn-success" id="btnAgregarPago" onclick="mostrarFormularioAgregarPago()">
+          ➕ Registrar Estudiante
+        </button>
+      </div>
+
+      <div id="formularioAgregarPago" class="form-container">
+        <h4>➕ Nuevo Registro de Pago</h4>
+        <label style="margin-top: 0;">Código SIS del Estudiante</label>
+        <input type="text" id="nuevoCodigoPago" placeholder="Ej: 105669">
+        <label>Nombre y Apellidos</label>
+        <input type="text" id="nuevoNombrePago" placeholder="APELLIDOS Y NOMBRES">
+        <label>Estado de Acceso</label>
+        <select id="nuevoEstadoPago">
+          <option value="AL_DIA">AL_DIA - Acceso habilitado</option>
+          <option value="MOROSO">MOROSO - Acceso suspendido</option>
+          <option value="BLOQUEADO">BLOQUEADO - Bloqueo administrativo</option>
+          <option value="EXENTO">EXENTO - Beca o convenio</option>
+        </select>
+        <label>Observaciones</label>
+        <input type="text" id="nuevaObservacionPago" placeholder="Ej: Pago pendiente mes de marzo">
+        <div class="btn-group">
+          <button class="btn btn-success" onclick="guardarNuevoPago()">💾 Guardar</button>
+          <button class="btn btn-gray" onclick="document.getElementById('formularioAgregarPago').style.display='none'">Cancelar</button>
+        </div>
+      </div>
+
+      <div id="listaPagosContainer" style="margin-top: 14px;"></div>
+      <div id="statusPagos" class="status-message" style="margin-top: 14px;"></div>
+    </div>
+
+    <!-- PESTAÑA 5: ASISTENTE DE INTELIGENCIA ARTIFICIAL (ADMIN) -->
+    <div class="section" id="tabContenidoIA" style="display: none;">
+      <h3 class="section-title">🤖 Inteligencia Artificial Pedagógica (Gemini 3.8 Flash)</h3>
+      
+      <p style="font-size: 12.5px; color: var(--muted); margin-bottom: 14px;">
+        Configuración del motor de Inteligencia Artificial para la redacción cualitativa, pautas DUA y devoluciones a padres de familia.
+      </p>
+
+      <div style="background: #faf5ff; border: 1.5px solid #ddd6fe; border-radius: 10px; padding: 16px; margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+          <strong style="color: #5b21b6; font-size: 13.5px;">Estado del Motor Gemini AI:</strong>
+          <span id="badgeEstadoIA" style="background: #10b981; color: #ffffff; padding: 3px 12px; border-radius: 20px; font-size: 11px; font-weight: 800;">ACTIVO / CONFIGURADO</span>
+        </div>
+        <p style="font-size: 12px; color: #6b21a8; margin-bottom: 12px;">
+          Modelo: <strong>gemini-3.8-flash</strong> (Fallback: gemini-3.5-flash) · Currículo Ley 070 Nivel Inicial & DUA.
+        </p>
+        <button class="btn btn-purple" id="btnTestIA" onclick="probarConexionIA()">
+          ⚡ Probar Conexión con Gemini AI
+        </button>
+        <div id="statusTestIA" style="margin-top: 10px; font-size: 12.5px; font-weight: 700; display: none;"></div>
+      </div>
+
+      <div style="background: #ffffff; border: 1.5px solid var(--border); border-radius: 10px; padding: 16px;">
+        <label style="margin-top: 0;">Actualizar API Key de Google Gemini</label>
+        <input type="password" id="txtNuevaApiKeyGemini" placeholder="Pega tu clave API de Google AI Studio aquí">
+        <div class="btn-group" style="margin-top: 10px;">
+          <button class="btn btn-primary" onclick="guardarClaveIA()">💾 Guardar Nueva Clave</button>
+        </div>
+        <div id="statusClaveIA" style="margin-top: 10px; font-size: 12.5px; font-weight: 700; display: none;"></div>
+      </div>
+    </div>
+
+    <div class="status-message" id="statusMessage" role="status" aria-live="polite"></div>
+
+  </div>
+
+  <script>
+    const AppState = {
+      estudiantesData: [],
+      datosActuales: null,
+      cursoActual: '',
+      filaActual: null,
+      triActual: '1',
+      tabActiva: 'individual',
+      isProcessing: false,
+      userInfo: null
+    };
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function setLoading(isLoading, message = 'Cargando... ⏳') {
+      const loader = document.getElementById('loader');
+      if (loader) {
+        loader.textContent = message;
+        loader.style.display = isLoading ? 'block' : 'none';
+      }
+    }
+
+    function mostrarMensaje(mensaje, tipo) {
+      const statusEl = document.getElementById('statusMessage');
+      if (!statusEl) return;
+      statusEl.className = 'status-message status-' + tipo;
+      statusEl.innerHTML = mensaje;
+      statusEl.style.display = 'block';
+      setTimeout(() => { statusEl.style.display = 'none'; }, 10000);
+    }
+
+    function mostrarMensajePagos(mensaje, tipo) {
+      const statusEl = document.getElementById('statusPagos');
+      if (!statusEl) return;
+      statusEl.className = 'status-message status-' + tipo;
+      statusEl.innerText = mensaje;
+      statusEl.style.display = 'block';
+      setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      cargarInfoUsuario();
+    });
+
+    function cambiarPestana(tabName) {
+      AppState.tabActiva = tabName;
+      const tabs = ['individual', 'masivo', 'registros', 'pagos', 'ia'];
+      tabs.forEach(t => {
+        const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        const content = document.getElementById('tabContenido' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (btn) btn.classList.toggle('active', t === tabName);
+        if (content) content.style.display = (t === tabName) ? 'block' : 'none';
+      });
+      actualizarTextosTrimestre();
+    }
+
+    function actualizarTextosTrimestre() {
+      const triTexto = AppState.triActual === '2' ? '2do Trimestre (2T)' : (AppState.triActual === '3' ? '3er Trimestre (3T)' : '1er Trimestre (1T)');
+      const triChip = AppState.triActual === '2' ? '2DO TRIMESTRE' : (AppState.triActual === '3' ? '3ER TRIMESTRE' : '1ER TRIMESTRE');
+      
+      const el1 = document.getElementById('lblTriChipIndividual');
+      if (el1) el1.innerText = triTexto;
+      const el2 = document.getElementById('lblTriChipMasivo');
+      if (el2) el2.innerText = triTexto;
+      const el3 = document.getElementById('lblTriChipRegistros');
+      if (el3) el3.innerText = triTexto;
+      const el4 = document.getElementById('lblTriMasivoTexto');
+      if (el4) el4.innerText = triChip;
+      const el5 = document.getElementById('prevTriBadge');
+      if (el5) el5.innerText = triChip;
+      const el6 = document.getElementById('lblCursoMasivoTexto');
+      if (el6) el6.innerText = AppState.cursoActual || 'Ninguno';
+    }
+
+    function cargarInfoUsuario() {
+      google.script.run
+        .withSuccessHandler(function(info) {
+          AppState.userInfo = info;
+          const badge = document.getElementById('userBadge');
+          
+          if (info && info.autenticado) {
+            badge.style.display = 'inline-block';
+            badge.textContent = '👤 ' + info.rol + (info.cursos ? ' · ' + info.cursos : '');
+            badge.className = 'user-badge badge-' + info.rol.toLowerCase();
+            
+            if (info.rol === 'ADMIN') {
+              document.getElementById('tabBtnPagos').style.display = 'inline-flex';
+              document.getElementById('tabBtnIA').style.display = 'inline-flex';
+            }
+          }
+          cargarCursos();
+        })
+        .withFailureHandler(function(err) {
+          alert('Error al verificar sesión: ' + err.message);
+          cargarCursos();
+        })
+        .obtenerInfoUsuario();
+    }
+
+    function cargarCursos() {
+      setLoading(true, 'Consultando cursos disponibles... ⏳');
+      google.script.run
+        .withSuccessHandler((cursos) => {
+          setLoading(false);
+          const select = document.getElementById('cursoSelect');
+          select.innerHTML = '<option value="">-- Elige un Curso --</option>';
+          
+          if (!cursos || cursos.length === 0) {
+            mostrarMensaje('No hay cursos disponibles para tu usuario', 'warning');
+            return;
+          }
+
+          cursos.forEach(curso => {
+            select.innerHTML += `<option value="${escapeHtml(curso)}">${escapeHtml(curso)}</option>`;
+          });
+        })
+        .withFailureHandler((err) => {
+          setLoading(false);
+          mostrarMensaje('Error al cargar cursos: ' + err.message, 'error');
+        })
+        .obtenerCursosDisponibles();
+    }
+
+    function onCambioCurso() {
+      const curso = document.getElementById('cursoSelect').value;
+      AppState.cursoActual = curso;
+      AppState.datosActuales = null;
+      AppState.filaActual = null;
+      document.getElementById('previewCard').style.display = 'none';
+      document.getElementById('resultadoDocIndividual').style.display = 'none';
+      document.getElementById('resultadoDocMasivo').style.display = 'none';
+      actualizarTextosTrimestre();
+      cargarEstudiantes();
+    }
+
+    function onCambioTrimestre() {
+      const tri = document.getElementById('triGlobal').value;
+      AppState.triActual = tri;
+      actualizarTextosTrimestre();
+      
+      // Si hay un curso activo, recargar estudiantes del nuevo trimestre
+      if (AppState.cursoActual) {
+        cargarEstudiantes(true);
+      }
+    }
+
+    function cargarEstudiantes(mantenerSeleccion = false) {
+      const curso = AppState.cursoActual;
+      const busquedaInput = document.getElementById('busquedaEstudiante');
+      const listaSelect = document.getElementById('estudianteSelect');
+      const btnMasivoInterno = document.getElementById('btnGenerarMasivoInterno');
+      const btnMasivoPadres = document.getElementById('btnGenerarMasivoPadres');
+      const btnCentralizador = document.getElementById('btnCentralizador');
+      const btnPlanillaManual = document.getElementById('btnPlanillaManual');
+      const filaPrevia = AppState.filaActual;
+
+      document.getElementById('btnGenerarInterno').disabled = true;
+      document.getElementById('btnGenerarPadres').disabled = true;
+      const btnImprimir = document.getElementById('btnImprimirDirecto');
+      if (btnImprimir) btnImprimir.disabled = true;
+      const btnAppWeb = document.getElementById('btnAbrirAppWeb');
+      if (btnAppWeb) btnAppWeb.disabled = true;
+      const btnPuente = document.getElementById('btnGenerarPuente');
+      if (btnPuente) { btnPuente.style.display = 'none'; btnPuente.disabled = true; }
+
+      if (!curso) {
+        busquedaInput.disabled = true;
+        busquedaInput.value = '';
+        listaSelect.innerHTML = '<option value="">Selecciona un curso primero</option>';
+        listaSelect.disabled = true;
+        if (btnMasivoInterno) btnMasivoInterno.disabled = true;
+        if (btnMasivoPadres) btnMasivoPadres.disabled = true;
+        if (btnCentralizador) btnCentralizador.disabled = true;
+        if (btnPlanillaManual) btnPlanillaManual.disabled = true;
+        document.getElementById('cursoStatsSemaforo').style.display = 'none';
+        document.getElementById('previewCard').style.display = 'none';
+        return;
+      }
+      
+      busquedaInput.disabled = false;
+      listaSelect.disabled = false;
+      if (btnMasivoInterno) btnMasivoInterno.disabled = false;
+      if (btnMasivoPadres) btnMasivoPadres.disabled = false;
+      if (btnCentralizador) btnCentralizador.disabled = false;
+      if (btnPlanillaManual) btnPlanillaManual.disabled = false;
+      
+      // ⚡ Stale-While-Revalidate en Nivel Inicial (0 ms)
+      const cacheKey = `cbsc_inicial_est_${curso}_${AppState.triActual}`;
+      let cached = null;
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (raw) cached = JSON.parse(raw);
+      } catch(e) {}
+
+      if (cached && Array.isArray(cached) && cached.length > 0) {
+        AppState.estudiantesData = cached;
+        llenarListaEstudiantes(AppState.estudiantesData);
+        if (mantenerSeleccion && filaPrevia) {
+          listaSelect.value = String(filaPrevia);
+          if (listaSelect.value) {
+            cargarPrevisualizacion();
+          }
+        }
+      } else {
+        setLoading(true, `Cargando lista de estudiantes (${AppState.triActual}T)... ⏳`);
+      }
+
+      google.script.run
+        .withSuccessHandler((estudiantes) => {
+          setLoading(false);
+          AppState.estudiantesData = estudiantes || [];
+          try { localStorage.setItem(cacheKey, JSON.stringify(AppState.estudiantesData)); } catch(e) {}
+          llenarListaEstudiantes(AppState.estudiantesData);
+          
+          if (AppState.estudiantesData.length === 0) {
+            mostrarMensaje(`No hay estudiantes registrados en ${curso} para el ${AppState.triActual}T`, 'warning');
+            document.getElementById('previewCard').style.display = 'none';
+            return;
+          }
+
+          // Si se solicitó mantener selección previa
+          if (mantenerSeleccion && filaPrevia) {
+            listaSelect.value = String(filaPrevia);
+            if (listaSelect.value) {
+              cargarPrevisualizacion();
+            } else {
+              document.getElementById('previewCard').style.display = 'none';
+            }
+          }
+        })
+        .withFailureHandler((err) => {
+          setLoading(false);
+          if (!cached) {
+            mostrarMensaje('Error al cargar estudiantes: ' + err.message, 'error');
+            listaSelect.innerHTML = '<option disabled>Error al cargar lista</option>';
+          }
+        })
+        .getEstudiantesPorCurso(curso, AppState.triActual);
+    }
+
+    function llenarListaEstudiantes(lista) {
+      const select = document.getElementById('estudianteSelect');
+      select.innerHTML = '';
+      const statsBox = document.getElementById('cursoStatsSemaforo');
+
+      if (!lista || lista.length === 0) {
+        select.innerHTML = '<option disabled>No hay estudiantes que coincidan</option>';
+        if (statsBox) statsBox.style.display = 'none';
+        return;
+      }
+
+      let totalVerde = 0, totalAmarillo = 0, totalRojo = 0;
+      lista.forEach(est => {
+        if (est.nivelAlerta === 'ROJO') totalRojo++;
+        else if (est.nivelAlerta === 'AMARILLO') totalAmarillo++;
+        else totalVerde++;
+      });
+
+      if (statsBox) {
+        statsBox.style.display = 'flex';
+        document.getElementById('statVerde').innerText = `🟢 ${totalVerde} Óptimo`;
+        document.getElementById('statAmarillo').innerText = `🟡 ${totalAmarillo} Acompañamiento`;
+        document.getElementById('statRojo').innerText = `🔴 ${totalRojo} Alerta Gabinete`;
+      }
+
+      lista.forEach(est => {
+        let icono = '🟢 ';
+        let estilo = 'color: #065f46;';
+        if (est.nivelAlerta === 'ROJO') {
+          icono = '🔴 ';
+          estilo = 'color: #991b1b; font-weight: bold; background-color: #fee2e2;';
+        } else if (est.nivelAlerta === 'AMARILLO') {
+          icono = '🟡 ';
+          estilo = 'color: #92400e; font-weight: 600; background-color: #fef3c7;';
+        }
+        select.innerHTML += `<option value="${est.fila}" style="${estilo}" title="${escapeHtml(est.motivoAlerta || '')}">${icono}${escapeHtml(est.nombre)} (${escapeHtml(est.cod)})</option>`;
+      });
+    }
+
+    function filtrarEstudiantes() {
+      const texto = document.getElementById('busquedaEstudiante').value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (!texto) {
+        llenarListaEstudiantes(AppState.estudiantesData);
+        return;
+      }
+      const filtrados = AppState.estudiantesData.filter(est => {
+        const nombreNorm = est.nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const codNorm = String(est.cod).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return nombreNorm.includes(texto) || codNorm.includes(texto);
+      });
+      llenarListaEstudiantes(filtrados);
+    }
+
+    function cargarPrevisualizacion() {
+      const curso = AppState.cursoActual;
+      const filaStr = document.getElementById('estudianteSelect').value;
+      const fila = parseInt(filaStr, 10);
+      const tri = AppState.triActual;
+      
+      if (isNaN(fila)) {
+        document.getElementById('previewCard').style.display = 'none';
+        return;
+      }
+
+      setLoading(true, `Obteniendo ficha del estudiante (${tri}T)... ⏳`);
+      AppState.filaActual = fila;
+      document.getElementById('resultadoDocIndividual').style.display = 'none';
+      document.getElementById('btnGenerarInterno').disabled = true;
+      document.getElementById('btnGenerarPadres').disabled = true;
+      const btnImprimir = document.getElementById('btnImprimirDirecto');
+      if (btnImprimir) btnImprimir.disabled = true;
+      const btnAppWeb = document.getElementById('btnAbrirAppWeb');
+      if (btnAppWeb) btnAppWeb.disabled = true;
+      const btnPuente = document.getElementById('btnGenerarPuente');
+      if (btnPuente) { btnPuente.style.display = 'none'; btnPuente.disabled = true; }
+
+      google.script.run
+        .withSuccessHandler((datos) => {
+          setLoading(false);
+          if (!datos) {
+            mostrarMensaje('No se encontraron datos para este estudiante en este trimestre', 'error');
+            return;
+          }
+          AppState.datosActuales = datos;
+          document.getElementById('prevCod').innerText = datos.cod || '-';
+          document.getElementById('prevNombre').innerText = datos.nombre || '-';
+          document.getElementById('prevTriBadge').innerText = datos.trimestre || (tri + 'ER TRIMESTRE');
+          
+          const asisReal = datos.asistenciaReal || datos.asistenciaPctSinLicencia || datos.asistenciaPct || '0%';
+          const asisAdmin = datos.asistenciaAdmin || datos.asistenciaPctConLicencia || datos.asistenciaPct || '0%';
+          document.getElementById('prevAsistencia').innerText = `Real: ${asisReal} · Admin: ${asisAdmin} (Faltas: ${datos.asistenciaFaltas || 0})`;
+          document.getElementById('prevConductaNum').innerText = (datos.conductaNum || '-') + ' / 100';
+          document.getElementById('prevCriterio').innerText = datos.criterio ? datos.criterio.replace(/<[^>]*>?/gm, '').substring(0, 180) + '...' : 'Sin criterio registrado';
+          
+          document.getElementById('previewCard').style.display = 'block';
+          document.getElementById('btnGenerarInterno').disabled = false;
+          document.getElementById('btnGenerarPadres').disabled = false;
+          if (btnImprimir) btnImprimir.disabled = false;
+          if (btnAppWeb) btnAppWeb.disabled = false;
+
+          const esKinder = (curso && curso.toUpperCase().indexOf('KINDER') !== -1);
+          if (btnPuente) {
+            btnPuente.style.display = esKinder ? 'inline-flex' : 'none';
+            btnPuente.disabled = !esKinder;
+          }
+        })
+        .withFailureHandler((err) => {
+          setLoading(false);
+          mostrarMensaje('Error al cargar ficha: ' + err.message, 'error');
+        })
+        .getDatosHolisticos(curso, fila, tri);
+    }
+
+    function generarDocumentoIndividual(tipo) {
+      if (!AppState.cursoActual || !AppState.filaActual || AppState.isProcessing) return;
+      AppState.isProcessing = true;
+      const btnId = tipo === 'padres' ? 'btnGenerarPadres' : 'btnGenerarInterno';
+      const btn = document.getElementById(btnId);
+      const textoOrig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Generando PDF...';
+
+      const tri = AppState.triActual;
+      const curso = AppState.cursoActual;
+      const fila = AppState.filaActual;
+      const tipoTexto = tipo === 'padres' ? 'para Padres' : 'Interno';
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerHTML = textoOrig;
+          
+          const url = (res && typeof res === 'object') ? res.url : res;
+          const nombreEst = (res && res.nombre) ? res.nombre : (AppState.datosActuales ? AppState.datosActuales.nombre : 'Estudiante');
+
+          if (url) {
+            // Intentar abrir automáticamente
+            try { window.open(url, '_blank'); } catch (e) {}
+
+            // Mostrar caja de éxito persistente para evitar bloqueo de popups
+            const resBox = document.getElementById('resultadoDocIndividual');
+            document.getElementById('resDocTitulo').innerText = `✅ PDF ${tipoTexto} Generado con Éxito`;
+            document.getElementById('resDocSub').innerText = `${nombreEst} · ${tri}T (${curso})`;
+            const enlaceBtn = document.getElementById('btnEnlaceDirectoPDF');
+            enlaceBtn.href = url;
+            enlaceBtn.innerText = `📥 Abrir / Imprimir PDF (${tipoTexto} - ${tri}T)`;
+            resBox.style.display = 'block';
+
+            mostrarMensaje(`✅ PDF ${tipoTexto} generado correctamente para ${nombreEst} (${tri}T)`, 'success');
+          } else {
+            mostrarMensaje('⚠️ El PDF se generó, pero no se pudo obtener el enlace de descarga', 'warning');
+          }
+        })
+        .withFailureHandler((err) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerHTML = textoOrig;
+          mostrarMensaje('❌ Error al generar PDF: ' + err.message, 'error');
+        })
+        .generarPDFIndividualPorTri(curso, fila, tri, tipo);
+    }
+
+    function imprimirVistaRapida(tipo) {
+      if (!AppState.cursoActual || !AppState.filaActual || AppState.isProcessing) return;
+      setLoading(true, 'Preparando vista para impresión rápida... 🖨️');
+      const tri = AppState.triActual;
+
+      google.script.run
+        .withSuccessHandler((html) => {
+          setLoading(false);
+          if (!html) {
+            mostrarMensaje('No se pudo obtener el formato de impresión', 'error');
+            return;
+          }
+          const win = window.open('', '_blank');
+          if (win) {
+            win.document.write(html);
+            win.document.close();
+            win.focus();
+            setTimeout(() => { win.print(); }, 600);
+          } else {
+            mostrarMensaje('El navegador bloqueó la ventana de impresión. Por favor habilita ventanas emergentes.', 'warning');
+          }
+        })
+        .withFailureHandler((err) => {
+          setLoading(false);
+          mostrarMensaje('Error al preparar impresión: ' + err.message, 'error');
+        })
+        .obtenerHTMLInformeIndividual(AppState.cursoActual, AppState.filaActual, tri, tipo);
+    }
+
+    function generarDocumentoMasivo(tipo) {
+      if (!AppState.cursoActual || AppState.isProcessing) return;
+      if (AppState.estudiantesData.length === 0) {
+        mostrarMensaje('No hay estudiantes en este curso', 'warning');
+        return;
+      }
+      const total = AppState.estudiantesData.length;
+      const tri = AppState.triActual;
+      const tipoTexto = tipo === 'padres' ? 'para PADRES' : 'INTERNOS';
+      
+      if (!confirm(`¿Generar PDF masivo ${tipoTexto} para los ${total} estudiantes de ${AppState.cursoActual} (${tri}T)?\n\nEste proceso puede tomar unos segundos.`)) {
+        return;
+      }
+
+      AppState.isProcessing = true;
+      const btnId = tipo === 'padres' ? 'btnGenerarMasivoPadres' : 'btnGenerarMasivoInterno';
+      const btn = document.getElementById(btnId);
+      const progressBar = document.getElementById('progressBar');
+      const progressFill = document.getElementById('progressFill');
+      
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Procesando lote...';
+      progressBar.style.display = 'block';
+      progressFill.style.width = '35%';
+      progressFill.innerText = 'Generando lote...';
+      document.getElementById('resultadoDocMasivo').style.display = 'none';
+
+      google.script.run
+        .withSuccessHandler((resultado) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerHTML = tipo === 'padres' ? '👨‍👩‍👧 Curso Completo (Padres)' : '📚 Curso Completo (Interno)';
+          
+          if (resultado && resultado.success) {
+            progressFill.style.width = '100%';
+            progressFill.innerText = '100% Completado';
+            
+            if (resultado.url) {
+              try { window.open(resultado.url, '_blank'); } catch (e) {}
+              const resBox = document.getElementById('resultadoDocMasivo');
+              document.getElementById('resMasivoSub').innerText = `${AppState.cursoActual} · ${tri}T · ${resultado.cantidad} informes generados`;
+              const btnEnlace = document.getElementById('btnEnlaceDirectoMasivo');
+              btnEnlace.href = resultado.url;
+              btnEnlace.innerText = `📥 Abrir / Imprimir Lote (${tipoTexto} - ${tri}T)`;
+              resBox.style.display = 'block';
+            }
+            mostrarMensaje(`✅ Se generó el lote con ${resultado.cantidad} informes ${tipoTexto} para ${tri}T.`, 'success');
+            setTimeout(() => { progressBar.style.display = 'none'; progressFill.style.width = '0%'; }, 5000);
+          } else {
+            mostrarMensaje('❌ Error: ' + (resultado ? resultado.message : 'Error desconocido'), 'error');
+            progressBar.style.display = 'none';
+          }
+        })
+        .withFailureHandler((err) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerHTML = tipo === 'padres' ? '👨‍👩‍👧 Curso Completo (Padres)' : '📚 Curso Completo (Interno)';
+          progressBar.style.display = 'none';
+          mostrarMensaje('❌ Error crítico: ' + err.message, 'error');
+        })
+        .generarPDFCursoCompleto(AppState.cursoActual, tipo, tri);
+    }
+
+    function abrirExpedienteAppWeb() {
+      if (!AppState.cursoActual || !AppState.filaActual) {
+        mostrarMensaje('Selecciona un estudiante primero', 'warning');
+        return;
+      }
+      const tri = AppState.triActual;
+      setLoading(true, 'Abriendo App Web... 🌐');
+      google.script.run
+        .withSuccessHandler((url) => {
+          setLoading(false);
+          if (url) {
+            const dest = url + '?curso=' + encodeURIComponent(AppState.cursoActual) + '&fila=' + AppState.filaActual + '&tri=' + tri;
+            window.open(dest, '_blank');
+          } else {
+            mostrarMensaje('No se pudo obtener el enlace de la aplicación web', 'warning');
+          }
+        })
+        .withFailureHandler((err) => {
+          setLoading(false);
+          mostrarMensaje('Error al abrir App Web: ' + err.message, 'error');
+        })
+        .getAppUrl();
+    }
+
+    function generarInformePuenteIndividual() {
+      const curso = AppState.cursoActual;
+      const fila = AppState.filaActual;
+      if (!curso || !fila) {
+        return mostrarMensaje('Selecciona un estudiante primero', 'warning');
+      }
+      setLoading(true, 'Generando Informe Puente de Transición... ⏳');
+      const btn = document.getElementById('btnGenerarPuente');
+      const orig = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Generando...'; }
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          setLoading(false);
+          if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+          if (res && res.success && res.url) {
+            window.open(res.url, '_blank');
+            mostrarMensaje('✅ Informe Puente de Transición a 1° de Primaria generado', 'success');
+          } else {
+            mostrarMensaje('❌ Error: ' + (res ? res.message : 'No se pudo generar el documento'), 'error');
+          }
+        })
+        .withFailureHandler((err) => {
+          setLoading(false);
+          if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+          mostrarMensaje('❌ Error al generar informe puente: ' + err.message, 'error');
+        })
+        .generarInformePuentePDF(curso, fila);
+    }
+
+    function generarRegistroCentralizador() {
+      if (!AppState.cursoActual) {
+        mostrarMensaje('⚠️ Selecciona un curso primero', 'warning');
+        return;
+      }
+      const tri = AppState.triActual;
+      const btn = document.getElementById('btnCentralizador');
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Calculando modas...';
+
+      google.script.run
+        .withSuccessHandler((resultado) => {
+          btn.disabled = false;
+          btn.innerHTML = '📊 Registro Centralizador (Modas)';
+          if (resultado && resultado.success && resultado.url) {
+            try { window.open(resultado.url, '_blank'); } catch(e) {}
+            mostrarMensaje(`✅ Registro Centralizador (${tri}T) generado con éxito. <a href="${resultado.url}" target="_blank" style="color: #ffffff; text-decoration: underline; font-weight: 800; margin-left: 8px;">🔗 Abrir / Descargar PDF</a>`, 'success');
+          } else {
+            mostrarMensaje('❌ Error: ' + (resultado ? resultado.message : 'No se pudo generar'), 'error');
+          }
+        })
+        .withFailureHandler((err) => {
+          btn.disabled = false;
+          btn.innerHTML = '📊 Registro Centralizador (Modas)';
+          mostrarMensaje('❌ Error crítico: ' + err.message, 'error');
+        })
+        .generarRegistroCentralizador(AppState.cursoActual, tri);
+    }
+
+    function generarPlanillaManual() {
+      const curso = AppState.cursoActual;
+      const tri = AppState.triActual;
+      if (!curso) {
+        mostrarMensaje('Por favor selecciona un curso primero', 'warning');
+        return;
+      }
+      const btn = document.getElementById('btnPlanillaManual');
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Generando Planilla...';
+      mostrarMensaje(`Generando planilla de calificación manual en PDF (${tri}T)... ⏳`, 'warning');
+
+      google.script.run
+        .withSuccessHandler((resultado) => {
+          btn.disabled = false;
+          btn.innerHTML = '📝 Planilla Calificación Manual (PDF)';
+          if (resultado && resultado.success && resultado.url) {
+            try { window.open(resultado.url, '_blank'); } catch(e) {}
+            mostrarMensaje(`✅ Planilla manual (${tri}T) generada con éxito. <a href="${resultado.url}" target="_blank" style="color: #ffffff; text-decoration: underline; font-weight: 800; margin-left: 8px;">🔗 Abrir / Descargar PDF</a>`, 'success');
+          } else {
+            mostrarMensaje('❌ Error: ' + (resultado ? resultado.message : 'No se pudo generar la planilla'), 'error');
+          }
+        })
+        .withFailureHandler((err) => {
+          btn.disabled = false;
+          btn.innerHTML = '📝 Planilla Calificación Manual (PDF)';
+          mostrarMensaje('❌ Error al generar planilla: ' + err.message, 'error');
+        })
+        .generarPDFRegistroManual(curso, tri);
+    }
+
+    // ========================================================================
+    // FUNCIONES DE PAGOS (ADMIN)
+    // ========================================================================
+    function cargarListaPagos() {
+      const container = document.getElementById('listaPagosContainer');
+      const btn = document.getElementById('btnCargarPagos');
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Cargando...';
+      container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--muted);">Consultando base de pagos... ⏳</div>';
+
+      google.script.run
+        .withSuccessHandler(function(resultado) {
+          btn.disabled = false;
+          btn.innerHTML = '📋 Cargar Lista de Pagos';
+          if (!resultado || !resultado.success) {
+            container.innerHTML = '<div style="color: #ef4444; padding: 15px;">❌ ' + (resultado ? resultado.message : 'Error') + '</div>';
+            return;
+          }
+          if (!resultado.data || resultado.data.length === 0) {
+            container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--muted);">No hay estudiantes registrados en pagos.</div>';
+            return;
+          }
+          var html = '<table class="pagos-table"><thead><tr><th>Código SIS</th><th>Apellidos y Nombres</th><th style="text-align: center;">Estado</th><th style="text-align: center;">Último Pago</th><th>Observaciones</th><th style="text-align: center;">Acción</th></tr></thead><tbody>';
+          resultado.data.forEach(function(est) {
+            var estadoClass = 'estado-' + (est.estado || 'SIN_REGISTRO');
+            html += '<tr>';
+            html += '<td style="font-weight: 800;">' + escapeHtml(est.codigo) + '</td>';
+            html += '<td style="font-weight: 600;">' + escapeHtml(est.nombre) + '</td>';
+            html += '<td style="text-align: center;"><span class="estado-badge ' + estadoClass + '">' + escapeHtml(est.estado) + '</span></td>';
+            html += '<td style="text-align: center; font-size: 11.5px;">' + escapeHtml(est.ultimoPago) + '</td>';
+            html += '<td style="font-size: 11.5px;">' + escapeHtml(est.observaciones) + '</td>';
+            html += '<td style="text-align: center;"><select onchange="cambiarEstadoPago(\'' + escapeHtml(est.codigo) + '\', this.value)" style="padding: 4px 8px; border-radius: 6px; font-size: 11px;"><option value="">Cambiar...</option><option value="AL_DIA">AL_DIA</option><option value="MOROSO">MOROSO</option><option value="BLOQUEADO">BLOQUEADO</option><option value="EXENTO">EXENTO</option></select></td>';
+            html += '</tr>';
+          });
+          html += '</tbody></table>';
+          container.innerHTML = html;
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = '📋 Cargar Lista de Pagos';
+          container.innerHTML = '<div style="color: #ef4444; padding: 15px;">❌ Error: ' + err.message + '</div>';
+        })
+        .obtenerListaPagos();
+    }
+
+    function cambiarEstadoPago(codigo, nuevoEstado) {
+      if (!nuevoEstado) return;
+      if (!confirm(`¿Actualizar estado de pagos del estudiante ${codigo} a ${nuevoEstado}?`)) return;
+      mostrarMensajePagos('⏳ Actualizando estado...', 'warning');
+      
+      google.script.run
+        .withSuccessHandler(function(resultado) {
+          if (resultado && resultado.success) {
+            mostrarMensajePagos('✅ ' + resultado.message, 'success');
+            setTimeout(function() { cargarListaPagos(); }, 800);
+          } else {
+            mostrarMensajePagos('❌ ' + (resultado ? resultado.message : 'Error'), 'error');
+          }
+        })
+        .withFailureHandler(function(err) {
+          mostrarMensajePagos('❌ Error: ' + err.message, 'error');
+        })
+        .actualizarEstadoPago(codigo, nuevoEstado, '');
+    }
+
+    function mostrarFormularioAgregarPago() {
+      var form = document.getElementById('formularioAgregarPago');
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function guardarNuevoPago() {
+      const codigo = document.getElementById('nuevoCodigoPago').value.trim();
+      const nombre = document.getElementById('nuevoNombrePago').value.trim();
+      const estado = document.getElementById('nuevoEstadoPago').value;
+      const observaciones = document.getElementById('nuevaObservacionPago').value.trim();
+      
+      if (!codigo || !nombre) {
+        alert('Por favor complete el código y nombre del estudiante');
+        return;
+      }
+      
+      mostrarMensajePagos('⏳ Guardando en base de datos...', 'warning');
+      google.script.run
+        .withSuccessHandler(function(resultado) {
+          if (resultado && resultado.success) {
+            mostrarMensajePagos('✅ ' + resultado.message, 'success');
+            document.getElementById('formularioAgregarPago').style.display = 'none';
+            document.getElementById('nuevoCodigoPago').value = '';
+            document.getElementById('nuevoNombrePago').value = '';
+            document.getElementById('nuevaObservacionPago').value = '';
+            setTimeout(function() { cargarListaPagos(); }, 800);
+          } else {
+            mostrarMensajePagos('❌ ' + (resultado ? resultado.message : 'Error'), 'error');
+          }
+        })
+        .withFailureHandler(function(err) {
+          mostrarMensajePagos('❌ Error: ' + err.message, 'error');
+        })
+        .agregarEstudiantePagos(codigo, nombre, estado, observaciones);
+    }
+
+    // ========================================================================
+    // FUNCIONES DE CONTROL DE GEMINI AI
+    // ========================================================================
+    function probarConexionIA() {
+      const btn = document.getElementById('btnTestIA');
+      const status = document.getElementById('statusTestIA');
+      btn.disabled = true;
+      btn.innerText = '⏳ Verificando con Google AI...';
+      status.style.display = 'block';
+      status.style.color = '#6b21a8';
+      status.innerText = 'Enviando petición de prueba al modelo gemini-3.8-flash...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = '⚡ Probar Conexión con Gemini AI';
+          if (res && res.success) {
+            status.style.color = '#059669';
+            status.innerText = '✅ ' + res.message + ' (Respuesta recibida: ' + res.respuesta + ')';
+            document.getElementById('badgeEstadoIA').innerText = 'CONECTADO Y OPERATIVO';
+            document.getElementById('badgeEstadoIA').style.background = '#10b981';
+          } else {
+            status.style.color = '#dc2626';
+            status.innerText = '❌ ' + (res ? res.message : 'Error desconocido');
+            document.getElementById('badgeEstadoIA').innerText = 'ERROR DE CONEXIÓN';
+            document.getElementById('badgeEstadoIA').style.background = '#ef4444';
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = '⚡ Probar Conexión con Gemini AI';
+          status.style.color = '#dc2626';
+          status.innerText = '❌ Error de comunicación: ' + err.message;
+        })
+        .probarConexionGemini();
+    }
+
+    function guardarClaveIA() {
+      const input = document.getElementById('txtNuevaApiKeyGemini');
+      const status = document.getElementById('statusClaveIA');
+      const clave = input.value.trim();
+
+      if (!clave) {
+        alert('Por favor introduce una clave API válida.');
+        return;
+      }
+
+      status.style.display = 'block';
+      status.style.color = '#6b21a8';
+      status.innerText = 'Guardando clave en ScriptProperties...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) {
+            status.style.color = '#059669';
+            status.innerText = '✅ ' + res.message;
+            input.value = '';
+            setTimeout(function() { probarConexionIA(); }, 1000);
+          } else {
+            status.style.color = '#dc2626';
+            status.innerText = '❌ ' + (res ? res.message : 'Error al guardar');
+          }
+        })
+        .withFailureHandler(function(err) {
+          status.style.color = '#dc2626';
+          status.innerText = '❌ Error: ' + err.message;
+        })
+        .guardarApiKeyGemini(clave);
+    }
+  </script>
+</body>
+</html>

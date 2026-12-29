@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espacio Docente y Publicador Masivo - Colegio Británico Santa Cruz</title>
+
+  <!-- Zero-FOUC Theme & Accessibility Initialization -->
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('cbsc_aulas_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        var size = localStorage.getItem('cbsc_aulas_text_size') || 'normal';
+        document.documentElement.setAttribute('data-text-size', size);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Fonts & FontAwesome 6.5.1 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <?!= include('CBSC_Design_Tokens'); ?>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      /* CBSC British Modern Palette */
+      --cbsc-navy: #0A2540;
+      --cbsc-navy-dark: #07121E;
+      --cbsc-gold: #D4AF37;
+      --cbsc-gold-light: #F3C853;
+      --cbsc-crimson: #C8102E;
+
+      --blue-main: #0A2540;
+      --white: #ffffff;
+      --bg: #f0f2f5;
+      --card-bg: #ffffff;
+      --text: #1E293B;
+      --border: #E2E8F0;
+    }
+
+    body {
+      background-color: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* Header Estilo Británico Moderno */
+    .header-box { 
+      background: linear-gradient(135deg, var(--cbsc-navy-dark) 0%, var(--cbsc-navy) 60%, #15457a 100%); 
+      color: white;
+      padding: 30px 20px 45px 20px;
+      border-radius: 0 0 30px 30px;
+      box-shadow: 0 8px 24px rgba(10,37,64,0.3);
+      border-bottom: 3px solid var(--cbsc-gold);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header-titles h2 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.75rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-titles p {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .header-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-clock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      font-family: monospace, sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-scz {
+      background: var(--cbsc-gold);
+      color: var(--cbsc-navy-dark);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .btn-header-tool {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-header-tool:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* Pestañas de Navegación Unificadas CBSC */
+    .nav-tabs-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .nav-tabs-bar {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px;
+      border-radius: 50px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      gap: 8px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .nav-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.85);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .nav-tab-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.15);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .nav-tab-btn.active {
+      background: linear-gradient(135deg, var(--cbsc-gold) 0%, var(--cbsc-gold-light) 100%);
+      color: var(--cbsc-navy-dark) !important;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
+      text-decoration: none;
+    }
+
+    /* Cards y Paneles */
+    .content-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 15px;
+    }
+
+    .main-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .hero-selector-card {
+      margin-top: -30px;
+      border-top: 5px solid var(--cbsc-gold);
+    }
+
+    /* Avatar del Docente */
+    .docente-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--cbsc-navy) 0%, #15457a 100%);
+      color: var(--cbsc-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      border: 2px solid var(--cbsc-gold);
+      box-shadow: 0 4px 14px rgba(10,37,64,0.25);
+    }
+
+    /* KPI Cards */
+    .kpi-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    .kpi-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748B;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      font-family: 'Outfit', sans-serif;
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* Badges de Nivel */
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .tier-semilla { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
+    .tier-bronce { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .tier-plata { background: #f1f5f9; color: #334155; border: 1px solid #94a3b8; }
+    .tier-oro { background: linear-gradient(135deg, #FEF08A 0%, #FDE047 100%); color: #713F12; border: 1px solid #EAB308; }
+    .tier-diamante { background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%); color: #0369A1; border: 1px solid #38BDF8; }
+
+    /* Barra de Progreso SMART */
+    .progress-smart-container {
+      background: #e2e8f0;
+      border-radius: 20px;
+      height: 16px;
+      overflow: hidden;
+      margin: 12px 0 8px 0;
+    }
+    .progress-smart-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #10B981 0%, #059669 100%);
+      border-radius: 20px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Selector de Tipo de Publicación */
+    .publish-type-btn {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .publish-type-btn:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+    .publish-type-btn.active {
+      border-color: var(--cbsc-gold);
+      background: linear-gradient(135deg, rgba(212,175,55,0.12) 0%, rgba(10,37,64,0.05) 100%);
+      color: var(--cbsc-navy);
+      box-shadow: 0 4px 12px rgba(212,175,55,0.2);
+    }
+
+    /* Lista de Selección de Aulas */
+    .classroom-checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .classroom-checkbox-item:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .classroom-checkbox-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--cbsc-navy);
+      cursor: pointer;
+    }
+
+    /* Modo Oscuro */
+    [data-theme="dark"] {
+      --bg: #07121E;
+      --card-bg: #0F1D2F;
+      --text: #F1F5F9;
+      --border: #1E334D;
+      --blue-main: #F3C853;
+    }
+    [data-theme="dark"] body { background-color: var(--bg); color: var(--text); }
+    [data-theme="dark"] .main-card, [data-theme="dark"] .kpi-card { background: var(--card-bg); border-color: var(--border); }
+    [data-theme="dark"] .kpi-title { color: #94A3B8; }
+    [data-theme="dark"] .form-select, [data-theme="dark"] .form-control { background-color: #16263B; border-color: var(--border); color: #F1F5F9; }
+    [data-theme="dark"] .form-select:focus, [data-theme="dark"] .form-control:focus { background-color: #16263B; border-color: var(--cbsc-gold); color: #F1F5F9; }
+    [data-theme="dark"] .publish-type-btn { background: #16263B; border-color: var(--border); color: #F1F5F9; }
+    [data-theme="dark"] .publish-type-btn.active { background: #1E334D; border-color: var(--cbsc-gold); color: var(--cbsc-gold-light); }
+    [data-theme="dark"] .classroom-checkbox-item { background: #16263B; border-color: var(--border); }
+    [data-theme="dark"] .classroom-checkbox-item:hover { background: #1E334D; }
+    [data-theme="dark"] .progress-smart-container { background: #1E334D; }
+    [data-theme="dark"] .table { color: #F1F5F9; border-color: var(--border); }
+    [data-theme="dark"] .table-light th { background-color: #16263B !important; color: #F1F5F9 !important; border-color: var(--border); }
+    [data-theme="dark"] td { background-color: var(--card-bg) !important; border-color: var(--border) !important; color: #F1F5F9; }
+
+    /* Toast Styles */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; max-width: 420px; pointer-events: none; }
+    .toast { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.25); font-size: 13.5px; background: #ffffff; color: #0f172a; border-left: 5px solid; pointer-events: auto; }
+    [data-theme="dark"] .toast { background: #111e30; color: #f1f5f9; }
+    .toast-success { border-color: #10b981; }
+    .toast-danger { border-color: #ef4444; }
+    .toast-info { border-color: #0284c7; }
+    .toast-warning { border-color: #f59e0b; }
+    .toast-body { flex: 1; }
+    .toast-title { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+    .toast-time { font-size: 11px; opacity: 0.7; font-family: monospace; }
+    .toast-message { font-size: 12.5px; opacity: 0.9; }
+    .toast-close { background: none; border: none; font-size: 18px; color: inherit; cursor: pointer; opacity: 0.5; padding: 0 4px; }
+
+    #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+    /* ==========================================================
+       🎓 DIPLOMA DE HONOR Y CERTIFICACIÓN CBSC (ESTILO BRITISH MODERN)
+       ========================================================== */
+    .diploma-paper {
+      background: #FFFDF9;
+      background-image: radial-gradient(#F5EFE6 1px, transparent 1px), radial-gradient(#F5EFE6 1px, #FFFDF9 1px);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      border: 8px double #D4AF37;
+      outline: 2px solid #0A2540;
+      outline-offset: -12px;
+      position: relative;
+      color: #0A2540;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .diploma-font-title {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 2px;
+    }
+    .diploma-font-name {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+    .diploma-corner {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border-color: #D4AF37;
+    }
+    .diploma-corner-tl { top: 18px; left: 18px; border-top: 3px solid; border-left: 3px solid; }
+    .diploma-corner-tr { top: 18px; right: 18px; border-top: 3px solid; border-right: 3px solid; }
+    .diploma-corner-bl { bottom: 18px; left: 18px; border-bottom: 3px solid; border-left: 3px solid; }
+    .diploma-corner-br { bottom: 18px; right: 18px; border-bottom: 3px solid; border-right: 3px solid; }
+
+    .diploma-seal-badge {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FDE047 0%, #D4AF37 70%, #92400E 100%);
+      border: 3px dashed #FFF;
+      box-shadow: 0 4px 14px rgba(212,175,55,0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #07121E;
+      font-weight: 900;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    /* Reglas de Impresión y Generación Directa a PDF */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #modalDiplomaOficial, #modalDiplomaOficial * {
+        visibility: visible !important;
+      }
+      #modalDiplomaOficial {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        z-index: 999999 !important;
+      }
+      #diplomaImprimibleArea {
+        width: 96% !important;
+        max-width: 1050px !important;
+        margin: 0 auto !important;
+        box-shadow: none !important;
+        border: 8px double #D4AF37 !important;
+        outline: 2px solid #0A2540 !important;
+        outline-offset: -12px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner-grow text-primary" style="color:var(--cbsc-gold) !important;" role="status"></div>
+  <p class="mt-3 fw-bold" style="color:var(--cbsc-navy);">🧑‍🏫 Conectando con tu Espacio Pedagógico CBSC 2026...</p>
+</div>
+
+<div class="header-box">
+  <div class="header-content">
+    <div class="header-titles">
+      <h2>🏫 Colegio Británico Santa Cruz</h2>
+      <p class="small mb-0">Espacio de Rendimiento Docente & Herramienta de Publicación Masiva · Gestión 2026 🎓</p>
+    </div>
+    <div class="header-toolbar header-actions" id="cbsc-header-actions">
+      <div class="live-clock-badge" title="Hora Oficial de Santa Cruz de la Sierra (UTC-4)">
+        <i class="fas fa-clock"></i> <span id="relojSantaCruz">--:--:--</span>
+        <span class="tag-scz">SCZ</span>
+      </div>
+      <button type="button" class="btn-header-tool" id="themeToggleBtn" onclick="alternarTema()" title="Cambiar tema claro/oscuro">
+        <i id="themeIcon" class="fas fa-moon"></i>
+      </button>
+      <button type="button" class="btn-header-tool" id="textSizeBtn" onclick="alternarTamanoTexto()" title="Tamaño de texto (Accesibilidad A+)">
+        <span style="font-weight:800; font-size:0.85rem;">A+</span>
+      </button>
+      <button type="button" class="btn-header-tool" onclick="abrirModalTutorialCBSC('declaracion')" title="Guía de Uso & Marco Institucional" style="display:flex; align-items:center; gap:0.35rem; width:auto; padding:0.35rem 0.65rem;">
+        <i class="fas fa-question-circle" style="color: #D4AF37;"></i> <span>Tutorial</span>
+      </button>
+      <button type="button" class="btn-header-tool" onclick="abrirSelectorCuentaGoogleCBSC()" title="Cambiar cuenta Google activa" style="display:flex; align-items:center; gap:0.35rem; width:auto; padding:0.35rem 0.65rem;">
+        <i class="fas fa-arrows-rotate" style="color: #D4AF37;"></i> <span>Cuenta</span>
+      </button>
+      <!-- Botón de Instalación PWA Universal CBSC -->
+      <?!= include('CBSC_PWA_Install'); ?>
+      <!-- Botón Lanzador Apps CBSC integrado en la barra sin superposición -->
+      <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+        <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Pestañas de Navegación Unificadas CBSC -->
+  <div class="nav-tabs-wrapper">
+    <div class="nav-tabs-bar">
+      <a href="?page=portal" onclick="irAPagina('portal'); return false;" target="_top" class="nav-tab-btn">
+        <i class="fas fa-key"></i> Códigos de Clase
+      </a>
+      <a href="?page=dashboard" onclick="irAPagina('dashboard'); return false;" target="_top" class="nav-tab-btn">
+        <i class="fas fa-chart-line"></i> Dashboard Institucional
+      </a>
+      <a href="?page=docente" onclick="irAPagina('docente'); return false;" target="_top" class="nav-tab-btn active">
+        <i class="fas fa-chalkboard-teacher"></i> Mi Espacio & Publicador
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="content-container mt-3">
+
+  <!-- 1. Hero Card: Selector de Docente (Supervisión Admin) o Identidad Verificada (Docente) -->
+  <div id="heroSelectorCard" class="main-card hero-selector-card">
+    <div class="row align-items-center g-3">
+      <!-- Selector para Superadministradores, Administradores y Directores -->
+      <div id="contenedorSelectAdmin" class="col-12 col-md-7" style="display:none;">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+          <label class="form-label text-muted small fw-bold mb-0">
+            <i class="fas fa-shield-alt text-warning me-1"></i> SUPERVISIÓN GLOBAL · AUDITORÍA DOCENTE:
+          </label>
+          <span class="badge bg-warning text-dark px-2.5 py-1 rounded-pill fw-bold" style="font-size:11px;">
+            <i class="fas fa-crown me-1"></i> Modo Administrador / Directivo
+          </span>
+        </div>
+        <div class="input-group">
+          <span class="input-group-text bg-light text-primary"><i class="fas fa-search"></i></span>
+          <select id="selectDocenteActivo" class="form-select" onchange="cambiarDocenteSeleccionado()">
+            <option value="">Cargando lista de docentes...</option>
+          </select>
+        </div>
+        <div class="text-muted small mt-1.5" style="font-size:11.5px;">
+          <i class="fas fa-info-circle text-primary me-1"></i> Como directivo o administrador, puedes auditar el avance, metas SMART, ranking y publicar en las aulas de cualquier docente.
+        </div>
+      </div>
+
+      <!-- Tarjeta de Identidad Verificada para Docente Regular (Solo ve su propio espacio) -->
+      <div id="bloqueDocenteVerificado" class="col-12 col-md-7" style="display:none;">
+        <div class="d-flex align-items-center gap-3">
+          <div id="profAvatarDocente" class="docente-avatar" style="width: 52px; height: 52px; font-size: 1.3rem; border: 2px solid var(--cbsc-gold); flex-shrink: 0;">CB</div>
+          <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+              <span class="badge bg-success text-white px-2.5 py-1 rounded-pill fw-bold" style="font-size:11px;">
+                <i class="fas fa-user-check me-1"></i> Identidad Docente Verificada
+              </span>
+              <span class="badge bg-light text-secondary border px-2 py-0.5 rounded-pill" style="font-size:11px;">
+                <i class="fas fa-lock me-1"></i> Espacio Privado
+              </span>
+            </div>
+            <h5 id="profNombreDocente" class="fw-bold mb-0 text-primary">--</h5>
+            <div class="text-muted small">
+              <i class="fas fa-envelope text-primary me-1"></i><span id="profEmailDocente">--</span>
+              <span class="mx-1.5 text-muted">·</span>
+              <i class="fas fa-chalkboard text-info me-1"></i><span id="profAulasDocente">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Lateral de Perfil Activo (Modo Supervisor / Admin) -->
+      <div class="col-12 col-md-5 text-md-end">
+        <div id="perfilBanner" class="d-flex align-items-center justify-content-md-end gap-3" style="display:none !important;">
+          <div class="text-md-end">
+            <h5 id="profNombre" class="fw-bold mb-0 text-primary">--</h5>
+            <span id="profEmail" class="text-muted small">--</span>
+          </div>
+          <div id="profAvatar" class="docente-avatar">CB</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerta Institucional: Usuario sin aulas asignadas o sin privilegios de supervisión -->
+  <div id="bloqueAccesoRestringido" class="main-card my-3" style="display:none; border-left: 5px solid #DC2626; background: linear-gradient(135deg, rgba(220,38,38,0.03) 0%, rgba(255,255,255,1) 100%);">
+    <div class="d-flex align-items-start gap-3 p-2">
+      <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(220,38,38,0.12); color: #DC2626; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
+        <i class="fas fa-user-lock"></i>
+      </div>
+      <div class="flex-grow-1">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-danger text-white px-2.5 py-1 rounded-pill fw-bold" style="font-size:11px;">
+            <i class="fas fa-shield-alt me-1"></i> Acceso Restringido
+          </span>
+        </div>
+        <h5 class="fw-bold text-dark mb-1">Espacio Reservado para Docentes Titulares con Aulas Asignadas</h5>
+        <p class="text-muted small mb-2">
+          Tu cuenta institucional (<strong id="emailCuentaNoDocente">personal.32@tu-colegio.edu.bo</strong>) no tiene registradas aulas activas de Google Classroom para la gestión 2026.
+        </p>
+        <div class="alert alert-light border small text-secondary mb-3 py-2 px-3">
+          <i class="fas fa-info-circle text-primary me-1"></i>
+          Por confidencialidad institucional, en <strong>Mi Espacio & Publicador</strong> cada docente únicamente puede visualizar su propio perfil, aulas, metas SMART y ranking individual. La visualización de todo el plantel está reservada exclusivamente a <strong>Directores de Nivel y Administradores</strong>.
+        </div>
+
+        <!-- Tarjeta de Desbloqueo y Validación para Directores y Administradores -->
+        <div class="card border-warning my-3 shadow-sm" style="background: linear-gradient(135deg, #0A2540 0%, #153e68 100%); color: white; border-radius: 14px;">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge bg-warning text-dark fw-bold px-2.5 py-1 rounded-pill">
+                <i class="fas fa-crown me-1"></i> Acceso Directivo / Administrador
+              </span>
+              <span class="text-white-50 small">Gestión Multiaula CBSC 2026</span>
+            </div>
+            <h6 class="fw-bold text-white mb-1">¿Eres Director o Administrador del Colegio Británico?</h6>
+            <p class="text-white-50 small mb-2">
+              Identifícate con tu cuenta institucional para habilitar la supervisión completa y publicar comunicados en todas las aulas de Secundaria, Primaria e Inicial:
+            </p>
+            <div class="row g-2 align-items-center">
+              <div class="col-12 col-sm-7">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-white text-primary"><i class="fas fa-envelope"></i></span>
+                  <input type="email" id="inputCorreoDirectivoLogin" class="form-control" placeholder="direccion@tu-colegio.edu.bo" style="font-size: 13px;" onkeydown="if(event.key==='Enter') validarAccesoDirectivoManual();">
+                </div>
+              </div>
+              <div class="col-12 col-sm-5 d-flex gap-2">
+                <button type="button" class="btn btn-warning btn-sm fw-bold w-100 text-dark" onclick="validarAccesoDirectivoManual()" id="btnValidarDirectivo">
+                  <i class="fas fa-key me-1"></i> Validar Acceso
+                </button>
+                <button type="button" class="btn btn-outline-light btn-sm" onclick="abrirSelectorCuentaGoogleCBSC()" title="Elegir o cambiar cuenta Google">
+                  <i class="fas fa-arrows-rotate"></i>
+                </button>
+              </div>
+            </div>
+            <div id="msgValidacionDirectivo" class="small mt-2" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="?page=portal" onclick="irAPagina('portal'); return false;" class="btn btn-primary btn-sm">
+            <i class="fas fa-key me-1"></i> Ir al Portal de Códigos
+          </a>
+          <a href="?page=dashboard" onclick="irAPagina('dashboard'); return false;" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-chart-line me-1"></i> Ir al Dashboard Institucional
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="panelDocenteContent" style="display:none;">
+
+    <!-- 2. Tarjetas KPI de Rendimiento Personal -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card" style="border-left: 5px solid var(--cbsc-gold);">
+          <div class="kpi-title">Puntaje Acumulado</div>
+          <div id="kpiScoreTotal" class="kpi-value text-primary">0</div>
+          <div class="kpi-sub text-muted">
+            <span id="kpiNivelBadge" class="tier-badge tier-semilla">🌱 Semilla</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card" style="border-left: 5px solid #0284C7;">
+          <div class="kpi-title">Promedio por Aula</div>
+          <div id="kpiPromedio" class="kpi-value text-info">0</div>
+          <div class="kpi-sub text-muted">
+            <i class="fas fa-chalkboard"></i> En <span id="kpiTotalAulas">0</span> aulas asignadas
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card" style="border-left: 5px solid #10B981;">
+          <div class="kpi-title">Posición en el Colegio</div>
+          <div class="kpi-value text-success" id="kpiRankingPos">#-</div>
+          <div class="kpi-sub text-muted">
+            Top <span id="kpiPercentil">0%</span> institucional
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card" style="border-left: 5px solid #8B5CF6;">
+          <div class="kpi-title">Desglose de Actividad</div>
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <div class="text-center">
+              <span class="d-block fw-bold text-primary" id="kpiTareas">0</span>
+              <small class="text-muted" style="font-size:10px;">TAREAS (x5)</small>
+            </div>
+            <div class="text-center">
+              <span class="d-block fw-bold text-success" id="kpiMateriales">0</span>
+              <small class="text-muted" style="font-size:10px;">MAT. (x3)</small>
+            </div>
+            <div class="text-center">
+              <span class="d-block fw-bold text-purple" style="color:#8b5cf6;" id="kpiAnuncios">0</span>
+              <small class="text-muted" style="font-size:10px;">AVISOS (x1)</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.4. 🌟 Mis Logros y Trayectoria en el Ranking (Mensual & Anual) -->
+    <div class="main-card mb-4 border-top border-4" style="border-top-color: #0284C7 !important;">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+          <h5 class="fw-bold mb-0 text-primary d-flex align-items-center gap-2">
+            <i class="fas fa-trophy text-warning"></i> Mis Logros y Trayectoria en el Ranking
+          </h5>
+          <small class="text-muted">Posición oficial alcanzada y puntajes acumulados en Google Classroom (Gestión Anual y Mes a Mes)</small>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="badge bg-primary px-3 py-1.5 font-monospace" id="badgeLogroNivelDocente">Nivel Docente</span>
+          <span class="badge bg-warning text-dark px-3 py-1.5 font-monospace fw-bold" id="badgeLogroResumenDocente">Ranking CBSC</span>
+        </div>
+      </div>
+
+      <!-- Card Consolidada de Logro Anual Gestión 2026 -->
+      <div id="contenedorLogroAnual" class="mb-4">
+        <!-- Renderizado dinámico del logro anual -->
+      </div>
+
+      <!-- Encabezado de Logros Mensuales -->
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 pt-3 border-top">
+        <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+          <i class="fas fa-calendar-alt text-primary"></i> Evolución y Posiciones Mes a Mes (Ciclo 2026)
+        </h6>
+        <span class="badge bg-light text-muted border font-monospace" id="contadorMesesEvaluados">0 meses evaluados</span>
+      </div>
+
+      <!-- Grid de Tarjetas Mensuales -->
+      <div id="contenedorLogrosMensuales" class="row g-3">
+        <!-- Renderizado dinámico de tarjetas de cada mes -->
+      </div>
+    </div>
+
+    <!-- 2.5. 🏆 Mis Diplomas de Honor y Reconocimientos Oficiales -->
+    <div class="main-card mb-4 border-top border-4" style="border-top-color: var(--cbsc-gold) !important;">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold mb-0 text-primary">
+          <i class="fas fa-award text-warning me-2"></i> Mis Diplomas de Honor & Reconocimientos Oficiales
+        </h5>
+        <span class="badge bg-light text-dark border font-monospace" id="contadorDiplomasDocente">0 reconocimientos</span>
+      </div>
+      <div id="contenedorMisDiplomas">
+        <!-- Renderizado dinámico -->
+      </div>
+    </div>
+
+    <!-- 3. Metas SMART y Calculadora de Impacto Pedagógico -->
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-7">
+        <div class="main-card h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold mb-0 text-primary">
+              <i class="fas fa-bullseye text-danger me-2"></i> Mi Siguiente Meta de Mejora Continua (SMART)
+            </h5>
+            <span id="smartPorcentajeTexto" class="badge bg-success font-monospace">0%</span>
+          </div>
+          <p id="smartMetaTitulo" class="text-muted small mb-2">Alcanzar el siguiente nivel pedagógico</p>
+
+          <div class="progress-smart-container">
+            <div id="smartProgressBar" class="progress-smart-bar" style="width: 0%;"></div>
+          </div>
+
+          <div class="p-3 bg-light rounded-3 mt-3 border">
+            <div class="fw-bold text-dark small mb-1"><i class="fas fa-compass text-primary me-1"></i> Plan de Acción Recomendado:</div>
+            <p id="smartPlanAccion" class="small text-muted mb-0">Cargando sugerencia adaptativa...</p>
+          </div>
+
+          <!-- Diagnósticos y Sugerencias DUA -->
+          <div class="mt-3">
+            <h6 class="fw-bold small text-muted text-uppercase mb-2"><i class="fas fa-lightbulb text-warning me-1"></i> Sugerencias Didácticas del Asesor CBSC:</h6>
+            <div id="contenedorSugerencias" class="d-flex flex-column gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5">
+        <div class="main-card h-100">
+          <h5 class="fw-bold text-primary mb-2">
+            <i class="fas fa-calculator text-success me-2"></i> Simulador de Score
+          </h5>
+          <p class="text-muted small">Descubre cómo subiría tu promedio y posición publicando hoy:</p>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-bold">
+              <span>📝 Tareas adicionales a publicar:</span>
+              <span id="simValTareas" class="text-primary">+1 (5 pts c/u)</span>
+            </div>
+            <input type="range" class="form-range" id="simSliderTareas" min="0" max="10" value="1" oninput="simularImpacto()">
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-bold">
+              <span>📂 Materiales adicionales a compartir:</span>
+              <span id="simValMateriales" class="text-success">+2 (3 pts c/u)</span>
+            </div>
+            <input type="range" class="form-range" id="simSliderMateriales" min="0" max="10" value="2" oninput="simularImpacto()">
+          </div>
+
+          <div class="p-3 bg-light rounded-3 border text-center">
+            <div class="small text-muted mb-1">PROYECCIÓN DE TU RENDIMIENTO:</div>
+            <div class="d-flex justify-content-around align-items-center">
+              <div>
+                <span class="d-block text-xs text-muted">PUNTAJE</span>
+                <span id="simPuntajeProyectado" class="fw-bold text-primary fs-5">--</span>
+              </div>
+              <div class="text-muted fs-4">➔</div>
+              <div>
+                <span class="d-block text-xs text-muted">PROMEDIO/AULA</span>
+                <span id="simPromedioProyectado" class="fw-bold text-success fs-5">--</span>
+              </div>
+            </div>
+            <div id="simMensajeNivel" class="small text-success fw-bold mt-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Herramienta de Publicación Masiva en Google Classroom -->
+    <div class="main-card">
+      <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3 flex-wrap gap-2">
+        <div>
+          <h4 class="fw-bold text-primary mb-1">
+            <i class="fas fa-bullhorn text-danger me-2"></i> Publicador Masivo en Google Classroom
+          </h4>
+          <p class="text-muted small mb-0">Envía avisos, materiales didácticos o tareas simultáneamente a múltiples paralelos.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="marcarTodasAulas(true)">
+            <i class="fas fa-check-double"></i> Marcar Todas
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="marcarTodasAulas(false)">
+            <i class="fas fa-times"></i> Desmarcar
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Columna Izquierda: Selección de Aulas -->
+        <div class="col-12 col-md-5 border-end">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label fw-bold small text-primary mb-0">
+              <i class="fas fa-check-square"></i> AULAS DESTINO (<span id="contadorAulasSeleccionadas">0</span> SELECCIONADAS):
+            </label>
+          </div>
+          <!-- Barra de Filtros por Nivel (Visible para supervisión institucional) -->
+          <div id="filtrosNivelPublicador" class="btn-group btn-group-sm w-100 mb-2" role="group" style="display:none;">
+            <button type="button" class="btn btn-outline-primary active btn-filtro-nivel" onclick="filtrarAulasPublicador('TODAS', this)">Todas</button>
+            <button type="button" class="btn btn-outline-primary btn-filtro-nivel" onclick="filtrarAulasPublicador('SECUNDARIA', this)">Secundaria</button>
+            <button type="button" class="btn btn-outline-primary btn-filtro-nivel" onclick="filtrarAulasPublicador('PRIMARIA', this)">Primaria</button>
+            <button type="button" class="btn btn-outline-primary btn-filtro-nivel" onclick="filtrarAulasPublicador('INICIAL', this)">Inicial</button>
+          </div>
+          <div id="listaAulasCheckboxes" class="overflow-y-auto pe-2" style="max-height: 380px;">
+            <!-- Renderizado dinámico de aulas -->
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Formulario de Contenido -->
+        <div class="col-12 col-md-7">
+          <!-- Selector de Tipo -->
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label fw-bold small text-primary mb-0">TIPO DE PUBLICACIÓN:</label>
+              <button type="button" class="btn btn-sm btn-outline-danger fw-bold d-flex align-items-center gap-1" onclick="abrirModalMeetDocente()">
+                <i class="fas fa-video"></i> Programar Google Meet Escolar
+              </button>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <button type="button" id="btnTipoAnuncio" class="publish-type-btn active" onclick="seleccionarTipoPublicacion('ANUNCIO')">
+                <i class="fas fa-comment-alt text-primary"></i> Anuncio en Tablón
+              </button>
+              <button type="button" id="btnTipoMaterial" class="publish-type-btn" onclick="seleccionarTipoPublicacion('MATERIAL')">
+                <i class="fas fa-folder-open text-success"></i> Material Didáctico
+              </button>
+              <button type="button" id="btnTipoTarea" class="publish-type-btn" onclick="seleccionarTipoPublicacion('TAREA')">
+                <i class="fas fa-tasks text-danger"></i> Tarea Evaluativa
+              </button>
+            </div>
+          </div>
+
+          <!-- Campos del Formulario -->
+          <div class="mb-3">
+            <label class="form-label fw-bold small" id="lblTituloForm">Título o Asunto:</label>
+            <input type="text" id="pubTitulo" class="form-control" placeholder="Ej. Guía de Estudio para el Examen Trimestral">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small" id="lblMensajeForm">Instrucciones o Mensaje:</label>
+            <textarea id="pubMensaje" class="form-control" rows="4" placeholder="Escribe aquí las orientaciones para tus estudiantes..."></textarea>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-12 col-md-7">
+              <label class="form-label fw-bold small">🔗 Enlace Adjunto (Drive, YouTube o Web):</label>
+              <input type="url" id="pubEnlace" class="form-control" placeholder="https://docs.google.com/... o https://youtube.com/...">
+            </div>
+            <div class="col-12 col-md-5">
+              <label class="form-label fw-bold small">📁 Tema / Unidad Didáctica (Opcional):</label>
+              <input type="text" id="pubTema" class="form-control" placeholder="Ej. Unidad 1">
+            </div>
+          </div>
+
+          <!-- Campos extras si es Tarea -->
+          <div id="camposExtraTarea" class="row g-2 mb-3" style="display:none;">
+            <div class="col-6">
+              <label class="form-label fw-bold small">Puntaje Máximo:</label>
+              <input type="number" id="pubPuntos" class="form-control" value="100">
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-bold small">Fecha Límite (Opcional):</label>
+              <input type="date" id="pubFecha" class="form-control">
+            </div>
+          </div>
+
+          <!-- Botón de Envío -->
+          <div class="mt-4">
+            <button type="button" id="btnPublicarMasivo" class="btn btn-primary w-100 py-3 fw-bold shadow" onclick="ejecutarPublicacionMasiva()">
+              <i class="fas fa-paper-plane me-2"></i> Publicar en Google Classroom
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Mis Aulas Virtuales Asignadas (Tabla Detallada) -->
+    <div class="main-card">
+      <h5 class="fw-bold text-primary mb-3">
+        <i class="fas fa-chalkboard-teacher me-2"></i> Mis Aulas Virtuales Asignadas en Classroom 2026
+      </h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>📖 Asignatura y Aula</th>
+              <th class="text-center">🔑 Código</th>
+              <th class="text-center">👥 Alumnos</th>
+              <th class="text-center">📝 Tareas</th>
+              <th class="text-center">📂 Materiales</th>
+              <th class="text-center">📢 Avisos</th>
+              <th class="text-center">⭐ Score</th>
+              <th class="text-end">🚀 Classroom</th>
+            </tr>
+          </thead>
+          <tbody id="tablaMisAulasCuerpo">
+            <!-- Renderizado dinámico -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- 🎓 MODAL DE DIPLOMA DE HONOR INSTITUCIONAL CBSC 2026            -->
+<!-- ============================================================== -->
+<div id="modalDiplomaOficial" class="modal fade" tabindex="-1" style="display:none; background: rgba(0,0,0,0.85); backdrop-filter: blur(4px);">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content border-0 bg-transparent">
+      <!-- Barra de Herramientas de la Ventana (No se imprime) -->
+      <div class="no-print bg-dark text-white px-4 py-3 rounded-top d-flex justify-content-between align-items-center border-bottom border-warning">
+        <div class="d-flex items-center gap-2">
+          <span class="text-warning fs-5">🎓</span>
+          <span class="fw-bold small tracking-wide">Colegio Británico Santa Cruz · Diploma Oficial de Honor Docente</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" onclick="imprimirDiploma()" class="btn btn-warning btn-sm fw-bold shadow d-flex align-items-center gap-2">
+            <i class="fas fa-print"></i> Imprimir / Guardar como PDF
+          </button>
+          <button type="button" onclick="cerrarModalDiploma()" class="btn-close btn-close-white" aria-label="Close"></button>
+        </div>
+      </div>
+
+      <!-- Contenedor del Diploma Físico / Imprimible (Landscape A4) -->
+      <div id="diplomaImprimibleArea" class="diploma-paper p-4 p-md-5 rounded-bottom text-center position-relative user-select-none">
+        <!-- Esquinas Ornamentales -->
+        <div class="diploma-corner diploma-corner-tl"></div>
+        <div class="diploma-corner diploma-corner-tr"></div>
+        <div class="diploma-corner diploma-corner-bl"></div>
+        <div class="diploma-corner diploma-corner-br"></div>
+
+        <!-- Cabecera Institucional Británica -->
+        <div class="mb-3">
+          <div class="d-inline-flex align-items-center justify-content-center gap-2 mb-1">
+            <span class="fs-4 text-warning">🏛️</span>
+            <h4 class="small fw-bolder text-uppercase tracking-widest text-dark diploma-font-title mb-0">
+              Colegio Británico Santa Cruz
+            </h4>
+            <span class="fs-4 text-warning">🇬🇧</span>
+          </div>
+          <p class="text-muted text-uppercase font-monospace fw-bold mb-2" style="font-size: 10px; letter-spacing: 1px;">
+            Coordinación Académica & Plataformas Digitales · Santa Cruz de la Sierra, Bolivia
+          </p>
+          <div style="width: 120px; height: 2px; background: linear-gradient(90deg, transparent, #D4AF37, transparent); margin: 0 auto;"></div>
+        </div>
+
+        <!-- Título del Diploma -->
+        <div class="mb-4">
+          <h2 class="diploma-font-title fw-bold text-dark tracking-wider mb-1" style="font-size: 1.8rem; color:#0A2540;">
+            DIPLOMA DE HONOR AL MÉRITO DOCENTE
+          </h2>
+          <p class="small fst-italic text-warning fw-bold mb-0" id="diplomaSubtitulo">
+            Por Excelencia y Liderazgo en el Aula Virtual Google Classroom
+          </p>
+        </div>
+
+        <!-- Texto de Concesión -->
+        <p class="small text-muted mb-2">
+          El Colegio Británico Santa Cruz confiere el presente testimonio institucional de reconocimiento y gratitud a:
+        </p>
+
+        <!-- Nombre del Docente Ganador -->
+        <div class="my-3">
+          <h1 class="diploma-font-name fw-bold text-primary pb-2 border-bottom border-warning d-inline-block px-4" id="diplomaNombreDocente" style="font-size: 2.2rem;">
+            Prof. Docente Destacado
+          </h1>
+          <p class="small text-muted font-monospace mt-1 mb-0" id="diplomaEmailDocente">docente@tu-colegio.edu.bo</p>
+        </div>
+
+        <!-- Distinción, Puesto y Categoría -->
+        <div class="my-4 mx-auto p-3 rounded-3" style="max-width: 650px; background: rgba(254, 240, 138, 0.25); border: 1px solid rgba(234, 179, 8, 0.4);">
+          <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+            <span class="fs-3" id="diplomaMedallaIcono">🥇</span>
+            <span class="fs-5 fw-bold text-dark diploma-font-title" id="diplomaPuestoTexto">
+              PRIMER LUGAR
+            </span>
+            <span class="badge bg-warning text-dark text-uppercase px-2 py-1" id="diplomaNivelTag">
+              Nivel Secundaria
+            </span>
+          </div>
+          <p class="small text-dark mb-0 mt-1" id="diplomaCuerpoMotivo">
+            Por su destacada labor pedagógica y excelencia en la categoría de <strong id="diplomaCategoriaTexto" class="text-primary">Eficiencia Pedagógica Promedio por Aula</strong>, alcanzando un desempeño sobresaliente en sus aulas virtuales durante el periodo de <strong id="diplomaPeriodoTexto" class="text-primary">Marzo 2026</strong>.
+          </p>
+        </div>
+
+        <!-- Métricas Clave y Sello Digital -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mx-auto my-4 px-3" style="max-width: 650px;">
+          <div class="text-start small text-muted">
+            <div>📘 <strong>Aulas Asignadas:</strong> <span id="diplomaAulas">--</span></div>
+            <div>📊 <strong>Puntaje Logrado:</strong> <span id="diplomaPuntaje" class="fw-bold text-primary">--</span></div>
+            <div>🎯 <strong>Promedio por Aula:</strong> <span id="diplomaPromedio" class="fw-bold text-success">--</span></div>
+          </div>
+
+          <!-- Sello Oficial CBSC -->
+          <div class="diploma-seal-badge mx-auto">
+            <span style="font-size: 8px;">EXCELENCIA</span>
+            <span class="fs-5">⭐</span>
+            <span style="font-size: 8px;">CBSC 2026</span>
+          </div>
+
+          <div class="text-end small text-muted">
+            <div>📅 <strong>Fecha de Emisión:</strong> <span id="diplomaFechaEmision">--</span></div>
+            <div>🔐 <strong>Certificado N°:</strong> <span id="diplomaCodigoHash" class="font-monospace fw-bold text-dark" style="font-size: 10px;">--</span></div>
+            <div class="text-success fw-bold" style="font-size: 10px;">✓ Firma Digital Verificada</div>
+          </div>
+        </div>
+
+        <!-- Firmas Oficiales -->
+        <div class="row pt-4 border-top mx-auto mt-4 text-center small text-muted" style="max-width: 580px;">
+          <div class="col-6">
+            <div class="mx-auto pb-1 fst-italic text-dark fw-bold border-bottom" style="width: 140px; font-family: serif;">
+              Dirección Académica
+            </div>
+            <p class="fw-bold mt-1 mb-0" style="font-size: 11px;">Dirección Académica CBSC</p>
+            <p class="text-muted mb-0" style="font-size: 9px;">Colegio Británico Santa Cruz</p>
+          </div>
+          <div class="col-6">
+            <div class="mx-auto pb-1 fst-italic text-dark fw-bold border-bottom" style="width: 140px; font-family: serif;">
+              Coordinación Virtual
+            </div>
+            <p class="fw-bold mt-1 mb-0" style="font-size: 11px;">Gestión Classroom & Moodle</p>
+            <p class="text-muted mb-0" style="font-size: 9px;">Tecnología Educativa CBSC</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Google Meet Escolar para Docentes -->
+<div class="modal fade" id="modalMeetDocente" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+      <div class="modal-header text-white" style="background: linear-gradient(135deg, #0A2540 0%, #1e3a8a 100%);">
+        <h5 class="modal-title fw-bold fs-6 d-flex align-items-center gap-2">
+          <i class="fas fa-video text-warning"></i> Programar Google Meet Escolar
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="small text-muted mb-3">Genera una sala oficial de Google Meet con enlace institucional para tu clase virtual o reunión con estudiantes.</p>
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-dark">Título de la Sesión (*)</label>
+          <input type="text" id="docMeetTitulo" class="form-control form-control-sm" placeholder="Ej. Clase de Refuerzo de Matemática">
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-bold text-dark">Fecha (*)</label>
+            <input type="date" id="docMeetFecha" class="form-control form-control-sm">
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-bold text-dark">Hora (*)</label>
+            <input type="time" id="docMeetHora" value="08:00" class="form-control form-control-sm">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-dark">Duración</label>
+          <select id="docMeetDuracion" class="form-select form-select-sm">
+            <option value="30">30 minutos</option>
+            <option value="45" selected>45 minutos (Hora Pedagógica)</option>
+            <option value="60">60 minutos</option>
+            <option value="90">90 minutos (Bloque Doble)</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-dark">Descripción u Objetivos</label>
+          <input type="text" id="docMeetDesc" class="form-control form-control-sm" placeholder="Orientaciones pedagógicas de la clase...">
+        </div>
+        
+        <!-- Área de Resultado generado -->
+        <div id="areaResultadoMeetDocente" style="display:none;" class="p-3 bg-light rounded-3 border border-success mb-3">
+          <div class="small fw-bold text-success mb-1"><i class="fas fa-check-circle"></i> ¡Sala Google Meet Creada!</div>
+          <div class="input-group input-group-sm mb-2">
+            <input type="text" id="inputEnlaceMeetGenerado" class="form-control font-monospace" readonly>
+            <button class="btn btn-outline-secondary" type="button" onclick="copiarMeetDocente()"><i class="fas fa-copy"></i></button>
+          </div>
+          <button type="button" class="btn btn-sm btn-primary w-100 fw-bold" onclick="insertarMeetEnAnuncioDocente()">
+            <i class="fas fa-bullhorn me-1"></i> Usar como Enlace en mi Anuncio de Classroom
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer bg-light p-3">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" id="btnGenerarMeetDoc" class="btn btn-sm btn-danger fw-bold" onclick="ejecutarCrearMeetDocente()">
+          <i class="fas fa-video me-1"></i> Generar Sala Meet
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let listaDocentes = [];
+  let perfilActual = null;
+  let tipoPublicacionActivo = "ANUNCIO";
+  let esUsuarioPrivilegiado = false;
+  let emailUsuarioAutenticado = "";
+
+  // Sanitizador XSS Universal CBSC
+  function _esc(s) {
+    if (s === null || s === undefined) return '';
+    if (window.CBSC_Sanitizer && window.CBSC_Sanitizer.escapeHtml) {
+      return window.CBSC_Sanitizer.escapeHtml(String(s));
+    }
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Inicialización
+  window.onload = function() {
+    inicializarPreferenciasUI();
+    inicializarRelojSantaCruz();
+    cargarListaDocentes();
+  };
+
+  // ==========================================================
+  // ESTÁNDAR CBSC BRITISH MODERN: TEMA, RELOJ Y TOASTS
+  // ==========================================================
+
+  function inicializarPreferenciasUI() {
+    try {
+      var savedTheme = localStorage.getItem('cbsc_aulas_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      actualizarIconoTema(savedTheme);
+
+      var savedSize = localStorage.getItem('cbsc_aulas_text_size') || 'normal';
+      document.documentElement.setAttribute('data-text-size', savedSize);
+      actualizarBotonTamanoTexto(savedSize);
+    } catch (e) {}
+  }
+
+  function alternarTema() {
+    var actual = document.documentElement.getAttribute('data-theme') || 'light';
+    var nuevo = (actual === 'dark') ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nuevo);
+    try { localStorage.setItem('cbsc_aulas_theme', nuevo); } catch (e) {}
+    actualizarIconoTema(nuevo);
+    mostrarToast('Modo ' + (nuevo === 'dark' ? 'Oscuro institucional' : 'Claro') + ' activado', 'info');
+  }
+
+  function actualizarIconoTema(tema) {
+    var icon = document.getElementById('themeIcon');
+    if (icon) icon.className = (tema === 'dark') ? 'fas fa-sun' : 'fas fa-moon';
+  }
+
+  function alternarTamanoTexto() {
+    var actual = document.documentElement.getAttribute('data-text-size') || 'normal';
+    var nuevo = (actual === 'large') ? 'normal' : 'large';
+    document.documentElement.setAttribute('data-text-size', nuevo);
+    try { localStorage.setItem('cbsc_aulas_text_size', nuevo); } catch (e) {}
+    actualizarBotonTamanoTexto(nuevo);
+    mostrarToast('Tamaño de texto: ' + (nuevo === 'large' ? 'Grande (Accesibilidad A+)' : 'Estándar'), 'info');
+  }
+
+  function actualizarBotonTamanoTexto(tamano) {
+    var btn = document.getElementById('textSizeBtn');
+    if (btn) {
+      btn.innerHTML = (tamano === 'large') ? '<i class="fas fa-font"></i> A-' : '<i class="fas fa-font"></i> A+';
+    }
+  }
+
+  function inicializarRelojSantaCruz() {
+    function actualizar() {
+      var el = document.getElementById('relojSantaCruz');
+      if (!el) return;
+      var now = new Date();
+      el.textContent = now.toLocaleTimeString('es-BO', {
+        timeZone: 'America/La_Paz',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      });
+    }
+    actualizar();
+    setInterval(actualizar, 1000);
+  }
+
+  function mostrarToast(mensaje, tipo, titulo) {
+    var container = document.getElementById('toastContainer');
+    if (!container) return;
+    tipo = tipo || 'info';
+    var icono = (tipo === 'success') ? 'fa-check-circle' : (tipo === 'danger' ? 'fa-exclamation-circle' : 'fa-info-circle');
+    var toast = document.createElement('div');
+    toast.className = 'toast toast-' + tipo;
+    toast.innerHTML = `
+      <i class="fas ${icono} fs-5 text-${tipo}"></i>
+      <div class="toast-body">
+        <div class="toast-title">${titulo || 'CBSC Aulas'}</div>
+        <div class="toast-message">${mensaje}</div>
+      </div>
+      <button type="button" class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+    `;
+    container.appendChild(toast);
+    setTimeout(() => { if (toast.parentElement) toast.remove(); }, 4500);
+  }
+
+  function irAPagina(pagina) {
+    var base = (typeof CBSC_SCRIPT_URL !== 'undefined' && CBSC_SCRIPT_URL)
+      ? CBSC_SCRIPT_URL
+      : window.location.href.split('?')[0];
+    var destino = base + '?page=' + pagina;
+    try {
+      if (window.top !== window) {
+        window.open(destino, '_blank');
+      } else {
+        window.location.href = destino;
+      }
+    } catch (e) {
+      window.open(destino, '_blank');
+    }
+  }
+
+  // ==========================================================
+  // CARGA DE DOCENTES Y PERFILES
+  // ==========================================================
+
+  function obtenerEmailClienteActual() {
+    var email = "";
+    if (typeof CBSC_CURRENT_USER_EMAIL !== 'undefined' && CBSC_CURRENT_USER_EMAIL) {
+      email = CBSC_CURRENT_USER_EMAIL;
+    }
+    if (!email) {
+      try {
+        var keys = [
+          'cbsc_active_user',
+          'cbsc_user_email',
+          'cbsc_usuario_activo',
+          'cbsc_email',
+          'cbsc_profesor_activo',
+          'cbsc_tutor_email',
+          'cbsc_user',
+          'cbsc_cuenta_google'
+        ];
+        for (var i = 0; i < keys.length; i++) {
+          var val = localStorage.getItem(keys[i]);
+          if (val && val.indexOf('@') !== -1) {
+            email = val;
+            break;
+          }
+        }
+      } catch(e) {}
+    }
+    if (!email) {
+      try {
+        var urlParams = new URLSearchParams(window.location.search);
+        email = urlParams.get('email') || urlParams.get('user') || urlParams.get('correo') || '';
+      } catch(e) {}
+    }
+    return email ? email.toLowerCase().trim().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo') : "";
+  }
+
+  function validarAccesoDirectivoManual() {
+    var inp = document.getElementById('inputCorreoDirectivoLogin');
+    var btn = document.getElementById('btnValidarDirectivo');
+    var msg = document.getElementById('msgValidacionDirectivo');
+    if (!inp) return;
+    var correo = inp.value.trim().toLowerCase();
+    if (!correo || correo.indexOf('@') === -1) {
+      if (msg) {
+        msg.style.display = 'block';
+        msg.className = 'text-warning small mt-2';
+        msg.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> Por favor ingresa un correo institucional válido.';
+      }
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Validando...';
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-key me-1"></i> Validar Acceso';
+        }
+        if (res && res.esPrivilegiado) {
+          localStorage.setItem('cbsc_active_user', res.email);
+          localStorage.setItem('cbsc_user_email', res.email);
+          localStorage.setItem('cbsc_usuario_activo', res.email);
+          if (msg) {
+            msg.style.display = 'block';
+            msg.className = 'text-success small mt-2';
+            msg.innerHTML = '<i class="fas fa-check-circle me-1"></i> ¡Acceso concedido como ' + _esc(res.nombre) + '! Cargando espacio...';
+          }
+          setTimeout(function() {
+            cargarListaDocentes();
+          }, 600);
+        } else {
+          if (msg) {
+            msg.style.display = 'block';
+            msg.className = 'text-danger small mt-2';
+            msg.innerHTML = '<i class="fas fa-times-circle me-1"></i> El correo ingresado no figura como Director o Administrador del CBSC.';
+          }
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-key me-1"></i> Validar Acceso';
+        }
+        if (msg) {
+          msg.style.display = 'block';
+          msg.className = 'text-danger small mt-2';
+          msg.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> Error: ' + _esc(err.message);
+        }
+      })
+      .verificarPrivilegioDirectivo(correo);
+  }
+
+  function cargarListaDocentes() {
+    var emailCliente = obtenerEmailClienteActual();
+
+    google.script.run
+      .withSuccessHandler(function(resp) {
+        document.getElementById('loader').style.display = 'none';
+
+        var esPriv = false;
+        var docentes = [];
+        var usrEmail = emailCliente;
+
+        if (resp && typeof resp === 'object' && !Array.isArray(resp)) {
+          esPriv = !!resp.esPrivilegiado;
+          docentes = resp.docentes || [];
+          usrEmail = resp.usuarioEmail || emailCliente;
+        } else if (Array.isArray(resp)) {
+          docentes = resp;
+          if (typeof CBSC_USER_IS_ADMIN_OR_DIRECTOR !== 'undefined') {
+            esPriv = !!CBSC_USER_IS_ADMIN_OR_DIRECTOR;
+          }
+        }
+
+        esUsuarioPrivilegiado = esPriv;
+        emailUsuarioAutenticado = usrEmail;
+        listaDocentes = docentes;
+
+        var elHero = document.getElementById('heroSelectorCard');
+        var elAdmin = document.getElementById('contenedorSelectAdmin');
+        var elDocente = document.getElementById('bloqueDocenteVerificado');
+        var elRestringido = document.getElementById('bloqueAccesoRestringido');
+        var select = document.getElementById('selectDocenteActivo');
+
+        if (esPriv) {
+          // ==========================================================
+          // MODO PRIVILEGIADO: SUPERADMIN / ADMIN / DIRECTOR
+          // ==========================================================
+          if (elHero) elHero.style.display = 'block';
+          if (elAdmin) elAdmin.style.display = 'block';
+          if (elDocente) elDocente.style.display = 'none';
+          if (elRestringido) elRestringido.style.display = 'none';
+
+          select.innerHTML = '<option value="">-- Elige un docente a supervisar (' + docentes.length + ' disponibles) --</option>' + 
+            docentes.map(function(d) {
+              return '<option value="' + d.email + '">' + _esc(d.nombre) + ' (' + d.totalAulas + ' aulas) - ' + d.email + '</option>';
+            }).join('');
+
+          // Intentar autoseleccionar el guardado previamente o el propio si existe en la lista
+          var guardado = localStorage.getItem('cbsc_profesor_activo');
+          if (guardado && docentes.some(function(d) { return d.email === guardado; })) {
+            select.value = guardado;
+            cambiarDocenteSeleccionado();
+          } else if (usrEmail && docentes.some(function(d) { return d.email === usrEmail; })) {
+            select.value = usrEmail;
+            cambiarDocenteSeleccionado();
+          } else if (docentes.length > 0) {
+            select.value = docentes[0].email;
+            cambiarDocenteSeleccionado();
+          }
+        } else if (docentes.length > 0) {
+          // ==========================================================
+          // MODO DOCENTE REGULAR: SOLO VE SU PROPIO PERFIL
+          // ==========================================================
+          var miDocente = docentes[0];
+          if (elHero) elHero.style.display = 'block';
+          if (elAdmin) elAdmin.style.display = 'none';
+          if (elDocente) elDocente.style.display = 'block';
+          if (elRestringido) elRestringido.style.display = 'none';
+
+          // Asignar en el select para compatibilidad interna
+          select.innerHTML = '<option value="' + miDocente.email + '" selected>' + _esc(miDocente.nombre) + '</option>';
+          select.value = miDocente.email;
+
+          // Actualizar datos de identidad verificada
+          var elNom = document.getElementById('profNombreDocente');
+          var elEm = document.getElementById('profEmailDocente');
+          var elAulas = document.getElementById('profAulasDocente');
+          var elAvatar = document.getElementById('profAvatarDocente');
+          if (elNom) elNom.textContent = miDocente.nombre;
+          if (elEm) elEm.textContent = miDocente.email;
+          if (elAulas) elAulas.textContent = (miDocente.totalAulas || 0) + ' aulas activas';
+          if (elAvatar) {
+            var partes = (miDocente.nombre || '').split(' ');
+            var ini = (partes[0] ? partes[0][0] : '') + (partes[1] ? partes[1][0] : '');
+            elAvatar.textContent = ini.toUpperCase() || 'CB';
+          }
+
+          // Cargar automáticamente su propio perfil
+          cambiarDocenteSeleccionado();
+        } else {
+          // ==========================================================
+          // MODO ACCESO RESTRINGIDO (No es admin ni docente con aulas)
+          // ==========================================================
+          if (elHero) elHero.style.display = 'none';
+          if (elAdmin) elAdmin.style.display = 'none';
+          if (elDocente) elDocente.style.display = 'none';
+          if (elRestringido) elRestringido.style.display = 'block';
+          document.getElementById('panelDocenteContent').style.display = 'none';
+
+          var elCuenta = document.getElementById('emailCuentaNoDocente');
+          if (elCuenta) elCuenta.textContent = usrEmail || 'cuenta sin identificar';
+        }
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById('loader').style.display = 'none';
+        mostrarToast("Error al cargar docentes: " + err.message, "danger");
+      })
+      .obtenerListaDocentesDisponibles(emailCliente);
+  }
+
+  function cambiarDocenteSeleccionado() {
+    var email = document.getElementById('selectDocenteActivo').value;
+    if (!email) {
+      document.getElementById('panelDocenteContent').style.display = 'none';
+      document.getElementById('perfilBanner').style.setProperty('display', 'none', 'important');
+      return;
+    }
+
+    // Si NO es privilegiado, impedir que consulte otro email que no sea el suyo
+    var emailCliente = obtenerEmailClienteActual();
+    if (!esUsuarioPrivilegiado && emailCliente && email.toLowerCase() !== emailCliente.toLowerCase()) {
+      mostrarToast("Acceso restringido: Solo puedes consultar tu propio espacio docente.", "danger");
+      return;
+    }
+
+    localStorage.setItem('cbsc_profesor_activo', email);
+
+    // Stale-While-Revalidate: renderizar inmediatamente desde memoria local si existe
+    var cacheKey = 'cbsc_perfil_docente_' + email;
+    var cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      try {
+        var parsed = JSON.parse(cached);
+        perfilActual = parsed;
+        renderizarPerfilDocente(parsed);
+      } catch(e) {}
+    } else {
+      document.getElementById('loader').style.display = 'flex';
+    }
+
+    google.script.run
+      .withSuccessHandler(function(perfil) {
+        document.getElementById('loader').style.display = 'none';
+        perfilActual = perfil;
+        try { localStorage.setItem(cacheKey, JSON.stringify(perfil)); } catch(e) {}
+        renderizarPerfilDocente(perfil);
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById('loader').style.display = 'none';
+        mostrarToast("Error al cargar datos del profesor: " + err.message, "danger");
+      })
+      .obtenerPerfilYMetasDocente(email, emailCliente);
+  }
+
+  function renderizarPerfilDocente(p) {
+    // Banner
+    document.getElementById('profNombre').textContent = p.nombre;
+    document.getElementById('profEmail').textContent = p.email;
+    var partes = (p.nombre || '').split(' ');
+    var iniciales = (partes[0] ? partes[0][0] : '') + (partes[1] ? partes[1][0] : '');
+    document.getElementById('profAvatar').textContent = iniciales.toUpperCase();
+    
+    // Si es modo administrativo/supervisor, mostrar perfilBanner a la derecha
+    // Si es docente regular, la identidad ya se muestra en bloqueDocenteVerificado
+    if (esUsuarioPrivilegiado) {
+      document.getElementById('perfilBanner').style.setProperty('display', 'flex', 'important');
+    } else {
+      document.getElementById('perfilBanner').style.setProperty('display', 'none', 'important');
+    }
+
+    // Actualizar también los datos en bloqueDocenteVerificado
+    var elNomDoc = document.getElementById('profNombreDocente');
+    var elEmDoc = document.getElementById('profEmailDocente');
+    var elAulasDoc = document.getElementById('profAulasDocente');
+    var elAvatarDoc = document.getElementById('profAvatarDocente');
+    if (elNomDoc) elNomDoc.textContent = p.nombre;
+    if (elEmDoc) elEmDoc.textContent = p.email;
+    if (elAulasDoc) elAulasDoc.textContent = (p.totalAulas || 0) + ' aulas asignadas';
+    if (elAvatarDoc) elAvatarDoc.textContent = iniciales.toUpperCase() || 'CB';
+
+    // KPIs
+    document.getElementById('kpiScoreTotal').textContent = p.scoreTotal;
+    document.getElementById('kpiPromedio').textContent = p.promedioAula;
+    document.getElementById('kpiTotalAulas').textContent = p.totalAulas;
+    document.getElementById('kpiRankingPos').textContent = '#' + p.puestoRanking;
+    document.getElementById('kpiPercentil').textContent = p.percentil + '%';
+    document.getElementById('kpiTareas').textContent = p.totalTareas;
+    document.getElementById('kpiMateriales').textContent = p.totalMateriales;
+    document.getElementById('kpiAnuncios').textContent = p.totalAnuncios;
+
+    // Badge Nivel
+    var nBadge = document.getElementById('kpiNivelBadge');
+    nBadge.className = 'tier-badge tier-' + p.nivelPedagogico.clase;
+    nBadge.innerHTML = p.nivelPedagogico.icono + ' ' + p.nivelPedagogico.nivel;
+
+    // ==========================================================
+    // 🌟 SECCIÓN DE LOGROS ALCANZADOS: ANUAL Y MENSUAL
+    // ==========================================================
+    var badgeNiv = document.getElementById('badgeLogroNivelDocente');
+    var badgeRes = document.getElementById('badgeLogroResumenDocente');
+    var contAnual = document.getElementById('contenedorLogroAnual');
+    var contMensual = document.getElementById('contenedorLogosMensuales') || document.getElementById('contenedorLogrosMensuales');
+    var contadorMeses = document.getElementById('contadorMesesEvaluados');
+
+    var anual = p.logroAnual || {
+      nivel: p.nivelPedagogico ? p.nivelPedagogico.nivel : 'Docente',
+      puestoColegio: p.puestoRanking || '-',
+      totalDocentesColegio: p.totalDocentesRanking || 0,
+      puestoNivel: '-',
+      totalDocentesNivel: 0,
+      scoreTotal: p.scoreTotal || 0,
+      promedioAula: p.promedioAula || 0,
+      totalAulas: p.totalAulas || 0,
+      percentil: p.percentil || 0,
+      medalla: '🏆',
+      distincion: 'Desempeño Institucional 2026'
+    };
+
+    if (badgeNiv) badgeNiv.textContent = 'Nivel ' + (anual.nivel || 'Docente');
+    if (badgeRes) badgeRes.textContent = '#' + anual.puestoColegio + ' Colegio (Top ' + anual.percentil + '%)';
+
+    if (contAnual) {
+      contAnual.innerHTML = `
+        <div class="p-4 rounded-3 text-white shadow-sm position-relative overflow-hidden" style="background: linear-gradient(135deg, #0A2540 0%, #1E3A8A 60%, #0F172A 100%); border: 1.5px solid rgba(212,175,55,0.45);">
+          <div class="position-absolute" style="top: -20px; right: -20px; width: 140px; height: 140px; background: radial-gradient(circle, rgba(212,175,55,0.2) 0%, rgba(255,255,255,0) 70%); border-radius: 50%;"></div>
+          <div class="row align-items-center g-3 position-relative">
+            <div class="col-12 col-lg-auto text-center text-lg-start d-flex align-items-center justify-content-center justify-content-lg-start gap-3">
+              <div style="width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle, #F59E0B 0%, #B45309 100%); display: flex; align-items: center; justify-content: center; font-size: 36px; box-shadow: 0 4px 18px rgba(245,158,11,0.5); border: 2.5px solid #FFF; flex-shrink: 0;">
+                ${anual.medalla || '🏆'}
+              </div>
+              <div>
+                <span class="badge bg-warning text-dark fw-bold text-uppercase px-2.5 py-1 mb-1 shadow-sm" style="letter-spacing: 0.5px; font-size: 11px;">
+                  🏆 Logro Anual Consolidado · Gestión 2026
+                </span>
+                <h4 class="fw-bold mb-0 text-white" style="letter-spacing: 0.3px;">${_esc(anual.distincion)}</h4>
+                <div class="text-white-50 small mt-0.5">
+                  <i class="fas fa-graduation-cap text-warning me-1"></i> Docente Nivel ${anual.nivel} · Ecosistema Digital CBSC
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg">
+              <div class="row g-2 text-center">
+                <div class="col-6 col-sm-3">
+                  <div class="p-2.5 rounded-3 h-100 d-flex flex-column justify-content-center" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);">
+                    <div class="text-warning text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Puesto en Nivel</div>
+                    <div class="fs-4 fw-black text-white my-0.5">#${anual.puestoNivel}</div>
+                    <small class="text-white-50" style="font-size: 10px;">de ${anual.totalDocentesNivel} docentes</small>
+                  </div>
+                </div>
+
+                <div class="col-6 col-sm-3">
+                  <div class="p-2.5 rounded-3 h-100 d-flex flex-column justify-content-center" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);">
+                    <div class="text-info text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Puesto Colegio</div>
+                    <div class="fs-4 fw-black text-white my-0.5">#${anual.puestoColegio}</div>
+                    <small class="text-white-50" style="font-size: 10px;">Top ${anual.percentil}% institucional</small>
+                  </div>
+                </div>
+
+                <div class="col-6 col-sm-3">
+                  <div class="p-2.5 rounded-3 h-100 d-flex flex-column justify-content-center" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);">
+                    <div class="text-warning text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Puntaje Anual</div>
+                    <div class="fs-4 fw-black text-warning my-0.5">${anual.scoreTotal}</div>
+                    <small class="text-white-50" style="font-size: 10px;">puntos acumulados</small>
+                  </div>
+                </div>
+
+                <div class="col-6 col-sm-3">
+                  <div class="p-2.5 rounded-3 h-100 d-flex flex-column justify-content-center" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);">
+                    <div class="text-success text-uppercase fw-bold" style="font-size: 10px; letter-spacing: 0.5px;">Eficiencia Anual</div>
+                    <div class="fs-4 fw-black text-white my-0.5">${anual.promedioAula}</div>
+                    <small class="text-white-50" style="font-size: 10px;">pts/aula (${anual.totalAulas} aulas)</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (contMensual) {
+      // Filtrar estrictamente meses: Enero y Diciembre excluidos (sin clases / receso de vacaciones)
+      var meses = (p.logrosMensuales || []).filter(function(m) {
+        return m.mesClave !== '2026-01' && m.mesClave !== '2026-12';
+      });
+      if (contadorMeses) contadorMeses.textContent = meses.length + (meses.length === 1 ? ' mes registrado' : ' meses registrados');
+
+      if (meses.length > 0) {
+        var htmlM = '';
+        meses.forEach(function(m) {
+          var esFebrero = (m.mesClave === '2026-02');
+          var esMencion = (m.puestoNivel === 4 || (m.distincion && m.distincion.toLowerCase().includes('mención')));
+          var tieneDiploma = (!esFebrero && !esMencion && m.tieneDiploma && m.diplomaId);
+
+          var borderColor = '#0284C7';
+          var badgeClass = 'bg-light text-primary border';
+          var badgeStyle = '';
+          if (!esFebrero) {
+            if (m.medalla === '🥇') { borderColor = '#D4AF37'; badgeClass = 'bg-warning text-dark fw-bold'; }
+            else if (m.medalla === '🥈') { borderColor = '#94A3B8'; badgeClass = 'bg-secondary text-white fw-bold'; }
+            else if (m.medalla === '🥉') { borderColor = '#CD7F32'; badgeClass = 'bg-warning text-dark fw-bold'; }
+            else if (m.medalla === '🎖️') { borderColor = '#7C3AED'; badgeClass = 'text-white fw-bold'; badgeStyle = 'background:#7C3AED !important;'; }
+          } else {
+            // Febrero no se premia: inicio lectivo y ambientación
+            borderColor = '#94A3B8';
+            badgeClass = 'bg-light text-secondary border';
+          }
+
+          var badgeTag = esFebrero 
+            ? `Inicio Lectivo (Sin Premiación)`
+            : (m.medalla ? `${m.medalla} #${m.puestoNivel} ${m.nivel}` : `Puesto #${m.puestoNivel} ${m.nivel}`);
+
+          htmlM += `
+            <div class="col-12 col-md-6 col-xl-4">
+              <div class="card h-100 shadow-sm border-0 rounded-3 p-3 bg-white" style="border-left: 5px solid ${borderColor} !important; border: 1px solid #E2E8F0;">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div>
+                    <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-1.5">
+                      <i class="far fa-calendar-check text-primary"></i> ${m.nombreMes}
+                    </h6>
+                    <small class="text-muted" style="font-size:11px;">${_esc(esFebrero ? 'Apertura de Gestión · Creación de Aulas' : m.distincion)}</small>
+                  </div>
+                  <span class="badge ${badgeClass} text-nowrap" style="font-size:11px; ${badgeStyle}">${badgeTag}</span>
+                </div>
+
+                <div class="row g-2 my-1 text-center">
+                  <div class="col-6">
+                    <div class="p-2 rounded bg-light border">
+                      <div class="text-muted text-uppercase fw-bold" style="font-size:9px;">Posición Ranking</div>
+                      <div class="fw-black text-primary fs-5 my-0.5">#${m.puestoNivel} <small class="fw-normal text-muted" style="font-size:10px;">en ${m.nivel}</small></div>
+                      <small class="text-muted" style="font-size:10px;">#${m.puestoColegio} en colegio</small>
+                    </div>
+                  </div>
+
+                  <div class="col-6">
+                    <div class="p-2 rounded bg-light border">
+                      <div class="text-muted text-uppercase fw-bold" style="font-size:9px;">Puntaje Mes</div>
+                      <div class="fw-black text-success fs-5 my-0.5">${m.puntajeMes} <small class="fw-normal text-muted" style="font-size:10px;">pts</small></div>
+                      <small class="text-muted" style="font-size:10px;">${m.promedioAulaMes} pts/aula</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center text-muted small px-1.5 py-1 mt-1 font-monospace" style="font-size:11px; background:#F8FAFC; border-radius:6px;">
+                  <span>📝 ${m.tareasMes} tar</span>
+                  <span>📂 ${m.materialesMes} mat</span>
+                  <span>📢 ${m.anunciosMes} avis</span>
+                  <span>🏫 ${m.aulas} aulas</span>
+                </div>
+
+                ${tieneDiploma ? `
+                  <button type="button" class="btn btn-warning btn-sm fw-bold d-flex align-items-center justify-content-center gap-1.5 shadow-sm text-dark mt-2.5" onclick="abrirModalDiplomaDocente('${m.diplomaId}')">
+                    <i class="fas fa-award"></i> Ver Diploma (${m.diplomaPuesto || 'Honor'})
+                  </button>
+                ` : `
+                  <div class="small text-muted text-center mt-2.5 py-1.5 bg-light rounded-2 font-monospace" style="font-size: 11px;">
+                    <i class="fas fa-check-circle text-success me-1"></i> ${esFebrero ? 'Inicio Lectivo · Creación de Aulas' : (esMencion ? 'Mención Honorífica · Reconocimiento al Desempeño' : 'Participación Activa Mes')}
+                  </div>
+                `}
+              </div>
+            </div>
+          `;
+        });
+        contMensual.innerHTML = htmlM;
+      } else {
+        contMensual.innerHTML = `
+          <div class="col-12">
+            <div class="p-3 rounded-3 text-center bg-light border text-muted small">
+              <i class="fas fa-info-circle me-1 text-primary"></i> No se encontraron registros mensuales históricos para este docente.
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Metas SMART
+    document.getElementById('smartMetaTitulo').textContent = p.metasSmart.nombreMeta;
+    document.getElementById('smartPorcentajeTexto').textContent = p.metasSmart.porcentajeProgreso + '%';
+    document.getElementById('smartProgressBar').style.width = p.metasSmart.porcentajeProgreso + '%';
+    document.getElementById('smartPlanAccion').textContent = p.metasSmart.accionRecomendada;
+
+    // Sugerencias
+    var contSug = document.getElementById('contenedorSugerencias');
+    contSug.innerHTML = p.sugerencias.map(s => `
+      <div class="p-2.5 rounded-3 border bg-white small d-flex gap-2 align-items-start">
+        <i class="fas ${s.icono} ${s.color} mt-1"></i>
+        <div>
+          <strong class="d-block text-dark">${s.titulo}</strong>
+          <span class="text-muted">${s.texto}</span>
+        </div>
+      </div>
+    `).join('');
+
+    // Checkboxes de Aulas para el Publicador
+    var contCheck = document.getElementById('listaAulasCheckboxes');
+    contCheck.innerHTML = p.aulas.map(a => {
+      var combN = ((a.nombre || '') + ' ' + (a.seccion || '') + ' ' + (a.aula || '')).toUpperCase();
+      var nivA = 'SECUNDARIA';
+      if (combN.includes('PRIM')) nivA = 'PRIMARIA';
+      else if (combN.includes('INI') || combN.includes('KIND')) nivA = 'INICIAL';
+      else if (combN.includes('SEC')) nivA = 'SECUNDARIA';
+
+      return `
+      <label class="classroom-checkbox-item" data-nivel="${nivA}">
+        <input type="checkbox" name="chkAula" value="${_esc(a.id)}" onchange="actualizarContadorAulasSeleccionadas()" checked>
+        <div class="flex-grow-1">
+          <div class="fw-bold small text-dark">📘 ${_esc(a.nombre)}</div>
+          <div class="text-muted" style="font-size:11px;">${_esc(a.seccion || 'Gestión 2026')} | <span class="badge bg-light text-secondary border py-0 px-1" style="font-size:9.5px;">${nivA}</span> | Código: <code>${_esc(a.codigo)}</code></div>
+        </div>
+        <span class="badge bg-light text-primary border">${a.scoreAula} pts</span>
+      </label>
+      `;
+    }).join('');
+
+    var contFiltros = document.getElementById('filtrosNivelPublicador');
+    if (contFiltros) {
+      contFiltros.style.display = (p.aulas.length > 4 || esUsuarioPrivilegiado) ? 'flex' : 'none';
+    }
+
+    actualizarContadorAulasSeleccionadas();
+
+    // Tabla de Mis Aulas
+    var tbody = document.getElementById('tablaMisAulasCuerpo');
+    tbody.innerHTML = p.aulas.map(a => `
+      <tr>
+        <td>
+          <div class="fw-bold text-primary">📘 ${_esc(a.nombre)}</div>
+          <div class="text-muted small" style="font-size:11px;">${_esc(a.seccion || '')}</div>
+        </td>
+        <td class="text-center"><code>${_esc(a.codigo)}</code></td>
+        <td class="text-center font-monospace">${a.alumnos}</td>
+        <td class="text-center"><span class="badge bg-primary">${a.tareas}</span></td>
+        <td class="text-center"><span class="badge bg-success">${a.materiales}</span></td>
+        <td class="text-center"><span class="badge bg-secondary">${a.anuncios}</span></td>
+        <td class="text-center fw-bold text-primary">${a.scoreAula} pts</td>
+        <td class="text-end">
+          <a href="${encodeURI(a.enlace || '#')}" target="_blank" class="btn btn-sm btn-outline-primary px-3">
+            <i class="fas fa-external-link-alt"></i> Entrar
+          </a>
+        </td>
+      </tr>
+    `).join('');
+
+    // Diplomas de Honor y Reconocimientos Oficiales (con deduplicación estricta)
+    var contDiplomas = document.getElementById('contenedorMisDiplomas');
+    var badgeCantDiplomas = document.getElementById('contadorDiplomasDocente');
+    if (contDiplomas) {
+      var certsUnicos = [];
+      var idsVistos = new Set();
+      if (p.certificados && p.certificados.length > 0) {
+        var mesActualNum = new Date().getMonth() + 1;
+        p.certificados.forEach(function(c) {
+          // La mención honorífica (4º puesto) no tiene carta ni diploma
+          if (c.puesto === 4 || (c.puestoTexto && c.puestoTexto.toLowerCase().includes('mención'))) return;
+          // Febrero, Enero y Diciembre no emiten diplomas
+          if (c.mesClave === '2026-02' || c.mesClave === '2026-01' || c.mesClave === '2026-12') return;
+          // El diploma acumulado de gestión es exclusivo de fin de año
+          if (c.mesClave === "ACUMULADO_2026" && mesActualNum < 11) return;
+          var idKey = (c.mesClave + '_' + c.categoriaCorta + '_' + c.nivel).toLowerCase();
+          if (!idsVistos.has(idKey)) {
+            idsVistos.add(idKey);
+            certsUnicos.push(c);
+          }
+        });
+      }
+
+      if (certsUnicos.length > 0) {
+        if (badgeCantDiplomas) badgeCantDiplomas.textContent = certsUnicos.length + (certsUnicos.length === 1 ? ' diploma' : ' diplomas');
+        var htmlDips = '<div class="row g-3">';
+        certsUnicos.forEach(c => {
+          htmlDips += `
+            <div class="col-12 col-md-6">
+              <div class="p-3 rounded-3 border d-flex justify-content-between align-items-center gap-3 bg-light shadow-sm" style="border-left: 5px solid #D4AF37 !important;">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="fs-2">${c.medalla}</div>
+                  <div>
+                    <div class="fw-bold text-dark small">${c.puestoTexto} · ${c.nivel}</div>
+                    <div class="text-primary fw-semibold" style="font-size:12px;">${c.categoria}</div>
+                    <div class="text-muted font-monospace" style="font-size:11px;">📅 ${c.periodoTexto} · ${c.metricaTexto}</div>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-warning btn-sm fw-bold shadow-sm d-flex align-items-center gap-1 text-dark text-nowrap" onclick="abrirModalDiplomaDocente('${c.id}')">
+                  <i class="fas fa-eye"></i> Ver Diploma
+                </button>
+              </div>
+            </div>
+          `;
+        });
+        htmlDips += '</div>';
+        contDiplomas.innerHTML = htmlDips;
+      } else {
+        if (badgeCantDiplomas) badgeCantDiplomas.textContent = 'En camino al podio';
+        contDiplomas.innerHTML = `
+          <div class="p-4 rounded-3 text-center border" style="background: linear-gradient(135deg, rgba(212,175,55,0.08) 0%, rgba(10,37,64,0.03) 100%); border-color: rgba(212,175,55,0.3) !important;">
+            <div class="fs-2 mb-1">🏅</div>
+            <h6 class="fw-bold text-primary mb-1">¡Estás en camino al Salón de Honor Institucional!</h6>
+            <p class="text-muted small mb-2 mx-auto" style="max-width: 620px;">
+              Actualmente te encuentras en el puesto <strong>#${p.puestoRanking}</strong> del colegio (Top ${p.percentil}% institucional). Los 3 primeros lugares de cada mes por nivel (Primaria y Secundaria) reciben su <strong>Diploma Oficial de Honor</strong> firmado por Dirección y Coordinación.
+            </p>
+            <div class="small fw-semibold text-dark">
+              💡 Publica tareas y materiales didácticos esta semana para ingresar al Top 3 y recibir tu diploma digital.
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById('panelDocenteContent').style.display = 'block';
+    simularImpacto();
+  }
+
+  // ==========================================================
+  // 🎓 GESTIÓN DEL DIPLOMA INSTITUCIONAL EN ESPACIO DOCENTE
+  // ==========================================================
+
+  function abrirModalDiplomaDocente(certId) {
+    if (!perfilActual || !perfilActual.certificados) return;
+    var cert = perfilActual.certificados.find(c => c.id === certId);
+    if (!cert) return;
+
+    document.getElementById('diplomaNombreDocente').textContent = cert.docenteNombre;
+    document.getElementById('diplomaEmailDocente').textContent = cert.docenteEmail;
+    document.getElementById('diplomaMedallaIcono').textContent = cert.medalla;
+    document.getElementById('diplomaPuestoTexto').textContent = cert.puestoTexto.toUpperCase();
+    document.getElementById('diplomaNivelTag').textContent = "Nivel " + cert.nivel;
+    document.getElementById('diplomaCategoriaTexto').textContent = cert.categoria;
+    document.getElementById('diplomaPeriodoTexto').textContent = cert.periodoTexto;
+    document.getElementById('diplomaAulas').textContent = cert.totalAulas + " aulas virtuales";
+    document.getElementById('diplomaPuntaje').textContent = cert.puntajeAcumulado + " pts";
+    document.getElementById('diplomaPromedio').textContent = cert.promedioAula + " pts/aula";
+    document.getElementById('diplomaFechaEmision').textContent = cert.fechaEmision || "Santa Cruz de la Sierra";
+    document.getElementById('diplomaCodigoHash').textContent = cert.id;
+
+    var modalEl = document.getElementById('modalDiplomaOficial');
+    if (modalEl) {
+      modalEl.style.display = 'block';
+      modalEl.classList.add('show');
+    }
+  }
+
+  function cerrarModalDiploma() {
+    var modalEl = document.getElementById('modalDiplomaOficial');
+    if (modalEl) {
+      modalEl.style.display = 'none';
+      modalEl.classList.remove('show');
+    }
+  }
+
+  function imprimirDiploma() {
+    window.print();
+  }
+
+  // ==========================================================
+  // SIMULADOR DE IMPACTO PEDAGÓGICO
+  // ==========================================================
+
+  function simularImpacto() {
+    if (!perfilActual) return;
+    var tAdd = parseInt(document.getElementById('simSliderTareas').value) || 0;
+    var mAdd = parseInt(document.getElementById('simSliderMateriales').value) || 0;
+
+    document.getElementById('simValTareas').textContent = `+${tAdd} (${tAdd * 5} pts c/u)`;
+    document.getElementById('simValMateriales').textContent = `+${mAdd} (${mAdd * 3} pts c/u)`;
+
+    var aulas = Math.max(1, perfilActual.totalAulas);
+    var ptsGanados = (tAdd * 5 * aulas) + (mAdd * 3 * aulas);
+    var nuevoTotal = perfilActual.scoreTotal + ptsGanados;
+    var nuevoPromedio = Math.round(nuevoTotal / aulas);
+
+    document.getElementById('simPuntajeProyectado').textContent = `${nuevoTotal} pts (+${ptsGanados})`;
+    document.getElementById('simPromedioProyectado').textContent = `${nuevoPromedio} pts/aula`;
+
+    var dif = nuevoPromedio - perfilActual.promedioAula;
+    if (dif > 0) {
+      document.getElementById('simMensajeNivel').textContent = `🚀 ¡Incrementarás tu promedio en +${dif} pts por aula y avanzarás puestos en el ranking!`;
+    } else {
+      document.getElementById('simMensajeNivel').textContent = "Mueve los controles para ver tu proyección.";
+    }
+  }
+
+  // ==========================================================
+  // PUBLICADOR MASIVO EN GOOGLE CLASSROOM
+  // ==========================================================
+
+  function seleccionarTipoPublicacion(tipo) {
+    tipoPublicacionActivo = tipo;
+    ['btnTipoAnuncio', 'btnTipoMaterial', 'btnTipoTarea'].forEach(id => {
+      document.getElementById(id).classList.remove('active');
+    });
+
+    var extraTarea = document.getElementById('camposExtraTarea');
+    if (tipo === 'ANUNCIO') {
+      document.getElementById('btnTipoAnuncio').classList.add('active');
+      document.getElementById('lblTituloForm').textContent = "Asunto o Encabezado:";
+      document.getElementById('lblMensajeForm').textContent = "Mensaje del Aviso:";
+      extraTarea.style.display = 'none';
+    } else if (tipo === 'MATERIAL') {
+      document.getElementById('btnTipoMaterial').classList.add('active');
+      document.getElementById('lblTituloForm').textContent = "Título del Material:";
+      document.getElementById('lblMensajeForm').textContent = "Descripción y Guía de Estudio:";
+      extraTarea.style.display = 'none';
+    } else if (tipo === 'TAREA') {
+      document.getElementById('btnTipoTarea').classList.add('active');
+      document.getElementById('lblTituloForm').textContent = "Título de la Tarea:";
+      document.getElementById('lblMensajeForm').textContent = "Instrucciones de la Actividad:";
+      extraTarea.style.display = 'flex';
+    }
+  }
+
+  function marcarTodasAulas(marcar) {
+    var items = document.querySelectorAll('#listaAulasCheckboxes .classroom-checkbox-item');
+    items.forEach(function(it) {
+      if (it.style.display !== 'none') {
+        var chk = it.querySelector('input[name="chkAula"]');
+        if (chk) chk.checked = !!marcar;
+      }
+    });
+    actualizarContadorAulasSeleccionadas();
+  }
+
+  function filtrarAulasPublicador(nivel, btn) {
+    var btns = document.querySelectorAll('.btn-filtro-nivel');
+    btns.forEach(function(b) { b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+
+    var items = document.querySelectorAll('#listaAulasCheckboxes .classroom-checkbox-item');
+    items.forEach(function(it) {
+      var n = it.getAttribute('data-nivel') || 'SECUNDARIA';
+      var coincide = (nivel === 'TODAS' || n === nivel);
+      it.style.display = coincide ? 'flex' : 'none';
+      var chk = it.querySelector('input[name="chkAula"]');
+      if (chk) chk.checked = coincide;
+    });
+    actualizarContadorAulasSeleccionadas();
+  }
+
+  function actualizarContadorAulasSeleccionadas() {
+    var chks = document.querySelectorAll('input[name="chkAula"]:checked');
+    document.getElementById('contadorAulasSeleccionadas').textContent = chks.length;
+    var btn = document.getElementById('btnPublicarMasivo');
+    if (btn) {
+      btn.innerHTML = `<i class="fas fa-paper-plane me-2"></i> Publicar en ${chks.length} Aulas Seleccionadas`;
+      btn.disabled = (chks.length === 0);
+    }
+  }
+
+  function ejecutarPublicacionMasiva() {
+    var chks = document.querySelectorAll('input[name="chkAula"]:checked');
+    var ids = Array.from(chks).map(c => c.value);
+
+    if (ids.length === 0) {
+      mostrarToast("Debes marcar al menos un aula de destino.", "warning");
+      return;
+    }
+
+    var titulo = document.getElementById('pubTitulo').value.trim();
+    var mensaje = document.getElementById('pubMensaje').value.trim();
+    var enlace = document.getElementById('pubEnlace').value.trim();
+    var tema = document.getElementById('pubTema').value.trim();
+    var puntos = document.getElementById('pubPuntos').value;
+    var fecha = document.getElementById('pubFecha').value;
+
+    if (!titulo && !mensaje) {
+      mostrarToast("Por favor escribe el título o mensaje de la publicación.", "warning");
+      return;
+    }
+
+    if (!confirm(`¿Estás seguro(a) de publicar este contenido en ${ids.length} aulas de Google Classroom de manera simultánea?`)) {
+      return;
+    }
+
+    var btn = document.getElementById('btnPublicarMasivo');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Publicando en Google Classroom...';
+
+    var payload = {
+      docenteEmail: perfilActual ? perfilActual.email : '',
+      emailCliente: obtenerEmailClienteActual(),
+      tipo: tipoPublicacionActivo,
+      cursoIds: ids,
+      titulo: titulo,
+      mensaje: mensaje,
+      enlaceAdjunto: enlace,
+      tema: tema,
+      puntos: puntos,
+      fechaEntrega: fecha
+    };
+
+    google.script.run
+      .withSuccessHandler(function(resp) {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fas fa-paper-plane me-2"></i> Publicar en ${ids.length} Aulas Seleccionadas`;
+
+        if (resp && resp.success) {
+          mostrarToast(`¡Éxito! Contenido publicado en ${resp.totalExitosos} aulas de Google Classroom.`, "success", "Classroom CBSC");
+          document.getElementById('pubTitulo').value = '';
+          document.getElementById('pubMensaje').value = '';
+          document.getElementById('pubEnlace').value = '';
+          document.getElementById('pubTema').value = '';
+
+          // Recargar el perfil del docente para ver su nuevo score
+          setTimeout(() => { cambiarDocenteSeleccionado(); }, 1500);
+        } else {
+          mostrarToast("Ocurrieron problemas al publicar: " + JSON.stringify(resp.fallidos), "danger");
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fas fa-paper-plane me-2"></i> Publicar en ${ids.length} Aulas Seleccionadas`;
+        mostrarToast("Error en el servidor: " + err.message, "danger");
+      })
+      .publicarEnClassroomMasivo(payload);
+  }
+
+  // ==========================================================
+  // 📹 GOOGLE MEET ESCOLAR PARA EL DOCENTE
+  // ==========================================================
+  var modalMeetDocInstancia = null;
+  var enlaceMeetDocenteGenerado = "";
+
+  function abrirModalMeetDocente() {
+    var modalEl = document.getElementById('modalMeetDocente');
+    if (!modalEl) return;
+    if (!modalMeetDocInstancia) {
+      modalMeetDocInstancia = new bootstrap.Modal(modalEl);
+    }
+    
+    var inputFecha = document.getElementById('docMeetFecha');
+    if (inputFecha && !inputFecha.value) {
+      inputFecha.value = new Date().toISOString().split('T')[0];
+    }
+    
+    document.getElementById('areaResultadoMeetDocente').style.display = 'none';
+    modalMeetDocInstancia.show();
+  }
+
+  function ejecutarCrearMeetDocente() {
+    var tit = document.getElementById('docMeetTitulo').value.trim();
+    var fec = document.getElementById('docMeetFecha').value;
+    var hor = document.getElementById('docMeetHora').value;
+    var dur = document.getElementById('docMeetDuracion').value;
+    var desc = document.getElementById('docMeetDesc').value.trim();
+    var emailDoc = perfilActual ? perfilActual.email : "";
+
+    if (!tit || !fec || !hor) {
+      mostrarToast("Completa el título, fecha y hora de la clase virtual.", "danger");
+      return;
+    }
+
+    var btn = document.getElementById('btnGenerarMeetDoc');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Creando sala...';
+
+    google.script.run
+      .withSuccessHandler(function(resp) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-video me-1"></i> Generar Sala Meet';
+        if (resp && resp.success) {
+          enlaceMeetDocenteGenerado = resp.linkMeet;
+          document.getElementById('inputEnlaceMeetGenerado').value = resp.linkMeet;
+          document.getElementById('areaResultadoMeetDocente').style.display = 'block';
+          mostrarToast("¡Sala Google Meet creada exitosamente!", "success");
+        } else {
+          mostrarToast("Error: " + (resp.error || "No se pudo generar la sala Meet"), "danger");
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-video me-1"></i> Generar Sala Meet';
+        mostrarToast("Error: " + err.message, "danger");
+      })
+      .crearReunionGoogleMeet({
+        titulo: tit,
+        fecha: fec,
+        hora: hor,
+        duracionMinutos: dur,
+        docenteEmail: emailDoc,
+        cursoNivel: "Espacio Docente",
+        descripcion: desc
+      });
+  }
+
+  function copiarMeetDocente() {
+    var url = document.getElementById('inputEnlaceMeetGenerado').value;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function() {
+        mostrarToast("¡Enlace copiado al portapapeles!", "success");
+      });
+    } else {
+      prompt("Copia el enlace de Google Meet:", url);
+    }
+  }
+
+  function insertarMeetEnAnuncioDocente() {
+    var url = document.getElementById('inputEnlaceMeetGenerado').value;
+    var tit = document.getElementById('docMeetTitulo').value.trim();
+    var fec = document.getElementById('docMeetFecha').value;
+    var hor = document.getElementById('docMeetHora').value;
+
+    seleccionarTipoPublicacion('ANUNCIO');
+    document.getElementById('pubTitulo').value = "Clase Virtual Google Meet: " + tit;
+    document.getElementById('pubMensaje').value = "Estimados estudiantes:\nLes comparto el enlace para conectarnos a nuestra sesión virtual programada para el día " + fec + " a las " + hor + ".\n\nEnlace de acceso directo a la clase: " + url + "\n\n¡Por favor ser puntuales!";
+    document.getElementById('pubEnlace').value = url;
+
+    if (modalMeetDocInstancia) modalMeetDocInstancia.hide();
+    mostrarToast("¡Enlace y datos de Google Meet insertados en el formulario de publicación!", "info");
+    var card = document.getElementById('publicadorCard');
+    if (card) card.scrollIntoView({ behavior: 'smooth' });
+  }
+</script>
+
+<!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+<?!= include('CBSC_App_Launcher'); ?>
+
+<!-- Componente Universal de Ayuda, Tutorial y Declaración Institucional -->
+<?!= include('CBSC_Help_Tutorial'); ?>
+
+<!-- Componente Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+<?!= include('CBSC_Account_Modal'); ?>
+</body>
+</html>

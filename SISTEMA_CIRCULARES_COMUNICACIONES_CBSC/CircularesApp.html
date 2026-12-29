@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>CBSC - Circulares & Comunicaciones Internas ISO</title>
+  <script>var CBSC_SCRIPT_URL = "<?= scriptUrl ?>";</script>
+  <!-- Google Fonts: Cinzel & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <?!= include('CBSC_Design_Tokens'); ?>
+  
+  <style>
+    :root {
+      --primary: #0A2540;
+      --primary-dark: #07121E;
+      --primary-light: #1E3A8A;
+      --accent-gold: #D4AF37;
+      --accent-gold-light: #FDF6B2;
+      --bg-page: #0B132B;
+      --bg-card: #111D38;
+      --bg-input: #1A2B4C;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border-color: rgba(212, 175, 55, 0.25);
+      --border-light: rgba(255, 255, 255, 0.08);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+      --font-base-size: 15px;
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="light"] {
+      --bg-page: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --bg-input: #F8FAFC;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border-color: rgba(10, 37, 64, 0.2);
+      --border-light: rgba(0, 0, 0, 0.08);
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', sans-serif;
+      transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: var(--font-base-size);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: linear-gradient(135deg, #07121E 0%, #0A2540 60%, #1E3A8A 100%);
+      color: #FFFFFF;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--accent-gold);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .topbar-logo {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #D4AF37, #AA771C);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #07121E;
+      box-shadow: 0 0 15px rgba(212,175,55,0.4);
+    }
+
+    .topbar-titles h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-titles .subtitle {
+      font-size: 0.82rem;
+      color: var(--accent-gold);
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .iso-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .scz-clock {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(0,0,0,0.3);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #E2E8F0;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.1);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+    }
+
+    .btn-icon {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #FFFFFF;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-icon:hover {
+      background: var(--accent-gold);
+      color: #07121E;
+    }
+
+    /* MAIN CONTAINER */
+    .app-container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px;
+      flex: 1;
+      width: 100%;
+    }
+
+    /* KPI METRICS BAR */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent-gold);
+    }
+
+    .metric-card.gold::before { background: var(--accent-gold); }
+    .metric-card.blue::before { background: var(--info); }
+    .metric-card.red::before { background: var(--danger); }
+    .metric-card.green::before { background: var(--success); }
+
+    .metric-data h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-data .number {
+      font-family: 'Cinzel', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .metric-icon {
+      font-size: 2rem;
+      opacity: 0.25;
+      color: var(--accent-gold);
+    }
+
+    /* TABS NAVIGATION */
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 24px;
+      padding-bottom: 8px;
+      overflow-x: auto;
+    }
+
+    .nav-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .nav-tab-btn.active {
+      color: #07121E;
+      background: linear-gradient(135deg, #D4AF37, #E5C158);
+      box-shadow: 0 4px 12px rgba(212,175,55,0.3);
+    }
+
+    /* TAB CONTENT */
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* FILTERS BAR */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .search-input-box {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+
+    .search-input-box i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .search-input-box input {
+      width: 100%;
+      padding: 10px 14px 10px 40px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+
+    .filter-select {
+      padding: 10px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      min-width: 170px;
+    }
+
+    /* CARDS FEED */
+    .circulars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 20px;
+    }
+
+    .circular-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .circular-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+      border-color: var(--border-color);
+    }
+
+    .circular-card.urgente {
+      border-left: 5px solid var(--danger);
+    }
+
+    .circular-card.importante {
+      border-left: 5px solid var(--warning);
+    }
+
+    .circular-card.normal {
+      border-left: 5px solid var(--info);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .card-iso-code {
+      font-family: 'Cinzel', serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.5px;
+    }
+
+    .badge-urgencia {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-urgencia.urgente {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      animation: pulseRed 2s infinite;
+    }
+
+    @keyframes pulseRed {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+      70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .badge-urgencia.importante {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+
+    .badge-urgencia.normal {
+      background: rgba(59, 130, 246, 0.2);
+      color: var(--info);
+      border: 1px solid var(--info);
+    }
+
+    .card-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .meta-pill {
+      background: rgba(255,255,255,0.06);
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .card-summary {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-compliance {
+      background: var(--bg-input);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    .compliance-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .compliance-bar-outer {
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .compliance-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, #10B981, #059669);
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #D4AF37, #AA771C);
+      color: #07121E;
+      box-shadow: 0 4px 12px rgba(212,175,55,0.25);
+    }
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #E5C158, #C59632);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+    }
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.06);
+      border-color: var(--accent-gold);
+    }
+
+    .btn-pdf {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #F87171;
+    }
+    .btn-pdf:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: #EF4444;
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* FORM STYLES (TAB 2) */
+    .form-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: var(--shadow);
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .form-header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-header h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.35rem;
+      color: var(--text-main);
+    }
+
+    .iso-live-preview {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px dashed var(--accent-gold);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      color: var(--accent-gold);
+      font-size: 0.9rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: span 2;
+    }
+
+    .form-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-input, .form-textarea, .form-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(212,175,55,0.15);
+    }
+
+    .dropzone-box {
+      border: 2px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 24px;
+      text-align: center;
+      background: rgba(0,0,0,0.15);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .dropzone-box:hover {
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    /* TABLE STYLES (TAB 3) */
+    .table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .cbsc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .cbsc-table th {
+      background: #07121E;
+      color: #E2E8F0;
+      padding: 14px 18px;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid var(--accent-gold);
+    }
+
+    .cbsc-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-main);
+    }
+
+    .cbsc-table tr:hover td {
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1100;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-gold);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      animation: modalScale 0.25s ease;
+    }
+
+    @keyframes modalScale {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #07121E, #0A2540);
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-family: 'Cinzel', serif;
+      color: #FFFFFF;
+      font-size: 1.15rem;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .formal-letterhead {
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: rgba(0,0,0,0.2);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .letterhead-top {
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .letterhead-top h4 {
+      font-family: 'Cinzel', serif;
+      color: var(--accent-gold);
+      font-size: 1rem;
+      letter-spacing: 1px;
+    }
+
+    .letterhead-content {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      white-space: pre-wrap;
+    }
+
+    .solemn-declaration {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .solemn-declaration input[type="checkbox"] {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+    }
+
+    .solemn-text {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0A2540;
+      color: #FFFFFF;
+      border: 1px solid var(--accent-gold);
+      padding: 14px 20px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      z-index: 2500 !important;
+      pointer-events: auto;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    /* RESPONSIVE DESIGN ERGONÓMICO MÓVIL Y TABLET */
+    @media (max-width: 768px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+      }
+      .topbar-brand {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .topbar-controls {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .app-container {
+        padding: 10px 10px 30px;
+      }
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .nav-tabs {
+        padding: 0 4px;
+        gap: 6px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .nav-tab-btn {
+        padding: 10px 12px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .circular-card {
+        padding: 14px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .form-group.full {
+        grid-column: span 1;
+      }
+      .form-input, .form-textarea, .form-select {
+        font-size: 16px; /* Evita auto-zoom en iOS */
+        min-height: 46px;
+        padding: 10px 12px;
+      }
+      .modal-overlay {
+        padding: 8px;
+      }
+      .modal-box {
+        max-height: 94vh;
+        border-radius: 10px;
+      }
+      .modal-header {
+        padding: 12px 16px;
+      }
+      .modal-body {
+        padding: 14px;
+      }
+      .formal-letterhead {
+        padding: 12px;
+      }
+      .btn, .btn-primary, .btn-secondary, .btn-gold {
+        min-height: 48px;
+        font-size: 0.95rem;
+        touch-action: manipulation;
+      }
+      .table-container {
+        -webkit-overflow-scrolling: touch;
+      }
+      .cbsc-table th, .cbsc-table td {
+        padding: 10px 8px;
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+      .topbar-titles h1 {
+        font-size: 1.05rem;
+      }
+    }
+
+    /* ESTILOS BOTÓN Y ELEMENTOS WHATSAPP */
+    .btn-whatsapp {
+      background: #25D366 !important;
+      color: #FFFFFF !important;
+      font-weight: 700;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-whatsapp:hover {
+      background: #1EBE5D !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+    }
+
+    /* ESTILOS BOTÓN ASISTENTE IA */
+    .btn-ia-magic {
+      background: linear-gradient(135deg, #6366F1 0%, #A855F7 50%, #EC4899 100%) !important;
+      color: #FFFFFF !important;
+      font-weight: 700;
+      border: none;
+      box-shadow: 0 2px 10px rgba(168, 85, 247, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-ia-magic:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(168, 85, 247, 0.45);
+    }
+
+    /* SELECTOR DE OPCIONES DE DOCUMENTO (PASO 3) */
+    .doc-options-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      .doc-options-toggle {
+        grid-template-columns: 1fr;
+      }
+    }
+    .doc-option-card {
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      background: var(--bg-card);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .doc-option-card:hover {
+      border-color: var(--accent-gold);
+    }
+    .doc-option-card.active {
+      border-color: var(--accent-gold);
+      background: rgba(212, 175, 55, 0.08);
+      box-shadow: 0 0 0 1px var(--accent-gold);
+    }
+    .doc-option-radio {
+      margin-top: 3px;
+      accent-color: var(--accent-gold);
+      cursor: pointer;
+    }
+    .doc-step-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .doc-step-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: var(--primary-navy);
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+    .badge-status-neutral {
+      background: rgba(148, 163, 184, 0.2);
+      color: var(--text-muted);
+    }
+    .badge-status-ready {
+      background: rgba(212, 175, 55, 0.2);
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+    .badge-status-ok {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">
+        <i class="fa-solid fa-scroll"></i>
+      </div>
+      <div class="topbar-titles">
+        <h1>CBSC CIRCULARES <span class="iso-badge"><i class="fa-solid fa-certificate"></i> ISO 9001/15489</span></h1>
+        <div class="subtitle">Colegio Británico Santa Cruz • Comunicaciones Oficiales</div>
+      </div>
+    </div>
+
+    <div id="cbsc-header-actions" class="topbar-controls header-actions">
+      <div class="scz-clock">
+        <i class="fa-regular fa-clock" style="color:var(--accent-gold);"></i>
+        <span id="sczClock">--:--:--</span>
+        <span style="font-size:0.7rem; opacity:0.7;">SCZ</span>
+      </div>
+
+      <div class="user-pill" id="userPill" onclick="abrirSelectorCuentaGoogleCBSC()" title="Clic para cambiar cuenta Google activa" style="cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+        <i class="fa-solid fa-user-shield" style="color:var(--accent-gold);"></i>
+        <span id="lblUserEmail">Cargando...</span>
+        <i class="fa-solid fa-arrows-rotate" style="font-size: 0.72rem; color: var(--accent-gold); margin-left: 2px;"></i>
+      </div>
+
+      <!-- Botón de Instalación PWA (PC, Android, iOS) -->
+      <?!= include('CBSC_PWA_Install'); ?>
+
+      <!-- Botón Tutorial y Declaración de Uso Institucional -->
+      <button type="button" class="cbsc-btn-help" onclick="abrirModalTutorialCBSC('declaracion')" title="Tutorial, Declaración de Uso y Ayuda Oficial">
+        <i class="fa-solid fa-circle-question"></i> <span>Tutorial & Uso</span>
+      </button>
+
+      <button class="btn-icon" onclick="toggleTheme()" title="Cambiar Tema"><i class="fa-solid fa-moon"></i></button>
+      <button class="btn-icon" onclick="adjustFontSize()" title="Tamaño Texto"><i class="fa-solid fa-font"></i></button>
+
+      <!-- Botón Waffle Inline Oficial -->
+      <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+        <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="app-container">
+
+    <!-- KPI METRICS SUMMARY -->
+    <section class="metrics-grid">
+      <div class="metric-card gold">
+        <div class="metric-data">
+          <h4>Circulares Emitidas</h4>
+          <div class="number" id="kpiTotalEmitidas">0</div>
+        </div>
+        <i class="fa-solid fa-file-signature metric-icon"></i>
+      </div>
+      <div class="metric-card blue">
+        <div class="metric-data">
+          <h4>Requieren Acuse</h4>
+          <div class="number" id="kpiRequierenAcuse">0</div>
+        </div>
+        <i class="fa-solid fa-signature metric-icon"></i>
+      </div>
+      <div class="metric-card red">
+        <div class="metric-data">
+          <h4>Mis Acuses Pendientes</h4>
+          <div class="number" id="kpiMisPendientes">0</div>
+        </div>
+        <i class="fa-solid fa-triangle-exclamation metric-icon"></i>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-data">
+          <h4>Cumplimiento General</h4>
+          <div class="number" id="kpiCumplimiento">100%</div>
+        </div>
+        <i class="fa-solid fa-chart-pie metric-icon"></i>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="nav-tabs">
+      <button class="nav-tab-btn active" onclick="switchTab('tabMuro', this)">
+        <i class="fa-solid fa-newspaper"></i> Muro de Comunicados & Circulares
+      </button>
+      <button class="nav-tab-btn" onclick="switchTab('tabEmision', this)" id="btnTabEmision">
+        <i class="fa-solid fa-pen-nib"></i> Emisión Oficial (Dirección/Secretaría)
+      </button>
+      <button class="nav-tab-btn" onclick="switchTab('tabControl', this)">
+        <i class="fa-solid fa-chart-line"></i> Control de Trazabilidad & Métricas
+      </button>
+    </nav>
+
+    <!-- TAB 1: MURO DE COMUNICADOS -->
+    <section id="tabMuro" class="tab-pane active">
+      <div class="filter-bar">
+        <div class="search-input-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="txtBuscar" placeholder="Buscar por asunto, código ISO o contenido..." oninput="filtrarCirculares()">
+        </div>
+        <select class="filter-select" id="selFiltroNivel" onchange="filtrarCirculares()">
+          <option value="">Todos los Niveles</option>
+          <option value="Inicial">Nivel Inicial</option>
+          <option value="Primaria">Nivel Primaria</option>
+          <option value="Secundaria">Nivel Secundaria</option>
+          <option value="General">Todo el CBSC</option>
+        </select>
+        <select class="filter-select" id="selFiltroTipo" onchange="filtrarCirculares()">
+          <option value="">Todos los Tipos</option>
+          <option value="Circular">Circulares Normativas</option>
+          <option value="Memor">Memorándums</option>
+          <option value="Comunicado">Comunicados Oficiales</option>
+        </select>
+        <select class="filter-select" id="selFiltroEstado" onchange="filtrarCirculares()">
+          <option value="">Todos los Estados</option>
+          <option value="PENDIENTE">⚠️ Pendiente de mi Acuse</option>
+          <option value="LEIDO">✅ Ya Confirmados por Mí</option>
+        </select>
+      </div>
+
+      <div class="circulars-grid" id="gridCirculares">
+        <!-- Renderizado dinámico -->
+      </div>
+    </section>
+
+    <!-- TAB 2: EMISION OFICIAL -->
+    <section id="tabEmision" class="tab-pane">
+      <div class="form-container">
+        <div class="form-header">
+          <div>
+            <h2>Emisión de Documento Oficial</h2>
+            <p style="color:var(--text-muted); font-size:0.85rem;">Generación con codificación correlativa inalterable ISO 9001/15489</p>
+          </div>
+          <div class="iso-live-preview" id="liveIsoCode">
+            CIR-CBSC-DIR-SEC-2026-NNN
+          </div>
+        </div>
+
+        <div class="cbsc-info-box" style="margin-bottom: 20px;">
+          <i class="fa-solid fa-circle-info cbsc-info-icon"></i>
+          <div>
+            <strong>Protocolo de Emisión Oficial ISO 9001 / 15489:</strong>
+            Cada comunicado emitido adquiere un código correlativo único e inalterable, garantizando la trazabilidad institucional y el acuse de lectura legal del personal docente y administrativo.
+          </div>
+        </div>
+
+        <form id="formEmision" onsubmit="guardarYPublicarComunicado(event)">
+          <!-- PASO 1 -->
+          <div class="cbsc-step-card" style="margin-bottom: 20px;">
+            <div class="cbsc-step-header">
+              <span class="cbsc-step-badge">Paso 1</span>
+              <span>Clasificación, Órgano Emisor y Audiencia</span>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Tipo de Documento</label>
+                <select class="form-select" id="emisionTipo" required onchange="actualizarPrevisualizacionISO()">
+                  <option value="Circular Normativa">Circular Normativa</option>
+                  <option value="Memorándum Interno">Memorándum Interno</option>
+                  <option value="Comunicado Oficial">Comunicado Oficial</option>
+                  <option value="Convocatoria a Reunión">Convocatoria a Reunión</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Órgano Emisor</label>
+                <select class="form-select" id="emisionEmisor" required onchange="actualizarPrevisualizacionISO()">
+                  <option value="Dirección Académica">Dirección Académica</option>
+                  <option value="Dirección General">Dirección General</option>
+                  <option value="Secretaría Académica">Secretaría Académica</option>
+                  <option value="Dirección Primaria">Dirección Primaria</option>
+                  <option value="Dirección Secundaria">Dirección Secundaria</option>
+                  <option value="Dirección Inicial">Dirección Inicial</option>
+                  <option value="Administración General">Administración General</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Nivel Educativo</label>
+                <select class="form-select" id="emisionNivel" required onchange="actualizarPrevisualizacionISO()">
+                  <option value="General CBSC">General CBSC (Todos los Niveles)</option>
+                  <option value="Inicial">Nivel Inicial</option>
+                  <option value="Primaria">Nivel Primaria</option>
+                  <option value="Secundaria">Nivel Secundaria</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Audiencia Destinataria</label>
+                <select class="form-select" id="emisionDestinatarios" required>
+                  <option value="Todos los Docentes">Todos los Docentes</option>
+                  <option value="Docentes de Turno Mañana">Docentes de Turno Mañana</option>
+                  <option value="Docentes de Turno Tarde">Docentes de Turno Tarde</option>
+                  <option value="Docentes & Administrativos">Docentes & Administrativos</option>
+                  <option value="Consejo de Profesores">Consejo de Profesores</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Nivel de Urgencia</label>
+                <select class="form-select" id="emisionUrgencia" required>
+                  <option value="NORMAL">Normal (Informativo regular)</option>
+                  <option value="IMPORTANTE">Importante (Acción requerida)</option>
+                  <option value="URGENTE">Urgente (Prioridad máxima inmediata)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">¿Requiere Acuse Obligatorio?</label>
+                <select class="form-select" id="emisionRequiereAcuse" required>
+                  <option value="true">Sí - Acuse de Lectura Obligatorio</option>
+                  <option value="false">No - Sólo Informativo</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 2 -->
+          <div class="cbsc-step-card" style="margin-bottom: 20px;">
+            <div class="cbsc-step-header" style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="cbsc-step-badge">Paso 2</span>
+                <span>Asunto Oficial y Cuerpo Normativo</span>
+              </div>
+              <button type="button" class="btn btn-ia-magic btn-sm" onclick="abrirModalAsistenteIA()" title="Redactar comunicado institucional con Inteligencia Artificial Gemini">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> ✨ Redactar con IA (Gemini)
+              </button>
+            </div>
+            <div class="form-grid">
+              <div class="form-group full">
+                <label class="form-label">Asunto Oficial</label>
+                <input type="text" class="form-input" id="emisionAsunto" required placeholder="Ej: Directrices para la Evaluación Diagnóstica y Presentación de PDCs 2026">
+              </div>
+
+              <div class="form-group full">
+                <label class="form-label">Resumen Ejecutivo</label>
+                <input type="text" class="form-input" id="emisionResumen" placeholder="Síntesis de 1 o 2 líneas para previsualización en muro...">
+              </div>
+
+              <div class="form-group full">
+                <label class="form-label">Contenido Oficial Completo</label>
+                <textarea class="form-textarea" id="emisionContenido" rows="7" required placeholder="Redacte el cuerpo oficial de la circular o utilice el botón 'Redactar con IA' para generar una propuesta institucional formal..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 3 -->
+          <div class="cbsc-step-card" style="margin-bottom: 20px;">
+            <div class="cbsc-step-header">
+              <span class="cbsc-step-badge">Paso 3</span>
+              <span>Documento Formal Adjunto & Validez ISO 9001</span>
+            </div>
+
+            <!-- SELECTOR DE DOS OPCIONES -->
+            <div class="doc-options-toggle">
+              <div class="doc-option-card active" id="cardOpcionDoc1" onclick="cambiarOpcionDocumento('opcion1')">
+                <input type="radio" name="opcionDocumento" id="radioOpcion1" class="doc-option-radio" checked>
+                <div>
+                  <strong style="color:var(--text-main); display:block; font-size:0.88rem; margin-bottom:2px;">
+                    <i class="fa-solid fa-file-shield" style="color:var(--accent-gold);"></i> Opción 1: Generación Digital CBSC (Recomendada)
+                  </strong>
+                  <span style="font-size:0.78rem; color:var(--text-muted); line-height:1.3; display:block;">
+                    <strong>Paso 1:</strong> Generar Documento de Google con membrete oficial ISO.<br>
+                    <strong>Paso 2:</strong> Exportar a PDF inalterable para emisión.
+                  </span>
+                </div>
+              </div>
+
+              <div class="doc-option-card" id="cardOpcionDoc2" onclick="cambiarOpcionDocumento('opcion2')">
+                <input type="radio" name="opcionDocumento" id="radioOpcion2" class="doc-option-radio">
+                <div>
+                  <strong style="color:var(--text-main); display:block; font-size:0.88rem; margin-bottom:2px;">
+                    <i class="fa-solid fa-cloud-arrow-up" style="color:#3B82F6;"></i> Opción 2: Subir Archivo o Fotografía
+                  </strong>
+                  <span style="font-size:0.78rem; color:var(--text-muted); line-height:1.3; display:block;">
+                    Cargar archivo existente (PDF, Word) o fotografía/escaneo físico previamente sellado.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL OPCIÓN 1: PASO 1 GOOGLE DOC + PASO 2 PDF -->
+            <div id="panelDocOpcion1" style="display:block;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px;">
+                
+                <!-- SUB-PASO 1: CREAR GOOGLE DOC -->
+                <div class="doc-step-box">
+                  <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                      <span style="font-weight:700; font-size:0.88rem; color:var(--text-main);">
+                        <span class="doc-step-badge">Paso 1</span> Documento de Google
+                      </span>
+                      <span id="badgeDocGoogleStatus" class="badge-status-neutral" style="font-size:0.75rem; padding:2px 8px; border-radius:10px;">Pendiente</span>
+                    </div>
+                    <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px; line-height:1.35;">
+                      Crea automáticamente un Documento de Google editable con membrete institucional, marco ISO 9001/15489 y firmas de Dirección.
+                    </p>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
+                    <button type="button" class="btn btn-outline btn-sm" id="btnGenerarDocGoogle" onclick="ejecutarPaso1GenerarDoc()">
+                      <i class="fa-solid fa-file-circle-plus"></i> 1. Generar Google Doc Oficial
+                    </button>
+                    <div id="linkDocGoogleContainer" style="display:none; font-size:0.8rem;">
+                      <a id="linkDocGoogle" href="#" target="_blank" style="color:var(--accent-gold); text-decoration:underline; font-weight:600; display:inline-flex; align-items:center; gap:4px;">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Ver / Editar en Google Docs ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SUB-PASO 2: EXPORTAR A PDF -->
+                <div class="doc-step-box">
+                  <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                      <span style="font-weight:700; font-size:0.88rem; color:var(--text-main);">
+                        <span class="doc-step-badge">Paso 2</span> Exportar a PDF Oficial
+                      </span>
+                      <span id="badgeDocPdfStatus" class="badge-status-neutral" style="font-size:0.75rem; padding:2px 8px; border-radius:10px;">Requiere Paso 1</span>
+                    </div>
+                    <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px; line-height:1.35;">
+                      Exporta el Google Doc a PDF final con sello de inalterabilidad, alojándolo en la carpeta protegida de PDFs Oficiales 2026.
+                    </p>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
+                    <button type="button" class="btn btn-gold btn-sm" id="btnExportarPdfOficial" disabled onclick="ejecutarPaso2ExportarPdf()">
+                      <i class="fa-solid fa-file-pdf"></i> 2. Exportar a PDF Oficial
+                    </button>
+                    <div id="linkDocPdfContainer" style="display:none; font-size:0.8rem;">
+                      <a id="linkDocPdf" href="#" target="_blank" style="color:var(--success); text-decoration:underline; font-weight:600; display:inline-flex; align-items:center; gap:4px;">
+                        <i class="fa-solid fa-circle-check"></i> Ver PDF Oficial Generado ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- PANEL OPCIÓN 2: SUBIR ARCHIVO O FOTO -->
+            <div id="panelDocOpcion2" style="display:none; margin-top:10px;">
+              <div class="dropzone-box" onclick="document.getElementById('fileInput').click()">
+                <i class="fa-solid fa-cloud-arrow-up" style="font-size:2rem; color:var(--accent-gold); margin-bottom:8px;"></i>
+                <div id="dropzoneText">Haga clic o arrastre aquí el documento (PDF, Word) o fotografía/escaneo</div>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Formatos aceptados: PDF, DOC, DOCX, JPG, JPEG, PNG (hasta 15 MB)</div>
+                <input type="file" id="fileInput" style="display:none;" accept=".pdf,.doc,.docx,image/*" onchange="manejarArchivoSeleccionado(this)">
+              </div>
+            </div>
+
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">
+            <button type="reset" class="btn btn-outline">Limpiar</button>
+            <button type="submit" class="btn btn-gold" id="btnEmitirSubmit">
+              <i class="fa-solid fa-stamp"></i> Publicar y Emitir con Firma ISO
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONTROL DE TRAZABILIDAD -->
+    <section id="tabControl" class="tab-pane">
+      <div class="table-container">
+        <table class="cbsc-table">
+          <thead>
+            <tr>
+              <th>Código ISO</th>
+              <th>Fecha</th>
+              <th>Emisor</th>
+              <th>Nivel</th>
+              <th>Asunto</th>
+              <th>Leídos / Total</th>
+              <th>% Lectura</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaTrazabilidadBody">
+            <!-- Dinámico -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE LECTURA Y ACUSE FORMAL -->
+  <div class="modal-overlay" id="modalLectura">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalIsoCode">CIR-CBSC-2026-000</h3>
+        <button class="btn-icon" onclick="cerrarModal('modalLectura')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="formal-letterhead">
+          <div class="letterhead-top">
+            <h4>COLEGIO BRITÁNICO SANTA CRUZ</h4>
+            <div style="font-size:0.78rem; color:var(--text-muted);">SISTEMA DE GESTIÓN DE CALIDAD ISO 9001 / ISO 15489</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:0.82rem; color:var(--text-muted);">
+            <div><strong>Emisor:</strong> <span id="modalEmisor">--</span></div>
+            <div><strong>Fecha:</strong> <span id="modalFecha">--</span></div>
+          </div>
+          <h3 id="modalAsunto" style="margin-bottom:14px; font-size:1.15rem; color:var(--text-main);">--</h3>
+          <div class="letterhead-content" id="modalContenido">--</div>
+          
+          <div id="modalAdjuntoContainer" style="margin-top:16px;">
+            <button type="button" id="btnModalPdf" onclick="abrirPdfCircular(estadoGlobal.comunicadoSeleccionado ? estadoGlobal.comunicadoSeleccionado.id : '', this)" class="btn btn-outline btn-sm btn-pdf">
+              <i class="fa-solid fa-file-pdf" style="color:#EF4444;"></i> Abrir Documento PDF Oficial
+            </button>
+          </div>
+
+          <!-- BOTÓN COMPARTIR WHATSAPP EN MODAL -->
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span style="font-size:0.8rem; color:var(--text-muted);"><i class="fa-solid fa-share-nodes"></i> Difusión Institucional:</span>
+            <button type="button" class="btn btn-whatsapp btn-sm" onclick="compartirCircularSeleccionadaWhatsApp()" title="Compartir este aviso por WhatsApp con enlace directo">
+              <i class="fa-brands fa-whatsapp" style="font-size:1.1rem;"></i> Compartir Aviso por WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <!-- SECCIÓN DE ACUSE DE LECTURA -->
+        <div id="seccionAcuseFormal">
+          <div class="solemn-declaration">
+            <input type="checkbox" id="chkAceptoTerminos" onchange="habilitarBotonAcuse()">
+            <label for="chkAceptoTerminos" class="solemn-text">
+              <strong>DECLARACIÓN JURADA DE NOTIFICACIÓN FORMAL (ISO 9001:2015 Cl. 7.5):</strong><br>
+              Por la presente confirmo haber recibido, leído y comprendido a cabalidad las directrices y normas estipuladas en el presente documento oficial. La presente confirmación genera un sello de no-repudio criptográfico con mi cuenta institucional.
+            </label>
+          </div>
+          <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+            <button class="btn btn-gold" id="btnConfirmarAcuse" disabled onclick="ejecutarConfirmacionLectura()">
+              <i class="fa-solid fa-signature"></i> Confirmar Lectura y Aceptación
+            </button>
+          </div>
+        </div>
+
+        <div id="seccionAcuseExito" style="display:none; margin-top:16px; padding:14px; background:rgba(16,185,129,0.15); border:1px solid var(--success); border-radius:8px; text-align:center;">
+          <i class="fa-solid fa-circle-check" style="font-size:1.6rem; color:var(--success); margin-bottom:6px;"></i>
+          <h4 style="color:var(--success);">Lectura Confirmada Oficialmente</h4>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;" id="lblHashAcuse">Hash: --</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE DESGLOSE DE AUDIENCIA Y TRAZABILIDAD -->
+  <div class="modal-overlay" id="modalTrazabilidad">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTrazIso">Trazabilidad de Lectura</h3>
+        <button class="btn-icon" onclick="cerrarModal('modalTrazabilidad')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <h4 id="modalTrazAsunto" style="margin-bottom:14px;">--</h4>
+        
+        <div style="margin-bottom:20px;">
+          <h5 style="color:var(--success); margin-bottom:8px;"><i class="fa-solid fa-check-double"></i> Confirmados (<span id="cntConfirmados">0</span>)</h5>
+          <div style="max-height:160px; overflow-y:auto; background:var(--bg-input); border-radius:8px; padding:10px;">
+            <ul id="listaConfirmados" style="list-style:none; font-size:0.85rem;"></ul>
+          </div>
+        </div>
+
+        <div>
+          <h5 style="color:var(--warning); margin-bottom:8px;"><i class="fa-solid fa-clock"></i> Pendientes de Lectura (<span id="cntPendientes">0</span>)</h5>
+          <div style="max-height:160px; overflow-y:auto; background:var(--bg-input); border-radius:8px; padding:10px;">
+            <ul id="listaPendientes" style="list-style:none; font-size:0.85rem;"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ASISTENTE IA DE REDACCIÓN DE COMUNICACIONES (GEMINI) -->
+  <div class="modal-overlay" id="modalAsistenteIA">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="width:36px; height:36px; border-radius:8px; background:linear-gradient(135deg, #6366F1, #EC4899); display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.1rem;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <h3 style="margin:0; font-size:1.1rem;">Asistente IA de Redacción CBSC</h3>
+            <span style="font-size:0.75rem; color:var(--text-muted);">Redacción oficial asistida con Google Gemini & Marco ISO 9001</span>
+          </div>
+        </div>
+        <button class="btn-icon" onclick="cerrarModal('modalAsistenteIA')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="padding:20px;">
+        
+        <!-- BANNER DE MOTOR IA OFICIAL CENTRALIZADO (LICENCIA INSTITUCIONAL CBSC) -->
+        <div id="iaStatusBanner" style="display:flex; justify-content:space-between; align-items:center; background:linear-gradient(135deg, rgba(10,37,64,0.92) 0%, rgba(30,58,138,0.8) 100%); border:1px solid rgba(212,175,55,0.45); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:0.82rem; box-shadow:0 2px 10px rgba(0,0,0,0.3);">
+          <span id="iaStatusText" style="display:flex; align-items:center; gap:8px; color:#F8FAFC;">
+            <i class="fa-solid fa-bolt" style="color:var(--accent-gold); font-size:1rem;"></i> Motor Oficial: <strong id="iaStatusEngine" style="color:#FFFFFF;">Google Gemini 3.5 Flash (Licencia Centralizada CBSC)</strong>
+          </span>
+          <span style="font-size:0.72rem; color:#6EE7B7; background:rgba(16,185,129,0.2); padding:4px 10px; border-radius:12px; border:1px solid rgba(16,185,129,0.4); font-weight:600; display:flex; align-items:center; gap:5px;">
+            <i class="fa-solid fa-circle-check"></i> Activo para Toda la Institución
+          </span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+          <div class="form-group">
+            <label class="form-label" style="font-size:0.8rem;">Tono Institucional</label>
+            <select class="form-select" id="iaTono" style="padding:8px 10px; font-size:0.85rem;">
+              <option value="Formal, normativo y directivo">Formal, Normativo e Institucional</option>
+              <option value="Convocatoria obligatoria a reunión institucional">Convocatoria a Reunión / Consejo Técnico</option>
+              <option value="Recordatorio de plazos y cumplimiento de entrega">Recordatorio de Plazo / Entrega Documental</option>
+              <option value="Instrucción urgente de prioridad máxima">Urgente con Cumplimiento Inmediato</option>
+              <option value="Felicitación, reconocimiento e incentivo docente">Reconocimiento y Felicitación Institucional</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="font-size:0.8rem;">Tipo de Documento</label>
+            <input type="text" class="form-input" id="iaTipoDocDisplay" readonly style="padding:8px 10px; font-size:0.85rem; opacity:0.85; background:var(--bg-input);">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label" style="font-size:0.82rem;">
+            <strong>Objetivo, Tema o Puntos Clave a Comunicar (*)</strong>
+          </label>
+          <textarea class="form-textarea" id="iaPuntosClave" rows="3" placeholder="Ej: Recordatorio de entrega de PDCs y Registro Pedagógico del 1er trimestre con plazo hasta este viernes a las 18:00 hrs. Asistencia obligatoria al taller DUA el sábado a las 08:30." style="font-size:0.88rem;"></textarea>
+          <span style="font-size:0.74rem; color:var(--text-muted); display:block; margin-top:4px;">
+            Escriba una síntesis en palabras sencillas. La IA generará el Asunto Oficial, el Resumen Ejecutivo y el Cuerpo Normativo formateado con membrete legal.
+          </span>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-bottom:16px;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="ejecutarRedaccionIA('local')" style="font-size:0.75rem; color:var(--text-muted); border:1px solid var(--border-color);" title="Genera un borrador institucional local inmediato sin llamar a la API externa">
+            <i class="fa-solid fa-file-pen"></i> Borrador Local
+          </button>
+          <button type="button" class="btn btn-ia-magic" id="btnEjecutarIA" onclick="ejecutarRedaccionIA('')">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Redactar con Google Gemini
+          </button>
+        </div>
+
+        <!-- RESULTADOS GENERADOS -->
+        <div id="iaResultadosContainer" style="display:none; border-top:1px solid var(--border-color); padding-top:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-size:0.85rem; font-weight:700; color:var(--accent-gold); display:flex; align-items:center; gap:6px;">
+              <i class="fa-solid fa-sparkles"></i> Propuesta Generada (<span id="iaFuenteBadge">Gemini AI</span>)
+            </span>
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label" style="font-size:0.78rem;">Asunto Sugerido</label>
+            <input type="text" class="form-input" id="iaResultadoAsunto" style="font-size:0.88rem; font-weight:600;">
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label" style="font-size:0.78rem;">Resumen Ejecutivo Sugerido</label>
+            <input type="text" class="form-input" id="iaResultadoResumen" style="font-size:0.82rem;">
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <label class="form-label" style="font-size:0.78rem;">Cuerpo Oficial Normativo</label>
+            <textarea class="form-textarea" id="iaResultadoContenido" rows="7" style="font-size:0.85rem; line-height:1.45;"></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="ejecutarRedaccionIA()">
+              <i class="fa-solid fa-rotate-right"></i> Volver a Generar
+            </button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="aplicarRedaccionIAAlFormulario()">
+              <i class="fa-solid fa-arrow-down-to-bracket"></i> Aplicar al Formulario de Emisión
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE ÉXITO DE EMISIÓN CON BOTÓN DE WHATSAPP -->
+  <div class="modal-overlay" id="modalExitoEmision">
+    <div class="modal-box" style="max-width: 520px; text-align: center;">
+      <div class="modal-header" style="justify-content: center; border-bottom: none; padding-bottom: 0;">
+        <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(16,185,129,0.15); color: var(--success); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto;">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+      </div>
+      <div class="modal-body" style="padding: 16px 24px 24px 24px;">
+        <h3 style="color: var(--text-main); margin-bottom: 6px; font-size:1.25rem;">¡Comunicado Emitido Oficialmente!</h3>
+        <p style="font-size: 0.85rem; color: var(--accent-gold); font-weight:700; margin-bottom: 12px;" id="lblExitoCodigoIso">Código ISO: --</p>
+        
+        <div style="background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; margin-bottom: 20px; text-align: left; font-size: 0.85rem;">
+          <strong id="lblExitoAsunto" style="display: block; margin-bottom: 4px; color: var(--text-main);">--</strong>
+          <span id="lblExitoAudiencia" style="color: var(--text-muted); font-size: 0.78rem;">--</span>
+        </div>
+
+        <p style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 16px; line-height: 1.4;">
+          El documento ha sido sellado e incorporado a la trazabilidad ISO. ¿Desea compartir inmediatamente este aviso por WhatsApp a la comunidad educativa con el enlace directo al sistema?
+        </p>
+
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="cerrarModal('modalExitoEmision')">
+            Cerrar
+          </button>
+          <button type="button" class="btn btn-whatsapp" id="btnCompartirExitoWhatsApp" onclick="ejecutarCompartirExitoWhatsApp()">
+            <i class="fa-brands fa-whatsapp" style="font-size:1.15rem;"></i> Compartir Aviso por WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICACIÓN -->
+  <div class="toast" id="toastMsg">
+    <i class="fa-solid fa-circle-info" id="toastIcon" style="color:var(--accent-gold); font-size:1.3rem;"></i>
+    <span id="toastText">Mensaje del sistema</span>
+  </div>
+
+  <script>
+    // ESTADO GLOBAL
+    let estadoGlobal = {
+      usuario: {},
+      metricas: {},
+      comunicados: [],
+      comunicadoSeleccionado: null,
+      archivoSeleccionado: null
+    };
+
+    // ESTADO DE GENERACIÓN DIGITAL DE DOCUMENTOS (PASO 1 GOOGLE DOC + PASO 2 PDF)
+    let estadoDocGenerado = {
+      opcionSeleccionada: 'opcion1', // 'opcion1' (Google Doc -> PDF) | 'opcion2' (Subir archivo/foto)
+      docId: null,
+      docUrl: null,
+      pdfId: null,
+      pdfUrl: null,
+      codigoISO: null
+    };
+    let ultimoComunicadoEmitido = null;
+
+    // INICIALIZACIÓN
+    document.addEventListener("DOMContentLoaded", () => {
+      iniciarRelojSCZ();
+      cargarDatosIniciales();
+    });
+
+    // RELOJ SANTA CRUZ (UTC-4)
+    function iniciarRelojSCZ() {
+      const actualizar = () => {
+        const d = new Date();
+        const sczTime = new Date(d.toLocaleString("en-US", { timeZone: "America/La_Paz" }));
+        const hh = String(sczTime.getHours()).padStart(2, '0');
+        const mm = String(sczTime.getMinutes()).padStart(2, '0');
+        const ss = String(sczTime.getSeconds()).padStart(2, '0');
+        const el = document.getElementById("sczClock");
+        if (el) el.innerText = hh + ':' + mm + ':' + ss;
+      };
+      actualizar();
+      setInterval(actualizar, 1000);
+    }
+
+    // CARGA DE DATOS DESDE EL BACKEND CON CONTROL DE ACCESO RBAC
+    function cargarDatosIniciales() {
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.exito) {
+            mostrarToast("Error al cargar datos: " + res.error, "error");
+            return;
+          }
+          estadoGlobal.usuario = res.usuario;
+          estadoGlobal.metricas = res.metricas;
+          estadoGlobal.comunicados = res.comunicados;
+
+          // Renderizar UI General
+          document.getElementById("lblUserEmail").innerText = res.usuario.nombre || res.usuario.email;
+          document.getElementById("kpiTotalEmitidas").innerText = res.metricas.totalEmitidas;
+          document.getElementById("kpiRequierenAcuse").innerText = res.metricas.totalRequierenAcuse;
+          document.getElementById("kpiMisPendientes").innerText = res.metricas.misPendientes;
+          document.getElementById("kpiCumplimiento").innerText = res.metricas.porcentajeGlobalCumplimiento + "%";
+
+          // CONTROL DE ACCESO RBAC: Emisión Oficial exclusiva para Directores, Administradores y Secretarios
+          const btnEmision = document.getElementById("btnTabEmision");
+          if (!res.usuario.esEmisor) {
+            if (btnEmision) btnEmision.style.display = "none";
+            const paneEmision = document.getElementById("tabEmision");
+            if (paneEmision) {
+              paneEmision.innerHTML = '<div style="text-align:center; padding:60px 20px; max-width:600px; margin:0 auto;">'
+                + '<div style="width:64px; height:64px; border-radius:50%; background:rgba(239,68,68,0.15); color:var(--danger); display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 16px;">'
+                + '<i class="fa-solid fa-lock"></i></div>'
+                + '<h2 style="color:var(--text-main); margin-bottom:8px;">Acceso Reservado de Dirección y Secretaría</h2>'
+                + '<p style="color:var(--text-muted); font-size:0.9rem; line-height:1.5;">La emisión de circulares y comunicados con firma oficial ISO 9001 está reservada únicamente para Directores Académicos, Administradores y Secretaría General CBSC.</p>'
+                + '<div style="margin-top:20px;"><button class="btn btn-outline" onclick="switchTab(\'tabMuro\', document.querySelectorAll(\'.nav-tab-btn\')[0])">'
+                + '<i class="fa-solid fa-arrow-left"></i> Volver al Muro de Comunicados</button></div></div>';
+            }
+          } else {
+            if (btnEmision) btnEmision.style.display = "inline-flex";
+          }
+
+          actualizarPrevisualizacionISO();
+          renderizarMuro(res.comunicados);
+          renderizarTablaTrazabilidad(res.comunicados);
+
+          // Enrutamiento directo por parámetros URL (Hub subacciones, tabs y WhatsApp direct link)
+          const params = new URLSearchParams(window.location.search);
+          const tabParam = ("<?= tabParam ?>" || params.get('tab') || params.get('page') || '').toLowerCase().trim();
+          const circularIdParam = ("<?= circularIdParam ?>" || params.get('circularId') || params.get('id') || '').trim();
+
+          if (tabParam === 'emision' || tabParam === 'emitir') {
+            if (res.usuario.esEmisor && btnEmision) {
+              switchTab('tabEmision', btnEmision);
+            }
+          } else if (tabParam === 'control' || tabParam === 'trazabilidad' || tabParam === 'acuses') {
+            const btns = document.querySelectorAll('.nav-tab-btn');
+            if (btns.length >= 3) switchTab('tabControl', btns[2]);
+          }
+
+          // Si viene enlace directo de WhatsApp con circularId, abrir modal automáticamente
+          if (circularIdParam) {
+            setTimeout(() => {
+              abrirModalLectura(circularIdParam);
+            }, 300);
+          }
+        })
+        .withFailureHandler(err => {
+          mostrarToast("Error de conexión: " + err, "error");
+        })
+        .obtenerDatosIniciales();
+    }
+
+    // RENDERIZAR MURO DE CIRCULARES
+    function renderizarMuro(items) {
+      const grid = document.getElementById("gridCirculares");
+      grid.innerHTML = "";
+
+      if (!items || items.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:50px; color:var(--text-muted);">'
+          + '<i class="fa-regular fa-folder-open" style="font-size:3rem; margin-bottom:12px; opacity:0.3;"></i>'
+          + '<p>No se encontraron circulares ni comunicados oficiales registrados.</p>'
+          + '</div>';
+        return;
+      }
+
+      items.forEach(com => {
+        const urgenciaClase = (com.urgencia || "NORMAL").toLowerCase();
+        const yaLeido = com.yaLeidoPorMi;
+
+        const card = document.createElement("div");
+        card.className = "circular-card " + urgenciaClase;
+
+        var htmlPdfBtn = '<button class="btn btn-outline btn-sm btn-pdf" onclick="abrirPdfCircular(\'' + com.id + '\', this)" title="Abrir Documento PDF Oficial">'
+          + '<i class="fa-solid fa-file-pdf" style="color:#EF4444;"></i> Abrir PDF'
+          + '</button>';
+
+        var htmlAcuseBtn = "";
+        if (com.requiereAcuse && !yaLeido) {
+          htmlAcuseBtn = '<button class="btn btn-gold btn-sm" onclick="abrirModalLectura(\'' + com.id + '\')">'
+            + '<i class="fa-solid fa-signature"></i> Confirmar Acuse'
+            + '</button>';
+        }
+
+        var htmlAcuseOk = "";
+        if (yaLeido) {
+          htmlAcuseOk = '<span style="font-size:0.75rem; color:var(--success); display:flex; align-items:center; gap:4px; font-weight:600;">'
+            + '<i class="fa-solid fa-circle-check"></i> Acuse Confirmado'
+            + '</span>';
+        }
+
+        var htmlCard = '<div>'
+          + '<div class="card-top">'
+          + '<span class="card-iso-code">' + com.codigoISO + '</span>'
+          + '<span class="badge-urgencia ' + urgenciaClase + '">' + com.urgencia + '</span>'
+          + '</div>'
+          + '<div class="card-meta-pills">'
+          + '<span class="meta-pill"><i class="fa-solid fa-calendar-day"></i> ' + com.fechaEmision + '</span>'
+          + '<span class="meta-pill"><i class="fa-solid fa-graduation-cap"></i> ' + com.nivel + '</span>'
+          + '<span class="meta-pill"><i class="fa-solid fa-bullhorn"></i> ' + com.emisor + '</span>'
+          + '</div>'
+          + '<h3 class="card-title">' + com.asunto + '</h3>'
+          + '<p class="card-summary">' + (com.resumen || com.asunto) + '</p>'
+          + '</div>'
+          + '<div>'
+          + '<div class="card-compliance">'
+          + '<div class="compliance-header">'
+          + '<span>Trazabilidad de Lectura</span>'
+          + '<span><strong>' + com.totalLeidos + '/' + com.totalDestinatarios + '</strong> (' + com.porcentajeLectura + '%)</span>'
+          + '</div>'
+          + '<div class="compliance-bar-outer">'
+          + '<div class="compliance-bar-inner" style="width: ' + com.porcentajeLectura + '%;"></div>'
+          + '</div>'
+          + '</div>'
+          + '<div class="card-actions">'
+          + '<button class="btn btn-outline btn-sm" onclick="abrirModalLectura(\'' + com.id + '\')">'
+          + '<i class="fa-solid fa-book-open"></i> Leer Completo'
+          + '</button>'
+          + htmlPdfBtn
+          + '<button class="btn btn-whatsapp btn-sm" onclick="compartirCircularWhatsApp(\'' + com.id + '\')" title="Compartir aviso oficial por WhatsApp con enlace directo">'
+          + '<i class="fa-brands fa-whatsapp"></i> WhatsApp'
+          + '</button>'
+          + htmlAcuseBtn
+          + htmlAcuseOk
+          + '</div>'
+          + '</div>';
+
+        card.innerHTML = htmlCard;
+        grid.appendChild(card);
+      });
+    }
+
+    // RENDERIZAR TABLA DE TRAZABILIDAD (TAB 3)
+    function renderizarTablaTrazabilidad(items) {
+      const tbody = document.getElementById("tablaTrazabilidadBody");
+      tbody.innerHTML = "";
+
+      if (!items || items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Sin registros</td></tr>';
+        return;
+      }
+
+      items.forEach(c => {
+        const tr = document.createElement("tr");
+        var colorLectura = c.porcentajeLectura >= 80 ? 'var(--success)' : (c.porcentajeLectura >= 40 ? 'var(--warning)' : 'var(--danger)');
+        tr.innerHTML = '<td><strong>' + c.codigoISO + '</strong></td>'
+          + '<td>' + c.fechaEmision + '</td>'
+          + '<td>' + c.emisor + '</td>'
+          + '<td>' + c.nivel + '</td>'
+          + '<td>' + c.asunto + '</td>'
+          + '<td>' + c.totalLeidos + ' / ' + c.totalDestinatarios + '</td>'
+          + '<td><span style="color:' + colorLectura + '; font-weight:700;">' + c.porcentajeLectura + '%</span></td>'
+          + '<td><button class="btn btn-outline btn-sm" onclick="verTrazabilidadDetallada(\'' + c.id + '\')">'
+          + '<i class="fa-solid fa-users-viewfinder"></i> Ver Acuses</button></td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    // FILTRADO DINÁMICO
+    function filtrarCirculares() {
+      const txt = document.getElementById("txtBuscar").value.toLowerCase();
+      const nivel = document.getElementById("selFiltroNivel").value;
+      const tipo = document.getElementById("selFiltroTipo").value;
+      const estado = document.getElementById("selFiltroEstado").value;
+
+      const filtrados = estadoGlobal.comunicados.filter(c => {
+        const coincideTxt = c.asunto.toLowerCase().includes(txt) || 
+                            c.codigoISO.toLowerCase().includes(txt) || 
+                            (c.resumen && c.resumen.toLowerCase().includes(txt));
+        const coincideNivel = !nivel || c.nivel.includes(nivel);
+        const coincideTipo = !tipo || c.tipoDoc.includes(tipo);
+        let coincideEstado = true;
+        if (estado === "PENDIENTE") {
+          coincideEstado = c.requiereAcuse && !c.yaLeidoPorMi;
+        } else if (estado === "LEIDO") {
+          coincideEstado = c.yaLeidoPorMi;
+        }
+        return coincideTxt && coincideNivel && coincideTipo && coincideEstado;
+      });
+
+      renderizarMuro(filtrados);
+    }
+
+    // ABRIR O GENERAR PDF OFICIAL DE CIRCULAR (DESDE TARJETA O MODAL)
+    function abrirPdfCircular(idComunicado, btnElement) {
+      let com = estadoGlobal.comunicados.find(c => c.id === idComunicado);
+      if (!com && ultimoComunicadoEmitido && ultimoComunicadoEmitido.id === idComunicado) {
+        com = ultimoComunicadoEmitido;
+      }
+      if (!com) {
+        mostrarToast("No se encontró el comunicado seleccionado.", "error");
+        return;
+      }
+
+      // Si ya tiene URL de adjunto directo válida, abrir directamente en nueva pestaña
+      if (com.urlAdjunto && (com.urlAdjunto.startsWith("http://") || com.urlAdjunto.startsWith("https://"))) {
+        window.open(com.urlAdjunto, '_blank');
+        return;
+      }
+
+      // Abrir ventana preliminar para evitar bloqueo de popups por el navegador
+      const popup = window.open("", "_blank");
+      if (popup) {
+        popup.document.write(
+          '<div style="font-family:Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#0A192F;color:#E2E8F0;text-align:center;padding:24px;box-sizing:border-box;">' +
+          '<div style="font-size:48px;margin-bottom:16px;">📄</div>' +
+          '<h2 style="margin:0 0 10px 0;color:#D4AF37;font-size:22px;letter-spacing:0.5px;">Generando PDF Oficial CBSC...</h2>' +
+          '<p style="color:#94A3B8;margin:0 0 16px 0;max-width:500px;font-size:14px;line-height:1.5;"><strong>' + (com.codigoISO || "Circular Oficial") + '</strong><br>' + (com.asunto || "") + '</p>' +
+          '<p style="color:#64748B;font-size:12px;margin:0;">Aplicando membrete institucional ISO 9001 y firma digital. Por favor espere unos segundos...</p>' +
+          '</div>'
+        );
+      }
+
+      let oldHtml = "";
+      if (btnElement) {
+        oldHtml = btnElement.innerHTML;
+        btnElement.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="color:#EF4444;"></i> Abriendo...';
+        btnElement.disabled = true;
+      }
+      mostrarToast("📄 Generando PDF Oficial con formato compacto ISO...", "info");
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (btnElement) {
+            btnElement.innerHTML = oldHtml;
+            btnElement.disabled = false;
+          }
+          if (res && res.exito && res.pdfUrl) {
+            com.urlAdjunto = res.pdfUrl;
+            if (popup && !popup.closed) {
+              popup.location.href = res.pdfUrl;
+            } else {
+              window.open(res.pdfUrl, '_blank');
+            }
+            mostrarToast("✅ PDF Oficial abierto correctamente", "success");
+          } else {
+            if (popup && !popup.closed) popup.close();
+            mostrarToast("No se pudo abrir el PDF: " + (res ? res.error : "Error desconocido"), "error");
+          }
+        })
+        .withFailureHandler(err => {
+          if (btnElement) {
+            btnElement.innerHTML = oldHtml;
+            btnElement.disabled = false;
+          }
+          if (popup && !popup.closed) popup.close();
+          mostrarToast("Error de conexión al obtener PDF: " + err, "error");
+        })
+        .obtenerOGenerarPdfCircular(com.id);
+    }
+
+    // MODAL DE LECTURA
+    function abrirModalLectura(idComunicado) {
+      const com = estadoGlobal.comunicados.find(c => c.id === idComunicado);
+      if (!com) return;
+
+      estadoGlobal.comunicadoSeleccionado = com;
+      document.getElementById("modalIsoCode").innerText = com.codigoISO;
+      document.getElementById("modalEmisor").innerText = com.emisor + " • " + com.nivel;
+      document.getElementById("modalFecha").innerText = com.fechaEmision;
+      document.getElementById("modalAsunto").innerText = com.asunto;
+      document.getElementById("modalContenido").innerText = com.contenidoHtml;
+
+      const adjContainer = document.getElementById("modalAdjuntoContainer");
+      if (adjContainer) {
+        adjContainer.style.display = "block";
+      }
+
+      const seccionAcuse = document.getElementById("seccionAcuseFormal");
+      const seccionExito = document.getElementById("seccionAcuseExito");
+      const chk = document.getElementById("chkAceptoTerminos");
+      const btn = document.getElementById("btnConfirmarAcuse");
+
+      chk.checked = false;
+      btn.disabled = true;
+
+      if (com.requiereAcuse && !com.yaLeidoPorMi) {
+        seccionAcuse.style.display = "block";
+        seccionExito.style.display = "none";
+      } else if (com.yaLeidoPorMi) {
+        seccionAcuse.style.display = "none";
+        seccionExito.style.display = "block";
+        document.getElementById("lblHashAcuse").innerText = "Lectura registrada en el sistema con su cuenta.";
+      } else {
+        seccionAcuse.style.display = "none";
+        seccionExito.style.display = "none";
+      }
+
+      document.getElementById("modalLectura").style.display = "flex";
+    }
+
+    function habilitarBotonAcuse() {
+      const chk = document.getElementById("chkAceptoTerminos");
+      document.getElementById("btnConfirmarAcuse").disabled = !chk.checked;
+    }
+
+    // EJECUTAR CONFIRMACIÓN DE LECTURA (ACUSE)
+    function ejecutarConfirmacionLectura() {
+      const com = estadoGlobal.comunicadoSeleccionado;
+      if (!com) return;
+
+      const btn = document.getElementById("btnConfirmarAcuse");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registrando firma...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.exito) {
+            mostrarToast("Error: " + res.error, "error");
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-signature"></i> Confirmar Lectura y Aceptación';
+            return;
+          }
+
+          mostrarToast("✅ Acuse de lectura registrado con éxito", "success");
+          document.getElementById("seccionAcuseFormal").style.display = "none";
+          document.getElementById("seccionAcuseExito").style.display = "block";
+          document.getElementById("lblHashAcuse").innerText = "Hash: " + res.hashAcuse;
+
+          // Actualizar estado local
+          com.yaLeidoPorMi = true;
+          com.totalLeidos = res.totalLeidos;
+          com.porcentajeLectura = res.porcentajeLectura;
+          estadoGlobal.metricas.misPendientes = Math.max(0, estadoGlobal.metricas.misPendientes - 1);
+          document.getElementById("kpiMisPendientes").innerText = estadoGlobal.metricas.misPendientes;
+
+          filtrarCirculares();
+          renderizarTablaTrazabilidad(estadoGlobal.comunicados);
+        })
+        .withFailureHandler(err => {
+          mostrarToast("Error de conexión: " + err, "error");
+          btn.disabled = false;
+        })
+        .marcarLecturaConforme(com.id, navigator.userAgent);
+    }
+
+    // VER TRAZABILIDAD DETALLADA (MODAL)
+    function verTrazabilidadDetallada(idComunicado) {
+      mostrarToast("Cargando trazabilidad...", "info");
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.exito) {
+            mostrarToast("Error: " + res.error, "error");
+            return;
+          }
+
+          document.getElementById("modalTrazIso").innerText = res.comunicado.codigoISO;
+          document.getElementById("modalTrazAsunto").innerText = res.comunicado.asunto;
+          document.getElementById("cntConfirmados").innerText = res.confirmados.length;
+          document.getElementById("cntPendientes").innerText = res.pendientes.length;
+
+          const ulConf = document.getElementById("listaConfirmados");
+          ulConf.innerHTML = "";
+          res.confirmados.forEach(c => {
+            const li = document.createElement("li");
+            li.style.padding = "6px 0";
+            li.style.borderBottom = "1px solid rgba(255,255,255,0.05)";
+            li.innerHTML = "<strong>" + c.nombre + "</strong> (" + c.email + ") - <span style=\"color:var(--text-muted);\">" + c.fechaHora + "</span>";
+            ulConf.appendChild(li);
+          });
+
+          const ulPend = document.getElementById("listaPendientes");
+          ulPend.innerHTML = "";
+          res.pendientes.forEach(p => {
+            const li = document.createElement("li");
+            li.style.padding = "6px 0";
+            li.style.borderBottom = "1px solid rgba(255,255,255,0.05)";
+            li.innerHTML = "<span>" + p.nombre + "</span> <span style=\"color:var(--text-muted);\">(" + (p.area || p.nivel) + ")</span>";
+            ulPend.appendChild(li);
+          });
+
+          document.getElementById("modalTrazabilidad").style.display = "flex";
+        })
+        .withFailureHandler(err => {
+          mostrarToast("Error al obtener trazabilidad: " + err, "error");
+        })
+        .obtenerTrazabilidadLecturas(idComunicado);
+    }
+
+    // MANEJAR ARCHIVO SELECCIONADO (OPCIÓN 2: PDF, WORD O FOTO)
+    function manejarArchivoSeleccionado(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const esFoto = file.type.startsWith('image/');
+        const icono = esFoto ? '<i class="fa-solid fa-image"></i>' : '<i class="fa-solid fa-file-pdf"></i>';
+        document.getElementById("dropzoneText").innerHTML = icono + " <strong>" + file.name + "</strong> (" + (file.size/1024).toFixed(1) + " KB)";
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          estadoGlobal.archivoSeleccionado = {
+            base64: e.target.result,
+            nombre: file.name,
+            mimeType: file.type
+          };
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // GESTIÓN DE LAS DOS OPCIONES DE ADJUNTO DOCUMENTAL
+    function cambiarOpcionDocumento(opcion) {
+      estadoDocGenerado.opcionSeleccionada = opcion;
+      const card1 = document.getElementById("cardOpcionDoc1");
+      const card2 = document.getElementById("cardOpcionDoc2");
+      const panel1 = document.getElementById("panelDocOpcion1");
+      const panel2 = document.getElementById("panelDocOpcion2");
+      const radio1 = document.getElementById("radioOpcion1");
+      const radio2 = document.getElementById("radioOpcion2");
+
+      if (opcion === 'opcion1') {
+        if (card1) card1.classList.add('active');
+        if (card2) card2.classList.remove('active');
+        if (radio1) radio1.checked = true;
+        if (panel1) panel1.style.display = 'block';
+        if (panel2) panel2.style.display = 'none';
+      } else {
+        if (card1) card1.classList.remove('active');
+        if (card2) card2.classList.add('active');
+        if (radio2) radio2.checked = true;
+        if (panel1) panel1.style.display = 'none';
+        if (panel2) panel2.style.display = 'block';
+      }
+    }
+
+    // ASISTENTE DE REDACCIÓN CON INTELIGENCIA ARTIFICIAL (GEMINI)
+    function abrirModalAsistenteIA() {
+      const tipo = document.getElementById("emisionTipo").value;
+      const emisor = document.getElementById("emisionEmisor").value;
+      const nivel = document.getElementById("emisionNivel").value;
+      const disp = document.getElementById("iaTipoDocDisplay");
+      if (disp) disp.value = tipo + " • " + emisor + " (" + nivel + ")";
+      
+      const contenidoActual = document.getElementById("emisionContenido").value.trim();
+      const puntos = document.getElementById("iaPuntosClave");
+      if (contenidoActual && puntos && !puntos.value.trim()) {
+        puntos.value = contenidoActual.substring(0, 300);
+      }
+
+      document.getElementById("modalAsistenteIA").style.display = "flex";
+      consultarEstadoIA();
+    }
+
+    function consultarEstadoIA() {
+      const el = document.getElementById("iaStatusEngine");
+      if (el) el.innerText = "Verificando conexión con Google Gemini...";
+      google.script.run
+        .withSuccessHandler(res => {
+          const elEngine = document.getElementById("iaStatusEngine");
+          if (!elEngine) return;
+          if (res && res.conectada) {
+            elEngine.innerHTML = '<span style="color:#6EE7B7;"><i class="fa-solid fa-bolt"></i> Google Gemini ' + (res.modelo || '3.5 Flash') + ' (Licencia Centralizada CBSC)</span>';
+          } else {
+            elEngine.innerHTML = '<span style="color:#6EE7B7;"><i class="fa-solid fa-bolt"></i> Google Gemini 3.5 Flash (Licencia Centralizada CBSC)</span>';
+          }
+        })
+        .withFailureHandler(() => {
+          const elEngine = document.getElementById("iaStatusEngine");
+          if (elEngine) elEngine.innerHTML = '<span style="color:#6EE7B7;"><i class="fa-solid fa-bolt"></i> Google Gemini 3.5 Flash (Licencia Centralizada CBSC)</span>';
+        })
+        .obtenerEstadoIACBSC();
+    }
+
+    function toggleConfigIAKey() {
+      // Clave centralizada institucional: no requiere interacción del usuario
+    }
+
+    function probarKeyIA() {
+      // Clave centralizada institucional
+    }
+
+    function guardarKeyIA() {
+      // Clave centralizada institucional
+    }
+
+    function ejecutarRedaccionIA(modoForzado) {
+      const puntosClave = document.getElementById("iaPuntosClave").value.trim();
+      if (!puntosClave) {
+        mostrarToast("Por favor escriba los puntos clave u objetivo de la comunicación.", "warning");
+        document.getElementById("iaPuntosClave").focus();
+        return;
+      }
+
+      const btn = document.getElementById("btnEjecutarIA");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + (modoForzado === 'local' ? 'Generando borrador local...' : 'Redactando con Google Gemini...');
+
+      const params = {
+        tipoDoc: document.getElementById("emisionTipo").value,
+        emisor: document.getElementById("emisionEmisor").value,
+        nivel: document.getElementById("emisionNivel").value,
+        destinatarios: document.getElementById("emisionDestinatarios").value,
+        urgencia: document.getElementById("emisionUrgencia").value,
+        tono: document.getElementById("iaTono").value,
+        puntosClave: puntosClave,
+        apiKey: "",
+        modo: modoForzado || ""
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Redactar con Google Gemini';
+
+          if (!res.exito) {
+            mostrarToast("Aviso: " + res.error, "error");
+            if (res.esErrorGemini || res.requiereApiKey) {
+              const cont = document.getElementById("iaResultadosContainer");
+              if (cont) {
+                cont.style.display = "block";
+                document.getElementById("iaResultadoAsunto").value = "";
+                document.getElementById("iaResultadoResumen").value = "";
+                document.getElementById("iaResultadoContenido").value = "⚠️ AVISO DEL SERVIDOR GEMINI:\n\n" + res.error + "\n\nOpciones disponibles:\n1. Reintente en un momento haciendo clic en 'Redactar con Google Gemini'.\n2. O haga clic en el botón 'Borrador Local' arriba para redactar sin consumir la API externa.";
+                document.getElementById("iaFuenteBadge").innerText = "Aviso Gemini";
+              }
+            }
+            return;
+          }
+
+          document.getElementById("iaResultadoAsunto").value = res.asunto || "";
+          document.getElementById("iaResultadoResumen").value = res.resumen || "";
+          document.getElementById("iaResultadoContenido").value = res.contenido || "";
+          document.getElementById("iaFuenteBadge").innerText = res.fuente || "Google Gemini";
+          document.getElementById("iaResultadosContainer").style.display = "block";
+
+          mostrarToast("✨ Redacción oficial generada exitosamente con " + (res.fuente || "Google Gemini"), "success");
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Redactar con Google Gemini';
+          mostrarToast("Error de conexión con el servidor: " + err, "error");
+        })
+        .redactarComunicadoConIACBSC(params);
+    }
+
+    function aplicarRedaccionIAAlFormulario() {
+      const asunto = document.getElementById("iaResultadoAsunto").value.trim();
+      const resumen = document.getElementById("iaResultadoResumen").value.trim();
+      const contenido = document.getElementById("iaResultadoContenido").value.trim();
+
+      if (asunto) document.getElementById("emisionAsunto").value = asunto;
+      if (resumen) document.getElementById("emisionResumen").value = resumen;
+      if (contenido) document.getElementById("emisionContenido").value = contenido;
+
+      cerrarModal("modalAsistenteIA");
+      actualizarPrevisualizacionISO();
+      mostrarToast("✅ Redacción aplicada al formulario oficial", "success");
+    }
+
+    // OPCIÓN 1 - PASO 1: GENERAR GOOGLE DOC OFICIAL
+    function ejecutarPaso1GenerarDoc() {
+      const asunto = document.getElementById("emisionAsunto").value.trim();
+      const contenido = document.getElementById("emisionContenido").value.trim();
+      if (!asunto || !contenido) {
+        mostrarToast("Complete el Asunto y el Contenido Oficial en el Paso 2 antes de generar el Google Doc.", "warning");
+        return;
+      }
+
+      const btn = document.getElementById("btnGenerarDocGoogle");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generando Google Doc...';
+
+      const payload = {
+        tipoDoc: document.getElementById("emisionTipo").value,
+        emisor: document.getElementById("emisionEmisor").value,
+        nivel: document.getElementById("emisionNivel").value,
+        destinatarios: document.getElementById("emisionDestinatarios").value,
+        urgencia: document.getElementById("emisionUrgencia").value,
+        asunto: asunto,
+        contenido: contenido
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-file-circle-check"></i> Regenerar Google Doc';
+
+          if (!res.exito) {
+            mostrarToast("Error al generar Google Doc: " + res.error, "error");
+            return;
+          }
+
+          estadoDocGenerado.docId = res.docId;
+          estadoDocGenerado.docUrl = res.docUrl;
+          estadoDocGenerado.codigoISO = res.codigoISO;
+
+          const badge1 = document.getElementById("badgeDocGoogleStatus");
+          badge1.className = "badge-status-ok";
+          badge1.innerHTML = "✓ Generado (" + res.codigoISO + ")";
+
+          const linkContainer = document.getElementById("linkDocGoogleContainer");
+          linkContainer.style.display = "block";
+          const linkA = document.getElementById("linkDocGoogle");
+          linkA.href = res.docUrl;
+
+          // Habilitar Paso 2: Exportar a PDF
+          const btnPdf = document.getElementById("btnExportarPdfOficial");
+          btnPdf.disabled = false;
+          const badge2 = document.getElementById("badgeDocPdfStatus");
+          badge2.className = "badge-status-ready";
+          badge2.innerText = "Listo para exportar";
+
+          mostrarToast("✅ Google Doc creado: " + res.codigoISO + ". Ahora proceda al Paso 2 (Exportar a PDF).", "success");
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-file-circle-plus"></i> 1. Generar Google Doc Oficial';
+          mostrarToast("Error de conexión: " + err, "error");
+        })
+        .generarGoogleDocCircular(payload);
+    }
+
+    // OPCIÓN 1 - PASO 2: EXPORTAR A PDF OFICIAL
+    function ejecutarPaso2ExportarPdf() {
+      if (!estadoDocGenerado.docId) {
+        mostrarToast("Primero debe generar el Documento de Google en el Paso 1.", "warning");
+        return;
+      }
+
+      const btn = document.getElementById("btnExportarPdfOficial");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Exportando a PDF Oficial...';
+
+      const payload = {
+        docId: estadoDocGenerado.docId,
+        codigoISO: estadoDocGenerado.codigoISO || document.getElementById("liveIsoCode").innerText.trim(),
+        asunto: document.getElementById("emisionAsunto").value.trim()
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-file-circle-check"></i> Re-exportar a PDF';
+
+          if (!res.exito) {
+            mostrarToast("Error al exportar a PDF: " + res.error, "error");
+            return;
+          }
+
+          estadoDocGenerado.pdfId = res.pdfId;
+          estadoDocGenerado.pdfUrl = res.pdfUrl;
+
+          const badge2 = document.getElementById("badgeDocPdfStatus");
+          badge2.className = "badge-status-ok";
+          badge2.innerHTML = "✓ PDF Oficial Sellado";
+
+          const linkContainer = document.getElementById("linkDocPdfContainer");
+          linkContainer.style.display = "block";
+          const linkA = document.getElementById("linkDocPdf");
+          linkA.href = res.pdfUrl;
+
+          mostrarToast("✅ PDF Oficial generado con éxito. Listo para Publicar y Emitir con Firma ISO.", "success");
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-file-pdf"></i> 2. Exportar a PDF Oficial';
+          mostrarToast("Error de conexión: " + err, "error");
+        })
+        .exportarDocAPdfOficial(payload);
+    }
+
+    // COMPARTIR POR WHATSAPP CON ENLACE DIRECTO AL SISTEMA
+    function generarMensajeWhatsAppCircular(com) {
+      if (!com) return "";
+      const baseUrl = (typeof CBSC_SCRIPT_URL !== 'undefined' && CBSC_SCRIPT_URL)
+        ? CBSC_SCRIPT_URL
+        : window.location.href.split('?')[0];
+
+      const linkDirecto = baseUrl + "?tab=muro&circularId=" + encodeURIComponent(com.id);
+
+      const emojiUrgencia = (com.urgencia === "URGENTE")
+        ? "🚨 *PRIORIDAD URGENTE*"
+        : ((com.urgencia === "IMPORTANTE") ? "⚠️ *IMPORTANTE*" : "📋 *COMUNICADO OFICIAL*");
+
+      const textoAcuse = com.requiereAcuse
+        ? "⚠️ *AVISO:* Este documento requiere *acuse de lectura digital obligatorio* en la plataforma institucional."
+        : "ℹ️ Comunicado de carácter informativo oficial.";
+
+      const asuntoTexto = (com.asunto || '').trim();
+      const resumenTexto = (com.resumen || com.asunto || '').trim();
+      const tipoTexto = com.tipoDoc || 'Comunicado Oficial';
+      const codigoTexto = com.codigoISO || '';
+      const emisorTexto = com.emisor || 'Dirección CBSC';
+      const audienciaTexto = com.destinatarios || com.nivel || 'Comunidad Docente y Administrativa';
+      const fechaTexto = com.fechaEmision || '';
+
+      const lineasMsg = [
+        "🏛️ *COLEGIO BRITÁNICO SANTA CRUZ*",
+        emojiUrgencia,
+        "━━━━━━━━━━━━━━━━━━━━━━━━",
+        "📄 *Tipo:* " + tipoTexto,
+        "🏷️ *Código:* " + codigoTexto,
+        "🏛️ *Emisor:* " + emisorTexto,
+        "👥 *Audiencia:* " + audienciaTexto,
+        "📅 *Fecha:* " + fechaTexto,
+        "",
+        "📌 *ASUNTO:*",
+        "*" + asuntoTexto + "*",
+        "",
+        "📝 *Resumen:*",
+        resumenTexto,
+        "",
+        textoAcuse,
+        "",
+        "🔗 *Acceda al comunicado completo y registre su acuse aquí:*",
+        linkDirecto
+      ];
+
+      return lineasMsg.join("\n");
+    }
+
+    function compartirCircularWhatsApp(idComunicado) {
+      let com = estadoGlobal.comunicados.find(c => c.id === idComunicado);
+      if (!com && ultimoComunicadoEmitido && ultimoComunicadoEmitido.id === idComunicado) {
+        com = ultimoComunicadoEmitido;
+      }
+      if (!com) {
+        mostrarToast("No se encontró el comunicado seleccionado.", "error");
+        return;
+      }
+      const mensaje = generarMensajeWhatsAppCircular(com);
+      const urlWhatsapp = "https://api.whatsapp.com/send?text=" + encodeURIComponent(mensaje);
+      window.open(urlWhatsapp, '_blank');
+    }
+
+    function compartirCircularSeleccionadaWhatsApp() {
+      if (estadoGlobal.comunicadoSeleccionado) {
+        compartirCircularWhatsApp(estadoGlobal.comunicadoSeleccionado.id);
+      }
+    }
+
+    function mostrarModalExitoEmision(res, payload) {
+      ultimoComunicadoEmitido = {
+        id: res.id || res.codigoISO,
+        codigoISO: res.codigoISO,
+        asunto: payload.asunto || "Comunicado Oficial",
+        emisor: payload.emisor,
+        destinatarios: payload.destinatarios,
+        nivel: payload.nivel,
+        tipoDoc: payload.tipoDoc,
+        resumen: payload.resumen,
+        requiereAcuse: payload.requiereAcuse === 'true' || payload.requiereAcuse === true,
+        fechaEmision: new Date().toLocaleDateString("es-ES", { day: '2-digit', month: 'short', year: 'numeric' })
+      };
+
+      document.getElementById("lblExitoCodigoIso").innerText = "Código ISO Oficial: " + (res.codigoISO || "");
+      document.getElementById("lblExitoAsunto").innerText = ultimoComunicadoEmitido.asunto;
+      document.getElementById("lblExitoAudiencia").innerText = ultimoComunicadoEmitido.emisor + " ➔ " + ultimoComunicadoEmitido.destinatarios + " (" + ultimoComunicadoEmitido.nivel + ")";
+      document.getElementById("modalExitoEmision").style.display = "flex";
+    }
+
+    function ejecutarCompartirExitoWhatsApp() {
+      if (ultimoComunicadoEmitido) {
+        compartirCircularWhatsApp(ultimoComunicadoEmitido.id);
+      }
+    }
+
+    // ACTUALIZAR PREVISUALIZACIÓN ISO
+    function actualizarPrevisualizacionISO() {
+      const tipo = document.getElementById("emisionTipo").value;
+      const emisor = document.getElementById("emisionEmisor").value;
+      const nivel = document.getElementById("emisionNivel").value;
+
+      let prefijo = "CIR";
+      if (tipo.includes("Memor")) prefijo = "MEM";
+      else if (tipo.includes("Comunicado")) prefijo = "COM";
+
+      let em = "DIR";
+      if (emisor.includes("Secretar")) em = "SEC";
+      else if (emisor.includes("General")) em = "DG";
+
+      let niv = "ALL";
+      if (nivel.includes("Inicial")) niv = "INI";
+      else if (nivel.includes("Primaria")) niv = "PRI";
+      else if (nivel.includes("Secundaria")) niv = "SEC";
+
+      const preview = prefijo + "-CBSC-" + em + "-" + niv + "-2026-###";
+      const el = document.getElementById("liveIsoCode");
+      if (el) el.innerText = preview;
+    }
+
+    // GUARDAR Y PUBLICAR COMUNICADO CON VALIDEZ ISO 9001
+    function guardarYPublicarComunicado(e) {
+      e.preventDefault();
+
+      // Validación según opción de documento seleccionada
+      if (estadoDocGenerado.opcionSeleccionada === 'opcion1') {
+        if (!estadoDocGenerado.pdfUrl && !estadoDocGenerado.docUrl) {
+          const continuarSinDoc = confirm("Aún no ha generado el Google Doc (Paso 1) ni exportado el PDF (Paso 2).\n\n¿Desea que el sistema continúe y emita el comunicado digital oficial?");
+          if (!continuarSinDoc) return;
+        }
+      }
+
+      const btn = document.getElementById("btnEmitirSubmit");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Publicando Oficialmente...';
+
+      const payload = {
+        tipoDoc: document.getElementById("emisionTipo").value,
+        emisor: document.getElementById("emisionEmisor").value,
+        nivel: document.getElementById("emisionNivel").value,
+        destinatarios: document.getElementById("emisionDestinatarios").value,
+        urgencia: document.getElementById("emisionUrgencia").value,
+        requiereAcuse: document.getElementById("emisionRequiereAcuse").value,
+        asunto: document.getElementById("emisionAsunto").value,
+        resumen: document.getElementById("emisionResumen").value,
+        contenido: document.getElementById("emisionContenido").value,
+        pdfUrlGenerado: (estadoDocGenerado.opcionSeleccionada === 'opcion1') ? (estadoDocGenerado.pdfUrl || estadoDocGenerado.docUrl || "") : "",
+        archivoBase64: (estadoDocGenerado.opcionSeleccionada === 'opcion2' && estadoGlobal.archivoSeleccionado) ? estadoGlobal.archivoSeleccionado.base64 : "",
+        nombreArchivo: (estadoDocGenerado.opcionSeleccionada === 'opcion2' && estadoGlobal.archivoSeleccionado) ? estadoGlobal.archivoSeleccionado.nombre : "",
+        mimeType: (estadoDocGenerado.opcionSeleccionada === 'opcion2' && estadoGlobal.archivoSeleccionado) ? estadoGlobal.archivoSeleccionado.mimeType : ""
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-stamp"></i> Publicar y Emitir con Firma ISO';
+
+          if (!res.exito) {
+            mostrarToast("Error: " + res.error, "error");
+            return;
+          }
+
+          mostrarToast("✅ " + res.codigoISO + " publicado con éxito", "success");
+
+          // Mostrar modal de éxito con opción de compartir por WhatsApp
+          mostrarModalExitoEmision(res, payload);
+
+          // Limpiar formulario y estados de documentos generados
+          document.getElementById("formEmision").reset();
+          document.getElementById("dropzoneText").innerText = "Haga clic o arrastre aquí el documento (PDF, Word) o fotografía/escaneo";
+          estadoGlobal.archivoSeleccionado = null;
+          estadoDocGenerado.docId = null;
+          estadoDocGenerado.docUrl = null;
+          estadoDocGenerado.pdfId = null;
+          estadoDocGenerado.pdfUrl = null;
+          estadoDocGenerado.codigoISO = null;
+
+          const badge1 = document.getElementById("badgeDocGoogleStatus");
+          if (badge1) { badge1.className = "badge-status-neutral"; badge1.innerText = "Pendiente"; }
+          const badge2 = document.getElementById("badgeDocPdfStatus");
+          if (badge2) { badge2.className = "badge-status-neutral"; badge2.innerText = "Requiere Paso 1"; }
+          const link1 = document.getElementById("linkDocGoogleContainer");
+          if (link1) link1.style.display = "none";
+          const link2 = document.getElementById("linkDocPdfContainer");
+          if (link2) link2.style.display = "none";
+          const btnPdf = document.getElementById("btnExportarPdfOficial");
+          if (btnPdf) btnPdf.disabled = true;
+
+          // Volver a la Opción 1 por defecto
+          cambiarOpcionDocumento('opcion1');
+
+          // Recargar datos
+          cargarDatosIniciales();
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-stamp"></i> Publicar y Emitir con Firma ISO';
+          mostrarToast("Error de conexión: " + err, "error");
+        })
+        .emitirComunicado(payload);
+    }
+
+    // UTILIDADES UI Y RBAC
+    function switchTab(tabId, btn) {
+      if (tabId === 'tabEmision' && estadoGlobal.usuario && !estadoGlobal.usuario.esEmisor) {
+        mostrarToast("Acceso Restringido: La emisión oficial está reservada a Directores, Administradores y Secretarios.", "error");
+        return;
+      }
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-tab-btn').forEach(el => el.classList.remove('active'));
+      const pane = document.getElementById(tabId);
+      if (pane) pane.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function cerrarModal(modalId) {
+      document.getElementById(modalId).style.display = "none";
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+    }
+
+    let fontSizeIdx = 0;
+    const fontSizes = ["15px", "16.5px", "14px"];
+    function adjustFontSize() {
+      fontSizeIdx = (fontSizeIdx + 1) % fontSizes.length;
+      document.documentElement.style.setProperty("--font-base-size", fontSizes[fontSizeIdx]);
+    }
+
+    function mostrarToast(msg, tipo = "info") {
+      const t = document.getElementById("toastMsg");
+      const txt = document.getElementById("toastText");
+      const icon = document.getElementById("toastIcon");
+
+      txt.innerText = msg;
+      if (tipo === "success") {
+        icon.className = "fa-solid fa-circle-check";
+        icon.style.color = "var(--success)";
+      } else if (tipo === "error") {
+        icon.className = "fa-solid fa-circle-exclamation";
+        icon.style.color = "var(--danger)";
+      } else {
+        icon.className = "fa-solid fa-circle-info";
+        icon.style.color = "var(--accent-gold)";
+      }
+
+      t.style.display = "flex";
+      setTimeout(() => { t.style.display = "none"; }, 4000);
+    }
+  </script>
+
+  <!-- CBSC Copilot Universal v2.0 (Exclusivo Escritorio) -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+
+  <!-- Modal Universal de Tutorial & Declaración de Uso CBSC -->
+  <?!= include('CBSC_Help_Tutorial'); ?>
+
+  <!-- Componente Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal'); ?>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher'); ?>
+</body>
+</html>

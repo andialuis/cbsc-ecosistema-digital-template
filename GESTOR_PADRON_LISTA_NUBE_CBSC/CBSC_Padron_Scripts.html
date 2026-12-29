@@ -1,0 +1,1093 @@
+<script>
+  // ===================================================================
+  // 🏛️ ESTADO GLOBAL DEL GESTOR DE PADRÓN Y NOVEDADES CBSC
+  // Sede: Santa Cruz de la Sierra, Bolivia (UTC-4)
+  // ===================================================================
+  var STATE = {
+    usuario: null,
+    estudiantes: [],
+    estadisticas: { total: 0, activos: 0, cambios: 0, retirados: 0, abandonos: 0 },
+    cursos: [],
+    novedades: [],
+    filtros: {
+      texto: "",
+      turno: "TODOS",
+      curso: "TODOS",
+      estado: "TODOS"
+    },
+    estudianteSeleccionado: null,
+    cargando: false
+  };
+
+  // Inicialización al cargar el DOM
+  document.addEventListener("DOMContentLoaded", function() {
+    inicializarPreferenciasUI();
+    iniciarRelojSantaCruz();
+    inicializarApp();
+    configurarEventos();
+  });
+
+  // -------------------------------------------------------------------
+  // 🎛️ PREFERENCIAS DE ACCESIBILIDAD (MODO OSCURO Y TAMAÑO DE TEXTO)
+  // -------------------------------------------------------------------
+  function inicializarPreferenciasUI() {
+    try {
+      var tema = localStorage.getItem('cbsc_padron_theme') || 'light';
+      var tamano = localStorage.getItem('cbsc_padron_text_size') || 'normal';
+
+      if (tema === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        actualizarBotonTema(true);
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        actualizarBotonTema(false);
+      }
+
+      if (tamano === 'large') {
+        document.documentElement.setAttribute('data-text-size', 'large');
+        actualizarBotonTamano(true);
+      } else {
+        document.documentElement.removeAttribute('data-text-size');
+        actualizarBotonTamano(false);
+      }
+    } catch (e) {
+      console.warn("No se pudo leer localStorage:", e);
+    }
+  }
+
+  function alternarTema() {
+    var esOscuro = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (esOscuro) {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('cbsc_padron_theme', 'light');
+      actualizarBotonTema(false);
+      mostrarToast("Modo Claro activado", "info");
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('cbsc_padron_theme', 'dark');
+      actualizarBotonTema(true);
+      mostrarToast("Modo Oscuro Institucional activado", "info");
+    }
+  }
+
+  function actualizarBotonTema(esOscuro) {
+    var icon = document.getElementById("lbl-theme-icon");
+    var text = document.getElementById("lbl-theme-text");
+    if (icon && text) {
+      if (esOscuro) {
+        icon.textContent = "☀️";
+        text.textContent = "Modo Claro";
+      } else {
+        icon.textContent = "🌙";
+        text.textContent = "Modo Oscuro";
+      }
+    }
+  }
+
+  function alternarTamanoTexto() {
+    var esGrande = document.documentElement.getAttribute('data-text-size') === 'large';
+    if (esGrande) {
+      document.documentElement.removeAttribute('data-text-size');
+      localStorage.setItem('cbsc_padron_text_size', 'normal');
+      actualizarBotonTamano(false);
+      mostrarToast("Tamaño de texto Normal (15px)", "info");
+    } else {
+      document.documentElement.setAttribute('data-text-size', 'large');
+      localStorage.setItem('cbsc_padron_text_size', 'large');
+      actualizarBotonTamano(true);
+      mostrarToast("Tamaño de texto Grande A+ (18px)", "info");
+    }
+  }
+
+  function actualizarBotonTamano(esGrande) {
+    var lbl = document.getElementById("lbl-font-size");
+    if (lbl) {
+      lbl.textContent = esGrande ? "Texto: Grande (A+)" : "Texto: Normal";
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // 🕒 RELOJ EN VIVO DE SANTA CRUZ DE LA SIERRA (UTC-4)
+  // -------------------------------------------------------------------
+  function iniciarRelojSantaCruz() {
+    function tick() {
+      try {
+        var ahora = new Date();
+        // Zona horaria Santa Cruz (America/La_Paz UTC-4)
+        var horaStr = ahora.toLocaleTimeString('es-BO', {
+          timeZone: 'America/La_Paz',
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+        var relojEl = document.getElementById("reloj-sede");
+        if (relojEl) relojEl.textContent = horaStr;
+      } catch (e) {}
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // -------------------------------------------------------------------
+  // 🚀 INICIALIZACIÓN DE DATOS
+  // -------------------------------------------------------------------
+  function inicializarApp() {
+    // 1. Resolver usuario activo (servidor > localStorage > selector)
+    var emailEl = document.getElementById("user-email-display");
+    var emailActual = "";
+    if (emailEl && emailEl.textContent && emailEl.textContent.trim() !== "Seleccionar Cuenta" && emailEl.textContent.indexOf("@") !== -1) {
+      emailActual = emailEl.textContent.trim();
+    }
+    if (!emailActual) {
+      try {
+        emailActual = localStorage.getItem("cbsc_active_user") || localStorage.getItem("cbsc_session_user") || "";
+      } catch(e) {}
+    }
+
+    if (emailActual) {
+      STATE.usuario = emailActual;
+      actualizarIdentidadUsuarioPadron(emailActual);
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && !resp.autorizado) {
+              mostrarToast("Atención: Tu cuenta (" + emailActual + ") no cuenta con permisos de edición en el Padrón. Operando en modo consulta.", "warning");
+            }
+          })
+          .verificarAccesoPadron(emailActual);
+      }
+    } else {
+      actualizarIdentidadUsuarioPadron("");
+    }
+
+    mostrarCargando(true, "Cargando padrón central y catálogos de cursos...");
+
+    // Cargar Catálogos de Cursos
+    google.script.run
+      .withSuccessHandler(function(cursos) {
+        STATE.cursos = cursos || [];
+        poblarSelectorCursos(STATE.cursos);
+      })
+      .withFailureHandler(function(err) {
+        console.error("Error al cargar cursos:", err);
+      })
+      .obtenerCatalogosCursos();
+
+    // Cargar Estudiantes
+    cargarEstudiantes(true);
+  }
+
+  function actualizarIdentidadUsuarioPadron(email) {
+    var emailEl = document.getElementById("user-email-display");
+    var avatarEl = document.getElementById("user-avatar-initial");
+    if (email && email.indexOf("@") !== -1) {
+      if (emailEl) emailEl.textContent = email;
+      if (avatarEl) avatarEl.textContent = email.charAt(0).toUpperCase();
+      try {
+        localStorage.setItem("cbsc_active_user", email);
+      } catch(e) {}
+    } else {
+      if (emailEl) emailEl.textContent = "Seleccionar Cuenta";
+      if (avatarEl) avatarEl.textContent = "👤";
+    }
+  }
+
+  function configurarEventos() {
+    // Búsqueda con debounce y botón limpiar
+    var searchInput = document.getElementById("search-input");
+    var clearBtn = document.getElementById("btn-clear-search");
+    var timeout = null;
+
+    if (searchInput) {
+      searchInput.addEventListener("input", function(e) {
+        var val = e.target.value;
+        if (clearBtn) {
+          clearBtn.style.display = val.length > 0 ? "block" : "none";
+        }
+        clearTimeout(timeout);
+        timeout = setTimeout(function() {
+          STATE.filtros.texto = val.trim().toLowerCase();
+          aplicarFiltrosLocal();
+        }, 200);
+      });
+    }
+
+    // Filtros de Turno, Curso, Estado
+    var selectTurno = document.getElementById("filter-turno");
+    if (selectTurno) {
+      selectTurno.addEventListener("change", function(e) {
+        STATE.filtros.turno = e.target.value;
+        aplicarFiltrosLocal();
+      });
+    }
+
+    var selectCurso = document.getElementById("filter-curso");
+    if (selectCurso) {
+      selectCurso.addEventListener("change", function(e) {
+        STATE.filtros.curso = e.target.value;
+        aplicarFiltrosLocal();
+      });
+    }
+
+    var selectEstado = document.getElementById("filter-estado");
+    if (selectEstado) {
+      selectEstado.addEventListener("change", function(e) {
+        STATE.filtros.estado = e.target.value;
+        actualizarEstadoChips(e.target.value);
+        aplicarFiltrosLocal();
+      });
+    }
+
+    // Cerrar modal con tecla Escape
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") {
+        cerrarModales();
+      }
+    });
+  }
+
+  function limpiarBusqueda() {
+    var searchInput = document.getElementById("search-input");
+    var clearBtn = document.getElementById("btn-clear-search");
+    if (searchInput) {
+      searchInput.value = "";
+      searchInput.focus();
+    }
+    if (clearBtn) clearBtn.style.display = "none";
+    STATE.filtros.texto = "";
+    aplicarFiltrosLocal();
+  }
+
+  function poblarSelectorCursos(cursos) {
+    var selectFilter = document.getElementById("filter-curso");
+    var selectModal = document.getElementById("modal-cambio-curso-destino");
+
+    if (selectFilter) {
+      selectFilter.innerHTML = '<option value="TODOS">Todos los Cursos</option>';
+      cursos.forEach(function(c) {
+        var opt = document.createElement("option");
+        opt.value = c.nombre;
+        opt.textContent = c.clave;
+        selectFilter.appendChild(opt);
+      });
+    }
+
+    if (selectModal) {
+      selectModal.innerHTML = '<option value="">Seleccione el curso destino...</option>';
+      cursos.forEach(function(c) {
+        var opt = document.createElement("option");
+        opt.value = c.clave;
+        opt.textContent = c.clave;
+        selectModal.appendChild(opt);
+      });
+    }
+  }
+
+  function cambiarPestana(pestana) {
+    document.querySelectorAll(".tab-btn").forEach(function(btn) {
+      btn.classList.remove("active");
+    });
+    document.getElementById("tab-btn-" + pestana).classList.add("active");
+
+    if (pestana === "padron") {
+      document.getElementById("view-padron").style.display = "block";
+      document.getElementById("view-historial").style.display = "none";
+    } else if (pestana === "historial") {
+      document.getElementById("view-padron").style.display = "none";
+      document.getElementById("view-historial").style.display = "block";
+      cargarHistorial();
+    }
+  }
+
+  function filtrarPorChipEstado(estado) {
+    STATE.filtros.estado = estado;
+    var selectEstado = document.getElementById("filter-estado");
+    if (selectEstado) selectEstado.value = estado;
+    actualizarEstadoChips(estado);
+    aplicarFiltrosLocal();
+  }
+
+  function actualizarEstadoChips(estado) {
+    var chips = {
+      "TODOS": "chip-todos",
+      "ACTIVO": "chip-activos",
+      "CAMBIO_PARALELO": "chip-cambios",
+      "RETIRADO": "chip-retirados",
+      "ABANDONO": "chip-abandonos"
+    };
+
+    document.querySelectorAll(".quick-chip").forEach(function(c) {
+      c.classList.remove("active");
+    });
+
+    var chipId = chips[estado] || "chip-todos";
+    var el = document.getElementById(chipId);
+    if (el) el.classList.add("active");
+  }
+
+  function cargarEstudiantes(forzarRefresco) {
+    mostrarCargando(true, "Consultando nómina oficial en la nube...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        mostrarCargando(false);
+        if (res && res.exito) {
+          STATE.estudiantes = res.estudiantes || [];
+          STATE.estadisticas = res.estadisticas || { total: 0, activos: 0, cambios: 0, retirados: 0, abandonos: 0 };
+          renderizarMetricas(STATE.estadisticas);
+          aplicarFiltrosLocal();
+          mostrarToast("Padrón sincronizado con éxito (" + STATE.estudiantes.length + " alumnos)", "success");
+        } else {
+          mostrarToast("Error al obtener padrón: " + (res ? res.error : "Desconocido"), "error");
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarCargando(false);
+        mostrarToast("Fallo de conexión al cargar padrón: " + err.message, "error");
+      })
+      .obtenerEstudiantesPadron(null);
+  }
+
+  function renderizarMetricas(stats) {
+    document.getElementById("stat-total").textContent = stats.total || 0;
+    document.getElementById("stat-activos").textContent = stats.activos || 0;
+    document.getElementById("stat-cambios").textContent = stats.cambios || 0;
+    document.getElementById("stat-retirados").textContent = stats.retirados || 0;
+    document.getElementById("stat-abandonos").textContent = stats.abandonos || 0;
+    
+    // Contadores en pestañas y chips
+    document.getElementById("pill-padron-count").textContent = stats.total || 0;
+    document.getElementById("chip-count-todos").textContent = stats.total || 0;
+    document.getElementById("chip-count-activos").textContent = stats.activos || 0;
+    document.getElementById("chip-count-cambios").textContent = stats.cambios || 0;
+    document.getElementById("chip-count-retirados").textContent = stats.retirados || 0;
+    document.getElementById("chip-count-abandonos").textContent = stats.abandonos || 0;
+  }
+
+  function aplicarFiltrosLocal() {
+    var txt = STATE.filtros.texto;
+    var turno = STATE.filtros.turno;
+    var curso = STATE.filtros.curso;
+    var estado = STATE.filtros.estado;
+
+    var filtrados = STATE.estudiantes.filter(function(est) {
+      if (txt) {
+        var matchNom = (est.nombre || "").toLowerCase().indexOf(txt) !== -1;
+        var matchId = (est.id || "").toLowerCase().indexOf(txt) !== -1;
+        var matchEmail = (est.email || "").toLowerCase().indexOf(txt) !== -1;
+        if (!matchNom && !matchId && !matchEmail) return false;
+      }
+
+      if (turno !== "TODOS") {
+        if ((est.turno || "").toUpperCase().indexOf(turno) === -1) return false;
+      }
+
+      if (curso !== "TODOS") {
+        if ((est.curso || "").toLowerCase().indexOf(curso.toLowerCase()) === -1) return false;
+      }
+
+      if (estado !== "TODOS") {
+        if (est.tipoEstado !== estado) return false;
+      }
+
+      return true;
+    });
+
+    renderizarListado(filtrados);
+  }
+
+  function renderizarListado(lista) {
+    var tbody = document.getElementById("padron-table-body");
+    var mobileContainer = document.getElementById("padron-mobile-cards");
+    var emptyDesktop = document.getElementById("empty-desktop");
+    var emptyMobile = document.getElementById("empty-mobile");
+
+    tbody.innerHTML = "";
+    mobileContainer.innerHTML = "";
+
+    if (!lista || lista.length === 0) {
+      emptyDesktop.style.display = "table-row";
+      emptyMobile.style.display = "block";
+      return;
+    }
+
+    emptyDesktop.style.display = "none";
+    emptyMobile.style.display = "none";
+
+    lista.forEach(function(est) {
+      // 1. Fila de Escritorio / Tablet
+      var tr = document.createElement("tr");
+      
+      var badgeClase = est.tipoEstado;
+      var etiquetaEstado = est.estado;
+      if (est.tipoEstado === "CAMBIO_PARALELO") etiquetaEstado = "CAMBIO DE PARALELO";
+      else if (est.tipoEstado === "RETIRADO") etiquetaEstado = "RETIRADO";
+      else if (est.tipoEstado === "ABANDONO") etiquetaEstado = "ABANDONO";
+      else if (est.tipoEstado === "ACTIVO") etiquetaEstado = "ACTIVO";
+
+      var turnoClase = est.turno === "TARDE" ? "TARDE" : "MAÑANA";
+
+      tr.innerHTML = `
+        <td style="font-weight:700; color:var(--cbsc-muted); font-size:0.84rem;">${escapeHtml(est.id || "-")}</td>
+        <td>
+          <div style="font-weight:700; color:var(--cbsc-text); font-size:0.95rem;">${escapeHtml(est.nombre)}</div>
+          <div style="font-size:0.78rem; color:var(--cbsc-muted);">${escapeHtml(est.email || "")}</div>
+        </td>
+        <td style="font-weight:700; color:var(--cbsc-navy);">${escapeHtml(est.curso)}</td>
+        <td><span class="badge-turno ${turnoClase}">${escapeHtml(est.turno)}</span></td>
+        <td><span class="badge-status ${badgeClase}">${escapeHtml(etiquetaEstado)}</span></td>
+        <td style="font-size:0.82rem; color:var(--cbsc-muted); max-width:260px;">
+          ${est.observaciones ? `<div style="font-weight:500; color:var(--cbsc-text);">${escapeHtml(est.observaciones)}</div>` : '<span style="color:var(--cbsc-muted);">—</span>'}
+          ${est.fechaNovedad ? `<div style="font-size:0.74rem; color:var(--cbsc-muted); margin-top:2px;">📅 ${escapeHtml(est.fechaNovedad)}</div>` : ''}
+        </td>
+        <td>
+          <div class="actions-cell">
+            <button class="btn btn-warning btn-sm" title="Cambio Inteligente de Paralelo" onclick="abrirModalCambio('${est.filaIndice}')">
+              🔀 Traspaso
+            </button>
+            ${est.tipoEstado === 'ACTIVO' || est.tipoEstado === 'CAMBIO_PARALELO' ? `
+              <button class="btn btn-danger btn-sm" title="Retiro Formal de Matrícula" onclick="abrirModalRetiro('${est.filaIndice}')">
+                🚫 Retirar
+              </button>
+              <button class="btn btn-secondary btn-sm" title="Declarar Abandono Escolar" onclick="abrirModalAbandono('${est.filaIndice}')">
+                ⚠️ Abandono
+              </button>
+            ` : `
+              <button class="btn btn-success btn-sm" title="Reincorporar Estudiante a Lista Activa" onclick="abrirModalReincorporacion('${est.filaIndice}')">
+                🔄 Reincorporar
+              </button>
+            `}
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+
+      // 2. Tarjeta Móvil
+      var card = document.createElement("div");
+      card.className = "student-mobile-card";
+      card.innerHTML = `
+        <div class="sm-card-header">
+          <div>
+            <div class="sm-card-name">${escapeHtml(est.nombre)}</div>
+            <div class="sm-card-id">ID / RUDE: ${escapeHtml(est.id || "-")}</div>
+          </div>
+          <span class="badge-status ${badgeClase}">${escapeHtml(etiquetaEstado)}</span>
+        </div>
+        <div class="sm-card-meta">
+          <span><strong>Curso:</strong> ${escapeHtml(est.curso)}</span>
+          <span class="badge-turno ${turnoClase}">${escapeHtml(est.turno)}</span>
+        </div>
+        ${est.observaciones ? `<div class="sm-card-obs"><strong>Nota de Movimiento:</strong> ${escapeHtml(est.observaciones)}</div>` : ''}
+        <div class="sm-card-actions">
+          <button class="btn btn-warning btn-sm" onclick="abrirModalCambio('${est.filaIndice}')">
+            🔀 Cambio Paralelo
+          </button>
+          ${est.tipoEstado === 'ACTIVO' || est.tipoEstado === 'CAMBIO_PARALELO' ? `
+            <button class="btn btn-danger btn-sm" onclick="abrirModalRetiro('${est.filaIndice}')">
+              🚫 Retiro Formal
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="abrirModalAbandono('${est.filaIndice}')">
+              ⚠️ Abandono
+            </button>
+          ` : `
+            <button class="btn btn-success btn-sm" onclick="abrirModalReincorporacion('${est.filaIndice}')">
+              🔄 Reincorporar
+            </button>
+          `}
+        </div>
+      `;
+      mobileContainer.appendChild(card);
+    });
+  }
+
+  // -------------------------------------------------------------------
+  // 🔍 BÚSQUEDA Y UTILIDADES
+  // -------------------------------------------------------------------
+  function encontrarEstudiantePorId(id) {
+    if (!id) return null;
+    var idStr = String(id).trim();
+    for (var i = 0; i < STATE.estudiantes.length; i++) {
+      var est = STATE.estudiantes[i];
+      if (String(est.filaIndice) === idStr) return est;
+      if (est.id && String(est.id).trim() === idStr) return est;
+      if (est.uid && String(est.uid).trim() === idStr) return est;
+    }
+    return null;
+  }
+
+  // -------------------------------------------------------------------
+  // 🔀 MODAL: CAMBIO DE PARALELO INTELIGENTE CON VALIDACIÓN EN VIVO
+  // -------------------------------------------------------------------
+  function abrirModalCambio(id) {
+    var est = encontrarEstudiantePorId(id);
+    if (!est) return;
+    STATE.estudianteSeleccionado = est;
+
+    document.getElementById("modal-cambio-id").textContent = est.id;
+    document.getElementById("modal-cambio-nombre").textContent = est.nombre;
+    document.getElementById("modal-cambio-curso-actual").textContent = est.curso;
+    document.getElementById("modal-cambio-fecha").valueAsDate = new Date();
+    document.getElementById("modal-cambio-motivo").value = "Reorganización de paralelos 2026";
+    document.getElementById("modal-cambio-acta").value = "ACT-CBSC-" + new Date().getFullYear() + "-";
+
+    // Filtrar cursos destino para excluir el actual
+    var select = document.getElementById("modal-cambio-curso-destino");
+    select.innerHTML = '<option value="">Seleccione el nuevo curso destino...</option>';
+    STATE.cursos.forEach(function(c) {
+      if (c.clave !== est.curso && c.nombre !== est.curso) {
+        var opt = document.createElement("option");
+        opt.value = c.clave;
+        opt.textContent = c.clave;
+        select.appendChild(opt);
+      }
+    });
+
+    validarModalCambio();
+    document.getElementById("modal-cambio-overlay").classList.add("active");
+  }
+
+  function validarModalCambio() {
+    var cursoDestino = document.getElementById("modal-cambio-curso-destino");
+    var fecha = document.getElementById("modal-cambio-fecha");
+    var motivo = document.getElementById("modal-cambio-motivo");
+    var btnSubmit = document.getElementById("btn-submit-cambio");
+
+    var hintCurso = document.getElementById("hint-cambio-curso");
+    var hintFecha = document.getElementById("hint-cambio-fecha");
+    var hintMotivo = document.getElementById("hint-cambio-motivo");
+
+    var esValido = true;
+
+    // Validación Curso Destino
+    if (cursoDestino.value) {
+      cursoDestino.classList.remove("is-invalid");
+      cursoDestino.classList.add("is-valid");
+      hintCurso.className = "validation-hint hint-ok";
+      hintCurso.textContent = "✓ Curso destino seleccionado: " + cursoDestino.value;
+    } else {
+      cursoDestino.classList.remove("is-valid");
+      cursoDestino.classList.add("is-invalid");
+      hintCurso.className = "validation-hint hint-err";
+      hintCurso.textContent = "✕ Debe seleccionar un curso destino diferente al actual.";
+      esValido = false;
+    }
+
+    // Validación Fecha
+    if (fecha.value) {
+      fecha.classList.remove("is-invalid");
+      fecha.classList.add("is-valid");
+      hintFecha.className = "validation-hint hint-ok";
+      hintFecha.textContent = "✓ Fecha de vigencia válida.";
+    } else {
+      fecha.classList.remove("is-valid");
+      fecha.classList.add("is-invalid");
+      hintFecha.className = "validation-hint hint-err";
+      hintFecha.textContent = "✕ Especifique la fecha en la que entra en vigencia.";
+      esValido = false;
+    }
+
+    // Validación Motivo
+    if (motivo.value.trim().length >= 4) {
+      motivo.classList.remove("is-invalid");
+      motivo.classList.add("is-valid");
+      hintMotivo.className = "validation-hint hint-ok";
+      hintMotivo.textContent = "✓ Justificación completada.";
+    } else {
+      motivo.classList.remove("is-valid");
+      motivo.classList.add("is-invalid");
+      hintMotivo.className = "validation-hint hint-err";
+      hintMotivo.textContent = "✕ Ingrese un motivo descriptivo (mínimo 4 caracteres).";
+      esValido = false;
+    }
+
+    if (btnSubmit) {
+      btnSubmit.disabled = !esValido;
+      btnSubmit.style.opacity = esValido ? "1" : "0.5";
+    }
+
+    return esValido;
+  }
+
+  function confirmarCambioParalelo() {
+    if (!validarModalCambio()) return;
+    var est = STATE.estudianteSeleccionado;
+    if (!est) return;
+
+    var cursoDestino = document.getElementById("modal-cambio-curso-destino").value;
+    var fecha = document.getElementById("modal-cambio-fecha").value;
+    var motivo = document.getElementById("modal-cambio-motivo").value.trim();
+    var acta = document.getElementById("modal-cambio-acta").value.trim();
+
+    var payload = {
+      filaIndice: est.filaIndice,
+      idEstudiante: est.id,
+      nombreEstudiante: est.nombre,
+      cursoOrigen: est.curso,
+      cursoDestino: cursoDestino,
+      fechaEfectiva: fecha,
+      motivo: motivo,
+      actaDocumento: acta,
+      usuarioOperador: STATE.usuario || "Secretaría CBSC"
+    };
+
+    cerrarModales();
+    mostrarCargando(true, "Ejecutando cambio inteligente de paralelo y bloqueando historial previo...");
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        mostrarCargando(false);
+        if (res && res.exito) {
+          mostrarToast(res.mensaje, "success");
+          cargarEstudiantes(true);
+        } else {
+          mostrarToast("Error en el cambio: " + (res ? res.mensaje : "Fallo desconocido"), "error");
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarCargando(false);
+        mostrarToast("Error de conexión: " + err.message, "error");
+      })
+      .ejecutarCambioParalelo(payload);
+  }
+
+  // -------------------------------------------------------------------
+  // 🚫 MODAL: RETIRO FORMAL CON VALIDACIÓN EN VIVO
+  // -------------------------------------------------------------------
+  function abrirModalRetiro(id) {
+    var est = encontrarEstudiantePorId(id);
+    if (!est) return;
+    STATE.estudianteSeleccionado = est;
+
+    document.getElementById("modal-retiro-nombre").textContent = est.nombre;
+    document.getElementById("modal-retiro-curso").textContent = est.curso;
+    document.getElementById("modal-retiro-fecha").valueAsDate = new Date();
+    document.getElementById("modal-retiro-motivo").value = "Cambio de domicilio / Traslado a otra institución";
+    document.getElementById("modal-retiro-acta").value = "ACTA-RET-" + new Date().getFullYear() + "-";
+
+    validarModalRetiro();
+    document.getElementById("modal-retiro-overlay").classList.add("active");
+  }
+
+  function validarModalRetiro() {
+    var fecha = document.getElementById("modal-retiro-fecha");
+    var motivo = document.getElementById("modal-retiro-motivo");
+    var btnSubmit = document.getElementById("btn-submit-retiro");
+
+    var hintFecha = document.getElementById("hint-retiro-fecha");
+    var hintMotivo = document.getElementById("hint-retiro-motivo");
+
+    var esValido = true;
+
+    if (fecha.value) {
+      fecha.classList.remove("is-invalid");
+      fecha.classList.add("is-valid");
+      hintFecha.className = "validation-hint hint-ok";
+      hintFecha.textContent = "✓ Fecha oficial asignada.";
+    } else {
+      fecha.classList.remove("is-valid");
+      fecha.classList.add("is-invalid");
+      hintFecha.className = "validation-hint hint-err";
+      hintFecha.textContent = "✕ Debe indicar la fecha oficial del retiro.";
+      esValido = false;
+    }
+
+    if (motivo.value.trim().length >= 4) {
+      motivo.classList.remove("is-invalid");
+      motivo.classList.add("is-valid");
+      hintMotivo.className = "validation-hint hint-ok";
+      hintMotivo.textContent = "✓ Causa de retiro registrada.";
+    } else {
+      motivo.classList.remove("is-valid");
+      motivo.classList.add("is-invalid");
+      hintMotivo.className = "validation-hint hint-err";
+      hintMotivo.textContent = "✕ Especifique la causa formal del retiro.";
+      esValido = false;
+    }
+
+    if (btnSubmit) {
+      btnSubmit.disabled = !esValido;
+      btnSubmit.style.opacity = esValido ? "1" : "0.5";
+    }
+
+    return esValido;
+  }
+
+  function confirmarRetiro() {
+    if (!validarModalRetiro()) return;
+    var est = STATE.estudianteSeleccionado;
+    if (!est) return;
+
+    var fecha = document.getElementById("modal-retiro-fecha").value;
+    var motivo = document.getElementById("modal-retiro-motivo").value.trim();
+    var acta = document.getElementById("modal-retiro-acta").value.trim();
+
+    var payload = {
+      filaIndice: est.filaIndice,
+      idEstudiante: est.id,
+      nombreEstudiante: est.nombre,
+      curso: est.curso,
+      fechaRetiro: fecha,
+      motivo: motivo,
+      actaDocumento: acta,
+      usuarioOperador: STATE.usuario || "Secretaría CBSC"
+    };
+
+    cerrarModales();
+    mostrarCargando(true, "Registrando retiro formal y congelando historial legal...");
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        mostrarCargando(false);
+        if (res && res.exito) {
+          mostrarToast(res.mensaje, "success");
+          cargarEstudiantes(true);
+        } else {
+          mostrarToast("Error al procesar retiro: " + (res ? res.mensaje : "Fallo"), "error");
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarCargando(false);
+        mostrarToast("Error: " + err.message, "error");
+      })
+      .ejecutarRetiroEstudiante(payload);
+  }
+
+  // -------------------------------------------------------------------
+  // ⚠️ MODAL: DECLARACIÓN DE ABANDONO CON VALIDACIÓN EN VIVO
+  // -------------------------------------------------------------------
+  function abrirModalAbandono(id) {
+    var est = encontrarEstudiantePorId(id);
+    if (!est) return;
+    STATE.estudianteSeleccionado = est;
+
+    document.getElementById("modal-abandono-nombre").textContent = est.nombre;
+    document.getElementById("modal-abandono-curso").textContent = est.curso;
+    document.getElementById("modal-abandono-fecha").valueAsDate = new Date();
+    document.getElementById("modal-abandono-motivo").value = "Inasistencias consecutivas no justificadas";
+    document.getElementById("modal-abandono-acta").value = "INF-PSIC-DIR-" + new Date().getFullYear() + "-";
+
+    validarModalAbandono();
+    document.getElementById("modal-abandono-overlay").classList.add("active");
+  }
+
+  function validarModalAbandono() {
+    var fecha = document.getElementById("modal-abandono-fecha");
+    var motivo = document.getElementById("modal-abandono-motivo");
+    var btnSubmit = document.getElementById("btn-submit-abandono");
+
+    var hintFecha = document.getElementById("hint-abandono-fecha");
+    var hintMotivo = document.getElementById("hint-abandono-motivo");
+
+    var esValido = true;
+
+    if (fecha.value) {
+      fecha.classList.remove("is-invalid");
+      fecha.classList.add("is-valid");
+      hintFecha.className = "validation-hint hint-ok";
+      hintFecha.textContent = "✓ Fecha de corte registrada.";
+    } else {
+      fecha.classList.remove("is-valid");
+      fecha.classList.add("is-invalid");
+      hintFecha.className = "validation-hint hint-err";
+      hintFecha.textContent = "✕ Especifique la fecha del último contacto o corte.";
+      esValido = false;
+    }
+
+    if (motivo.value.trim().length >= 4) {
+      motivo.classList.remove("is-invalid");
+      motivo.classList.add("is-valid");
+      hintMotivo.className = "validation-hint hint-ok";
+      hintMotivo.textContent = "✓ Detalle del informe asentado.";
+    } else {
+      motivo.classList.remove("is-valid");
+      motivo.classList.add("is-invalid");
+      hintMotivo.className = "validation-hint hint-err";
+      hintMotivo.textContent = "✕ Ingrese el detalle de la deserción o inasistencia.";
+      esValido = false;
+    }
+
+    if (btnSubmit) {
+      btnSubmit.disabled = !esValido;
+      btnSubmit.style.opacity = esValido ? "1" : "0.5";
+    }
+
+    return esValido;
+  }
+
+  function confirmarAbandono() {
+    if (!validarModalAbandono()) return;
+    var est = STATE.estudianteSeleccionado;
+    if (!est) return;
+
+    var fecha = document.getElementById("modal-abandono-fecha").value;
+    var motivo = document.getElementById("modal-abandono-motivo").value.trim();
+    var acta = document.getElementById("modal-abandono-acta").value.trim();
+
+    var payload = {
+      filaIndice: est.filaIndice,
+      idEstudiante: est.id,
+      nombreEstudiante: est.nombre,
+      curso: est.curso,
+      fechaCorte: fecha,
+      motivo: motivo,
+      actaDocumento: acta,
+      usuarioOperador: STATE.usuario || "Secretaría CBSC"
+    };
+
+    cerrarModales();
+    mostrarCargando(true, "Registrando abandono y bloqueando registros futuros...");
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        mostrarCargando(false);
+        if (res && res.exito) {
+          mostrarToast(res.mensaje, "success");
+          cargarEstudiantes(true);
+        } else {
+          mostrarToast("Error: " + (res ? res.mensaje : "Fallo"), "error");
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarCargando(false);
+        mostrarToast("Error: " + err.message, "error");
+      })
+      .ejecutarAbandonoEstudiante(payload);
+  }
+
+  // -------------------------------------------------------------------
+  // 🔄 MODAL: REINCORPORACIÓN CON VALIDACIÓN EN VIVO
+  // -------------------------------------------------------------------
+  function abrirModalReincorporacion(id) {
+    var est = encontrarEstudiantePorId(id);
+    if (!est) return;
+    STATE.estudianteSeleccionado = est;
+
+    document.getElementById("modal-reinc-nombre").textContent = est.nombre;
+    document.getElementById("modal-reinc-curso").textContent = est.curso;
+    document.getElementById("modal-reinc-fecha").valueAsDate = new Date();
+    document.getElementById("modal-reinc-motivo").value = "Regularización y autorización de Dirección CBSC";
+    document.getElementById("modal-reinc-acta").value = "RES-REINC-" + new Date().getFullYear() + "-";
+
+    validarModalReinc();
+    document.getElementById("modal-reinc-overlay").classList.add("active");
+  }
+
+  function validarModalReinc() {
+    var fecha = document.getElementById("modal-reinc-fecha");
+    var motivo = document.getElementById("modal-reinc-motivo");
+    var btnSubmit = document.getElementById("btn-submit-reinc");
+
+    var hintFecha = document.getElementById("hint-reinc-fecha");
+    var hintMotivo = document.getElementById("hint-reinc-motivo");
+
+    var esValido = true;
+
+    if (fecha.value) {
+      fecha.classList.remove("is-invalid");
+      fecha.classList.add("is-valid");
+      hintFecha.className = "validation-hint hint-ok";
+      hintFecha.textContent = "✓ Fecha de reincorporación válida.";
+    } else {
+      fecha.classList.remove("is-valid");
+      fecha.classList.add("is-invalid");
+      hintFecha.className = "validation-hint hint-err";
+      hintFecha.textContent = "✕ Debe indicar la fecha en que retoma clases.";
+      esValido = false;
+    }
+
+    if (motivo.value.trim().length >= 4) {
+      motivo.classList.remove("is-invalid");
+      motivo.classList.add("is-valid");
+      hintMotivo.className = "validation-hint hint-ok";
+      hintMotivo.textContent = "✓ Autorización especificada.";
+    } else {
+      motivo.classList.remove("is-valid");
+      motivo.classList.add("is-invalid");
+      hintMotivo.className = "validation-hint hint-err";
+      hintMotivo.textContent = "✕ Indique el motivo o resolución de la Dirección.";
+      esValido = false;
+    }
+
+    if (btnSubmit) {
+      btnSubmit.disabled = !esValido;
+      btnSubmit.style.opacity = esValido ? "1" : "0.5";
+    }
+
+    return esValido;
+  }
+
+  function confirmarReincorporacion() {
+    if (!validarModalReinc()) return;
+    var est = STATE.estudianteSeleccionado;
+    if (!est) return;
+
+    var fecha = document.getElementById("modal-reinc-fecha").value;
+    var motivo = document.getElementById("modal-reinc-motivo").value.trim();
+    var acta = document.getElementById("modal-reinc-acta").value.trim();
+
+    var payload = {
+      filaIndice: est.filaIndice,
+      uid: est.uid || est.id,
+      idEstudiante: est.id,
+      nombreEstudiante: est.nombre,
+      curso: est.curso,
+      fecha: fecha,
+      motivo: motivo,
+      actaDocumento: acta,
+      usuarioOperador: STATE.usuario || "Secretaría CBSC"
+    };
+
+    cerrarModales();
+    mostrarCargando(true, "Reactivando matrícula y habilitando asistencia regular...");
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        mostrarCargando(false);
+        if (res && res.exito) {
+          mostrarToast(res.mensaje, "success");
+          cargarEstudiantes(true);
+        } else {
+          mostrarToast("Error: " + (res ? res.mensaje : "Fallo"), "error");
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarCargando(false);
+        mostrarToast("Error: " + err.message, "error");
+      })
+      .ejecutarReincorporacionEstudiante(payload);
+  }
+
+  // -------------------------------------------------------------------
+  // 📜 BITÁCORA INMUTABLE DE NOVEDADES
+  // -------------------------------------------------------------------
+  function cargarHistorial() {
+    mostrarCargando(true, "Obteniendo bitácora inmutable de novedades...");
+    google.script.run
+      .withSuccessHandler(function(res) {
+        mostrarCargando(false);
+        if (res && res.exito) {
+          STATE.novedades = res.novedades || [];
+          document.getElementById("pill-historial-count").textContent = STATE.novedades.length;
+          renderizarHistorial(STATE.novedades);
+        } else {
+          mostrarToast("Error al cargar historial: " + (res ? res.error : "Error"), "error");
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarCargando(false);
+        mostrarToast("Fallo al conectar con bitácora: " + err.message, "error");
+      })
+      .obtenerHistorialNovedades(100);
+  }
+
+  function renderizarHistorial(novedades) {
+    var tbody = document.getElementById("historial-table-body");
+    var emptyHistorial = document.getElementById("empty-historial");
+    tbody.innerHTML = "";
+
+    if (!novedades || novedades.length === 0) {
+      emptyHistorial.style.display = "table-row";
+      return;
+    }
+
+    emptyHistorial.style.display = "none";
+
+    novedades.forEach(function(n) {
+      var tr = document.createElement("tr");
+
+      var badgeTipo = "ACTIVO";
+      if (n.tipoNovedad.indexOf("CAMBIO") !== -1) badgeTipo = "CAMBIO_PARALELO";
+      else if (n.tipoNovedad.indexOf("RETIRO") !== -1) badgeTipo = "RETIRADO";
+      else if (n.tipoNovedad.indexOf("ABANDONO") !== -1) badgeTipo = "ABANDONO";
+
+      tr.innerHTML = `
+        <td style="font-size:0.8rem; color:var(--cbsc-muted); font-weight:700;">${escapeHtml(n.fechaHora)}</td>
+        <td>
+          <div style="font-weight:700; color:var(--cbsc-text);">${escapeHtml(n.nombreEstudiante)}</div>
+          <div style="font-size:0.75rem; color:var(--cbsc-muted);">ID / RUDE: ${escapeHtml(n.idEstudiante)}</div>
+        </td>
+        <td><span class="badge-status ${badgeTipo}">${escapeHtml(n.tipoNovedad)}</span></td>
+        <td style="font-size:0.84rem;">
+          ${n.cursoOrigen ? `<strong>De:</strong> ${escapeHtml(n.cursoOrigen)}<br>` : ''}
+          ${n.cursoDestino && n.cursoDestino !== 'N/A' ? `<strong>A:</strong> ${escapeHtml(n.cursoDestino)}` : ''}
+        </td>
+        <td style="font-size:0.84rem;">${escapeHtml(n.motivo)}</td>
+        <td style="font-size:0.8rem; color:var(--cbsc-muted); font-family:monospace;">${escapeHtml(n.actaDocumento || '—')}</td>
+        <td style="font-size:0.78rem; color:var(--cbsc-muted);">${escapeHtml(n.usuarioOperador)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // -------------------------------------------------------------------
+  // 🛠️ UI HELPERS & TOASTS CON HORA EXACTA (TRANQUILIDAD PSICOLÓGICA)
+  // -------------------------------------------------------------------
+  function cerrarModales() {
+    document.querySelectorAll(".modal-overlay").forEach(function(m) {
+      m.classList.remove("active");
+    });
+    STATE.estudianteSeleccionado = null;
+  }
+
+  function mostrarCargando(visible, texto) {
+    var overlay = document.getElementById("spinner-overlay");
+    var spinnerText = document.getElementById("spinner-text");
+    if (visible) {
+      if (spinnerText && texto) spinnerText.textContent = texto;
+      overlay.classList.add("active");
+    } else {
+      overlay.classList.remove("active");
+    }
+  }
+
+  function mostrarToast(mensaje, tipo) {
+    var container = document.getElementById("toast-container");
+    if (!container) return;
+
+    var toast = document.createElement("div");
+    toast.className = "toast toast-" + (tipo || "info");
+
+    var icon = "ℹ️";
+    if (tipo === "success") icon = "✅";
+    else if (tipo === "error") icon = "❌";
+    else if (tipo === "warning") icon = "⚠️";
+
+    // Hora exacta de Santa Cruz
+    var ahora = new Date();
+    var horaStr = ahora.toLocaleTimeString('es-BO', {
+      timeZone: 'America/La_Paz',
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+
+    toast.innerHTML = `
+      <span style="font-size: 1.25rem;">${icon}</span>
+      <div>
+        <div style="font-weight: 600;">${escapeHtml(mensaje)}</div>
+        <div style="font-size: 0.72rem; color: var(--cbsc-muted); margin-top: 2px;">Hora oficial: ${horaStr} (UTC-4)</div>
+      </div>
+    `;
+    container.appendChild(toast);
+
+    setTimeout(function() {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(12px)";
+      toast.style.transition = "all 0.3s ease";
+      setTimeout(function() {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 300);
+    }, 4500);
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return str.toString()
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+</script>

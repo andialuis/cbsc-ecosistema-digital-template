@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Dirección Secundaria TM - Sistema de Asistencia</title>
+  
+  <!-- Librerías Externas -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Plugin para etiquetas de porcentaje en gráficos de dona -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  
+  <!-- CSS personalizado -->
+  <?!= include('Stylesheet'); ?>
+  <!-- Tokens de Diseño CBSC 2026 -->
+  <?!= include('CBSC_Design_Tokens'); ?>
+
+  <!-- Zero-FOUC Theme & Text Size Initializer -->
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('cbsc_theme') || 'light';
+        var savedSize = localStorage.getItem('cbsc_text_size') || 'normal';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.documentElement.setAttribute('data-text-size', savedSize);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+  <!-- ========================================== -->
+  <!-- LOADING OVERLAY -->
+  <!-- ========================================== -->
+  <div id="loading" class="fixed inset-0 bg-white bg-opacity-90 z-50 flex flex-col items-center justify-center hidden">
+    <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mb-4"></div>
+    <p class="text-gray-600 font-semibold">Procesando datos...</p>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- TOAST NOTIFICATION -->
+  <!-- ========================================== -->
+  <div id="toast" class="fixed top-5 right-5 z-50 hidden transform transition-all duration-300 translate-x-full">
+    <div class="bg-white border-l-4 border-green-500 shadow-lg rounded-md p-4 flex items-center">
+      <i id="toast-icon" class="fas fa-check-circle text-green-500 mr-3 text-xl"></i>
+      <div>
+        <p id="toast-title" class="font-bold text-sm">Éxito</p>
+        <p id="toast-message" class="text-sm text-gray-600">Operación completada.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- OVERLAY DE EXPORTACIÓN CON PROGRESO -->
+  <!-- ========================================== -->
+  <div id="export-overlay" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 text-center fade-in">
+      <h3 class="text-xl font-bold text-[#1a237e] mb-2">📦 Exportando Asistencia por Cursos</h3>
+      <p id="export-status" class="text-sm text-gray-600 mb-4">Iniciando proceso...</p>
+      <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden mb-2">
+        <div id="export-bar" class="h-full bg-gradient-to-r from-[#1a237e] to-indigo-500 transition-all duration-500" style="width:0%"></div>
+      </div>
+      <p id="export-percent" class="text-xs text-gray-500 mb-4">0%</p>
+      <ul id="export-log" class="text-left text-xs text-gray-600 bg-gray-50 rounded-lg p-3 max-h-40 overflow-y-auto space-y-1"></ul>
+      <div id="export-final" class="hidden mt-4">
+        <p class="text-green-700 font-bold mb-2">✅ ¡Exportación completada!</p>
+        <a id="export-link" href="#" target="_blank" class="inline-block bg-[#1a237e] text-white px-5 py-2 rounded-lg font-bold">📂 Abrir Carpeta en Drive</a>
+        <button onclick="cerrarExportOverlay()" class="block mx-auto mt-3 text-gray-500 underline text-sm">Cerrar</button>
+      </div>
+      <div id="export-error" class="hidden mt-4 text-red-700 font-bold text-sm"></div>
+    </div>
+  </div>
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- ========================================== -->
+    <!-- SIDEBAR -->
+    <!-- ========================================== -->
+    <aside id="sidebar" class="w-64 bg-[#1a237e] text-white flex-shrink-0 hidden md:flex flex-col fixed md:relative h-full z-40 transition-transform duration-300 -translate-x-full md:translate-x-0">
+      <div class="p-6 text-center border-b border-blue-800">
+        <h1 class="text-xl font-bold tracking-wider" id="sidebar-institucion">DIRECCIÓN</h1>
+        <div class="mt-2 bg-white/10 rounded-lg py-2 px-3">
+          <p class="text-xs font-semibold text-blue-100 uppercase tracking-wider" id="sidebar-ciclo">🎓 Nivel Secundaria</p>
+          <p class="text-xs text-yellow-200 mt-1" id="sidebar-turno">☀️ Turno Mañana (TM)</p>
+        </div>
+        <p class="text-xs text-blue-200 mt-3" id="sidebar-gestion">Sistema de Asistencia 2026</p>
+      </div>
+      <nav class="flex-1 p-4 space-y-2">
+        <button onclick="showView('dashboard')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-blue-800 transition flex items-center"><i class="fas fa-chart-pie w-6"></i> Dashboard</button>
+        <button onclick="showView('search')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-blue-800 transition flex items-center"><i class="fas fa-search w-6"></i> Buscar Estudiante</button>
+        <button onclick="showView('seguimiento')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-blue-800 transition flex items-center"><i class="fas fa-clipboard-check w-6"></i> Seguimiento</button>
+        <button onclick="showView('listas')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-blue-800 transition flex items-center"><i class="fas fa-chalkboard-user w-6"></i> Cursos & Estadísticas</button>
+        <button onclick="showView('actions')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-blue-800 transition flex items-center"><i class="fas fa-tasks w-6"></i> Acciones y Reportes</button>
+        <button onclick="showView('settings')" class="w-full text-left px-4 py-3 rounded-lg hover:bg-blue-800 transition flex items-center"><i class="fas fa-cog w-6"></i> Configuración</button>
+      </nav>
+
+      <!-- Barra de Accesibilidad y Control Institucional CBSC -->
+      <div class="px-4 py-3 mx-2 my-2 rounded-xl bg-black/20 border border-white/10 space-y-2">
+        <div class="flex items-center justify-between text-xs text-blue-200">
+          <span class="font-medium flex items-center gap-1.5"><i class="fas fa-universal-access text-yellow-300"></i> Accesibilidad</span>
+          <span id="reloj-santacruz-sidebar" class="font-mono text-[11px] text-yellow-300 font-bold">--:--:--</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btn-toggle-size-sidebar" onclick="alternarTamanoTextoCentralizador()" type="button" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition text-white" title="Aumentar / Restablecer tamaño de letra">
+            <span class="font-bold">A+</span> <span id="label-size-sidebar" class="text-[11px]">Grande</span>
+          </button>
+          <button id="btn-toggle-theme-sidebar" onclick="alternarTemaCentralizador()" type="button" class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition text-white" title="Alternar Modo Claro / Oscuro">
+            <i id="icon-theme-sidebar" class="fas fa-moon text-yellow-300"></i> <span id="label-theme-sidebar" class="text-[11px]">Oscuro</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-blue-800 text-xs text-center text-blue-300">v8.0 Secundaria TM</div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- CONTENIDO PRINCIPAL -->
+    <!-- ========================================== -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-8">
+      
+      <!-- Header Móvil -->
+      <div class="md:hidden flex justify-between items-center mb-6 bg-[#1a237e] text-white p-4 rounded-lg">
+        <div>
+          <h1 class="font-bold">Dirección Secundaria</h1>
+          <p class="text-xs text-blue-200">Turno Mañana - 2026</p>
+          <p id="ultima-actualizacion-movil" class="text-yellow-200 text-[10px] mt-1">🕒 Cargando...</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="abrirModalSelectorCuenta()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs transition text-white" title="Cuenta Google"><i class="fa-solid fa-user-circle"></i></button>
+          <button onclick="abrirModalTutorial()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs transition text-white" title="Ayuda y Tutorial"><i class="fa-solid fa-circle-question"></i></button>
+          <button onclick="alternarTamanoTextoCentralizador()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition flex items-center gap-1 text-white" title="Tamaño de Texto">A+</button>
+          <button onclick="alternarTemaCentralizador()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs transition text-white" title="Modo Claro / Oscuro"><i class="fas fa-moon text-yellow-300" id="icon-theme-movil"></i></button>
+          <!-- Botón PWA Móvil -->
+          <?!= include('CBSC_PWA_Install'); ?>
+          <button onclick="toggleSidebar()" class="text-white p-2 rounded-lg bg-white/10 hover:bg-white/20"><i class="fas fa-bars text-lg"></i></button>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- VIEW: DASHBOARD -->
+      <!-- ========================================== -->
+      <div id="view-dashboard" class="view-section fade-in">
+        <!-- Header con identificación del nivel -->
+        <div class="bg-gradient-to-r from-[#1a237e] to-indigo-700 text-white rounded-xl p-5 mb-6 shadow-lg">
+          <div class="flex justify-between items-center flex-wrap gap-3">
+            <div>
+              <h2 class="text-2xl font-bold flex items-center gap-2">
+                <i class="fas fa-school"></i> Panel de Control General
+              </h2>
+              <p class="text-blue-100 text-sm mt-1" id="header-ciclo-gestion">
+                <span class="font-semibold">🎓 Nivel Secundaria</span> • 
+                <span class="font-semibold">☀️ Turno Mañana (TM)</span> • 
+                Gestión 2026
+              </p>
+              <p id="ultima-actualizacion" class="text-yellow-200 text-xs mt-2 bg-white/10 inline-block px-3 py-1 rounded-full">🕒 Cargando fecha de actualización...</p>
+            </div>
+            <div id="cbsc-header-actions" class="flex items-center gap-2 header-actions">
+              <button onclick="abrirModalSelectorCuenta()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg transition flex items-center gap-1.5 text-xs font-semibold" title="Cambiar o vincular cuenta Google">
+                <i class="fa-solid fa-user-circle"></i>
+                <span class="hidden sm:inline">Cuenta</span>
+              </button>
+              <button onclick="abrirModalTutorial()" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-2 rounded-lg transition text-xs font-semibold" title="Ayuda y Tutorial">
+                <i class="fa-solid fa-circle-question"></i>
+              </button>
+              <!-- Botón Waffle Inline Oficial -->
+              <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+                <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+              </button>
+              <!-- Botón de Instalación PWA Universal CBSC -->
+              <?!= include('CBSC_PWA_Install'); ?>
+              <button onclick="abrirConsolidado()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition flex items-center">
+                <i class="fas fa-external-link-alt mr-2"></i> Abrir Consolidado
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
+            <p class="text-gray-500 text-xs font-semibold uppercase">Total Estudiantes</p>
+            <p class="text-3xl font-bold text-gray-800" id="kpi-total">-</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-red-500">
+            <p class="text-gray-500 text-xs font-semibold uppercase">Faltas Acumuladas</p>
+            <p class="text-3xl font-bold text-red-600" id="kpi-faltas">-</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-orange-500">
+            <p class="text-gray-500 text-xs font-semibold uppercase">Retrasos Acumulados</p>
+            <p class="text-3xl font-bold text-orange-600" id="kpi-retrasos">-</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-purple-500">
+            <p class="text-gray-500 text-xs font-semibold uppercase" id="kpi-alertas-label">Alertas Activas</p>
+            <p class="text-3xl font-bold text-purple-600" id="kpi-alertas">-</p>
+          </div>
+        </div>
+
+        <!-- GRÁFICOS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <div class="bg-white p-6 rounded-xl shadow-sm">
+            <h3 class="font-bold text-gray-700 mb-4 flex items-center gap-2">
+              <i class="fas fa-chart-pie text-indigo-600"></i> Distribución de Estados
+            </h3>
+            <div style="position: relative; height: 280px;">
+              <canvas id="chartEstados"></canvas>
+            </div>
+          </div>
+          <div class="bg-white p-6 rounded-xl shadow-sm">
+            <h3 class="font-bold text-gray-700 mb-4 flex items-center gap-2">
+              <i class="fas fa-chart-bar text-red-600"></i> Faltas por Curso
+            </h3>
+            <div style="position: relative; height: 280px;">
+              <canvas id="chartFaltasCurso"></canvas>
+            </div>
+          </div>
+          <!-- Estadística de Atención Inmediata (Gestión de Seguimiento) -->
+          <div class="bg-white p-6 rounded-xl shadow-sm lg:col-span-2 border-2 border-red-100">
+            <h3 class="font-bold text-gray-700 mb-1 flex items-center gap-2">
+              <i class="fas fa-exclamation-triangle text-red-600"></i> Estadística de Atención Inmediata — Gestión de Seguimiento
+            </h3>
+            <p class="text-xs text-gray-500 mb-4">Estado del seguimiento de los estudiantes en Nivel III y IV (Riesgo Alto, Crítico, Exceso de Licencias, Reincidencia).</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div id="chartAtencionWrap" style="position: relative; height: 260px;">
+                <canvas id="chartAtencion"></canvas>
+              </div>
+              <div id="resumen-atencion" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RANKINGS DE CURSOS -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <!-- Top 3 con más faltas -->
+          <div class="bg-white p-5 rounded-xl shadow-sm">
+            <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
+              <span class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-exclamation-triangle text-red-600 text-sm"></i>
+              </span>
+              Cursos con Más Faltas
+            </h3>
+            <div id="ranking-faltas" class="space-y-2">
+              <p class="text-gray-400 text-sm text-center py-4">Cargando...</p>
+            </div>
+          </div>
+          <!-- Top 3 con MENOS atrasos (puntualidad) -->
+          <div class="bg-white p-5 rounded-xl shadow-sm">
+            <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
+              <span class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-hourglass-half text-green-600 text-sm"></i>
+              </span>
+              Cursos con Menos Atrasos
+            </h3>
+            <div id="ranking-menos-retrasos" class="space-y-2">
+              <p class="text-gray-400 text-sm text-center py-4">Cargando...</p>
+            </div>
+          </div>
+          <!-- Top 3 mejores (sin alertas) -->
+          <div class="bg-white p-5 rounded-xl shadow-sm">
+            <h3 class="font-bold text-gray-700 mb-3 flex items-center gap-2">
+              <span class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-trophy text-green-600 text-sm"></i>
+              </span>
+              Cursos con Mejor Asistencia
+            </h3>
+            <div id="ranking-mejores" class="space-y-2">
+              <p class="text-gray-400 text-sm text-center py-4">Cargando...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- TABLAS DE ATENCIÓN INMEDIATA: SEPARADAS POR ESTADO DE COMPROMISO -->
+        <!-- ============================================================== -->
+        <div class="space-y-6">
+          <!-- 1. LISTA SUPERIOR: COMPROMISO PENDIENTE -->
+          <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-amber-200">
+            <div class="p-4 border-b border-amber-100 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50">
+              <h3 class="font-bold text-gray-800 flex items-center justify-between flex-wrap gap-2">
+                <span class="flex items-center gap-2">
+                  <i class="fas fa-clock text-amber-600"></i>
+                  <span id="tabla-alertas-titulo">Atención Inmediata — Compromiso Pendiente</span>
+                </span>
+                <span id="tabla-alertas-badge" class="text-xs bg-amber-100 text-amber-800 font-bold px-2.5 py-1 rounded-full border border-amber-300">0 pendientes</span>
+              </h3>
+              <p class="text-xs text-gray-600 mt-1" id="tabla-alertas-subtitulo">
+                Estudiantes en situación de alerta que aún no han firmado compromiso o se encuentran pendientes de citación.
+              </p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-amber-50/60 text-gray-700 font-semibold border-b border-amber-100">
+                  <tr>
+                    <th class="p-4">Curso</th>
+                    <th class="p-4">Estudiante</th>
+                    <th class="p-4 text-center">F</th>
+                    <th class="p-4 text-center">R</th>
+                    <th class="p-4 text-center">L</th>
+                    <th class="p-4">Estado</th>
+                    <th class="p-4">Seguimiento</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-alertas" class="divide-y divide-gray-100">
+                  <tr><td colspan="7" class="p-8 text-center text-gray-500">Cargando datos...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 2. LISTA INFERIOR: COMPROMISO FIRMADO -->
+          <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-emerald-200">
+            <div class="p-4 border-b border-emerald-100 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50">
+              <h3 class="font-bold text-gray-800 flex items-center justify-between flex-wrap gap-2">
+                <span class="flex items-center gap-2">
+                  <i class="fas fa-file-signature text-emerald-600"></i>
+                  <span id="tabla-firmados-titulo">Casos con Compromiso Firmado — En Observación</span>
+                </span>
+                <span id="tabla-firmados-badge" class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full border border-emerald-300">0 firmados</span>
+              </h3>
+              <p class="text-xs text-gray-600 mt-1" id="tabla-firmados-subtitulo">
+                Estudiantes en alerta que ya suscribieron acta de compromiso y se encuentran bajo seguimiento tutorial activo.
+              </p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-emerald-50/60 text-gray-700 font-semibold border-b border-emerald-100">
+                  <tr>
+                    <th class="p-4">Curso</th>
+                    <th class="p-4">Estudiante</th>
+                    <th class="p-4 text-center">F</th>
+                    <th class="p-4 text-center">R</th>
+                    <th class="p-4 text-center">L</th>
+                    <th class="p-4">Estado</th>
+                    <th class="p-4">Seguimiento</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-firmados" class="divide-y divide-gray-100">
+                  <tr><td colspan="7" class="p-8 text-center text-gray-500">Cargando datos...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- VIEW: BUSCAR ESTUDIANTE -->
+      <!-- ========================================== -->
+      <div id="view-search" class="view-section hidden fade-in">
+        <div class="bg-gradient-to-r from-[#1a237e] to-indigo-700 text-white rounded-xl p-4 mb-6">
+          <h2 class="text-xl font-bold">🔎 Búsqueda de Estudiantes</h2>
+          <p class="text-blue-100 text-xs mt-1">Secundaria TM • Gestión 2026</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm mb-6">
+          <div class="relative">
+            <i class="fas fa-search absolute left-4 top-3.5 text-gray-400"></i>
+            <input type="text" id="search-input" onkeyup="filtrarEstudiantes()" placeholder="Escribe nombre o código..." 
+                   class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1a237e] focus:border-transparent outline-none transition">
+          </div>
+        </div>
+        <div id="search-results" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- VIEW: SEGUIMIENTO -->
+      <!-- ========================================== -->
+      <div id="view-seguimiento" class="view-section hidden fade-in">
+        <div class="bg-gradient-to-r from-[#1a237e] to-indigo-700 text-white rounded-xl p-4 mb-6 flex justify-between items-center">
+          <div>
+            <h2 class="text-xl font-bold">📋 Gestión de Seguimiento</h2>
+            <p class="text-blue-100 text-xs mt-1">Secundaria TM • Gestión 2026</p>
+          </div>
+          <button onclick="cargarPendientes()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition">
+            <i class="fas fa-sync-alt mr-2"></i> Actualizar
+          </button>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-gray-100">
+            <p class="text-sm text-gray-500">Estudiantes con alertas o seguimiento activo. Haz clic en "Cambiar" para actualizar el estado; la fecha se registra automáticamente.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-gray-50 text-gray-600 font-semibold">
+                <tr>
+                  <th class="p-4">Curso</th>
+                  <th class="p-4">Estudiante</th>
+                  <th class="p-4 text-center">F</th>
+                  <th class="p-4 text-center">R</th>
+                  <th class="p-4 text-center">L</th>
+                  <th class="p-4">Estado</th>
+                  <th class="p-4">Seguimiento</th>
+                  <th class="p-4">Fecha</th>
+                  <th class="p-4">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-seguimiento" class="divide-y divide-gray-100">
+                <tr><td colspan="9" class="p-8 text-center text-gray-500">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- VIEW: LISTAS DE CURSOS -->
+      <!-- ========================================== -->
+      <!-- ========================================== -->
+      <!-- VIEW: LISTAS DE CURSOS -->
+      <!-- ========================================== -->
+      <div id="view-listas" class="view-section hidden fade-in">
+        <div class="bg-gradient-to-r from-[#1a237e] via-indigo-900 to-[#0A2540] text-white rounded-2xl p-5 mb-6 shadow-md flex justify-between items-center flex-wrap gap-4 border border-blue-800/40">
+          <div>
+            <h2 class="text-xl md:text-2xl font-black flex items-center gap-2 tracking-tight">
+              <i class="fas fa-chart-pie text-yellow-300"></i> Estadísticas y Monitor Analítico por Curso
+            </h2>
+            <p class="text-blue-100 text-xs md:text-sm mt-1">Secundaria Turno Mañana • 18 cursos activos • Haz clic en cualquier tarjeta para abrir sus estadísticas, análisis y alertas</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openModal('modal-descargar-planilla')" class="bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-2 text-xs md:text-sm cursor-pointer">
+              <i class="fas fa-file-download"></i> Selector de Emisión Masiva
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Búsqueda y Filtro Rápido -->
+        <div class="bg-white p-4 rounded-xl border border-gray-200 mb-6 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+            <i class="fas fa-search text-gray-400"></i>
+            <input type="text" id="filtro-cursos-input" oninput="filtrarCursosGrid(this.value)" placeholder="Buscar curso (ej: 1ro, 3ro B, 6to C)..." class="w-full text-sm outline-none bg-transparent text-gray-700 font-medium placeholder-gray-400">
+          </div>
+          <div class="flex items-center gap-2 text-xs text-gray-500">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 18 Cursos en línea
+          </div>
+        </div>
+
+        <div id="grid-cursos" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div class="col-span-full text-center py-8 text-gray-500">Cargando cursos...</div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- VIEW: ACCIONES Y REPORTES -->
+      <!-- ========================================== -->
+      <div id="view-actions" class="view-section hidden fade-in">
+        <div class="bg-gradient-to-r from-[#1a237e] to-indigo-700 text-white rounded-xl p-4 mb-6">
+          <h2 class="text-xl font-bold">⚡ Acciones y Generación de Reportes</h2>
+          <p class="text-blue-100 text-xs mt-1">Secundaria TM • Gestión 2026</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Tarjeta Destacada: Descargar Planilla por Curso -->
+          <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer border-2 border-emerald-200 group" onclick="openModal('modal-descargar-planilla')">
+            <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center mb-4 group-hover:scale-105 transition"><i class="fas fa-file-excel text-emerald-600 text-xl"></i></div>
+            <h3 class="font-bold text-lg mb-2 text-gray-800 group-hover:text-emerald-700 transition">Descargar Planilla por Curso</h3>
+            <p class="text-sm text-gray-500">Descarga directa en Excel (.xlsx) o PDF de la planilla oficial de asistencia de cualquier curso de Secundaria TM.</p>
+            <div class="mt-4 flex items-center gap-2 text-xs font-bold text-emerald-600">
+              <span>Descargar ahora</span> <i class="fas fa-arrow-right"></i>
+            </div>
+          </div>
+          <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer" onclick="openModal('modal-licencia')">
+            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4"><i class="fas fa-file-medical text-blue-600 text-xl"></i></div>
+            <h3 class="font-bold text-lg mb-2">Registrar Licencia</h3>
+            <p class="text-sm text-gray-500">Agrega una inasistencia justificada (L) a un estudiante específico.</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer" onclick="openModal('modal-cita')">
+            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-4"><i class="fas fa-handshake text-green-600 text-xl"></i></div>
+            <h3 class="font-bold text-lg mb-2">Generar Citación</h3>
+            <p class="text-sm text-gray-500">Crea un PDF formal para citar a la familia a una reunión.</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer" onclick="openModal('modal-acta')">
+            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4"><i class="fas fa-file-signature text-red-600 text-xl"></i></div>
+            <h3 class="font-bold text-lg mb-2">Acta de Compromiso</h3>
+            <p class="text-sm text-gray-500">Emite el documento de acuerdo de crecimiento con métricas.</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer border-2 border-indigo-100" onclick="openModal('modal-informe-curso')">
+            <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mb-4"><i class="fas fa-chart-bar text-indigo-600 text-xl"></i></div>
+            <h3 class="font-bold text-lg mb-2">Informe de Curso (PDF)</h3>
+            <p class="text-sm text-gray-500">Reporte completo de asistencia de todo un curso.</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer border-2 border-pink-100" onclick="openModal('modal-informe-estudiante')">
+            <div class="w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center mb-4"><i class="fas fa-user-graduate text-pink-600 text-xl"></i></div>
+            <h3 class="font-bold text-lg mb-2">Informe de Estudiante (PDF)</h3>
+            <p class="text-sm text-gray-500">Reporte individual con detalle de fechas y resumen mensual.</p>
+          </div>
+          <!-- Tarjeta: Prueba de Funcionamiento End-to-End -->
+          <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer border-2 border-purple-200 group" onclick="ejecutarPruebaSistemaUI()">
+            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-4 group-hover:scale-105 transition"><i class="fas fa-microchip text-purple-600 text-xl"></i></div>
+            <h3 class="font-bold text-lg mb-2 text-gray-800 group-hover:text-purple-700 transition">Prueba de Funcionamiento End-to-End</h3>
+            <p class="text-sm text-gray-500">Diagnóstico integral del flujo del sistema: sincronización con App Móvil, conectividad con las 18 listas y exportaciones.</p>
+            <div class="mt-4 flex items-center gap-2 text-xs font-bold text-purple-600">
+              <span>Iniciar prueba</span> <i class="fas fa-play"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- VIEW: CONFIGURACIÓN -->
+      <!-- ========================================== -->
+      <div id="view-settings" class="view-section hidden fade-in">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-[#1a237e] to-indigo-700 text-white rounded-xl p-5 mb-6 shadow-md flex justify-between items-center flex-wrap gap-3">
+          <div>
+            <h2 class="text-2xl font-bold flex items-center gap-2">
+              <i class="fas fa-sliders-h text-yellow-300"></i> Centro de Configuración y Personalización
+            </h2>
+            <p class="text-blue-100 text-xs md:text-sm mt-1">
+              Calibra las reglas del semáforo de alerta, ajusta los datos institucionales y gestiona tareas automáticas.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="guardarConfiguracion(false)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg shadow transition flex items-center gap-2 text-sm">
+              <i class="fas fa-save"></i> Guardar Cambios
+            </button>
+          </div>
+        </div>
+
+        <!-- Pestañas de Navegación de Configuración -->
+        <div class="flex border-b border-gray-200 mb-6 overflow-x-auto bg-white rounded-t-xl shadow-sm">
+          <button onclick="cambiarTabConfig('alertas')" id="tab-btn-alertas" class="tab-config-btn active px-5 py-3 text-sm flex items-center gap-2 whitespace-nowrap">
+            <i class="fas fa-bell text-red-500"></i> Reglas de Alerta
+          </button>
+          <button onclick="cambiarTabConfig('institucion')" id="tab-btn-institucion" class="tab-config-btn px-5 py-3 text-sm text-gray-600 flex items-center gap-2 whitespace-nowrap">
+            <i class="fas fa-school text-blue-500"></i> Datos Institucionales
+          </button>
+          <button onclick="cambiarTabConfig('robot')" id="tab-btn-robot" class="tab-config-btn px-5 py-3 text-sm text-gray-600 flex items-center gap-2 whitespace-nowrap">
+            <i class="fas fa-robot text-purple-500"></i> Robot y Tareas
+          </button>
+          <button onclick="cambiarTabConfig('visual')" id="tab-btn-visual" class="tab-config-btn px-5 py-3 text-sm text-gray-600 flex items-center gap-2 whitespace-nowrap">
+            <i class="fas fa-desktop text-amber-500"></i> Visualización & UX
+          </button>
+          <button onclick="cambiarTabConfig('mantenimiento')" id="tab-btn-mantenimiento" class="tab-config-btn px-5 py-3 text-sm text-gray-600 flex items-center gap-2 whitespace-nowrap">
+            <i class="fas fa-tools text-gray-500"></i> Mantenimiento
+          </button>
+        </div>
+
+        <!-- CONTENIDO TAB 1: REGLAS DE ALERTA Y SEMÁFORO -->
+        <div id="cfg-tab-alertas" class="cfg-tab-content space-y-6">
+          <!-- Switch para incluir Precaución -->
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-start gap-3">
+              <div class="p-2 bg-indigo-100 text-indigo-700 rounded-lg mt-0.5">
+                <i class="fas fa-filter text-lg"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-gray-800 text-sm">Alcance de las Alertas en el Dashboard</h4>
+                <p class="text-xs text-gray-600 mt-0.5">
+                  ¿Deseas incluir a los estudiantes en <b>🟡 PRECAUCIÓN (Nivel II)</b> en las tarjetas KPI y lista de alertas principales?
+                </p>
+                <span class="text-[11px] text-gray-500 italic">Desactivado = solo Nivel III y IV (Riesgo Alto, Crítico, Licencias y Reincidencia).</span>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="cfg-incluir-precaucion" onchange="actualizarVistaPreviaSemaforo()" class="sr-only peer">
+              <div class="w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1a237e]"></div>
+            </label>
+          </div>
+
+          <!-- Cuadrícula de Umbrales -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- 🟡 Nivel II: Precaución -->
+            <div class="bg-white rounded-xl shadow-sm border-t-4 border-yellow-400 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-yellow-700 flex items-center gap-2">
+                  <i class="fas fa-exclamation-triangle"></i> 🟡 PRECAUCIÓN (Nivel II)
+                </span>
+                <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded font-semibold">Alerta Temprana</span>
+              </div>
+              <p class="text-xs text-gray-500">Estudiantes con incidencias moderadas para seguimiento preventivo.</p>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Mínimo Faltas (F)</label>
+                  <input type="number" id="cfg-precaucion-faltas" min="1" max="50" oninput="actualizarVistaPreviaSemaforo()" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-yellow-400 outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Mínimo Retrasos (R)</label>
+                  <input type="number" id="cfg-precaucion-retrasos" min="1" max="50" oninput="actualizarVistaPreviaSemaforo()" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-yellow-400 outline-none">
+                </div>
+              </div>
+            </div>
+
+            <!-- 🔴 Nivel III: Riesgo Alto -->
+            <div class="bg-white rounded-xl shadow-sm border-t-4 border-red-500 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-red-600 flex items-center gap-2">
+                  <i class="fas fa-exclamation-circle"></i> 🔴 RIESGO ALTO (Nivel III)
+                </span>
+                <span class="text-xs bg-red-100 text-red-800 px-2 py-0.5 rounded font-semibold">Citación y Compromiso</span>
+              </div>
+              <p class="text-xs text-gray-500">Supera el límite permitido; requiere citación a padres y firma de acta.</p>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Mínimo Faltas (F)</label>
+                  <input type="number" id="cfg-riesgo-faltas" min="1" max="50" oninput="actualizarVistaPreviaSemaforo()" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Mínimo Retrasos (R)</label>
+                  <input type="number" id="cfg-riesgo-retrasos" min="1" max="50" oninput="actualizarVistaPreviaSemaforo()" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                </div>
+              </div>
+            </div>
+
+            <!-- ⚫ Crítico / Abandono -->
+            <div class="bg-white rounded-xl shadow-sm border-t-4 border-gray-800 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-gray-800 flex items-center gap-2">
+                  <i class="fas fa-user-slash"></i> ⚫ CRÍTICO / ABANDONO
+                </span>
+                <span class="text-xs bg-gray-200 text-gray-800 px-2 py-0.5 rounded font-semibold">Grave</span>
+              </div>
+              <p class="text-xs text-gray-500">Inasistencias prolongadas o acumuladas que ponen en riesgo la escolaridad.</p>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Mínimo Faltas (F)</label>
+                  <input type="number" id="cfg-critico-faltas" min="1" max="50" oninput="actualizarVistaPreviaSemaforo()" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-gray-800 outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Mínimo Retrasos (R)</label>
+                  <input type="number" id="cfg-critico-retrasos" min="1" max="50" oninput="actualizarVistaPreviaSemaforo()" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-gray-800 outline-none">
+                </div>
+              </div>
+            </div>
+
+            <!-- 🟣 Exceso de Licencias -->
+            <div class="bg-white rounded-xl shadow-sm border-t-4 border-purple-600 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-purple-700 flex items-center gap-2">
+                  <i class="fas fa-file-medical"></i> 🟣 EXCESO LICENCIAS (Nivel III)
+                </span>
+                <span class="text-xs bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-semibold">Justificadas</span>
+              </div>
+              <p class="text-xs text-gray-500">Evaluación por acumulación excesiva o faltas continuas justificadas.</p>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Total Licencias (L)</label>
+                  <input type="number" id="cfg-licencias-total" min="1" max="100" oninput="actualizarVistaPreviaSemaforo()" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-purple-600 outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Licencias Consecutivas</label>
+                  <input type="number" id="cfg-licencias-consec" min="1" max="30" oninput="actualizarVistaPreviaSemaforo()" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-purple-600 outline-none">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vista Previa Interactiva del Semáforo -->
+          <div class="bg-white rounded-xl shadow-sm p-5 border border-gray-100">
+            <h4 class="font-bold text-gray-700 text-sm mb-3 flex items-center gap-2">
+              <i class="fas fa-traffic-light text-blue-600"></i> Vista Previa de la Escala del Semáforo
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-lg border border-blue-200 bg-blue-50">
+                <p class="font-bold text-blue-900">🔵 EXCELENTE</p>
+                <p class="text-blue-700 mt-1">0 faltas y 0 retrasos acumulados.</p>
+              </div>
+              <div class="p-3 rounded-lg border border-green-200 bg-green-50">
+                <p class="font-bold text-green-900">🟢 REGULAR</p>
+                <p class="text-green-700 mt-1" id="prev-regular">Incidencias menores a precaución.</p>
+              </div>
+              <div class="p-3 rounded-lg border border-yellow-200 bg-yellow-50">
+                <p class="font-bold text-yellow-900">🟡 PRECAUCIÓN</p>
+                <p class="text-yellow-700 mt-1" id="prev-precaucion">≥ 3 faltas o ≥ 5 retrasos</p>
+              </div>
+              <div class="p-3 rounded-lg border border-red-200 bg-red-50">
+                <p class="font-bold text-red-900">🔴 RIESGO ALTO</p>
+                <p class="text-red-700 mt-1" id="prev-riesgo">≥ 6 faltas o ≥ 10 retrasos</p>
+              </div>
+              <div class="p-3 rounded-lg border border-purple-200 bg-purple-50">
+                <p class="font-bold text-purple-900">🟣 EXCESO LICENCIAS</p>
+                <p class="text-purple-700 mt-1" id="prev-licencias">≥ 20 licencias o ≥ 5 consecutivas</p>
+              </div>
+              <div class="p-3 rounded-lg border border-gray-300 bg-gray-100">
+                <p class="font-bold text-gray-900">⚫ CRÍTICO / ABANDONO</p>
+                <p class="text-gray-700 mt-1" id="prev-critico">≥ 10 faltas o ≥ 15 retrasos</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTENIDO TAB 2: DATOS INSTITUCIONALES -->
+        <div id="cfg-tab-institucion" class="cfg-tab-content hidden space-y-5">
+          <div class="bg-white rounded-xl shadow-sm p-6 space-y-4">
+            <h3 class="font-bold text-gray-800 text-base border-b border-gray-100 pb-2 flex items-center gap-2">
+              <i class="fas fa-university text-[#1a237e]"></i> Identidad y Membretes Oficiales
+            </h3>
+            <p class="text-xs text-gray-500">Estos textos aparecerán en las cabeceras del sistema, actas de compromiso, citaciones e informes PDF oficiales.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Nombre de la Unidad Educativa / Colegio</label>
+                <input type="text" id="cfg-institucion-nombre" placeholder="Ej: COLEGIO BRITÁNICO SANTA CRUZ" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#1a237e] outline-none">
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Ciclo, Nivel y Gestión</label>
+                <input type="text" id="cfg-ciclo-gestion" placeholder="Ej: Secundaria Turno Mañana • Gestión 2026" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#1a237e] outline-none">
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Lema o Pie de Página Institucional</label>
+                <input type="text" id="cfg-lema-institucional" placeholder="Ej: desde 1978 • Colegio Británico" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#1a237e] outline-none">
+              </div>
+            </div>
+
+            <h3 class="font-bold text-gray-800 text-base border-b border-gray-100 pb-2 pt-4 flex items-center gap-2">
+              <i class="fas fa-file-signature text-[#1a237e]"></i> Cargos y Firmantes en Reportes Oficiales
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Firma 1 (Tutoría)</label>
+                <input type="text" id="cfg-cargo-tutor" placeholder="Ej: Tutor(a) de Curso" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#1a237e] outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Firma 2 (Convivencia / Psicología)</label>
+                <input type="text" id="cfg-cargo-convivencia" placeholder="Ej: Coord. de Convivencia" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#1a237e] outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Firma 3 (Dirección)</label>
+                <input type="text" id="cfg-cargo-direccion" placeholder="Ej: Dirección de Secundaria" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-[#1a237e] outline-none">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTENIDO TAB 3: ROBOT Y TAREAS AUTOMÁTICAS -->
+        <div id="cfg-tab-robot" class="cfg-tab-content hidden space-y-5">
+          <div class="bg-white rounded-xl shadow-sm p-6 space-y-5">
+            <div class="flex items-center justify-between flex-wrap gap-4 border-b border-gray-100 pb-4">
+              <div>
+                <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+                  <i class="fas fa-clock text-purple-600"></i> Robot de Sincronización Automática Diaria
+                </h3>
+                <p class="text-xs text-gray-500 mt-1">
+                  Sincroniza y consolida automáticamente las asistencias con el Master Ledger Centralizado CBSC 2026 y las planillas oficiales cada día sin requerir intervención manual.
+                </p>
+                <div class="inline-flex items-center gap-2 mt-2 px-2.5 py-1 bg-indigo-50 border border-indigo-200 rounded-md text-[11px] text-indigo-800">
+                  <i class="fas fa-database text-indigo-600"></i>
+                  <span><strong>Arquitectura Activa:</strong> Master Ledger Centralizado CBSC 2026 (Transaccional)</span>
+                </div>
+              </div>
+              <span id="badge-robot-estado" class="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600 flex items-center gap-1.5">
+                <i class="fas fa-circle text-[8px]"></i> Consultando...
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div class="space-y-3">
+                <label class="block text-sm font-semibold text-gray-700">Horario diario de ejecución programada:</label>
+                <select id="cfg-hora-robot" class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-600 outline-none">
+                  <option value="6">06:00 AM (Temprano antes del ingreso)</option>
+                  <option value="7">07:00 AM</option>
+                  <option value="8">08:00 AM</option>
+                  <option value="12">12:00 PM (Salida de jornada)</option>
+                  <option value="13">13:00 PM (Mediodía escolar - Predeterminado)</option>
+                  <option value="14">14:00 PM</option>
+                  <option value="15">15:00 PM</option>
+                  <option value="18">18:00 PM (Cierre de jornada vespertina)</option>
+                  <option value="20">20:00 PM (Noche)</option>
+                </select>
+                <p class="text-xs text-gray-400 italic">Los servidores de Google Apps Script ejecutan la tarea en el rango horario seleccionado.</p>
+              </div>
+
+              <div class="flex flex-col gap-3">
+                <button onclick="guardarYActivarRobot()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-3 rounded-lg transition flex items-center justify-center gap-2 text-sm shadow">
+                  <i class="fas fa-play-circle"></i> Activar / Programar Robot en esta Hora
+                </button>
+                <button onclick="forzarSincronizacionInmediata()" id="btn-forzar-sync-robot" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-3 rounded-lg transition flex items-center justify-center gap-2 text-sm shadow-md">
+                  <i class="fas fa-bolt text-amber-300"></i> Forzar Sincronización Ahora Mismo
+                </button>
+                <button onclick="desactivarRobot()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-4 py-3 rounded-lg transition flex items-center justify-center gap-2 text-sm border border-gray-200">
+                  <i class="fas fa-stop-circle text-red-500"></i> Desactivar Robot Automático
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTENIDO TAB 4: VISUALIZACIÓN & UX -->
+        <div id="cfg-tab-visual" class="cfg-tab-content hidden space-y-5">
+          <div class="bg-white rounded-xl shadow-sm p-6 space-y-5">
+            <h3 class="font-bold text-gray-800 text-base border-b border-gray-100 pb-2 flex items-center gap-2">
+              <i class="fas fa-palette text-amber-500"></i> Preferencias de Visualización y Rendimiento
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Cantidad de filas en Tabla de Alertas</label>
+                <select id="cfg-limite-alertas" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="10">Top 10 casos más urgentes</option>
+                  <option value="25">Top 25 estudiantes (Predeterminado)</option>
+                  <option value="50">Top 50 estudiantes</option>
+                  <option value="9999">Mostrar todos los casos</option>
+                </select>
+                <p class="text-xs text-gray-400 mt-1">Configura cuántos estudiantes se renderizan por defecto en el panel principal.</p>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Densidad de Filas en Tablas</label>
+                <select id="cfg-densidad-tabla" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="normal">Normal / Cómoda (Mayor espaciado)</option>
+                  <option value="compacta">Compacta (Más filas en pantalla)</option>
+                </select>
+                <p class="text-xs text-gray-400 mt-1">El modo compacto es ideal para laptops y tablets para visualizar más información.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTENIDO TAB 5: MANTENIMIENTO Y ACCIONES -->
+        <div id="cfg-tab-mantenimiento" class="cfg-tab-content hidden space-y-5">
+          <div class="bg-white rounded-xl shadow-sm p-6 space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2 border-b border-gray-100 pb-3">
+              <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+                <i class="fas fa-tools text-[#1a237e]"></i> Mantenimiento del Sistema y Auditoría
+              </h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1.5">
+                <i class="fas fa-database text-blue-600"></i> Master Ledger Centralizado 2026
+              </span>
+            </div>
+
+            <div class="space-y-4 pt-1">
+              <div class="flex items-center justify-between flex-wrap gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
+                <div class="max-w-xl">
+                  <h4 class="font-bold text-gray-800 text-sm flex items-center gap-2">
+                    <span>Sincronizar con Master Ledger Centralizado 2026</span>
+                    <span class="text-[10px] bg-blue-100 text-blue-800 font-bold px-2 py-0.5 rounded">Rápido</span>
+                  </h4>
+                  <p class="text-xs text-gray-500 mt-0.5">Sincroniza y consolida las asistencias contra la VISTA_ACUMULADOS y planillas oficiales del nivel, recalculando alertas y semáforos.</p>
+                </div>
+                <button onclick="ejecutarAccion('sincronizar')" class="bg-[#1a237e] hover:bg-blue-900 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition flex items-center gap-2">
+                  <i class="fas fa-sync-alt"></i> Sincronizar Ahora
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between flex-wrap gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
+                <div class="max-w-xl">
+                  <h4 class="font-bold text-gray-800 text-sm">Exportar Asistencia Unificada a Drive</h4>
+                  <p class="text-xs text-gray-500 mt-0.5">Genera la base histórica desnormalizada del turno (ID, Fecha, Curso, Estado) en Google Drive bajo la nueva arquitectura.</p>
+                </div>
+                <button onclick="ejecutarAccion('exportar')" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition flex items-center gap-2">
+                  <i class="fas fa-file-export"></i> Exportar a Drive
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between flex-wrap gap-3 p-4 bg-red-50 rounded-xl border border-red-200">
+                <div class="max-w-xl">
+                  <h4 class="font-bold text-red-900 text-sm">Restablecer Valores Predeterminados de Fábrica</h4>
+                  <p class="text-xs text-red-700 mt-0.5">Restaura los umbrales de alerta temprana estándar CBSC 2026 (3/5 precaución, 6/10 riesgo, 10/15 crítico) y membretes institucionales.</p>
+                </div>
+                <button onclick="confirmarRestablecer()" class="bg-white hover:bg-red-100 text-red-700 border border-red-300 px-4 py-2.5 rounded-lg text-sm font-bold transition flex items-center gap-2">
+                  <i class="fas fa-undo-alt"></i> Restablecer Ajustes
+                </button>
+              </div>
+
+              <!-- TARJETA: AUDITORÍA DE DÍAS SIN TOMA DE LISTA -->
+              <div class="flex items-center justify-between flex-wrap gap-3 p-4 bg-amber-50 rounded-xl border border-amber-200">
+                <div class="max-w-xl">
+                  <h4 class="font-bold text-amber-900 text-sm flex items-center gap-2">
+                    <i class="fas fa-clipboard-check text-amber-700"></i> Auditoría de Días sin Toma de Lista
+                    <span class="text-[10px] bg-amber-200 text-amber-900 font-bold px-2 py-0.5 rounded">Días Hábiles</span>
+                  </h4>
+                  <p class="text-xs text-amber-800 mt-0.5">Analiza días entre semana (lunes a viernes; excluyendo sábados y domingos). Detecta omisiones donde no se registraron cambios en la asistencia del nivel.</p>
+                </div>
+                <button onclick="ejecutarAuditoriaDiasSinLista()" id="btn-ejecutar-auditoria" class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition flex items-center gap-2 shadow">
+                  <i class="fas fa-search"></i> Ejecutar Auditoría
+                </button>
+              </div>
+            </div>
+
+            <!-- PANEL INTERACTIVO DE RESULTADOS DE AUDITORÍA -->
+            <div id="panel-auditoria-dias" class="hidden mt-4 bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-200 pb-3 flex-wrap gap-2">
+                <div class="flex items-center gap-2">
+                  <i class="fas fa-shield-alt text-amber-600 text-lg"></i>
+                  <h4 class="font-bold text-gray-800 text-sm">Auditoría de Cumplimiento de Asistencia (Lunes a Viernes)</h4>
+                  <span id="badge-cumplimiento-auditoria" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-green-100 text-green-800">100%</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-gray-500">
+                  <span id="txt-auditoria-rango">Gestión 2026</span>
+                  <button onclick="document.getElementById('panel-auditoria-dias').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 p-1 rounded hover:bg-slate-200 transition" title="Ocultar panel">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 4 KPI Cards -->
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                  <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wide">Días Hábiles</p>
+                  <p id="kpi-aud-habiles" class="text-2xl font-black text-gray-800 mt-1">0</p>
+                  <p class="text-[10px] text-gray-400">Lun a Vie evaluados</p>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-emerald-200 shadow-sm">
+                  <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wide">Con Asistencia</p>
+                  <p id="kpi-aud-con-lista" class="text-2xl font-black text-emerald-600 mt-1">0</p>
+                  <p class="text-[10px] text-emerald-600 font-medium">Lista procesada</p>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-red-200 shadow-sm">
+                  <p class="text-[11px] font-bold text-red-700 uppercase tracking-wide">Sin Toma de Lista</p>
+                  <p id="kpi-aud-sin-lista" class="text-2xl font-black text-red-600 mt-1">0</p>
+                  <p class="text-[10px] text-red-600 font-medium">Sin cambios en el día</p>
+                </div>
+                <div class="bg-white p-3 rounded-lg border border-blue-200 shadow-sm">
+                  <p class="text-[11px] font-bold text-blue-700 uppercase tracking-wide">Cumplimiento</p>
+                  <p id="kpi-aud-porcentaje" class="text-2xl font-black text-blue-600 mt-1">0%</p>
+                  <p class="text-[10px] text-blue-600 font-medium">Tasa del nivel</p>
+                </div>
+              </div>
+
+              <!-- Mensaje de estado -->
+              <div id="alerta-auditoria-estado" class="p-3 rounded-lg text-xs flex items-center gap-2"></div>
+
+              <!-- Tabla de Días Observados -->
+              <div id="contenedor-tabla-dias-sin-lista" class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-gray-700">Días hábiles sin cambios detectados:</span>
+                  <span class="text-gray-400 italic text-[11px]">Sábados y domingos excluidos</span>
+                </div>
+                <div class="max-h-60 overflow-y-auto border border-slate-200 rounded-lg bg-white shadow-inner">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-100 text-gray-600 font-semibold sticky top-0">
+                      <tr>
+                        <th class="p-2.5 border-b">Fecha</th>
+                        <th class="p-2.5 border-b">Día</th>
+                        <th class="p-2.5 border-b">Nivel / Turno</th>
+                        <th class="p-2.5 border-b">Diagnóstico Observado</th>
+                        <th class="p-2.5 border-b text-center">Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-dias-sin-lista" class="divide-y divide-slate-100">
+                      <!-- Filas renderizadas por JavaScript -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de Acciones Inferior -->
+        <div class="bg-white rounded-xl shadow-md p-4 mt-6 flex items-center justify-between flex-wrap gap-3 border border-gray-100">
+          <div class="flex items-center gap-2 text-xs text-gray-500">
+            <i class="fas fa-info-circle text-blue-600"></i> Los cambios de reglas de alerta se aplicarán al consolidado en la próxima sincronización.
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="cargarConfiguracionEnFormulario(true)" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm font-semibold transition">
+              Descartar Cambios
+            </button>
+            <button onclick="guardarConfiguracion(true)" class="bg-[#1a237e] hover:bg-blue-900 text-white px-6 py-2.5 rounded-lg text-sm font-bold shadow transition flex items-center gap-2">
+              <i class="fas fa-save"></i> Guardar y Sincronizar Ahora
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: REGISTRAR LICENCIA -->
+  <!-- ========================================== -->
+  <div id="modal-licencia" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 fade-in">
+      <h3 class="text-xl font-bold mb-4 text-[#1a237e]">Registrar Licencia</h3>
+      <div class="space-y-4">
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Curso</label><select id="lic-curso" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none"></select></div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">ID del Estudiante</label><input type="text" id="lic-id" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none" placeholder="Ej: 105092"></div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Número de Día</label><input type="text" id="lic-dia" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none" placeholder="Ej: 9"></div>
+      </div>
+      <div class="mt-6 flex justify-end space-x-3">
+        <button onclick="closeModal('modal-licencia')" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+        <button onclick="submitLicencia()" class="px-4 py-2 bg-[#1a237e] text-white rounded-lg hover:bg-blue-900">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: GENERAR CITACIÓN -->
+  <!-- ========================================== -->
+  <div id="modal-cita" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 fade-in">
+      <h3 class="text-xl font-bold mb-4 text-[#1a237e]">Generar Citación</h3>
+      <div class="space-y-4">
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Curso</label><select id="cita-curso" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none"></select></div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">ID del Estudiante</label><input type="text" id="cita-id" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none" placeholder="Ej: 105092"></div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Fecha</label><input type="text" id="cita-fecha" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none" placeholder="Viernes 20 de marzo"></div>
+          <div><label class="block text-sm font-medium text-gray-700 mb-1">Hora</label><input type="text" id="cita-hora" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none" placeholder="08:30 AM"></div>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end space-x-3">
+        <button onclick="closeModal('modal-cita')" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+        <button onclick="submitCita()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">Generar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: ACTA DE COMPROMISO -->
+  <!-- ========================================== -->
+  <div id="modal-acta" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 fade-in">
+      <h3 class="text-xl font-bold mb-4 text-[#1a237e]">Acta de Compromiso</h3>
+      <div class="space-y-4">
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Curso</label><select id="acta-curso" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none"></select></div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">ID del Estudiante</label><input type="text" id="acta-id" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none" placeholder="Ej: 105092"></div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Mes de Análisis</label>
+          <select id="acta-mes" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none">
+            <option>FEBRERO</option><option>MARZO</option><option>ABRIL</option><option>MAYO</option><option>JUNIO</option>
+            <option>JULIO</option><option>AGOSTO</option><option>SEPTIEMBRE</option><option>OCTUBRE</option><option>NOVIEMBRE</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end space-x-3">
+        <button onclick="closeModal('modal-acta')" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+        <button onclick="submitActa()" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">Generar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: CAMBIAR SEGUIMIENTO -->
+  <!-- ========================================== -->
+  <div id="modal-seguimiento" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 fade-in">
+      <h3 class="text-xl font-bold mb-4 text-[#1a237e]">Cambiar Seguimiento</h3>
+      <div class="bg-blue-50 p-3 rounded-lg mb-4">
+        <p class="text-sm text-gray-700"><strong>Estudiante:</strong> <span id="seg-nombre"></span></p>
+        <p class="text-sm text-gray-700"><strong>ID:</strong> <span id="seg-id"></span></p>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Nuevo estado de seguimiento:</label>
+          <select id="seg-nuevo-estado" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none">
+            <option value="">-- Sin seguimiento --</option>
+            <option value="PENDIENTE">📝 PENDIENTE</option>
+            <option value="FIRMO COMPROMISO">✅ FIRMO COMPROMISO</option>
+            <option value="NO ASISTIO">❌ NO ASISTIO</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end space-x-3">
+        <button onclick="closeModal('modal-seguimiento')" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+        <button onclick="submitSeguimiento()" class="px-4 py-2 bg-[#1a237e] text-white rounded-lg hover:bg-blue-900">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: INFORME DE CURSO -->
+  <!-- ========================================== -->
+  <div id="modal-informe-curso" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 fade-in">
+      <h3 class="text-xl font-bold mb-4 text-[#1a237e]">Informe de Asistencia (Curso)</h3>
+      <div class="space-y-4">
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Selecciona el Curso</label><select id="inf-curso-curso" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none"></select></div>
+      </div>
+      <div class="mt-6 flex justify-end space-x-3">
+        <button onclick="closeModal('modal-informe-curso')" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+        <button onclick="submitInformeCurso()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Generar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: INFORME DE ESTUDIANTE -->
+  <!-- ========================================== -->
+  <div id="modal-informe-estudiante" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 fade-in">
+      <h3 class="text-xl font-bold mb-4 text-[#1a237e]">Informe de Asistencia (Estudiante)</h3>
+      <div class="space-y-4">
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">Selecciona el Curso</label><select id="inf-est-curso" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none"></select></div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">ID o Nombre del Estudiante</label><input type="text" id="inf-est-id" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-[#1a237e] outline-none" placeholder="Ej: 105092 o Juan Perez"></div>
+      </div>
+      <div class="mt-6 flex justify-end space-x-3">
+        <button onclick="closeModal('modal-informe-estudiante')" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+        <button onclick="submitInformeEstudiante()" class="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700">Generar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: DESCARGAR PLANILLA POR CURSO -->
+  <!-- ========================================== -->
+  <!-- ========================================== -->
+  <!-- MODAL: DESCARGAR PLANILLA OFICIAL POR CURSO -->
+  <!-- ========================================== -->
+  <!-- ========================================== -->
+  <!-- MODAL: DESCARGAR PLANILLA / CENTRALIZADOR POR CURSO -->
+  <!-- ========================================== -->
+  <div id="modal-descargar-planilla" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
+        <h3 class="text-xl font-bold text-[#1a237e] flex items-center gap-2">
+          <i class="fas fa-file-signature text-emerald-600"></i> Emisión Oficial de Asistencia
+        </h3>
+        <button onclick="closeModal('modal-descargar-planilla')" class="text-gray-400 hover:text-gray-600 text-2xl font-light leading-none">&times;</button>
+      </div>
+
+      <p class="text-xs text-gray-500 mb-4">
+        Genera la <strong>Planilla de Asistencia (Día por Día)</strong> o el <strong>Centralizador Consolidado</strong> con membrete institucional CBSC 2026.
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1.5">Seleccionar Curso de Secundaria TM</label>
+          <select id="descarga-curso-select" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-[#1a237e] outline-none font-semibold text-gray-800 bg-gray-50/50">
+            <!-- Cargado dinámicamente -->
+          </select>
+        </div>
+
+        <!-- Selector de Tipo de Documento -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Tipo de Documento:</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex items-start gap-2.5 p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 cursor-pointer transition">
+              <input type="radio" name="tipo_reporte_emision" value="diaria" checked onchange="toggleFiltroPeriodoModal(true)" class="mt-0.5 text-emerald-600 focus:ring-emerald-500">
+              <div>
+                <span class="block text-xs font-bold text-emerald-950">📋 Planilla Diaria</span>
+                <span class="block text-[11px] text-emerald-800/80">Asistencia día por día (columnas de fechas)</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-gray-200 bg-gray-50/50 hover:bg-gray-100 cursor-pointer transition">
+              <input type="radio" name="tipo_reporte_emision" value="centralizador" onchange="toggleFiltroPeriodoModal(false)" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+              <div>
+                <span class="block text-xs font-bold text-gray-800">📊 Centralizador</span>
+                <span class="block text-[11px] text-gray-500">Resumen totalizador (F, R, L, Alertas)</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Selector de Mes / Período (para Planilla Diaria) -->
+        <div id="contenedor-filtro-mes-modal">
+          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Período / Mes:</label>
+          <select id="descarga-mes-select" class="w-full border border-gray-300 rounded-xl p-2.5 text-xs font-medium text-gray-800 bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+            <option value="ACTUAL" selected>📅 Mes Actual (1 sola página A4)</option>
+            <option value="TODOS">📚 Gestión Completa 2026 (Cuadernillo mensual multipágina)</option>
+            <option value="1">Febrero</option>
+            <option value="2">Marzo</option>
+            <option value="3">Abril</option>
+            <option value="4">Mayo</option>
+            <option value="5">Junio</option>
+            <option value="6">Julio</option>
+            <option value="7">Agosto</option>
+            <option value="8">Septiembre</option>
+            <option value="9">Octubre</option>
+            <option value="10">Noviembre</option>
+          </select>
+        </div>
+
+        <div class="pt-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Opciones de Emisión:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" onclick="ejecutarDescargaModal('xlsx')" class="flex flex-col items-center justify-center p-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-xl transition text-emerald-800 font-semibold group shadow-sm cursor-pointer">
+              <i class="fas fa-file-excel text-2xl text-emerald-600 group-hover:scale-110 transition mb-1"></i>
+              <span class="text-xs font-bold">Descargar Excel</span>
+              <span class="text-[10px] text-emerald-700/80">Con Fórmulas</span>
+            </button>
+
+            <button type="button" onclick="ejecutarDescargaModal('pdf')" class="flex flex-col items-center justify-center p-3 bg-rose-50 hover:bg-rose-100 border border-rose-300 rounded-xl transition text-rose-800 font-semibold group shadow-sm cursor-pointer">
+              <i class="fas fa-file-pdf text-2xl text-rose-600 group-hover:scale-110 transition mb-1"></i>
+              <span class="text-xs font-bold">Descargar PDF</span>
+              <span class="text-[10px] text-rose-700/80">Con Firmas CBSC</span>
+            </button>
+
+            <button type="button" onclick="ejecutarVerTablaModal()" class="flex flex-col items-center justify-center p-3 bg-blue-50 hover:bg-blue-100 border border-blue-300 rounded-xl transition text-blue-800 font-semibold group shadow-sm cursor-pointer">
+              <i class="fas fa-table-cells text-2xl text-blue-600 group-hover:scale-110 transition mb-1"></i>
+              <span class="text-xs font-bold">Ver en Pantalla</span>
+              <span class="text-[10px] text-blue-700/80">Tabla Interactiva</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-between items-center pt-3 border-t border-gray-100">
+        <button type="button" onclick="abrirHojaCentralizada()" class="text-xs text-indigo-700 hover:text-indigo-900 font-semibold flex items-center gap-1">
+          <i class="fas fa-external-link-alt"></i> Ir a Hoja Centralizadora
+        </button>
+        <button onclick="closeModal('modal-descargar-planilla')" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-semibold transition">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: ESTADÍSTICAS, ANÁLISIS Y ALERTAS POR CURSO -->
+  <!-- ========================================== -->
+  <div id="modal-analisis-curso" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center p-2 md:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col p-5 md:p-6 fade-in overflow-hidden">
+      <!-- Encabezado del Modal -->
+      <div class="flex items-center justify-between pb-4 border-b border-gray-100 flex-wrap gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#0A2540] flex items-center justify-center text-[#D4AF37] font-black text-xl shadow-md flex-shrink-0">
+            B
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="modal-analisis-curso-titulo" class="text-xl font-black text-gray-900 tracking-tight">Análisis del Curso</h3>
+              <span id="modal-analisis-curso-badge-salud" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-800">
+                Saludable
+              </span>
+            </div>
+            <p id="modal-analisis-curso-subtitulo" class="text-xs text-gray-500 mt-0.5">Diagnóstico Integral de Asistencia, Semáforo Pedagógico y Alertas Activas</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('modal-analisis-curso')" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-800 flex items-center justify-center text-lg font-bold transition">&times;</button>
+        </div>
+      </div>
+
+      <!-- Cuerpo del Modal con Scroll -->
+      <div class="flex-1 overflow-y-auto py-4 space-y-5 pr-1">
+        <!-- 1. Cuadrícula Superior de KPIs -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="p-3 bg-blue-50/80 rounded-xl border border-blue-200/80 text-center">
+            <span class="block text-[10px] font-bold uppercase text-blue-600 tracking-wider">Alumnos</span>
+            <span id="mac-kpi-alumnos" class="text-2xl font-black text-blue-950">0</span>
+            <span class="block text-[9px] text-blue-500 mt-0.5">En nómina</span>
+          </div>
+          <div class="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200/80 text-center">
+            <span class="block text-[10px] font-bold uppercase text-emerald-600 tracking-wider">Asistencia</span>
+            <span id="mac-kpi-tasa" class="text-2xl font-black text-emerald-700">100%</span>
+            <span class="block text-[9px] text-emerald-600 mt-0.5">Estimada</span>
+          </div>
+          <div class="p-3 bg-red-50/80 rounded-xl border border-red-200/80 text-center">
+            <span class="block text-[10px] font-bold uppercase text-red-600 tracking-wider">Faltas</span>
+            <span id="mac-kpi-faltas" class="text-2xl font-black text-red-700">0</span>
+            <span id="mac-kpi-prom-faltas" class="block text-[9px] text-red-500 mt-0.5">0.0 por alumno</span>
+          </div>
+          <div class="p-3 bg-amber-50/80 rounded-xl border border-amber-200/80 text-center">
+            <span class="block text-[10px] font-bold uppercase text-amber-600 tracking-wider">Retrasos</span>
+            <span id="mac-kpi-retrasos" class="text-2xl font-black text-amber-700">0</span>
+            <span id="mac-kpi-prom-retrasos" class="block text-[9px] text-amber-500 mt-0.5">0.0 por alumno</span>
+          </div>
+          <div class="p-3 bg-purple-50/80 rounded-xl border border-purple-200/80 text-center">
+            <span class="block text-[10px] font-bold uppercase text-purple-600 tracking-wider">Licencias</span>
+            <span id="mac-kpi-licencias" class="text-2xl font-black text-purple-700">0</span>
+            <span class="block text-[9px] text-purple-500 mt-0.5">Justificadas</span>
+          </div>
+          <div class="p-3 bg-rose-50/80 rounded-xl border border-rose-300 text-center">
+            <span class="block text-[10px] font-bold uppercase text-rose-700 tracking-wider">En Alerta</span>
+            <span id="mac-kpi-alertas" class="text-2xl font-black text-rose-700">0</span>
+            <span class="block text-[9px] text-rose-500 mt-0.5">Intervención</span>
+          </div>
+        </div>
+
+        <!-- 2. Alertas Preventivas y Casos de Atención del Curso -->
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-gray-800 flex items-center gap-2 text-sm">
+              <i class="fas fa-triangle-exclamation text-amber-500"></i> Estudiantes en Situación de Alerta o Seguimiento
+            </h4>
+            <span id="mac-conteo-alertas-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-gray-100 text-gray-600">0 casos</span>
+          </div>
+          <div id="mac-contenedor-alertas" class="space-y-2">
+            <!-- Se poblará dinámicamente -->
+          </div>
+        </div>
+
+        <!-- 3. Semáforo y Distribución Pedagógica del Curso -->
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+          <h4 class="font-bold text-gray-800 flex items-center gap-2 text-sm mb-3">
+            <i class="fas fa-chart-pie text-blue-600"></i> Distribución del Semáforo Disciplinario en el Aula
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl bg-green-50 border border-green-200">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-bold text-green-800">🟢 Regular / Excelente</span>
+                <span id="mac-dist-reg-pct" class="font-black text-green-700">0%</span>
+              </div>
+              <div class="text-lg font-black text-green-900 mt-1" id="mac-dist-reg-cant">0 alumnos</div>
+              <div class="w-full bg-green-200 h-1.5 rounded-full mt-2">
+                <div id="mac-dist-reg-bar" class="bg-green-600 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-yellow-50 border border-yellow-200">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-bold text-yellow-800">🟡 Precaución (Nivel II)</span>
+                <span id="mac-dist-prec-pct" class="font-black text-yellow-700">0%</span>
+              </div>
+              <div class="text-lg font-black text-yellow-900 mt-1" id="mac-dist-prec-cant">0 alumnos</div>
+              <div class="w-full bg-yellow-200 h-1.5 rounded-full mt-2">
+                <div id="mac-dist-prec-bar" class="bg-yellow-500 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-orange-50 border border-orange-200">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-bold text-orange-800">🟠 Riesgo Alto (Nivel III)</span>
+                <span id="mac-dist-ries-pct" class="font-black text-orange-700">0%</span>
+              </div>
+              <div class="text-lg font-black text-orange-900 mt-1" id="mac-dist-ries-cant">0 alumnos</div>
+              <div class="w-full bg-orange-200 h-1.5 rounded-full mt-2">
+                <div id="mac-dist-ries-bar" class="bg-orange-600 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-gray-50 border border-gray-300">
+              <div class="flex justify-between items-center text-xs">
+                <span class="font-bold text-gray-800">🔴 Crítico (Nivel IV)</span>
+                <span id="mac-dist-crit-pct" class="font-black text-gray-700">0%</span>
+              </div>
+              <div class="text-lg font-black text-gray-900 mt-1" id="mac-dist-crit-cant">0 alumnos</div>
+              <div class="w-full bg-gray-300 h-1.5 rounded-full mt-2">
+                <div id="mac-dist-crit-bar" class="bg-gray-800 h-1.5 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Nómina Completa de Estudiantes con Buscador -->
+        <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <h4 class="font-bold text-gray-800 flex items-center gap-2 text-sm">
+              <i class="fas fa-users text-indigo-600"></i> Nómina de Estudiantes del Curso
+            </h4>
+            <div class="relative min-w-[200px]">
+              <i class="fas fa-search absolute left-3 top-2.5 text-gray-400 text-xs"></i>
+              <input type="text" id="mac-busqueda-estudiante" oninput="filtrarEstudiantesModalAnalisis(this.value)"
+                placeholder="Buscar estudiante o código..."
+                class="w-full pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg text-xs outline-none focus:ring-1 focus:ring-blue-500">
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-gray-100 rounded-xl max-h-60 overflow-y-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-gray-50 text-gray-500 uppercase sticky top-0 z-10 text-[10px]">
+                <tr>
+                  <th class="p-2.5 text-center">N°</th>
+                  <th class="p-2.5">Código</th>
+                  <th class="p-2.5">Estudiante</th>
+                  <th class="p-2.5 text-center text-red-600">Faltas</th>
+                  <th class="p-2.5 text-center text-amber-600">Retrasos</th>
+                  <th class="p-2.5 text-center text-purple-600">Licencias</th>
+                  <th class="p-2.5">Estado Semáforo</th>
+                  <th class="p-2.5 text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="mac-tabla-nomina" class="divide-y divide-gray-100">
+                <!-- Se poblará dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pie del Modal con Acciones Rápidas -->
+      <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="mac-btn-ver-tabla" class="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fas fa-table-cells"></i> Ver Planilla Diaria
+          </button>
+          <button type="button" id="mac-btn-imprimir-planilla" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl font-bold flex items-center gap-1.5 transition cursor-pointer" title="Imprimir planilla de asistencia mensual con firmas oficiales">
+            <i class="fas fa-print"></i> Imprimir Planilla
+          </button>
+          <a id="mac-btn-abrir-hoja" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 rounded-xl font-bold flex items-center gap-1.5 transition cursor-pointer" title="Abrir la hoja de cálculo de Google Drive de este curso">
+            <i class="fas fa-external-link-alt"></i> Abrir Hoja
+          </a>
+          <button type="button" id="mac-btn-descargar-pdf" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fas fa-file-pdf"></i> Descargar PDF Oficial
+          </button>
+          <button type="button" id="mac-btn-descargar-excel" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fas fa-file-excel"></i> Descargar Excel (.xlsx)
+          </button>
+        </div>
+        <button onclick="closeModal('modal-analisis-curso')" class="px-5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition cursor-pointer">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: VISUALIZADOR DE TABLA DE ASISTENCIA POR DÍA -->
+  <!-- ========================================== -->
+  <div id="modal-tabla-diaria" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center p-2 md:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[94vh] flex flex-col p-5 fade-in">
+      <div class="flex flex-wrap items-center justify-between pb-3 border-b border-gray-100 mb-3 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#0A2540] flex items-center justify-center text-[#D4AF37] font-black text-lg">B</div>
+          <div>
+            <h3 id="modal-tabla-diaria-titulo" class="text-lg font-bold text-[#0A2540]">Planilla Oficial de Asistencia Diaria</h3>
+            <p id="modal-tabla-diaria-subtitulo" class="text-xs text-gray-500">Cargando datos del curso...</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="modal-tabla-filtro-mes" onchange="cambiarMesTablaDiaria()" class="border border-gray-300 rounded-lg text-xs font-semibold px-3 py-1.5 bg-gray-50 text-gray-700 outline-none">
+            <option value="TODOS">Todas las fechas (Gestión 2026)</option>
+          </select>
+          <button id="btn-export-excel-modal" onclick="descargarDesdeModalTabla('xlsx')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <i class="fas fa-file-excel"></i> Excel
+          </button>
+          <button id="btn-export-pdf-modal" onclick="descargarDesdeModalTabla('pdf')" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <i class="fas fa-file-pdf"></i> PDF
+          </button>
+          <button id="btn-imprimir-planilla-modal" onclick="imprimirPlanillaMensualModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm" title="Imprimir planilla mensual directa con membrete y firmas">
+            <i class="fas fa-print"></i> Imprimir
+          </button>
+          <a id="btn-abrir-hoja-modal" href="#" target="_blank" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm" title="Abrir la hoja de cálculo de Google Drive del curso">
+            <i class="fas fa-external-link-alt"></i> Hoja
+          </a>
+          <button onclick="closeModal('modal-tabla-diaria')" class="text-gray-400 hover:text-gray-600 text-2xl font-light leading-none ml-2">&times;</button>
+        </div>
+      </div>
+
+      <!-- Leyenda rápida y estadísticas -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 mb-3 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> <b class="text-emerald-800">✓:</b> Presente</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> <b class="text-red-800">F:</b> Falta</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> <b class="text-amber-800">R:</b> Retraso</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span> <b class="text-purple-800">L / FJ:</b> Licencia</span>
+        </div>
+        <div id="modal-tabla-stats" class="text-slate-600 font-semibold text-[11px]">
+          <!-- Estadísticas dinámicas -->
+        </div>
+      </div>
+
+      <!-- Contenedor con Scroll de la Tabla -->
+      <div id="modal-tabla-diaria-contenido" class="flex-1 overflow-auto border border-gray-200 rounded-xl max-h-[60vh] bg-white">
+        <!-- Renderizado dinámico -->
+      </div>
+
+      <div class="mt-3 flex justify-between items-center pt-2 border-t border-gray-100 text-xs text-gray-500">
+        <span>Gestión Escolar 2026 • Colegio Británico Santa Cruz</span>
+        <button onclick="closeModal('modal-tabla-diaria')" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: DIAGNÓSTICO Y PRUEBA DE FUNCIONAMIENTO -->
+  <!-- ========================================== -->
+  <div id="modal-diagnostico-sistema" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
+        <h3 class="text-xl font-bold text-[#1a237e] flex items-center gap-2">
+          <i class="fas fa-network-wired text-purple-600"></i> Diagnóstico de la Reingeniería de Asistencias 2026
+        </h3>
+        <button onclick="closeModal('modal-diagnostico-sistema')" class="text-gray-400 hover:text-gray-600 text-2xl font-light leading-none">&times;</button>
+      </div>
+
+      <div id="diag-loading" class="py-12 text-center">
+        <i class="fas fa-circle-notch fa-spin text-4xl text-[#1a237e] mb-3"></i>
+        <p class="text-sm font-semibold text-gray-700">Auditando pipeline de la Nueva Ingeniería 2026...</p>
+        <p class="text-xs text-gray-400 mt-1">Comprobando App Móvil, Master Ledger Centralizado, Consolidado Maestro y Emisión Oficial de Planillas.</p>
+      </div>
+
+      <div id="diag-contenido" class="hidden space-y-4">
+        <!-- Resumen General -->
+        <div class="p-4 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 flex items-start gap-3">
+          <i class="fas fa-check-circle text-emerald-600 text-xl mt-0.5"></i>
+          <div>
+            <h4 class="font-bold text-sm">Flujo Operativo Verificado • 100% Master Ledger 2026</h4>
+            <p class="text-xs text-emerald-800 mt-0.5" id="diag-resumen-texto">El sistema está sincronizado bajo la nueva ingeniería centralizada.</p>
+            <p class="text-[11px] text-emerald-700/80 mt-1" id="diag-timestamp"></p>
+          </div>
+        </div>
+
+        <!-- 4 Pilares de la Reingeniería 2026 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+            <span class="text-[10px] text-gray-500 font-bold uppercase">📱 App Móvil</span>
+            <p id="diag-kpi-movil" class="text-base font-black text-emerald-600 mt-1">Operativo</p>
+          </div>
+          <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+            <span class="text-[10px] text-gray-500 font-bold uppercase">🏛️ Master Ledger</span>
+            <p id="diag-kpi-ledger" class="text-base font-black text-purple-600 mt-1">Conectado</p>
+          </div>
+          <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+            <span class="text-[10px] text-gray-500 font-bold uppercase">📊 Consolidado</span>
+            <p id="diag-kpi-consol" class="text-base font-black text-blue-600 mt-1">18 Cursos</p>
+          </div>
+          <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
+            <span class="text-[10px] text-gray-500 font-bold uppercase">📑 Planillas</span>
+            <p id="diag-kpi-planillas" class="text-base font-black text-amber-600 mt-1">PDF & Excel</p>
+          </div>
+        </div>
+
+        <!-- Hitos de Verificación en Tiempo Real -->
+        <div>
+          <h5 class="text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">Trazabilidad de la Nueva Ingeniería</h5>
+          <div id="diag-muestreo-lista" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-3 pt-3 border-t border-gray-100">
+        <button onclick="ejecutarPruebaSistemaUI()" class="px-4 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fas fa-rotate-right"></i> Repetir Prueba
+        </button>
+        <button onclick="closeModal('modal-diagnostico-sistema')" class="px-5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition cursor-pointer">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Universal de Tutorial & Declaración de Uso CBSC -->
+  <?!= include('CBSC_Help_Tutorial'); ?>
+
+  <!-- Modal Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal'); ?>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher'); ?>
+
+  <!-- JavaScript personalizado -->
+  <?!= include('JavaScript'); ?>
+</body>
+</html>

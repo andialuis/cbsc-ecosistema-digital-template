@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>CBSC — Pase de Pasillo Digital</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <?!= include('CBSC_Design_Tokens'); ?>
+  <?!= include('CBSC_Padron_Client'); ?>
+  
+  <!-- Zero-FOUC Theme & Text Size Initializer -->
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('cbsc_theme') || 'light';
+        var savedSize = localStorage.getItem('cbsc_text_size') || 'normal';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.documentElement.setAttribute('data-text-size', savedSize);
+      } catch(e) {}
+    })();
+  </script>
+
+  <style>
+    /**
+     * ===================================================================
+     * 🏛️ COLEGIO BRITÁNICO SANTA CRUZ (CBSC)
+     * SEDE INSTITUCIONAL: Santa Cruz de la Sierra, Bolivia (UTC-4)
+     * PASE DE PASILLO DIGITAL — ESTILOS INSTITUCIONALES ACCESIBLES
+     * Archivo: CBSC_Pasillo_Index.html
+     * ===================================================================
+     */
+    :root {
+      --cbsc-navy: #0A2540;
+      --cbsc-navy-light: #16385C;
+      --cbsc-gold: #D4AF37;
+      --cbsc-gold-hover: #B89726;
+      --cbsc-bg: #F8FAFC;
+      --cbsc-danger: #EF4444;
+      --cbsc-success: #10B981;
+      --cbsc-border: #E2E8F0;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --font-base: 15px;
+    }
+
+    /* Modo Oscuro Institucional CBSC */
+    [data-theme="dark"] {
+      --cbsc-navy: #4B90D8;
+      --cbsc-navy-light: #60A5FA;
+      --cbsc-gold: #F3C853;
+      --cbsc-gold-hover: #FDE68A;
+      --cbsc-bg: #07121E;
+      --cbsc-border: #1C3857;
+    }
+    [data-theme="dark"] body {
+      background: #07121E;
+      color: #F1F5F9;
+    }
+    [data-theme="dark"] .card {
+      background: #0D1F33;
+      border-color: #1C3857;
+      color: #F1F5F9;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    [data-theme="dark"] .card h2 {
+      color: #F1F5F9 !important;
+    }
+    [data-theme="dark"] .input-field {
+      background: #091929;
+      border-color: #1C3857;
+      color: #F1F5F9;
+    }
+    [data-theme="dark"] .input-field:focus {
+      border-color: var(--cbsc-gold);
+    }
+    [data-theme="dark"] .pass-item {
+      background: #0D1F33;
+      color: #F1F5F9;
+      border-color: #1C3857;
+    }
+    [data-theme="dark"] .pass-item.excedido {
+      background: rgba(239, 68, 68, 0.15);
+      border-left-color: #EF4444;
+    }
+    [data-theme="dark"] .timer-badge {
+      background: #122842;
+      color: #F1F5F9;
+    }
+    [data-theme="dark"] .timer-badge.alerta {
+      background: rgba(239, 68, 68, 0.25);
+      color: #F87171;
+    }
+    [data-theme="dark"] footer {
+      background: #06121E;
+      border-color: #1C3857;
+      color: #94A3B8;
+    }
+
+    /* Modo Texto Grande Accesible A+ */
+    [data-text-size="large"] body {
+      font-size: 17.5px;
+    }
+    [data-text-size="large"] .input-field {
+      font-size: 1.05rem;
+      padding: 0.85rem;
+    }
+    [data-text-size="large"] .btn-emit,
+    [data-text-size="large"] .btn-return {
+      font-size: 1rem;
+      min-height: 48px;
+    }
+    [data-text-size="large"] .card h2 {
+      font-size: 1.25rem !important;
+    }
+
+    /* Validación Visual de Entrada */
+    .input-field.is-valid {
+      border-color: #10B981 !important;
+      background-color: rgba(16, 185, 129, 0.05);
+    }
+    .input-field.is-invalid {
+      border-color: #EF4444 !important;
+      background-color: rgba(239, 68, 68, 0.05);
+    }
+
+    /* Toast Notification Institucional */
+    #cbsc-toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #0D1F33;
+      color: #F1F5F9;
+      border: 1px solid var(--cbsc-gold);
+      border-left: 5px solid #10B981;
+      padding: 0.85rem 1.25rem;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      z-index: var(--cbsc-z-toast, 2500) !important;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateY(100px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #cbsc-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #cbsc-toast.error {
+      border-left-color: #EF4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--cbsc-bg); color: #0F172A; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: linear-gradient(135deg, var(--cbsc-navy) 0%, var(--cbsc-navy-light) 100%); color: white; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--cbsc-gold); }
+    .main-wrap { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; width: 100%; flex: 1; }
+    .card { background: white; border-radius: var(--radius-md); border: 1px solid var(--cbsc-border); padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .input-field { width: 100%; padding: 0.65rem; border: 1px solid #CBD5E1; border-radius: var(--radius-sm); font-size: 0.9rem; transition: border-color 0.2s; }
+    .btn-emit { background: var(--cbsc-gold); color: var(--cbsc-navy); font-weight: 700; border: none; padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: background 0.2s; min-height: 44px; }
+    .btn-emit:hover { background: var(--cbsc-gold-hover); }
+    .pass-item { background: white; border-left: 6px solid #10B981; border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .pass-item.excedido { border-left-color: #EF4444; background: #FEF2F2; }
+    .timer-badge { font-family: monospace; font-size: 1.1rem; font-weight: 700; padding: 0.3rem 0.6rem; border-radius: 6px; background: #F1F5F9; }
+    .timer-badge.alerta { color: #EF4444; background: #FEE2E2; }
+    .btn-return { background: #10B981; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .btn-return:hover { background: #059669; }
+    footer { text-align: center; padding: 1.25rem; font-size: 0.8rem; color: #64748B; background: white; border-top: 1px solid var(--cbsc-border); margin-top: auto; }
+
+    /* Estándar Universal CBSC: Dropdown Predictivo de Estudiantes */
+    .cbsc-dropdown-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1.5px solid var(--cbsc-gold);
+      border-radius: var(--radius-sm);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 1050;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+    [data-theme="dark"] .cbsc-dropdown-list {
+      background: #0D1F33;
+      border-color: var(--cbsc-gold);
+    }
+    .cbsc-dropdown-item {
+      padding: 9px 14px;
+      border-bottom: 1px solid #E2E8F0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: #1E293B;
+      transition: background 0.15s ease;
+    }
+    [data-theme="dark"] .cbsc-dropdown-item {
+      border-color: #1C3857;
+      color: #F1F5F9;
+    }
+    .cbsc-dropdown-item:hover, .cbsc-dropdown-item:focus {
+      background: rgba(212, 175, 55, 0.15);
+      color: #0A2540;
+    }
+    [data-theme="dark"] .cbsc-dropdown-item:hover {
+      background: rgba(212, 175, 55, 0.25);
+      color: #FDE68A;
+    }
+
+    /* Responsive Design (Computadora, Tablet, Teléfono) */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.6rem;
+        padding: 0.75rem 0.85rem;
+      }
+      header h1 {
+        font-size: 1.02rem !important;
+        line-height: 1.25;
+      }
+      header p {
+        font-size: 0.72rem !important;
+      }
+      header > div:last-child,
+      .header-actions {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.35rem !important;
+      }
+      .cbsc-btn-help span,
+      .cbsc-waffle-btn-text {
+        display: none;
+      }
+      .main-wrap {
+        padding: 0 0.55rem;
+        margin: 0.75rem auto;
+      }
+      .card {
+        padding: 0.95rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+      }
+      .grid-form {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+      }
+      .input-field {
+        font-size: 16px; /* Evita auto-zoom en iOS */
+        min-height: 46px;
+        padding: 0.7rem 0.85rem;
+      }
+      .cbsc-dropdown-list {
+        max-height: 240px;
+      }
+      .cbsc-dropdown-item {
+        padding: 12px 14px;
+        font-size: 0.92rem;
+      }
+      .btn-emit {
+        width: 100%;
+        min-height: 48px;
+        font-size: 0.95rem;
+        padding: 0.8rem;
+        justify-content: center;
+        touch-action: manipulation;
+      }
+      .pass-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+        padding: 0.85rem;
+      }
+      .pass-item > div:last-child {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .btn-return {
+        flex: 1;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0.55rem 1rem;
+        font-size: 0.88rem;
+        touch-action: manipulation;
+      }
+      #cbsc-toast {
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        padding: 0.75rem 1rem;
+      }
+    }
+    /* Historial de Pases de Pasillo */
+    .tbl-historial { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .tbl-historial th { background: #0A2540; color: white; padding: 8px 10px; text-align: left; font-weight: 700; font-size: 0.78rem; }
+    .tbl-historial td { padding: 8px 10px; border-bottom: 1px solid var(--cbsc-border); vertical-align: middle; }
+    .tbl-historial tr:hover td { background: rgba(212, 175, 55, 0.06); }
+    [data-theme="dark"] .tbl-historial th { background: #0D1F33; }
+    [data-theme="dark"] .tbl-historial td { border-color: #1C3857; color: #E2E8F0; }
+    [data-theme="dark"] .tbl-historial tr:hover td { background: rgba(212, 175, 55, 0.1); }
+    .chip-regreso { display: inline-block; background: #D1FAE5; color: #065F46; border-radius: 9999px; padding: 2px 10px; font-size: 0.72rem; font-weight: 700; }
+    [data-theme="dark"] .chip-regreso { background: rgba(16,185,129,0.2); color: #6EE7B7; }
+    .badge-turno-tm { background: #DBEAFE; color: #1E40AF; padding: 2px 8px; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; }
+    .badge-turno-tt { background: #FEF3C7; color: #92400E; padding: 2px 8px; border-radius: 9999px; font-size: 0.7rem; font-weight: 700; }
+    [data-theme="dark"] .badge-turno-tm { background: rgba(30,64,175,0.3); color: #93C5FD; }
+    [data-theme="dark"] .badge-turno-tt { background: rgba(146,64,14,0.3); color: #FCD34D; }
+    .filtros-historial { display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+    .filtros-historial input[type="date"], .filtros-historial select {
+      padding: 0.45rem 0.7rem; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 0.82rem; background: white; color: #0F172A;
+    }
+    [data-theme="dark"] .filtros-historial input[type="date"],
+    [data-theme="dark"] .filtros-historial select { background: #091929; border-color: #1C3857; color: #F1F5F9; }
+    .btn-filtro { background: var(--cbsc-navy); color: white; border: none; padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .btn-filtro:hover { opacity: 0.85; }
+    .btn-filtro.secondary { background: #E2E8F0; color: #0A2540; }
+    [data-theme="dark"] .btn-filtro.secondary { background: #1C3857; color: #E2E8F0; }
+    .nav-pasillo-tabs { display: flex; gap: 0.5rem; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--cbsc-border); }
+    .nav-pasillo-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: white; border: 1px solid #CBD5E1; padding: 0.55rem 1rem; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 600; color: var(--cbsc-navy); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; transition: all 0.2s ease;
+    }
+    .tab-btn:hover { background: #F8FAFC; border-color: var(--cbsc-gold); }
+    .tab-btn.active {
+      background: var(--cbsc-navy); color: #FFFFFF; border-color: var(--cbsc-navy);
+      box-shadow: 0 4px 10px rgba(10,37,64,0.15);
+    }
+    .tab-btn.active i { color: var(--cbsc-gold); }
+    [data-theme="dark"] .tab-btn { background: #0A192F; border-color: #1E3A5F; color: #E2E8F0; }
+    [data-theme="dark"] .tab-btn:hover { background: #0D2340; border-color: var(--cbsc-gold); }
+    [data-theme="dark"] .tab-btn.active { background: #132E52; border-color: var(--cbsc-gold); color: white; }
+
+    .radar-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .radar-kpi-card { background: white; border: 1px solid var(--cbsc-border); border-radius: 12px; padding: 1rem; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    [data-theme="dark"] .radar-kpi-card { background: #0A192F; border-color: #1E3A5F; }
+    .radar-kpi-card .num { font-size: 2.2rem; font-weight: 800; line-height: 1.1; margin: 0.25rem 0; }
+    .radar-kpi-card .lbl { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; color: #64748B; letter-spacing: 0.5px; }
+
+    .student-chip { display: inline-flex; align-items: center; gap: 0.35rem; background: #F1F5F9; border-radius: 9999px; padding: 0.3rem 0.75rem; font-size: 0.8rem; font-weight: 500; color: #334155; margin: 0.2rem; }
+    [data-theme="dark"] .student-chip { background: #1E293B; color: #E2E8F0; }
+
+    @media (max-width: 768px) {
+      .tbl-historial { font-size: 0.78rem; }
+      .tbl-historial th, .tbl-historial td { padding: 6px 7px; }
+      .filtros-historial { gap: 0.5rem; }
+      .filtros-historial input[type="date"], .filtros-historial select { font-size: 0.82rem; min-height: 40px; }
+      .nav-pasillo-tabs { gap: 0.4rem; padding-bottom: 0.4rem; }
+      .tab-btn { font-size: 0.8rem; padding: 0.5rem 0.85rem; min-height: 40px; }
+    }
+
+    @media (max-width: 640px) {
+      #live-clock-pasillo {
+        display: none;
+      }
+      .filtros-historial input[type="date"],
+      .filtros-historial select {
+        flex: 1 1 calc(50% - 0.35rem);
+        max-width: none !important;
+      }
+      .filtros-historial .btn-filtro {
+        flex: 1 1 auto;
+        min-height: 40px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+      }
+      #radar-curso, #hist-curso-select, #padres-busqueda {
+        max-width: 100% !important;
+        width: 100%;
+      }
+      .radar-kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.45rem;
+      }
+      .radar-kpi-card {
+        padding: 0.65rem 0.35rem;
+        border-radius: 10px;
+      }
+      .radar-kpi-card .num {
+        font-size: 1.4rem;
+      }
+      .radar-kpi-card .lbl {
+        font-size: 0.65rem;
+        letter-spacing: 0;
+      }
+      .tbl-historial thead {
+        display: none;
+      }
+      .tbl-historial, .tbl-historial tbody, .tbl-historial tr, .tbl-historial td {
+        display: block;
+        width: 100%;
+      }
+      .tbl-historial tbody tr {
+        background: var(--cbsc-card, #FFFFFF);
+        border: 1px solid var(--cbsc-border);
+        border-radius: 10px;
+        padding: 0.75rem 0.85rem;
+        margin-bottom: 0.65rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      }
+      [data-theme="dark"] .tbl-historial tbody tr {
+        background: #0D1F33;
+        border-color: #1C3857;
+      }
+      .tbl-historial tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.38rem 0;
+        border-bottom: 1px dashed rgba(148, 163, 184, 0.25);
+        text-align: right;
+        font-size: 0.8rem;
+      }
+      .tbl-historial tbody td:last-child {
+        border-bottom: none;
+        padding-top: 0.5rem;
+      }
+      .tbl-historial tbody td[colspan] {
+        display: block;
+        text-align: center !important;
+        border-bottom: none;
+        padding: 1.25rem 0.5rem;
+      }
+      .tbl-historial tbody td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        font-size: 0.7rem;
+        color: #64748B;
+        text-transform: uppercase;
+        text-align: left;
+        flex-shrink: 0;
+      }
+      [data-theme="dark"] .tbl-historial tbody td::before {
+        color: #94A3B8;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 style="font-size: 1.15rem; font-weight: 700;">
+        <i class="fa-solid fa-person-walking-arrow-right" style="color: var(--cbsc-gold);"></i> Pase de Pasillo Digital CBSC
+      </h1>
+      <p style="font-size: 0.75rem; color: #94A3B8;">
+        Cuidado del tiempo pedagógico y circulación escolar en tiempo real &middot; 
+        <span style="color: var(--cbsc-gold); font-weight: 600;">Santa Cruz de la Sierra, Bolivia</span>
+      </p>
+    </div>
+    <div class="header-actions" id="cbsc-header-actions" style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+      <!-- Botón de Instalación PWA (PC, Android, iOS) -->
+      <?!= include('CBSC_PWA_Install'); ?>
+
+      <button class="cbsc-btn-help" onclick="abrirModalTutorialCBSC('declaracion')" title="Guía de Uso y Marco Institucional" type="button">
+        <i class="fa-solid fa-circle-question"></i> <span>Tutorial y Uso</span>
+      </button>
+      <button id="btn-toggle-size" onclick="alternarTamanoTexto()" type="button" style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.65rem; border-radius: 6px; font-weight: 700; font-size: 0.8rem; cursor: pointer;" title="Aumentar tamaño de letra">A+</button>
+      <button id="btn-toggle-theme" onclick="alternarTema()" type="button" style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer;" title="Modo Claro / Oscuro"><i class="fa-solid fa-moon" style="color: var(--cbsc-gold);" id="icon-theme"></i></button>
+      <div style="font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 0.35rem 0.75rem; border-radius: 9999px; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; gap: 0.35rem;" id="lbl-profe" onclick="abrirSelectorCuentaGoogleCBSC()" title="Clic para cambiar cuenta Google activa">
+        <i class="fa-solid fa-arrows-rotate" style="font-size: 0.7rem; color: var(--cbsc-gold);"></i>
+        <span>Docente CBSC</span>
+      </div>
+      <div style="font-size: 0.8rem; color: #CBD5E1; font-family: monospace; font-weight: 700; background: rgba(255,255,255,0.08); padding: 0.35rem 0.65rem; border-radius: 6px;" id="live-clock-pasillo">
+        --:--:--
+      </div>
+      <!-- Botón Lanzador Apps CBSC integrado en la barra sin superposición -->
+      <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+        <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- NAVEGACIÓN PRINCIPAL ENTRE MÓDULOS -->
+    <div class="nav-pasillo-tabs">
+      <button class="tab-btn active" id="tab-btn-emision" onclick="cambiarModuloPasillo('emision')">
+        <i class="fa-solid fa-person-walking-arrow-right"></i> Emitir Pase y Circulación Activa
+      </button>
+      <button class="tab-btn" id="tab-btn-radar" onclick="cambiarModuloPasillo('radar')">
+        <i class="fa-solid fa-radar"></i> Radar de Aula y Cuidado del Tiempo
+      </button>
+      <button class="tab-btn" id="tab-btn-curso" onclick="cambiarModuloPasillo('curso')">
+        <i class="fa-solid fa-calendar-day"></i> Historial por Curso
+      </button>
+      <button class="tab-btn" id="tab-btn-docente" onclick="cambiarModuloPasillo('docente')">
+        <i class="fa-solid fa-chalkboard-user"></i> Mis Pases Emitidos
+      </button>
+      <button class="tab-btn" id="tab-btn-padres" onclick="cambiarModuloPasillo('padres')">
+        <i class="fa-solid fa-users-viewfinder"></i> Consulta para Familias
+      </button>
+    </div>
+
+    <!-- MÓDULO 1: EMISIÓN & PASES ACTIVOS -->
+    <div id="sec-emision" class="sec-modulo">
+      <!-- Emisión de Pase Rápido -->
+      <div class="card">
+      <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--cbsc-navy);"><i class="fa-solid fa-plus-circle" style="color: var(--cbsc-gold);"></i> Emitir Nuevo Pase de Salida</h2>
+      <div class="grid-form">
+        <!-- 1. TURNO PRIMERO -->
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 700; color: var(--cbsc-navy);"><i class="fa-solid fa-clock"></i> 1. Turno *</label>
+          <select id="inp-turno" class="input-field" onchange="alCambiarTurnoPasillo(this.value)" required>
+            <option value="Mañana (TM)">Turno Mañana (TM)</option>
+            <option value="Tarde (TT)">Turno Tarde (TT)</option>
+          </select>
+        </div>
+
+        <!-- 2. NIVEL -->
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 700; color: var(--cbsc-navy);"><i class="fa-solid fa-layer-group"></i> 2. Nivel *</label>
+          <select id="inp-nivel" class="input-field" onchange="alCambiarNivelPasillo(this.value)" required>
+            <!-- Poblado dinámicamente según turno -->
+          </select>
+        </div>
+
+        <!-- 3. CURSO Y PARALELO UNIFICADOS -->
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 700; color: var(--cbsc-navy);"><i class="fa-solid fa-graduation-cap"></i> 3. Curso & Paralelo *</label>
+          <select id="inp-curso" class="input-field" onchange="alCambiarCursoPasillo(this.value)" required>
+            <option value="">— Seleccionar Curso y Paralelo —</option>
+          </select>
+        </div>
+
+        <!-- 4. NOMBRE DEL ESTUDIANTE (BUSCADOR PREDICTIVO + DROPDOWN AL HACER CLIC) -->
+        <div style="position: relative;">
+          <label style="font-size: 0.8rem; font-weight: 700; color: var(--cbsc-navy);"><i class="fa-solid fa-user"></i> 4. Estudiante (Clic para ver lista o escribe) *</label>
+          <div style="position: relative;">
+            <input type="text" id="inp-estudiante" class="input-field" autocomplete="off"
+                   placeholder="Clic para desplegar estudiantes del curso..."
+                   onclick="abrirDropdownEstudiantesPasillo()"
+                   onfocus="abrirDropdownEstudiantesPasillo()"
+                   oninput="filtrarDropdownEstudiantesPasillo(this.value)" required>
+            <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; pointer-events: none;"></i>
+          </div>
+          <div id="dropdown-estudiantes-pasillo" class="cbsc-dropdown-list" style="display: none;"></div>
+        </div>
+
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">Destino de Salida (Configurado por Super Admin) *</label>
+          <select id="inp-destino" class="input-field" onchange="alCambiarDestinoPasillo(this.value)">
+            <option value="🚻 Baño">🚻 Baño</option>
+            <option value="🧘 Pausa de Regulación (Cool-down)">🧘 Pausa de Regulación (Cool-down)</option>
+            <option value="🩺 Enfermería CBSC Care">🩺 Enfermería CBSC Care</option>
+            <option value="🧠 Gabinete Psicológico">🧠 Gabinete Psicológico</option>
+            <option value="🏛️ Dirección / Coordinación">🏛️ Dirección / Coordinación</option>
+            <option value="🎒 Casillero / Locker">🎒 Casillero / Locker</option>
+            <option value="📚 Biblioteca">📚 Biblioteca</option>
+          </select>
+        </div>
+        <div style="display: flex; align-items: flex-end;">
+          <button class="btn-emit" id="btn-emitir" style="width: 100%;">
+            <i class="fa-solid fa-paper-plane"></i> Emitir Pase
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector Pedagógico de Regulación Emocional (Cool-down: Antes vs. Posterior al Desborde) -->
+      <div id="panel-cooldown-selector" style="display: none; margin-top: 1rem; padding: 1rem; border-radius: 10px; border: 1.5px solid #A7F3D0; background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, rgba(245, 158, 11, 0.05) 100%);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.7rem;">
+          <div style="font-size: 0.85rem; font-weight: 800; color: var(--cbsc-navy); display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-spa" style="color: #10B981;"></i> Momento de la Pausa de Regulación (Cool-down DUA) *
+          </div>
+          <span style="font-size: 0.72rem; color: #475569; background: rgba(255,255,255,0.85); padding: 2px 8px; border-radius: 999px; border: 1px solid #CBD5E1; font-weight: 600;">
+            Sin penalización por exceso dentro de su ventana fisiológica
+          </span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem;">
+          <button type="button" id="btn-cooldown-pre" onclick="seleccionarTipoCooldown('PRE_DESBORDE')"
+                  style="text-align: left; padding: 0.75rem 0.9rem; border-radius: 8px; border: 2px solid #10B981; background: #ECFDF5; cursor: pointer; transition: all 0.2s;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+              <strong style="font-size: 0.84rem; color: #065F46;">🟢 Preventivo (Antes del Desborde)</strong>
+              <span style="background: #10B981; color: white; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;">Ventana: 10 min</span>
+            </div>
+            <div style="font-size: 0.74rem; color: #047857; line-height: 1.35;">
+              <strong>Interocepción / Autorregulación anticipada:</strong> El alumno pide pausa o acepta sugerencia docente <em>antes</em> de perder el control.
+            </div>
+          </button>
+
+          <button type="button" id="btn-cooldown-post" onclick="seleccionarTipoCooldown('POST_DESBORDE')"
+                  style="text-align: left; padding: 0.75rem 0.9rem; border-radius: 8px; border: 1.5px solid #CBD5E1; background: #FFFFFF; cursor: pointer; transition: all 0.2s;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+              <strong style="font-size: 0.84rem; color: #9A3412;">🟠 Contención (Posterior al Desborde)</strong>
+              <span style="background: #F97316; color: white; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;">Ventana: 15 min</span>
+            </div>
+            <div style="font-size: 0.74rem; color: #7C2D12; line-height: 1.35;">
+              <strong>Desescalada fisiológica post-crisis:</strong> Pausa externa <em>después</em> de llanto agudo, bloqueo, grito o conflicto para recuperar la calma.
+            </div>
+          </button>
+        </div>
+        <div>
+          <input type="text" id="inp-motivo-cooldown" class="input-field" style="font-size: 0.82rem; background: white;"
+                 placeholder="Observación breve opcional (ej. Respiración y agua, ansiedad ante examen, frustración grupal...)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Pases Activos en Pasillo -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.4rem;">
+        <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--cbsc-navy);">
+          <i class="fa-solid fa-person-walking" style="color: #10B981;"></i> Estudiantes en Pasillo Actualmente (<span id="cont-activos">0</span>)
+        </h2>
+        <span style="font-size: 0.75rem; color: #64748B;">Límite estándar: 7 min &middot; Cool-down: 10m (Pre) / 15m (Post)</span>
+      </div>
+
+      <div id="lista-pases-activos">
+        <p style="text-align: center; color: #94A3B8; padding: 2rem;">No hay estudiantes fuera del aula en este momento.</p>
+      </div>
+    </div>
+
+    <!-- Historial de Pases por Turno y Día -->
+    <div class="card" id="card-historial-pases">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+        <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--cbsc-navy);">
+          <i class="fa-solid fa-clock-rotate-left" style="color: var(--cbsc-gold);"></i> Historial de Pases
+          <span id="lbl-etiqueta-historial" style="font-size: 0.78rem; font-weight: 400; color: #64748B; margin-left: 6px;"></span>
+        </h2>
+        <span id="cont-historial-pases" style="background:#F1F5F9; color:#475569; border-radius:9999px; padding:2px 12px; font-size:0.78rem; font-weight:700;">0 registros</span>
+      </div>
+
+      <div class="filtros-historial">
+        <input type="date" id="filtro-fecha-hist-pases" style="max-width: 160px;">
+        <select id="filtro-turno-hist-pases" style="max-width: 160px;">
+          <option value="TODOS">Ambos Turnos</option>
+          <option value="Mañana (TM)">Turno Mañana (TM)</option>
+          <option value="Tarde (TT)">Turno Tarde (TT)</option>
+        </select>
+        <button class="btn-filtro" onclick="consultarHistorialPasesHoy()">
+          <i class="fa-solid fa-sun"></i> Hoy
+        </button>
+        <button class="btn-filtro secondary" onclick="consultarHistorialPasesTodas()">
+          <i class="fa-solid fa-list"></i> Ver Todos
+        </button>
+        <button class="btn-filtro" onclick="consultarHistorialPasesPorFecha()">
+          <i class="fa-solid fa-magnifying-glass"></i> Filtrar
+        </button>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="tbl-historial" id="tbl-historial-pases">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Turno</th>
+              <th>Horario y Estadía</th>
+              <th>Estudiante / Curso</th>
+              <th>Destino</th>
+              <th>Docente</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-historial-pases">
+            <tr><td colspan="7" style="text-align:center; color:#94A3B8; padding:2rem;">
+              Cargando historial de hoy...
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /#sec-emision -->
+
+  <!-- MÓDULO 2: RADAR DE UBICACIÓN Y CUIDADO DEL TIEMPO PEDAGÓGICO -->
+  <div id="sec-radar" class="sec-modulo" style="display: none;">
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--cbsc-navy);">
+            <i class="fa-solid fa-radar" style="color: #3B82F6;"></i> Radar de Ubicación y Cuidado del Tiempo Pedagógico
+          </h2>
+          <p style="font-size: 0.78rem; color: #64748B;">Cruce atómico de nómina oficial y pases activos: confirma aforo exacto y ubicación de estudiantes en circulación autorizada.</p>
+        </div>
+        <button class="btn-filtro" onclick="consultarRadarAula()" style="display: flex; align-items: center; gap: 0.4rem;">
+          <i class="fa-solid fa-rotate"></i> Actualizar Radar
+        </button>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.25rem;">
+        <select id="radar-curso" class="input-field" style="max-width: 320px;" onchange="consultarRadarAula()">
+          <option value="">— Seleccionar Curso para el Radar —</option>
+        </select>
+        <span id="radar-timestamp" style="font-size: 0.78rem; color: #64748B;"></span>
+      </div>
+
+      <!-- KPI Grid de Aforo -->
+      <div class="radar-kpi-grid">
+        <div class="radar-kpi-card" style="border-top: 4px solid #64748B;">
+          <div class="lbl">Total Alumnos del Curso</div>
+          <div class="num" id="radar-total-inscritos" style="color: var(--cbsc-navy);">—</div>
+          <div style="font-size: 0.75rem; color: #64748B;">Inscritos en lista oficial</div>
+        </div>
+        <div class="radar-kpi-card" style="border-top: 4px solid #10B981; background: rgba(16,185,129,0.04);">
+          <div class="lbl" style="color: #065F46;">Presentes en Salón</div>
+          <div class="num" id="radar-presentes-aula" style="color: #059669;">—</div>
+          <div style="font-size: 0.75rem; color: #059669; font-weight: 600;">Físicamente en el aula</div>
+        </div>
+        <div class="radar-kpi-card" style="border-top: 4px solid #F59E0B; background: rgba(245,158,11,0.04);">
+          <div class="lbl" style="color: #92400E;">Fuera con Pase Activo</div>
+          <div class="num" id="radar-fuera-pase" style="color: #D97706;">—</div>
+          <div style="font-size: 0.75rem; color: #D97706; font-weight: 600;">Con destino autorizado</div>
+        </div>
+      </div>
+
+      <!-- Detalle de Ubicación: Dónde están los que faltan -->
+      <div style="margin-bottom: 1.5rem;">
+        <h3 style="font-size: 0.95rem; font-weight: 700; color: #92400E; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+          <i class="fa-solid fa-person-walking-arrow-right"></i> ¿Dónde están los estudiantes que faltan en el salón?
+        </h3>
+        <div id="radar-lista-fuera">
+          <p style="text-align: center; color: #94A3B8; padding: 1.5rem; background: #F8FAFC; border-radius: 8px;">
+            Seleccione un curso para iniciar el escaneo de aforo.
+          </p>
+        </div>
+      </div>
+
+      <!-- Nómina de Estudiantes Presentes -->
+      <div>
+        <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+          <i class="fa-solid fa-users"></i> Estudiantes Presentes en el Aula
+        </h3>
+        <div id="radar-lista-en-aula" style="padding: 0.5rem; background: #F8FAFC; border-radius: 8px; border: 1px solid var(--cbsc-border); min-height: 50px;">
+          <span style="color: #94A3B8; font-size: 0.8rem;">La lista aparecerá al seleccionar un curso.</span>
+        </div>
+      </div>
+    </div>
+  </div><!-- /#sec-radar -->
+
+  <!-- MÓDULO 3: HISTORIAL DIARIO POR CURSO -->
+  <div id="sec-curso" class="sec-modulo" style="display: none;">
+    <div class="card">
+      <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.5rem;">
+        <i class="fa-solid fa-calendar-day" style="color: var(--cbsc-gold);"></i> Historial Diario de Pases por Curso
+      </h2>
+      <p style="font-size: 0.78rem; color: #64748B; margin-bottom: 1rem;">
+        Selecciona el curso para ver al instante todos los pases y salidas registradas durante el día.
+      </p>
+
+      <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;">
+        <select id="hist-curso-select" class="input-field" style="max-width: 280px;" onchange="consultarHistorialCurso()">
+          <option value="">— Seleccionar Curso —</option>
+        </select>
+        <div style="display: flex; align-items: center; gap: 0.35rem;">
+          <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">Desde:</label>
+          <input type="date" id="hist-curso-fecha-inicio" onchange="consultarHistorialCurso()" style="max-width: 145px; padding: 0.45rem; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 0.82rem;">
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.35rem;">
+          <label style="font-size: 0.75rem; font-weight: 700; color: #475569;">Hasta:</label>
+          <input type="date" id="hist-curso-fecha-fin" onchange="consultarHistorialCurso()" style="max-width: 145px; padding: 0.45rem; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 0.82rem;">
+        </div>
+        <button class="btn-filtro" onclick="consultarHistorialCurso()">
+          <i class="fa-solid fa-rotate"></i> Consultar
+        </button>
+      </div>
+
+      <div id="hist-curso-kpis" style="display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.85rem;">
+        <span style="background: #EFF6FF; color: #1E40AF; padding: 4px 12px; border-radius: 9999px; font-weight: 700;" id="kpi-curso-pases">0 pases registrados</span>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="tbl-historial">
+          <thead>
+            <tr>
+              <th>Estudiante</th>
+              <th>Destino</th>
+              <th>Salida</th>
+              <th>Regreso</th>
+              <th>Duración</th>
+              <th>Docente Emisor</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-historial-curso">
+            <tr><td colspan="7" style="text-align: center; color: #94A3B8; padding: 2rem;">Selecciona un curso para ver su historial diario.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /#sec-curso -->
+
+  <!-- MÓDULO 4: MIS PASES EMITIDOS (PROFESOR) -->
+  <div id="sec-docente" class="sec-modulo" style="display: none;">
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--cbsc-navy);">
+            <i class="fa-solid fa-chalkboard-user" style="color: var(--cbsc-gold);"></i> Mis Pases de Pasillo Emitidos
+          </h2>
+          <p style="font-size: 0.78rem; color: #64748B;">Historial completo de salidas autorizadas por tu cuenta docente.</p>
+        </div>
+        <button class="btn-filtro" onclick="consultarMisPasesDocente()">
+          <i class="fa-solid fa-rotate"></i> Actualizar Mis Pases
+        </button>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="tbl-historial">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Horarios</th>
+              <th>Estudiante</th>
+              <th>Curso</th>
+              <th>Destino</th>
+              <th>Duración</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-historial-docente">
+            <tr><td colspan="7" style="text-align: center; color: #94A3B8; padding: 2rem;">Cargando tus pases emitidos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /#sec-docente -->
+
+  <!-- MÓDULO 5: PORTAL DE FAMILIAS Y CONSULTA WEB -->
+  <div id="sec-padres" class="sec-modulo" style="display: none;">
+    <div class="card">
+      <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.5rem;">
+        <i class="fa-solid fa-users-viewfinder" style="color: var(--cbsc-gold);"></i> Portal de Familias — Historial de Salidas del Aula
+      </h2>
+      <p style="font-size: 0.78rem; color: #64748B; margin-bottom: 1rem;">
+        Consulta transparente de salidas, tiempos y destinos registrados para su hijo(a).
+      </p>
+
+      <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.25rem;">
+        <input type="text" id="padres-busqueda" placeholder="Buscar por Nombre Completo o CI del Estudiante..." class="input-field" style="max-width: 360px;" onkeyup="if(event.key==='Enter') consultarPasesPadres()">
+        <button class="btn-emit" onclick="consultarPasesPadres()" style="padding: 0.55rem 1.25rem;">
+          <i class="fa-solid fa-magnifying-glass"></i> Consultar Historial
+        </button>
+        <button type="button" class="btn-filtro" onclick="imprimirReportePadresPDF()" style="background: #0A2540; color: #D4AF37; border: 1.5px solid #D4AF37; padding: 0.55rem 1.15rem; font-weight: 700; border-radius: 6px; cursor: pointer;">
+          <i class="fa-solid fa-file-pdf"></i> Imprimir Reporte Oficial (PDF)
+        </button>
+      </div>
+
+      <div id="padres-resultado-box" style="display: none;">
+        <!-- KPIs del Estudiante -->
+        <div class="radar-kpi-grid">
+          <div class="radar-kpi-card" style="border-top: 4px solid var(--cbsc-navy);">
+            <div class="lbl">Total Salidas de Aula</div>
+            <div class="num" id="padres-total-salidas" style="color: var(--cbsc-navy);">0</div>
+            <div style="font-size: 0.75rem; color: #64748B;">Pases autorizados</div>
+          </div>
+          <div class="radar-kpi-card" style="border-top: 4px solid #3B82F6;">
+            <div class="lbl">Minutos Totales Fuera</div>
+            <div class="num" id="padres-total-minutos" style="color: #2563EB;">0 min</div>
+            <div style="font-size: 0.75rem; color: #64748B;">Tiempo acumulado</div>
+          </div>
+          <div class="radar-kpi-card" style="border-top: 4px solid #10B981;">
+            <div class="lbl">Promedio por Salida</div>
+            <div class="num" id="padres-promedio-minutos" style="color: #059669;">0 min</div>
+            <div style="font-size: 0.75rem; color: #64748B;">Dentro del límite (7 min)</div>
+          </div>
+        </div>
+
+        <div id="padres-alerta-activo" style="display:none; margin-bottom: 1rem; background: #FEF3C7; border-left: 4px solid #D97706; padding: 12px 16px; border-radius: 6px; color: #92400E; font-size: 0.85rem;">
+          <i class="fa-solid fa-bell"></i> <strong>Actualmente fuera del aula:</strong> El estudiante se encuentra en pasillo con destino a <span id="padres-activo-destino"></span> (salió hace <span id="padres-activo-tiempo"></span> min).
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="tbl-historial">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Horario Salida / Regreso</th>
+                <th>Destino</th>
+                <th>Duración</th>
+                <th>Docente que autorizó</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-padres-historial">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div><!-- /#sec-padres -->
+</main>
+
+  <footer>
+    <p>&copy; 2026 Colegio Británico Santa Cruz &middot; Santa Cruz de la Sierra, Bolivia &middot; Pase de Pasillo Digital</p>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div id="cbsc-toast">
+    <i class="fa-solid fa-circle-check" id="cbsc-toast-icon" style="color: #10B981; font-size: 1.2rem;"></i>
+    <div>
+      <div id="cbsc-toast-title" style="font-weight: 700; font-size: 0.85rem;">Éxito</div>
+      <div id="cbsc-toast-msg" style="font-size: 0.8rem; color: #94A3B8;">Operación completada</div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==============================================================
+     * CONTROLADOR FRONTEND — PASE DE PASILLO DIGITAL ACCESIBLE
+     * ==============================================================
+     */
+    function inicializarPreferenciasUI() {
+      var savedTheme = localStorage.getItem('cbsc_theme') || 'light';
+      var savedSize = localStorage.getItem('cbsc_text_size') || 'normal';
+      aplicarTema(savedTheme);
+      aplicarTamanoTexto(savedSize);
+    }
+
+    function aplicarTema(tema) {
+      document.documentElement.setAttribute('data-theme', tema);
+      localStorage.setItem('cbsc_theme', tema);
+      var icon = document.getElementById('icon-theme');
+      if (icon) {
+        icon.className = tema === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      }
+    }
+
+    function alternarTema() {
+      var actual = document.documentElement.getAttribute('data-theme') || 'light';
+      aplicarTema(actual === 'dark' ? 'light' : 'dark');
+    }
+
+    function aplicarTamanoTexto(tamano) {
+      document.documentElement.setAttribute('data-text-size', tamano);
+      localStorage.setItem('cbsc_text_size', tamano);
+      var btn = document.getElementById('btn-toggle-size');
+      if (btn) {
+        btn.textContent = tamano === 'large' ? 'A (Normal)' : 'A+';
+      }
+    }
+
+    function alternarTamanoTexto() {
+      var actual = document.documentElement.getAttribute('data-text-size') || 'normal';
+      aplicarTamanoTexto(actual === 'large' ? 'normal' : 'large');
+    }
+
+    function obtenerTimestampSantaCruz() {
+      try {
+        return new Intl.DateTimeFormat('es-BO', {
+          timeZone: 'America/La_Paz',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        }).format(new Date());
+      } catch(e) {
+        var d = new Date();
+        return d.toTimeString().split(' ')[0];
+      }
+    }
+
+    function showToast(titulo, mensaje, isError) {
+      var toast = document.getElementById('cbsc-toast');
+      if (!toast) return;
+      var icon = document.getElementById('cbsc-toast-icon');
+      var tTitle = document.getElementById('cbsc-toast-title');
+      var tMsg = document.getElementById('cbsc-toast-msg');
+      var hora = obtenerTimestampSantaCruz();
+
+      tTitle.textContent = titulo + ' (' + hora + ')';
+      tMsg.textContent = mensaje;
+
+      if (isError) {
+        toast.className = 'error show';
+        if (icon) {
+          icon.className = 'fa-solid fa-circle-exclamation';
+          icon.style.color = '#EF4444';
+        }
+      } else {
+        toast.className = 'show';
+        if (icon) {
+          icon.className = 'fa-solid fa-circle-check';
+          icon.style.color = '#10B981';
+        }
+      }
+
+      setTimeout(function() {
+        toast.classList.remove('show');
+      }, 4500);
+    }
+
+    // Variables de estado del Pase de Pasillo
+    window.ESTUDIANTES_POR_CURSO = {};
+
+    var CBSC_ESTRUCTURA_ACADEMICA = {
+      "Mañana (TM)": {
+        "Primaria": [
+          "1ro Primaria A", "1ro Primaria B", "1ro Primaria C",
+          "2do Primaria A", "2do Primaria B", "2do Primaria C",
+          "3ro Primaria A", "3ro Primaria B", "3ro Primaria C",
+          "4to Primaria A", "4to Primaria B", "4to Primaria C",
+          "5to Primaria A", "5to Primaria B", "5to Primaria C",
+          "6to Primaria A", "6to Primaria B", "6to Primaria C"
+        ],
+        "Secundaria": [
+          "1ro Secundaria A", "1ro Secundaria B", "1ro Secundaria C",
+          "2do Secundaria A", "2do Secundaria B", "2do Secundaria C",
+          "3ro Secundaria A", "3ro Secundaria B", "3ro Secundaria C",
+          "4to Secundaria A", "4to Secundaria B", "4to Secundaria C",
+          "5to Secundaria A", "5to Secundaria B", "5to Secundaria C",
+          "6to Secundaria A", "6to Secundaria B", "6to Secundaria C"
+        ]
+      },
+      "Tarde (TT)": {
+        "Nivel Inicial": [
+          "Inicial 1A TT", "Inicial 2A TT"
+        ],
+        "Primaria": [
+          "1ro Primaria A TT", "2do Primaria A TT", "3ro Primaria A TT",
+          "4to Primaria A TT", "5to Primaria A TT", "6to Primaria A TT"
+        ],
+        "Secundaria": [
+          "1ro Secundaria A TT", "2do Secundaria A TT", "3ro Secundaria A TT",
+          "4to Secundaria A TT", "5to Secundaria A TT", "6to Secundaria A TT"
+        ]
+      }
+    };
+
+    /**
+     * 1. Al cambiar Turno en Pasillo: actualiza opciones de Nivel
+     */
+    function alCambiarTurnoPasillo(turno) {
+      var selNivel = document.getElementById("inp-nivel");
+      if (!selNivel) return;
+      selNivel.innerHTML = "";
+
+      var niveles = Object.keys(CBSC_ESTRUCTURA_ACADEMICA[turno] || CBSC_ESTRUCTURA_ACADEMICA["Mañana (TM)"]);
+      niveles.forEach(function(n) {
+        var opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        selNivel.appendChild(opt);
+      });
+
+      alCambiarNivelPasillo(selNivel.value);
+    }
+
+    /**
+     * 2. Al cambiar Nivel en Pasillo: actualiza opciones de Curso & Paralelo
+     */
+    function alCambiarNivelPasillo(nivel) {
+      var selTur = document.getElementById("inp-turno");
+      var turno = selTur ? selTur.value : "Mañana (TM)";
+      var selCurso = document.getElementById("inp-curso");
+      if (!selCurso) return;
+      selCurso.innerHTML = '<option value="">— Seleccionar Curso y Paralelo —</option>';
+
+      var cursos = (CBSC_ESTRUCTURA_ACADEMICA[turno] && CBSC_ESTRUCTURA_ACADEMICA[turno][nivel]) || [];
+      cursos.forEach(function(cur) {
+        var opt = document.createElement("option");
+        opt.value = cur;
+        opt.textContent = cur;
+        selCurso.appendChild(opt);
+      });
+
+      alCambiarCursoPasillo("");
+    }
+
+    function validarEstudianteInput() {
+      var inp = document.getElementById('inp-estudiante');
+      if (!inp) return;
+      if (inp.value.trim().length >= 3) {
+        inp.classList.add('is-valid');
+        inp.classList.remove('is-invalid');
+      } else {
+        inp.classList.remove('is-valid');
+      }
+    }
+
+    /**
+     * Controlador al cambiar de curso en Pase de Pasillo
+     */
+    function alCambiarCursoPasillo(curso) {
+      var inp = document.getElementById("inp-estudiante");
+      if (inp) {
+        inp.value = "";
+        inp.classList.remove("is-valid", "is-invalid");
+      }
+      var drop = document.getElementById("dropdown-estudiantes-pasillo");
+      if (drop) drop.style.display = "none";
+
+      if (curso) {
+        cargarEstudiantesCursoPasillo(curso);
+      }
+    }
+
+    function cargarEstudiantesCursoPasillo(curso, callback) {
+      if (!curso) return;
+      if (typeof CBSC_PadronLocal !== "undefined") {
+        var listaLocal = CBSC_PadronLocal.obtenerEstudiantes(curso);
+        if (listaLocal && listaLocal.length > 0) {
+          window.ESTUDIANTES_POR_CURSO[curso] = listaLocal;
+          if (callback) callback(listaLocal);
+          return;
+        }
+      }
+
+      if (window.ESTUDIANTES_POR_CURSO[curso]) {
+        if (callback) callback(window.ESTUDIANTES_POR_CURSO[curso]);
+        return;
+      }
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && resp.exito && resp.estudiantes) {
+              window.ESTUDIANTES_POR_CURSO[curso] = resp.estudiantes;
+              if (callback) callback(resp.estudiantes);
+            }
+          })
+          .withFailureHandler(function(err) {
+            console.warn("Error cargando estudiantes del curso:", err);
+          })
+          .obtenerEstudiantesCurso(curso);
+      }
+    }
+
+    /**
+     * Despliega la lista predictiva de estudiantes al hacer clic o tomar foco
+     */
+    function abrirDropdownEstudiantesPasillo() {
+      var selCurso = document.getElementById("inp-curso");
+      var curso = selCurso ? selCurso.value : "";
+      var dropdown = document.getElementById("dropdown-estudiantes-pasillo");
+      var inp = document.getElementById("inp-estudiante");
+      if (!dropdown) return;
+
+      if (!curso) {
+        var textoActual = inp ? inp.value.trim() : "";
+        if (textoActual.length >= 2) {
+          filtrarDropdownEstudiantesPasillo(textoActual);
+          return;
+        }
+        dropdown.innerHTML = '<div style="padding: 12px; color: #64748B; text-align: center; font-size: 0.85rem;"><i class="fa-solid fa-magnifying-glass" style="margin-right:6px; color:var(--cbsc-gold);"></i> Escribe el nombre o carnet para buscar en todo el colegio, o selecciona un curso arriba</div>';
+        dropdown.style.display = "block";
+        return;
+      }
+
+      if (typeof CBSC_PadronLocal !== "undefined" && CBSC_PadronLocal.obtenerEstudiantes(curso).length > 0) {
+        filtrarDropdownEstudiantesPasillo(inp ? inp.value : "");
+        return;
+      }
+
+      dropdown.innerHTML = '<div style="padding: 12px; color: #64748B; text-align: center; font-size: 0.85rem;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando estudiantes de ' + curso + '...</div>';
+      dropdown.style.display = "block";
+
+      cargarEstudiantesCursoPasillo(curso, function(lista) {
+        filtrarDropdownEstudiantesPasillo(inp ? inp.value : "");
+      });
+    }
+
+    function normalizarBusqueda(str) {
+      if (typeof CBSC_PadronLocal !== "undefined") {
+        return CBSC_PadronLocal.normalizar(str);
+      }
+      return (str || "").toString().toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    /**
+     * Filtra estudiantes en tiempo real a medida que el usuario escribe
+     */
+    function filtrarDropdownEstudiantesPasillo(texto) {
+      var dropdown = document.getElementById("dropdown-estudiantes-pasillo");
+      var selCurso = document.getElementById("inp-curso");
+      if (!dropdown) return;
+
+      var curso = selCurso ? selCurso.value : "";
+      var q = normalizarBusqueda(texto);
+      var filtrados = [];
+
+      if (typeof CBSC_PadronLocal !== "undefined") {
+        filtrados = CBSC_PadronLocal.buscar(texto, curso || null, 35);
+      } else {
+        var lista = (curso && window.ESTUDIANTES_POR_CURSO[curso]) ? window.ESTUDIANTES_POR_CURSO[curso] : [];
+        filtrados = lista.filter(function(e) {
+          if (!q) return true;
+          return normalizarBusqueda(e.nombre).indexOf(q) !== -1 || (e.ci && e.ci.indexOf(q) !== -1);
+        });
+      }
+
+      if (filtrados.length === 0) {
+        var msgNo = curso ?
+          ('No se encontraron coincidencias para "' + (texto || '') + '" en este curso.') :
+          ('No se encontraron estudiantes con "' + (texto || '') + '" en el colegio.');
+        dropdown.innerHTML = '<div style="padding: 12px; color: #94A3B8; text-align: center; font-size: 0.85rem;">' + msgNo + '</div>';
+        dropdown.style.display = "block";
+        return;
+      }
+
+      dropdown.innerHTML = "";
+      filtrados.slice(0, 35).forEach(function(est) {
+        var item = document.createElement("div");
+        item.className = "cbsc-dropdown-item";
+        item.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:9px 12px; cursor:pointer; border-bottom:1px solid #F1F5F9;";
+        
+        var badgeCursoHtml = est.curso ? ('<span style="display:inline-block; font-size:0.72rem; padding:2px 7px; border-radius:4px; background:#EEF2F6; color:#1E3A8A; font-weight:700; margin-left:8px;">' + est.curso + '</span>') : '';
+        var ciHtml = est.ci ? ('<span style="font-size:0.75rem; color:#64748B; margin-left:8px;">C.I. ' + est.ci + '</span>' : '') : '';
+
+        item.innerHTML = 
+          '<div>' +
+            '<strong>' + est.nombre + '</strong>' +
+            badgeCursoHtml +
+            ciHtml +
+          '</div>' +
+          '<i class="fa-solid fa-angle-right" style="color: var(--cbsc-gold); font-size: 0.75rem;"></i>';
+
+        item.onmousedown = function(ev) {
+          ev.preventDefault();
+          seleccionarEstudiantePasillo(est.nombre, est.curso);
+        };
+        dropdown.appendChild(item);
+      });
+      dropdown.style.display = "block";
+    }
+
+    /**
+     * Al seleccionar un estudiante de la lista
+     */
+    function seleccionarEstudiantePasillo(nombre, curso) {
+      var inpEst = document.getElementById("inp-estudiante");
+      var dropdown = document.getElementById("dropdown-estudiantes-pasillo");
+      if (inpEst) {
+        inpEst.value = nombre;
+        inpEst.classList.add("is-valid");
+        inpEst.classList.remove("is-invalid");
+      }
+      var selCurso = document.getElementById("inp-curso");
+      if (selCurso && curso && (!selCurso.value || selCurso.value !== curso)) {
+        for (var optIdx = 0; optIdx < selCurso.options.length; optIdx++) {
+          var optVal = selCurso.options[optIdx].value;
+          if (optVal === curso || (typeof CBSC_PadronLocal !== 'undefined' && CBSC_PadronLocal.normalizar(optVal) === CBSC_PadronLocal.normalizar(curso))) {
+            selCurso.selectedIndex = optIdx;
+            break;
+          }
+        }
+      }
+      if (dropdown) dropdown.style.display = "none";
+    }
+
+    // Cerrar dropdown al hacer clic fuera
+    document.addEventListener("click", function(e) {
+      var drop = document.getElementById("dropdown-estudiantes-pasillo");
+      var inp = document.getElementById("inp-estudiante");
+      if (drop && inp && !drop.contains(e.target) && e.target !== inp) {
+        drop.style.display = "none";
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+      // ⚡ Inicializar motor de nómina estudiantil en memoria local (0 ms / SWR)
+      if (typeof CBSC_PadronLocal !== "undefined") {
+        CBSC_PadronLocal.init({
+          onReady: function(est) {
+            for (var c in est.estudiantesPorCurso) {
+              window.ESTUDIANTES_POR_CURSO[c] = est.estudiantesPorCurso[c];
+            }
+          },
+          onUpdate: function(est) {
+            for (var c in est.estudiantesPorCurso) {
+              window.ESTUDIANTES_POR_CURSO[c] = est.estudiantesPorCurso[c];
+            }
+          }
+        });
+      }
+
+      inicializarPreferenciasUI();
+      iniciarReloj();
+      cargarEstado();
+
+      var btnProfe = document.getElementById("lbl-profe");
+      if (btnProfe) {
+        btnProfe.addEventListener("click", function() {
+          var actual = localStorage.getItem("cbsc_active_user") || localStorage.getItem("cbsc_pasillo_user") || "";
+          var nuevo = prompt("Cambiar cuenta institucional o docente (@britanico.edu.bo):", actual);
+          if (nuevo !== null && nuevo.trim()) {
+            try {
+              localStorage.setItem("cbsc_pasillo_user", nuevo.trim());
+              localStorage.setItem("cbsc_active_user", nuevo.trim());
+            } catch(e) {}
+            cargarEstado(nuevo.trim());
+          }
+        });
+      }
+      
+      setInterval(function() {
+        if (!document.hidden) {
+          cargarEstado();
+        }
+      }, 35000);
+
+      document.addEventListener("visibilitychange", function() {
+        if (!document.hidden) {
+          cargarEstado();
+        }
+      });
+
+      document.getElementById("btn-emitir").addEventListener("click", emitirPaseClick);
+
+      // Inicializar Turno y Cursos según Estándar CBSC (1° Turno, 2° Curso & Paralelo)
+      var selTur = document.getElementById("inp-turno");
+      if (selTur) {
+        alCambiarTurnoPasillo(selTur.value || "Mañana (TM)");
+      }
+      poblarSelectoresGlobalesCursos();
+    });
+
+    function iniciarReloj() {
+      function tick() {
+        var el = document.getElementById("live-clock-pasillo");
+        if (el) {
+          el.textContent = new Date().toLocaleTimeString("es-BO", { timeZone: "America/La_Paz" }) + " (UTC-4)";
+        }
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function cargarEstado(emailForzado) {
+      var email = emailForzado || "";
+      if (!email) {
+        try {
+          email = localStorage.getItem("cbsc_active_user") || localStorage.getItem("cbsc_pasillo_user") || "";
+        } catch(e) {}
+      }
+
+      // Establecer fecha de hoy en los selectores de fecha al cargar
+      var pickerFecha = document.getElementById("filtro-fecha-hist-pases");
+      var inpIni = document.getElementById("hist-curso-fecha-inicio");
+      var inpFin = document.getElementById("hist-curso-fecha-fin");
+      var hoyStr = "";
+      try {
+        hoyStr = new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" });
+      } catch(e) {
+        hoyStr = new Date().toISOString().split("T")[0];
+      }
+      if (pickerFecha && !pickerFecha.value) pickerFecha.value = hoyStr;
+      if (inpIni && !inpIni.value) inpIni.value = hoyStr;
+      if (inpFin && !inpFin.value) inpFin.value = hoyStr;
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && resp.exito) {
+              document.getElementById("lbl-profe").innerHTML = '<i class="fa-solid fa-user-tie" style="margin-right: 4px;"></i> ' + (resp.profesor || "Docente CBSC") + ' <i class="fa-solid fa-arrows-rotate" style="font-size: 0.7rem; color: var(--cbsc-gold); margin-left: 4px;"></i>';
+              if (resp.destinos && Array.isArray(resp.destinos) && resp.destinos.length > 0) {
+                actualizarSelectDestinos(resp.destinos);
+              }
+              // inp-curso se preserva con la estructura canónica por turnos
+              renderizarActivos(resp.pasesActivos || []);
+            }
+          })
+          .withFailureHandler(function(err) {
+            console.warn("Error consultando estado de pasillos:", err);
+          })
+          .obtenerEstadoPasillos(email);
+
+        // Cargar historial de hoy al iniciar
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && resp.exito) {
+              renderizarHistorialPases(resp.historial || [], "Hoy");
+              if (resp.fechaHoy && pickerFecha) pickerFecha.value = resp.fechaHoy;
+            }
+          })
+          .withFailureHandler(function(err) {
+            console.warn("Error consultando historial inicial:", err);
+          })
+          .obtenerHistorialPases(
+            new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" }),
+            "TODOS"
+          );
+      }
+    }
+
+    window.TIPO_COOLDOWN_SELECCIONADO = "PRE_DESBORDE";
+
+    function esOpcionCooldown_(texto) {
+      var s = (texto || "").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      return s.indexOf("cool-down") !== -1 || s.indexOf("cooldown") !== -1 || s.indexOf("pausa de regulacion") !== -1 || s.indexOf("autorregulacion") !== -1;
+    }
+
+    function obtenerTipoCooldownPaseUI_(destino, motivo, tipoExplicito) {
+      if (tipoExplicito === "POST_DESBORDE" || tipoExplicito === "PRE_DESBORDE") return tipoExplicito;
+      var comb = ((destino || "") + " " + (motivo || "")).toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (!esOpcionCooldown_(comb) && comb.indexOf("pre-desborde") === -1 && comb.indexOf("post-desborde") === -1) return "";
+      if (comb.indexOf("post-desborde") !== -1 || comb.indexOf("post desborde") !== -1 || comb.indexOf("posterior al desborde") !== -1 || comb.indexOf("contencion") !== -1 || comb.indexOf("desescalada") !== -1) {
+        return "POST_DESBORDE";
+      }
+      return "PRE_DESBORDE";
+    }
+
+    function alCambiarDestinoPasillo(valor) {
+      var panel = document.getElementById("panel-cooldown-selector");
+      if (!panel) return;
+      if (esOpcionCooldown_(valor)) {
+        panel.style.display = "block";
+        seleccionarTipoCooldown(window.TIPO_COOLDOWN_SELECCIONADO || "PRE_DESBORDE");
+      } else {
+        panel.style.display = "none";
+      }
+    }
+
+    function seleccionarTipoCooldown(tipo) {
+      window.TIPO_COOLDOWN_SELECCIONADO = (tipo === "POST_DESBORDE") ? "POST_DESBORDE" : "PRE_DESBORDE";
+      var btnPre = document.getElementById("btn-cooldown-pre");
+      var btnPost = document.getElementById("btn-cooldown-post");
+      if (!btnPre || !btnPost) return;
+
+      if (window.TIPO_COOLDOWN_SELECCIONADO === "POST_DESBORDE") {
+        btnPre.style.border = "1.5px solid #CBD5E1";
+        btnPre.style.background = "#FFFFFF";
+        btnPre.style.boxShadow = "none";
+
+        btnPost.style.border = "2px solid #F97316";
+        btnPost.style.background = "#FFF7ED";
+        btnPost.style.boxShadow = "0 2px 8px rgba(249, 115, 22, 0.18)";
+      } else {
+        btnPre.style.border = "2px solid #10B981";
+        btnPre.style.background = "#ECFDF5";
+        btnPre.style.boxShadow = "0 2px 8px rgba(16, 185, 129, 0.18)";
+
+        btnPost.style.border = "1.5px solid #CBD5E1";
+        btnPost.style.background = "#FFFFFF";
+        btnPost.style.boxShadow = "none";
+      }
+    }
+
+    function actualizarSelectDestinos(destinos) {
+      var sel = document.getElementById("inp-destino");
+      if (!sel) return;
+      var valorActual = sel.value;
+      var lista = Array.isArray(destinos) ? destinos.slice() : [];
+      var tieneCooldown = lista.some(function(d) { return esOpcionCooldown_(d); });
+      if (!tieneCooldown) {
+        lista.splice(1, 0, "🧘 Pausa de Regulación (Cool-down)");
+      }
+      sel.innerHTML = "";
+      lista.forEach(function(d) {
+        var opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        if (d === valorActual) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      if (!sel.value && lista.length > 0) sel.value = lista[0];
+      alCambiarDestinoPasillo(sel.value);
+    }
+
+    function poblarSelectoresGlobalesCursos() {
+      ['radar-curso', 'hist-curso-select'].forEach(function(selId) {
+        var sel = document.getElementById(selId);
+        if (!sel) return;
+        var valorActual = sel.value;
+        var placeholder = selId === 'radar-curso' ? '— Seleccionar Curso para el Radar —' : '— Seleccionar Curso —';
+        sel.innerHTML = '<option value="">' + placeholder + '</option>';
+
+        Object.keys(CBSC_ESTRUCTURA_ACADEMICA).forEach(function(turno) {
+          var grupoTurno = document.createElement("optgroup");
+          grupoTurno.label = 'Turno ' + turno;
+          var niveles = CBSC_ESTRUCTURA_ACADEMICA[turno];
+          Object.keys(niveles).forEach(function(nivel) {
+            niveles[nivel].forEach(function(c) {
+              var opt = document.createElement("option");
+              opt.value = c;
+              opt.textContent = c + ' (' + nivel.slice(0, 4) + ')';
+              if (c === valorActual) opt.selected = true;
+              grupoTurno.appendChild(opt);
+            });
+          });
+          sel.appendChild(grupoTurno);
+        });
+      });
+    }
+
+    function actualizarSelectCursos(cursos) {
+      if (!cursos || cursos.length === 0) {
+        poblarSelectoresGlobalesCursos();
+        return;
+      }
+      ['inp-curso', 'radar-curso', 'hist-curso-select'].forEach(function(selId) {
+        var sel = document.getElementById(selId);
+        if (!sel) return;
+        var valorActual = sel.value;
+        sel.innerHTML = selId === 'inp-curso' ? '' : '<option value="">— Seleccionar Curso —</option>';
+        cursos.forEach(function(c) {
+          var opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          if (c === valorActual) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        if (selId === 'inp-curso' && !sel.value && cursos.length > 0) sel.value = cursos[0];
+      });
+    }
+
+    function emitirPaseClick() {
+      var inpEst = document.getElementById("inp-estudiante");
+      var est = inpEst.value.trim();
+      var cur = document.getElementById("inp-curso").value;
+      var desOriginal = document.getElementById("inp-destino").value;
+      var des = desOriginal;
+      var motivo = "";
+
+      if (!est) {
+        inpEst.classList.add("is-invalid");
+        showToast("Dato requerido", "Por favor ingresa el nombre del estudiante.", true);
+        return;
+      }
+
+      if (esOpcionCooldown_(desOriginal)) {
+        var inpMotCool = document.getElementById("inp-motivo-cooldown");
+        var obsCool = inpMotCool ? inpMotCool.value.trim() : "";
+        if (window.TIPO_COOLDOWN_SELECCIONADO === "POST_DESBORDE") {
+          des = "🧘 Cool-down Contención (Post-desborde)";
+          motivo = "[POST-DESBORDE · 15m] " + (obsCool || "Contención y desescalada fisiológica posterior al desborde");
+        } else {
+          des = "🧘 Cool-down Preventivo (Pre-desborde)";
+          motivo = "[PRE-DESBORDE · 10m] " + (obsCool || "Autorregulación preventiva antes del desborde (Interocepción)");
+        }
+      }
+
+      var btn = document.getElementById("btn-emitir");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Emitiendo...';
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Emitir Pase';
+            if (resp && resp.exito) {
+              inpEst.value = "";
+              inpEst.classList.remove("is-valid", "is-invalid");
+              var inpMotCoolReset = document.getElementById("inp-motivo-cooldown");
+              if (inpMotCoolReset) inpMotCoolReset.value = "";
+              renderizarActivos(resp.pasesActivos || []);
+              if (resp.alertaEnfermeriaEnviada) {
+                showToast("🩺 Alerta enviada a Enfermería", "Enfermería CBSC Care fue notificada en vivo: " + est + " (" + cur + ") va en camino.", false);
+              } else {
+                showToast("Pase Emitido", "Salida autorizada para " + est + " (" + cur + ") hacia " + des, false);
+              }
+            } else {
+              showToast("Aviso de Aforo", resp.error || "No se pudo emitir el pase.", true);
+            }
+          })
+          .withFailureHandler(function(err) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Emitir Pase';
+            showToast("Error de Conexión", err.message || "Error al emitir el pase.", true);
+          })
+          .emitirPase(est, cur, des, motivo);
+      }
+    }
+
+    function renderizarActivos(lista) {
+      var cont = document.getElementById("lista-pases-activos");
+      document.getElementById("cont-activos").textContent = lista.length;
+      cont.innerHTML = "";
+
+      if (lista.length === 0) {
+        cont.innerHTML = '<p style="text-align: center; color: #94A3B8; padding: 2rem;">No hay estudiantes fuera del aula en este momento.</p>';
+        return;
+      }
+
+      lista.forEach(function(p) {
+        var div = document.createElement("div");
+        div.className = "pass-item" + (p.excedido ? " excedido" : "");
+        var esEnfermeria = p.vaAEnfermeria || (p.destino && p.destino.toLowerCase().indexOf("enfermer") !== -1);
+        var badgeEnfHtml = esEnfermeria
+          ? ' <span style="display:inline-flex;align-items:center;gap:4px;background:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5;padding:1px 7px;border-radius:9999px;font-size:0.7rem;font-weight:700;margin-left:6px;"><i class="fa-solid fa-heart-pulse"></i> Alerta activa en Enfermería</span>'
+          : '';
+
+        var tipoCool = obtenerTipoCooldownPaseUI_(p.destino, p.motivo, p.tipoCooldown);
+        var badgeCoolHtml = "";
+        var limitePase = p.tiempoMaximoPase || 7;
+        if (tipoCool === "POST_DESBORDE") {
+          limitePase = 15;
+          badgeCoolHtml = ' <span style="display:inline-flex;align-items:center;gap:4px;background:#FFF7ED;color:#C2410C;border:1px solid #FDBA74;padding:1px 8px;border-radius:9999px;font-size:0.7rem;font-weight:700;margin-left:6px;"><i class="fa-solid fa-spa"></i> 🟠 Post-Desborde (Contención · 15m)</span>';
+        } else if (tipoCool === "PRE_DESBORDE") {
+          limitePase = 10;
+          badgeCoolHtml = ' <span style="display:inline-flex;align-items:center;gap:4px;background:#ECFDF5;color:#047857;border:1px solid #6EE7B7;padding:1px 8px;border-radius:9999px;font-size:0.7rem;font-weight:700;margin-left:6px;"><i class="fa-solid fa-spa"></i> 🟢 Pre-Desborde (Preventivo · 10m)</span>';
+        }
+
+        var motivoDetalle = (p.motivo && p.motivo !== "Autorizado por docente")
+          ? '<div style="font-size: 0.74rem; color: #475569; margin-top: 2px;">' + p.motivo + '</div>'
+          : '';
+
+        div.innerHTML = 
+          '<div>' +
+            '<strong>' + p.estudiante + '</strong> (' + p.curso + ')' + badgeEnfHtml + badgeCoolHtml + '<br>' +
+            '<span style="font-size: 0.8rem; color: #64748B;"><i class="fa-solid fa-location-dot"></i> ' + p.destino + ' &middot; Salida: ' + p.horaSalidaLegible + '</span>' +
+            motivoDetalle +
+          '</div>' +
+          '<div style="display: flex; align-items: center; gap: 0.75rem;">' +
+            '<span class="timer-badge' + (p.excedido ? " alerta" : "") + '" title="Ventana permitida: ' + limitePase + ' min">' + p.minutosTranscurridos + ' / ' + limitePase + ' min</span>' +
+            '<button class="btn-return" onclick="confirmarRetorno(\'' + p.id + '\', \'' + p.estudiante.replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-check"></i> Regresó</button>' +
+          '</div>';
+
+        cont.appendChild(div);
+      });
+    }
+
+    function confirmarRetorno(id, nombre) {
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && resp.exito) {
+              renderizarActivos(resp.pasesActivos || []);
+              showToast("Retorno Confirmado", (nombre || "El estudiante") + " regresó al aula.", false);
+              // Actualizar historial con los nuevos datos
+              if (resp.historial) {
+                renderizarHistorialPases(resp.historial, "Hoy");
+              }
+            } else {
+              showToast("Error", resp.error || "No se pudo registrar el retorno.", true);
+            }
+          })
+          .withFailureHandler(function(err) {
+            showToast("Error de Conexión", err.message, true);
+          })
+          .registrarRetorno(id);
+      }
+    }
+
+    /**
+     * Renderiza el historial de pases en la tabla
+     */
+    function renderizarHistorialPases(lista, etiquetaFecha) {
+      var tbody = document.getElementById("tbody-historial-pases");
+      var cont = document.getElementById("cont-historial-pases");
+      var lbl = document.getElementById("lbl-etiqueta-historial");
+      if (!tbody) return;
+
+      if (cont) cont.textContent = (lista.length) + " registro" + (lista.length !== 1 ? "s" : "");
+      if (lbl && etiquetaFecha) lbl.textContent = "— " + etiquetaFecha;
+
+      if (lista.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94A3B8; padding:2rem;"><i class="fa-solid fa-inbox"></i> Sin pases registrados para este filtro.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = "";
+      lista.forEach(function(p) {
+        var esTT = (p.turno || "").indexOf("TT") !== -1;
+        var badgeTurno = esTT
+          ? '<span class="badge-turno-tt">TT</span>'
+          : '<span class="badge-turno-tm">TM</span>';
+
+        var durText = p.duracionMinutos > 0
+          ? '<span style="font-size:0.7rem; color:#94A3B8;">(' + p.duracionMinutos + ' min)</span>'
+          : '';
+
+        var tipoCoolH = obtenerTipoCooldownPaseUI_(p.destino, p.motivo, p.tipoCooldown);
+        var subCoolH = "";
+        if (tipoCoolH === "POST_DESBORDE") {
+          subCoolH = '<br><span style="display:inline-block;margin-top:2px;font-size:0.68rem;background:#FFF7ED;color:#C2410C;border:1px solid #FDBA74;padding:1px 6px;border-radius:999px;font-weight:700;">🟠 Post-Desborde (15m)</span>';
+        } else if (tipoCoolH === "PRE_DESBORDE") {
+          subCoolH = '<br><span style="display:inline-block;margin-top:2px;font-size:0.68rem;background:#ECFDF5;color:#047857;border:1px solid #6EE7B7;padding:1px 6px;border-radius:999px;font-weight:700;">🟢 Pre-Desborde (10m)</span>';
+        }
+
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td data-label="Fecha">' + (p.fechaLegible || p.fechaIso || "—") + '</td>' +
+          '<td data-label="Turno">' + badgeTurno + '</td>' +
+          '<td data-label="Horarios" style="font-family:monospace; font-size:0.8rem;"><div>' +
+            '<i class="fa-solid fa-arrow-right-from-bracket" style="color:#EF4444; font-size:0.7rem;"></i> ' + (p.horaSalidaLegible || "—") + '<br>' +
+            '<i class="fa-solid fa-arrow-right-to-bracket" style="color:#10B981; font-size:0.7rem;"></i> ' + (p.horaRetornoLegible || "—") + ' ' + durText +
+          '</div></td>' +
+          '<td data-label="Estudiante / Curso"><div><strong>' + (p.estudiante || "—") + '</strong><br><span style="font-size:0.75rem; color:#64748B;">' + (p.curso || "") + '</span></div></td>' +
+          '<td data-label="Destino"><div>' + (p.destino || "—") + subCoolH + '</div></td>' +
+          '<td data-label="Docente" style="font-size:0.75rem; color:#64748B;">' + (p.profesor || "—") + '</td>' +
+          '<td data-label="Estado"><span class="chip-regreso"><i class="fa-solid fa-check"></i> Regresó</span></td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function consultarHistorialPasesHoy() {
+      var picker = document.getElementById("filtro-fecha-hist-pases");
+      var hoy;
+      try { hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" }); } catch(e) { hoy = new Date().toISOString().split("T")[0]; }
+      if (picker) picker.value = hoy;
+      document.getElementById("filtro-turno-hist-pases").value = "TODOS";
+
+      var tbody = document.getElementById("tbody-historial-pases");
+      if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94A3B8; padding:1.5rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando...</td></tr>';
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            renderizarHistorialPases(resp && resp.historial ? resp.historial : [], "Hoy");
+          })
+          .withFailureHandler(function(err) {
+            showToast("Error", err.message, true);
+          })
+          .obtenerHistorialPases(hoy, "TODOS");
+      }
+    }
+
+    function consultarHistorialPasesTodas() {
+      var turno = document.getElementById("filtro-turno-hist-pases").value || "TODOS";
+      var tbody = document.getElementById("tbody-historial-pases");
+      if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94A3B8; padding:1.5rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando todos los registros...</td></tr>';
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            renderizarHistorialPases(resp && resp.historial ? resp.historial : [], "Todos los registros");
+          })
+          .withFailureHandler(function(err) {
+            showToast("Error", err.message, true);
+          })
+          .obtenerHistorialPases("TODAS", turno);
+      }
+    }
+
+    function consultarHistorialPasesPorFecha() {
+      var picker = document.getElementById("filtro-fecha-hist-pases");
+      var turnoSel = document.getElementById("filtro-turno-hist-pases");
+      var fecha = picker ? picker.value : "";
+      var turno = turnoSel ? turnoSel.value : "TODOS";
+
+      if (!fecha) {
+        showToast("Aviso", "Selecciona una fecha para filtrar.", true);
+        return;
+      }
+
+      var tbody = document.getElementById("tbody-historial-pases");
+      if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94A3B8; padding:1.5rem;"><i class="fa-solid fa-spinner fa-spin"></i> Filtrando...</td></tr>';
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            var etiqueta = fecha + (turno !== "TODOS" ? " · " + turno : "");
+            renderizarHistorialPases(resp && resp.historial ? resp.historial : [], etiqueta);
+          })
+          .withFailureHandler(function(err) {
+            showToast("Error", err.message, true);
+          })
+          .obtenerHistorialPases(fecha, turno);
+      }
+    }
+
+    // ==============================================================
+    // 🎛️ CONTROLADOR MODULAR MULTI-VISTA (RADAR, CURSO, DOCENTE, PADRES)
+    // ==============================================================
+    function cambiarModuloPasillo(modulo) {
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.sec-modulo').forEach(function(s) { s.style.display = 'none'; });
+
+      var btn = document.getElementById('tab-btn-' + modulo);
+      var sec = document.getElementById('sec-' + modulo);
+      if (btn) btn.classList.add('active');
+      if (sec) sec.style.display = 'block';
+
+      if (modulo === 'radar') {
+        var rCur = document.getElementById('radar-curso');
+        if (rCur && rCur.value) consultarRadarAula();
+      } else if (modulo === 'curso') {
+        var cCur = document.getElementById('hist-curso-select');
+        var cFechaIni = document.getElementById('hist-curso-fecha-inicio');
+        var cFechaFin = document.getElementById('hist-curso-fecha-fin');
+        var hoy = '';
+        try { hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" }); } catch(e) {}
+        if (cFechaIni && !cFechaIni.value && hoy) cFechaIni.value = hoy;
+        if (cFechaFin && !cFechaFin.value && hoy) cFechaFin.value = hoy;
+        if (cCur && cCur.value) consultarHistorialCurso();
+      } else if (modulo === 'docente') {
+        consultarMisPasesDocente();
+      } else if (modulo === 'padres') {
+        var inpPadres = document.getElementById('padres-busqueda');
+        if (inpPadres && inpPadres.value.trim().length >= 2) consultarPasesPadres();
+      }
+    }
+
+    // ── 📡 RADAR DE AULA & AFORO ──────────────────────────────────
+    function consultarRadarAula() {
+      var selCurso = document.getElementById('radar-curso');
+      var curso = selCurso ? selCurso.value : '';
+      if (!curso) {
+        showToast("Aviso", "Seleccione un curso para el radar de aula.", true);
+        return;
+      }
+
+      var contFuera = document.getElementById('radar-lista-fuera');
+      var contEnAula = document.getElementById('radar-lista-en-aula');
+      if (contFuera) contFuera.innerHTML = '<p style="text-align:center;color:#64748B;padding:1.5rem;"><i class="fa-solid fa-spinner fa-spin"></i> Escaneando aforo del salón y pases activos...</p>';
+      if (contEnAula) contEnAula.innerHTML = '<span style="color:#64748B;"><i class="fa-solid fa-spinner fa-spin"></i> Verificando lista...</span>';
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (!resp || !resp.exito) {
+              showToast("Error", resp ? resp.error : "No se pudo consultar el radar", true);
+              return;
+            }
+            renderizarRadarAula(resp);
+          })
+          .withFailureHandler(function(err) {
+            showToast("Error", err.message, true);
+          })
+          .obtenerRadarAula(curso);
+      }
+    }
+
+    function renderizarRadarAula(data) {
+      document.getElementById('radar-total-inscritos').textContent = data.totalInscritos;
+      document.getElementById('radar-presentes-aula').textContent = data.presentesEnAula;
+      document.getElementById('radar-fuera-pase').textContent = data.fueraConPase;
+      document.getElementById('radar-timestamp').textContent = 'Último escaneo: ' + data.actualizadoA + ' SCZ';
+
+      var contFuera = document.getElementById('radar-lista-fuera');
+      var contEnAula = document.getElementById('radar-lista-en-aula');
+
+      if (!data.estudiantesFuera || data.estudiantesFuera.length === 0) {
+        contFuera.innerHTML = '<div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:8px; padding:1.25rem; text-align:center; color:#065F46;">'
+          + '<i class="fa-solid fa-circle-check" style="font-size:1.8rem; margin-bottom:0.35rem; color:#10B981;"></i>'
+          + '<div style="font-weight:700; font-size:0.95rem;">¡Aforo Completo en Salón!</div>'
+          + '<p style="font-size:0.8rem; margin:4px 0 0 0;">Todos los ' + data.totalInscritos + ' alumnos inscritos se encuentran en el aula. Ningún estudiante está en pasillo.</p>'
+          + '</div>';
+      } else {
+        var htmlFuera = '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:0.75rem;">';
+        data.estudiantesFuera.forEach(function(f) {
+          var bgAlerta = f.excedido ? '#FEF2F2' : '#FFFBEB';
+          var borderAlerta = f.excedido ? '#EF4444' : '#F59E0B';
+          var colorAlerta = f.excedido ? '#B91C1C' : '#B45309';
+          var tipoCoolR = obtenerTipoCooldownPaseUI_(f.destino, f.motivo, f.tipoCooldown);
+          var limRadar = f.tiempoMaximoPase || (tipoCoolR === 'POST_DESBORDE' ? 15 : (tipoCoolR === 'PRE_DESBORDE' ? 10 : 7));
+          var badgeCoolRadar = '';
+          if (tipoCoolR === 'POST_DESBORDE') {
+            badgeCoolRadar = '<div style="font-size:0.72rem;font-weight:700;color:#C2410C;background:#FFF7ED;border:1px solid #FDBA74;padding:2px 7px;border-radius:6px;margin-bottom:4px;display:inline-block;">🟠 Cool-down Post-Desborde (Contención · 15m)</div>';
+          } else if (tipoCoolR === 'PRE_DESBORDE') {
+            badgeCoolRadar = '<div style="font-size:0.72rem;font-weight:700;color:#047857;background:#ECFDF5;border:1px solid #6EE7B7;padding:2px 7px;border-radius:6px;margin-bottom:4px;display:inline-block;">🟢 Cool-down Pre-Desborde (Preventivo · 10m)</div>';
+          }
+          htmlFuera += '<div style="background:' + bgAlerta + '; border:1.5px solid ' + borderAlerta + '; border-radius:10px; padding:1rem; box-shadow:0 2px 6px rgba(0,0,0,0.04);">'
+            + '<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.4rem;">'
+            + '<div style="font-weight:700; font-size:0.95rem; color:var(--cbsc-navy);">' + f.estudiante + '</div>'
+            + '<span style="font-size:0.75rem; background:' + (f.excedido ? '#EF4444' : '#F59E0B') + '; color:white; font-weight:700; padding:2px 8px; border-radius:9999px;">' + f.minutosTranscurridos + ' / ' + limRadar + ' min</span>'
+            + '</div>'
+            + badgeCoolRadar
+            + '<div style="font-size:0.85rem; font-weight:600; color:' + colorAlerta + '; margin-bottom:0.35rem;">'
+            + '<i class="fa-solid fa-location-dot"></i> ' + f.destino
+            + '</div>'
+            + '<div style="font-size:0.78rem; color:#64748B; margin-bottom:0.5rem;">'
+            + '<span>Salida: ' + f.horaSalidaLegible + '</span> &middot; <span>Autorizó: ' + f.profesor.split('@')[0] + '</span>'
+            + '</div>'
+            + '<button class="btn-regreso" style="width:100%; padding:0.4rem;" onclick="confirmarRetorno(\'' + f.id + '\', \'' + f.estudiante.replace(/'/g, "\\'") + '\'); setTimeout(consultarRadarAula, 600);">'
+            + '<i class="fa-solid fa-check-double"></i> Confirmar Retorno al Aula</button>'
+            + '</div>';
+        });
+        htmlFuera += '</div>';
+        contFuera.innerHTML = htmlFuera;
+      }
+
+      // Renderizar estudiantes presentes
+      if (!data.estudiantesEnAula || data.estudiantesEnAula.length === 0) {
+        contEnAula.innerHTML = '<span style="color:#94A3B8; font-size:0.8rem;">Sin datos de estudiantes.</span>';
+      } else {
+        var htmlAula = '';
+        data.estudiantesEnAula.forEach(function(e) {
+          htmlAula += '<span class="student-chip"><i class="fa-solid fa-user-check" style="color:#10B981; font-size:0.7rem;"></i> ' + e.nombre + '</span>';
+        });
+        contEnAula.innerHTML = htmlAula;
+      }
+    }
+
+    // ── 📋 HISTORIAL DIARIO POR CURSO ──────────────────────────────
+    function consultarHistorialCurso() {
+      var selCurso = document.getElementById('hist-curso-select');
+      var curso = selCurso ? selCurso.value : '';
+      var inpIni = document.getElementById('hist-curso-fecha-inicio') || document.getElementById('hist-curso-fecha');
+      var inpFin = document.getElementById('hist-curso-fecha-fin');
+      var fIni = inpIni ? inpIni.value : '';
+      var fFin = (inpFin && inpFin.value) ? inpFin.value : fIni;
+
+      if (!curso) {
+        showToast("Aviso", "Selecciona un curso para ver su historial.", true);
+        return;
+      }
+
+      var tbody = document.getElementById('tbody-historial-curso');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94A3B8; padding:2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando pases del curso...</td></tr>';
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (!resp || !resp.exito) {
+              showToast("Error", resp ? resp.error : "No se pudo obtener el historial", true);
+              return;
+            }
+            renderizarHistorialCurso(resp);
+          })
+          .withFailureHandler(function(err) {
+            showToast("Error", err.message, true);
+          })
+          .obtenerHistorialDiarioCurso(curso, fIni, fFin);
+      }
+    }
+
+    function renderizarHistorialCurso(data) {
+      var tbody = document.getElementById('tbody-historial-curso');
+      var kpi = document.getElementById('kpi-curso-pases');
+      if (kpi) kpi.textContent = data.totalPases + ' salida(s) registrada(s) el ' + (data.fecha || 'día');
+
+      if (!data.pases || data.pases.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94A3B8; padding:2rem;">No hay salidas registradas para este curso en la fecha seleccionada.</td></tr>';
+        return;
+      }
+
+      var html = '';
+      data.pases.forEach(function(p) {
+        var estadoBadge = p.estado === 'Regresó'
+          ? '<span class="chip-regreso"><i class="fa-solid fa-circle-check"></i> ' + p.estado + '</span>'
+          : '<span style="background:#FEF3C7; color:#92400E; padding:2px 8px; border-radius:9999px; font-size:0.72rem; font-weight:700;"><i class="fa-solid fa-person-walking"></i> En pasillo</span>';
+        html += '<tr>'
+          + '<td data-label="Estudiante"><strong>' + p.estudiante + '</strong></td>'
+          + '<td data-label="Destino"><div><span style="font-weight:600; color:var(--cbsc-navy);">' + p.destino + '</span>' + (p.motivo ? '<br/><small style="color:#64748B;">' + p.motivo + '</small>' : '') + '</div></td>'
+          + '<td data-label="Salida">' + (p.horaSalidaLegible || '--:--') + '</td>'
+          + '<td data-label="Regreso">' + (p.horaRetornoLegible || '--:--') + '</td>'
+          + '<td data-label="Duración"><strong>' + p.duracionMinutos + ' min</strong></td>'
+          + '<td data-label="Docente">' + (p.profesor ? p.profesor.split('@')[0] : 'Docente') + '</td>'
+          + '<td data-label="Estado">' + estadoBadge + '</td>'
+          + '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    // ── 👨‍🏫 MIS PASES EMITIDOS (PROFESOR) ─────────────────────────
+    function consultarMisPasesDocente() {
+      var lblProfe = document.getElementById('lbl-profe');
+      var emailDocente = lblProfe ? lblProfe.textContent.trim() : '';
+
+      var tbody = document.getElementById('tbody-historial-docente');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94A3B8; padding:2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando tus pases emitidos...</td></tr>';
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (!resp || !resp.exito) {
+              showToast("Error", resp ? resp.error : "No se pudo consultar pases", true);
+              return;
+            }
+            renderizarMisPasesDocente(resp);
+          })
+          .withFailureHandler(function(err) {
+            showToast("Error", err.message, true);
+          })
+          .obtenerHistorialPorProfesor(emailDocente);
+      }
+    }
+
+    function renderizarMisPasesDocente(data) {
+      var tbody = document.getElementById('tbody-historial-docente');
+      if (!data.pases || data.pases.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94A3B8; padding:2rem;">No has emitido pases de pasillo aún o no se encontraron registros.</td></tr>';
+        return;
+      }
+
+      var html = '';
+      data.pases.forEach(function(p) {
+        var estadoBadge = p.estado === 'Regresó'
+          ? '<span class="chip-regreso"><i class="fa-solid fa-circle-check"></i> ' + p.estado + '</span>'
+          : '<span style="background:#FEF3C7; color:#92400E; padding:2px 8px; border-radius:9999px; font-size:0.72rem; font-weight:700;"><i class="fa-solid fa-person-walking"></i> En pasillo</span>';
+        html += '<tr>'
+          + '<td data-label="Fecha">' + (p.fechaLegible || p.fechaIso) + '</td>'
+          + '<td data-label="Horarios">' + (p.horaSalidaLegible || '') + (p.horaRetornoLegible ? ' &rarr; ' + p.horaRetornoLegible : '') + '</td>'
+          + '<td data-label="Estudiante"><strong>' + p.estudiante + '</strong></td>'
+          + '<td data-label="Curso">' + (p.curso || '') + '</td>'
+          + '<td data-label="Destino"><span style="font-weight:600; color:var(--cbsc-navy);">' + p.destino + '</span></td>'
+          + '<td data-label="Duración"><strong>' + p.duracionMinutos + ' min</strong></td>'
+          + '<td data-label="Estado">' + estadoBadge + '</td>'
+          + '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    // ── 🌐 PORTAL FAMILIAS & CONSULTA WEB ─────────────────────────
+    function consultarPasesPadres() {
+      var inp = document.getElementById('padres-busqueda');
+      var q = inp ? inp.value.trim() : '';
+      if (!q || q.length < 2) {
+        showToast("Aviso", "Ingresa el nombre o CI del estudiante.", true);
+        return;
+      }
+
+      var resBox = document.getElementById('padres-resultado-box');
+      var tbody = document.getElementById('tbody-padres-historial');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94A3B8; padding:2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando historial de salidas...</td></tr>';
+      if (resBox) resBox.style.display = 'block';
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (!resp || !resp.exito) {
+              showToast("Error", resp ? resp.error : "No se pudo consultar", true);
+              return;
+            }
+            renderizarPasesPadres(resp);
+          })
+          .withFailureHandler(function(err) {
+            showToast("Error", err.message, true);
+          })
+          .consultarPasesEstudiante(q);
+      }
+    }
+
+    function renderizarPasesPadres(data) {
+      document.getElementById('padres-total-salidas').textContent = data.totalSalidas;
+      document.getElementById('padres-total-minutos').textContent = data.minutosTotalesFuera + ' min';
+      document.getElementById('padres-promedio-minutos').textContent = data.promedioMinutosPorSalida + ' min';
+
+      var alActivo = document.getElementById('padres-alerta-activo');
+      if (data.estaFueraAhora && data.paseActual) {
+        document.getElementById('padres-activo-destino').textContent = data.paseActual.destino;
+        document.getElementById('padres-activo-tiempo').textContent = data.paseActual.minutosTranscurridos;
+        alActivo.style.display = 'block';
+      } else {
+        alActivo.style.display = 'none';
+      }
+
+      var tbody = document.getElementById('tbody-padres-historial');
+      if (!data.historial || data.historial.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94A3B8; padding:2rem;">Sin salidas registradas para este estudiante.</td></tr>';
+        return;
+      }
+
+      var html = '';
+      data.historial.forEach(function(p) {
+        html += '<tr>'
+          + '<td data-label="Fecha">' + (p.fechaLegible || p.fechaIso) + '</td>'
+          + '<td data-label="Horarios">' + p.horaSalidaLegible + ' &rarr; ' + (p.horaRetornoLegible || 'En pasillo') + '</td>'
+          + '<td data-label="Destino"><strong style="color:var(--cbsc-navy);">' + p.destino + '</strong></td>'
+          + '<td data-label="Duración">' + p.duracionMinutos + ' min</td>'
+          + '<td data-label="Docente">' + (p.profesor ? p.profesor.split('@')[0] : 'Docente') + '</td>'
+          + '<td data-label="Estado"><span class="chip-regreso">' + p.estado + '</span></td>'
+          + '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    function imprimirReportePadresPDF() {
+      var resBox = document.getElementById('padres-resultado-box');
+      if (!resBox || resBox.style.display === 'none') {
+        showToast("Aviso", "Primero consulte el historial de un estudiante para imprimir el reporte.", true);
+        return;
+      }
+      var busqueda = (document.getElementById('padres-busqueda') || {}).value || 'Estudiante CBSC';
+      var totSalidas = (document.getElementById('padres-total-salidas') || {}).textContent || '0';
+      var totMinutos = (document.getElementById('padres-total-minutos') || {}).textContent || '0';
+      var promMinutos = (document.getElementById('padres-promedio-minutos') || {}).textContent || '0';
+      var filasHtml = (document.getElementById('tbody-padres-historial') || {}).innerHTML || '';
+
+      var ventana = window.open('', '_blank', 'width=900,height=750');
+      if (!ventana) {
+        window.print();
+        return;
+      }
+      var fechaHoy = new Date().toLocaleDateString('es-BO', { timeZone: 'America/La_Paz', day: '2-digit', month: 'long', year: 'numeric' });
+      ventana.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Reporte Oficial de Pases de Pasillo - CBSC</title>'
+        + '<style>'
+        + 'body{font-family:Arial,sans-serif;padding:30px;color:#1e293b;line-height:1.4;}'
+        + '.header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0A2540;padding-bottom:15px;margin-bottom:20px;}'
+        + '.logo-text{font-size:18px;font-weight:900;color:#0A2540;letter-spacing:1px;}'
+        + '.sub{font-size:12px;color:#D4AF37;font-weight:700;}'
+        + '.kpi-box{display:flex;gap:15px;margin:20px 0;}'
+        + '.kpi-card{flex:1;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;text-align:center;}'
+        + '.kpi-num{font-size:22px;font-weight:900;color:#0A2540;}'
+        + '.kpi-lbl{font-size:11px;color:#64748b;text-transform:uppercase;font-weight:bold;}'
+        + 'table{width:100%;border-collapse:collapse;margin-top:20px;font-size:12px;}'
+        + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}'
+        + 'th{background:#0A2540;color:#fff;font-weight:bold;}'
+        + 'tr:nth-child(even){background:#f8fafc;}'
+        + '.footer{margin-top:30px;font-size:10px;color:#94a3b8;text-align:center;border-top:1px solid #e2e8f0;padding-top:10px;}'
+        + '@media print{button{display:none;}}'
+        + '</style></head><body>'
+        + '<div class="header"><div><div class="logo-text">COLEGIO BRITÁNICO SANTA CRUZ</div><div class="sub">PASE DE PASILLO DIGITAL · INFORME OFICIAL PARA FAMILIAS</div></div><div><div style="font-size:11px;color:#64748b;text-align:right;">Emisión: ' + fechaHoy + '</div></div></div>'
+        + '<h2 style="font-size:16px;color:#0A2540;margin:0 0 5px 0;">Historial de Salidas del Aula — ' + busqueda + '</h2>'
+        + '<p style="font-size:12px;color:#64748b;margin:0 0 15px 0;">Reporte oficial generado desde la plataforma digital de control institucional.</p>'
+        + '<div class="kpi-box">'
+        + '<div class="kpi-card"><div class="kpi-num">' + totSalidas + '</div><div class="kpi-lbl">Total Salidas</div></div>'
+        + '<div class="kpi-card"><div class="kpi-num">' + totMinutos + '</div><div class="kpi-lbl">Minutos Totales Fuera</div></div>'
+        + '<div class="kpi-card"><div class="kpi-num">' + promMinutos + '</div><div class="kpi-lbl">Promedio por Salida</div></div>'
+        + '</div>'
+        + '<table><thead><tr><th>Fecha</th><th>Horario Salida / Regreso</th><th>Destino</th><th>Duración</th><th>Estado</th></tr></thead>'
+        + '<tbody>' + filasHtml + '</tbody></table>'
+        + '<div class="footer">Documento Oficial CBSC · Válido para control de asistencia y seguimiento formativo.</div>'
+        + '<' + 'script>window.onload = function(){ window.print(); };<' + '/script>'
+        + '</body></html>');
+      ventana.document.close();
+    }
+
+    // Inicializar vista según parámetro de URL
+    document.addEventListener('DOMContentLoaded', function() {
+      var vIni = '<?= vistaInicial ?>';
+      var pEst = '<?= paramEstudiante ?>';
+      var pCur = '<?= paramCurso ?>';
+      if (pEst) {
+        var inpPadres = document.getElementById('padres-busqueda');
+        if (inpPadres) inpPadres.value = pEst;
+      }
+      if (pCur) {
+        var rCur = document.getElementById('radar-curso');
+        if (rCur) rCur.value = pCur;
+        var hCur = document.getElementById('hist-curso-select');
+        if (hCur) hCur.value = pCur;
+      }
+      if (vIni && vIni !== 'emision') {
+        cambiarModuloPasillo(vIni);
+      }
+    });
+  </script>
+
+  <!-- CBSC Copilot Universal v2.0 (Exclusivo Escritorio) -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher'); ?>
+
+  <!-- Componente Universal de Ayuda, Tutorial y Declaración Institucional -->
+  <?!= include('CBSC_Help_Tutorial'); ?>
+
+  <!-- Componente Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal'); ?>
+</body>
+</html>

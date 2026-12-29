@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>CBSC — Banco de Medios &amp; CDN Institucional</title>
+  
+  <script>
+    (function() {
+      try {
+        var temaGuardado = localStorage.getItem('cbsc_theme');
+        if (temaGuardado) {
+          document.documentElement.setAttribute('data-theme', temaGuardado);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        var tamanoGuardado = localStorage.getItem('cbsc_text_size');
+        if (tamanoGuardado) {
+          document.documentElement.setAttribute('data-text-size', tamanoGuardado);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Tokens de Diseño CBSC 2026 -->
+  <?!= include('CBSC_Design_Tokens'); ?>
+  <?!= include('CBSC_Medios_Styles'); ?>
+</head>
+<body>
+
+  <!-- ==============================================================
+       HEADER OFICIAL — BANCO DE MEDIOS & CDN CBSC
+       ============================================================== -->
+  <header class="medios-header">
+    <div class="header-flex">
+      <div class="brand-group">
+        <div class="brand-shield-icon">
+          <i class="fa-solid fa-photo-film"></i>
+        </div>
+        <div class="brand-titles">
+          <h1>
+            Colegio Británico Santa Cruz
+            <span class="tag-tool">Banco de Medios &amp; CDN</span>
+          </h1>
+          <p>
+            Gestión Centralizada de Activos Visuales &middot; Logos, Iconos, Avatares, Sellos y Banners
+            <span style="display: inline-block; margin-left: 0.5rem; background: rgba(212, 175, 55, 0.2); color: var(--cbsc-gold); padding: 0.1rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">
+              <i class="fa-solid fa-location-dot" style="margin-right: 3px;"></i> Santa Cruz de la Sierra, Bolivia
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div id="cbsc-header-actions" class="header-meta header-actions">
+        <div class="live-pill">
+          <span class="live-dot"></span>
+          <span>CDN Google Edge Activo</span>
+        </div>
+        <div style="font-size: 0.85rem; color: #CBD5E1; cursor: pointer; display: flex; align-items: center;" onclick="abrirModalSelectorCuenta()" title="Cambiar cuenta Google">
+          <i class="fa-solid fa-user-shield" style="color: var(--cbsc-gold); margin-right: 0.35rem;"></i>
+          <span id="header-user-email">Cargando...</span>
+        </div>
+        <div style="font-size: 0.82rem; color: #94A3B8; font-variant-numeric: tabular-nums;">
+          <i class="fa-solid fa-clock" style="color: var(--cbsc-gold); margin-right: 0.35rem;"></i>
+          <span id="live-clock-medios">--:--:-- (UTC-4)</span>
+        </div>
+        <!-- Accesibilidad y Herramientas CBSC -->
+        <div class="header-accessibility-bar" style="display: flex; gap: 0.4rem; align-items: center; margin-left: 0.25rem;">
+          <button type="button" class="btn-header-tool" onclick="abrirModalTutorial()" title="Ver tutorial y declaración de uso" aria-label="Tutorial">
+            <i class="fa-solid fa-circle-question"></i>
+          </button>
+          <!-- Botón Waffle Inline Oficial -->
+          <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+            <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+          </button>
+          <!-- Botón de Instalación PWA Universal CBSC -->
+          <?!= include('CBSC_PWA_Install'); ?>
+          <button id="btn-text-size" class="btn-header-tool" title="Ajustar tamaño de texto (Normal / A+)" aria-label="Ajustar tamaño de texto">
+            <i class="fa-solid fa-text-height"></i> <span id="lbl-text-size" style="font-weight: 700; font-size: 0.75rem;">A+</span>
+          </button>
+          <button id="btn-toggle-theme" class="btn-header-tool" title="Alternar modo oscuro / claro" aria-label="Alternar modo visual">
+            <i class="fa-solid fa-moon" id="icon-theme"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==============================================================
+       CONTENIDO PRINCIPAL
+       ============================================================== -->
+  <main class="medios-main">
+
+    <!-- Tarjetas Métricas KPI -->
+    <section class="kpi-grid">
+      <div class="kpi-card" style="border-left: 4px solid var(--cbsc-navy);">
+        <div class="kpi-title">
+          <span>Total Activos</span>
+          <i class="fa-solid fa-layer-group" style="color: var(--cbsc-navy);"></i>
+        </div>
+        <div class="kpi-value" id="kpi-total-activos">0</div>
+        <div class="kpi-sub" id="kpi-tamano-total">0 KB en Drive</div>
+      </div>
+
+      <div class="kpi-card" style="border-left: 4px solid var(--cbsc-gold);">
+        <div class="kpi-title">
+          <span>Logos &amp; Identidad</span>
+          <i class="fa-solid fa-crown" style="color: #B45309;"></i>
+        </div>
+        <div class="kpi-value" id="kpi-logos-total" style="color: #B45309;">0</div>
+        <div class="kpi-sub">Escudos y versiones web</div>
+      </div>
+
+      <div class="kpi-card" style="border-left: 4px solid #0284C7;">
+        <div class="kpi-title">
+          <span>Iconos de Apps</span>
+          <i class="fa-solid fa-cubes" style="color: #0284C7;"></i>
+        </div>
+        <div class="kpi-value" id="kpi-apps-total" style="color: #0284C7;">0</div>
+        <div class="kpi-sub">Herramientas del Hub</div>
+      </div>
+
+      <div class="kpi-card" style="border-left: 4px solid #10B981;">
+        <div class="kpi-title">
+          <span>Fotos de Perfil</span>
+          <i class="fa-solid fa-users" style="color: #10B981;"></i>
+        </div>
+        <div class="kpi-value" id="kpi-perfiles-total" style="color: #10B981;">0</div>
+        <div class="kpi-sub">Docentes &amp; Personal</div>
+      </div>
+
+      <div class="kpi-card" style="border-left: 4px solid #8B5CF6;">
+        <div class="kpi-title">
+          <span>Sellos &amp; Firmas</span>
+          <i class="fa-solid fa-stamp" style="color: #8B5CF6;"></i>
+        </div>
+        <div class="kpi-value" id="kpi-sellos-total" style="color: #8B5CF6;">0</div>
+        <div class="kpi-sub">Dirección &amp; Certificados</div>
+      </div>
+    </section>
+
+    <!-- Barra de Herramientas y Filtros -->
+    <section class="toolbar-card">
+      <div class="toolbar-row">
+        <div class="search-wrapper">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="filtro-busqueda-texto" class="search-input" placeholder="Buscar por nombre, clave canónica (slug), categoría o app asignada...">
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+          <button class="btn-gold" id="btn-abrir-subir-modal">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Subir Nueva Imagen</span>
+          </button>
+          
+          <button class="btn-secondary" id="btn-sincronizar-drive">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span>Sincronizar</span>
+          </button>
+
+          <a href="#" id="link-abrir-carpeta-drive" target="_blank" class="btn-secondary" title="Abrir carpeta raíz en Google Drive">
+            <i class="fa-brands fa-google-drive" style="color: #10B981;"></i>
+            <span>Carpeta Drive</span>
+          </a>
+
+          <div class="view-switch-group">
+            <button class="btn-view-switch active" id="btn-vista-grid" title="Vista en Mosaico"><i class="fa-solid fa-grip"></i></button>
+            <button class="btn-view-switch" id="btn-vista-tabla" title="Vista en Tabla"><i class="fa-solid fa-table-list"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros por categoría temática -->
+      <div class="category-pills-bar" id="category-pills-container">
+        <button class="cat-pill-btn active" data-cat="TODAS">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>Todas las Imágenes</span>
+          <span class="badge-count" id="count-cat-todas">0</span>
+        </button>
+        <button class="cat-pill-btn" data-cat="LOGOS">
+          <i class="fa-solid fa-crown" style="color: #D4AF37;"></i>
+          <span>Identidad &amp; Logos</span>
+          <span class="badge-count" id="count-cat-logos">0</span>
+        </button>
+        <button class="cat-pill-btn" data-cat="APPS">
+          <i class="fa-solid fa-cubes" style="color: #0284C7;"></i>
+          <span>Iconos de Apps</span>
+          <span class="badge-count" id="count-cat-apps">0</span>
+        </button>
+        <button class="cat-pill-btn" data-cat="PERFILES">
+          <i class="fa-solid fa-users" style="color: #10B981;"></i>
+          <span>Fotos de Perfil</span>
+          <span class="badge-count" id="count-cat-perfiles">0</span>
+        </button>
+        <button class="cat-pill-btn" data-cat="SELLOS">
+          <i class="fa-solid fa-stamp" style="color: #8B5CF6;"></i>
+          <span>Sellos &amp; Firmas</span>
+          <span class="badge-count" id="count-cat-sellos">0</span>
+        </button>
+        <button class="cat-pill-btn" data-cat="BANNERS">
+          <i class="fa-solid fa-image" style="color: #F59E0B;"></i>
+          <span>Banners &amp; Fondos</span>
+          <span class="badge-count" id="count-cat-banners">0</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Indicador de Carga -->
+    <div id="medios-loading-indicator" style="display: none; text-align: center; padding: 3rem; color: var(--cbsc-muted);">
+      <i class="fa-solid fa-spinner fa-spin fa-2x" style="color: var(--cbsc-navy); margin-bottom: 0.75rem;"></i>
+      <p style="font-size: 0.9rem; font-weight: 500;">Conectando con Google Drive y actualizando CDN...</p>
+    </div>
+
+    <!-- Contenedor 1: Mosaico de Tarjetas Visuales -->
+    <section id="medios-cards-grid" class="medios-grid">
+      <!-- Se inyecta dinámicamente con JavaScript -->
+    </section>
+
+    <!-- Contenedor 2: Vista Tabular -->
+    <section id="medios-table-container" class="table-responsive" style="display: none;">
+      <table class="medios-table">
+        <thead>
+          <tr>
+            <th style="width: 70px; text-align: center;">Muestra</th>
+            <th>Nombre &amp; Clave Canónica</th>
+            <th>Categoría</th>
+            <th>Dimensiones / Peso</th>
+            <th>Uso Previsto</th>
+            <th style="text-align: center;">Principal</th>
+            <th style="text-align: right;">Acciones &amp; Código</th>
+          </tr>
+        </thead>
+        <tbody id="medios-table-tbody">
+          <!-- Renderizado dinámico -->
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <!-- ==============================================================
+       MODAL: SUBIR NUEVA IMAGEN O ACTIVO MULTIMEDIA
+       ============================================================== -->
+  <div class="modal-backdrop" id="modal-subir-medio-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-cloud-arrow-up" style="color: var(--cbsc-gold);"></i> Subir Activo al Banco de Medios</h3>
+        <button class="btn-modal-close" id="btn-cerrar-subir-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Zona Dropzone Drag & Drop -->
+        <div class="dropzone" id="dropzone-area">
+          <i class="fa-solid fa-images dropzone-icon"></i>
+          <h4 style="font-size: 0.95rem; color: var(--cbsc-navy); margin-bottom: 0.25rem;">Arrastra tu imagen aquí o haz clic para explorar</h4>
+          <p style="font-size: 0.75rem; color: #64748B;">Formatos admitidos: PNG (con transparencia), JPG, SVG, WebP, ICO. Máximo 10 MB.</p>
+          <input type="file" id="input-archivo-medio" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/x-icon" style="display: none;">
+        </div>
+
+        <!-- Previsualizador de la imagen seleccionada -->
+        <div id="subir-preview-container" style="display: none; align-items: center; gap: 1rem; padding: 0.75rem; background: #F1F5F9; border-radius: 8px;">
+          <img id="subir-preview-img" style="width: 64px; height: 64px; object-fit: contain; background: white; border-radius: 6px; border: 1px solid #CBD5E1;" alt="Vista previa">
+          <div style="flex: 1; min-width: 0;">
+            <div id="subir-preview-filename" style="font-weight: 700; font-size: 0.85rem; color: var(--cbsc-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">archivo.png</div>
+            <div id="subir-preview-filesize" style="font-size: 0.75rem; color: #64748B;">0 KB</div>
+          </div>
+          <button type="button" id="btn-remover-archivo-sel" class="btn-action-icon danger" title="Quitar archivo"><i class="fa-solid fa-trash"></i></button>
+        </div>
+
+        <div class="form-group-item">
+          <label for="subir-nombre">Nombre Descriptivo del Activo (*)</label>
+          <input type="text" id="subir-nombre" class="form-input" placeholder="Ej. Logo Oficial CBSC con Fondo Transparente">
+        </div>
+
+        <div class="form-group-item">
+          <label for="subir-key">Clave Canónica Única (Slug para CDN / Código) (*)</label>
+          <input type="text" id="subir-key" class="form-input" placeholder="Ej. LOGO_OFICIAL_PRINCIPAL" style="font-family: monospace; text-transform: uppercase;">
+          <small style="color: #64748B; font-size: 0.72rem;">Esta clave servirá para consultar el activo desde cualquier app mediante el endpoint ?action=getAsset&amp;key=...</small>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group-item">
+            <label for="subir-categoria">Categoría Temática (*)</label>
+            <select id="subir-categoria" class="form-input">
+              <option value="LOGOS">🏛️ Identidad &amp; Logos</option>
+              <option value="APPS">📱 Iconos de Apps</option>
+              <option value="PERFILES">👤 Fotos de Perfil &amp; Personal</option>
+              <option value="SELLOS">✍️ Sellos &amp; Firmas Digitales</option>
+              <option value="BANNERS">🖼️ Banners &amp; Fondos</option>
+            </select>
+          </div>
+
+          <div class="form-group-item">
+            <label for="subir-app-asignada">Asignar a App Específica (Opcional)</label>
+            <select id="subir-app-asignada" class="form-input">
+              <option value="">-- Ninguna (Uso General) --</option>
+              <option value="consola_super_admin">Consola Super Administrador</option>
+              <option value="padron_estudiantes">Gestor de Padrón y Novedades</option>
+              <option value="pase_pasillo">Pase de Pasillo Digital</option>
+              <option value="enfermeria_salud">Sistema de Enfermería CBSC Care</option>
+              <option value="porteria_visitas">Control de Ingreso y Portería</option>
+              <option value="asistencia_sec_tm">Asistencias Secundaria TM</option>
+              <option value="asistencia_sec_tt">Asistencias Secundaria TT</option>
+              <option value="asistencia_prim_tm">Asistencias Primaria TM</option>
+              <option value="asistencia_ini_prim_tt">Asistencias Inicial/Primaria TT</option>
+              <option value="asistencia_movil_docente">App Móvil Asistencias Docente</option>
+              <option value="aulas_virtuales">Gestión de Aulas Virtuales</option>
+              <option value="convivencia_escolar">Convivencia Escolar &amp; Sociogramas</option>
+              <option value="trazabilidad_inicial">Trazabilidad Inicial</option>
+              <option value="trazabilidad_holistica">Trazabilidad Holística Pri &amp; Sec</option>
+              <option value="admisiones_2027">Sistema de Admisiones 2027</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group-item">
+          <label for="subir-uso">Uso Recomendado / Instrucciones</label>
+          <input type="text" id="subir-uso" class="form-input" placeholder="Ej. Encabezado principal del Hub y certificados oficiales">
+        </div>
+
+        <div class="form-group-item" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
+          <input type="checkbox" id="subir-es-principal" style="accent-color: var(--cbsc-navy);">
+          <label for="subir-es-principal" style="font-size: 0.8rem; cursor: pointer; text-transform: none;">Establecer como Activo Principal por defecto en su categoría</label>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btn-cancelar-subir-modal">Cancelar</button>
+        <button class="btn-primary" id="btn-ejecutar-subir-medio">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Subir a Google Drive</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL: SNIPPETS DE CÓDIGO Y ENLACES CDN
+       ============================================================== -->
+  <div class="modal-backdrop" id="modal-snippets-medio-backdrop">
+    <div class="modal-box" style="max-width: 700px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-code" style="color: var(--cbsc-gold);"></i> Snippets de Integración CDN</h3>
+        <button class="btn-modal-close" id="btn-cerrar-snippets-modal">&times;</button>
+      </div>
+      <div class="modal-body" id="snippets-modal-body">
+        <!-- Renderizado dinámico de snippets listos para copiar -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btn-cerrar-snippets-btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor para notificaciones Toast -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Modal Universal de Tutorial & Declaración de Uso CBSC -->
+  <?!= include('CBSC_Help_Tutorial'); ?>
+
+  <!-- Modal Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal'); ?>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher'); ?>
+
+  <!-- CBSC Copilot Universal -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+
+  <!-- Componente Universal: Instalador PWA -->
+  <?!= include('CBSC_PWA_Install'); ?>
+
+  <?!= include('CBSC_Medios_Scripts'); ?>
+</body>
+</html>

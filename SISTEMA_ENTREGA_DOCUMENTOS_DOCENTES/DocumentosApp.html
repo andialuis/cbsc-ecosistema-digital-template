@@ -1,0 +1,3551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+<?!= include('CBSC_Head_Meta'); ?>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet"/>
+<title>CBSC — Gestión Documental Docente (ISO 9001 / 15489)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<?!= include('CBSC_Design_Tokens'); ?>
+<style>
+/* CBSC Design System — British Modern 2026 */
+:root {
+  --navy: #0A2540;
+  --navy-light: #16385C;
+  --gold: #D4AF37;
+  --gold-hover: #B89628;
+  --gold-light: #FDF8E7;
+  --white: #FFFFFF;
+  --bg: #F8FAFC;
+  --card-bg: #FFFFFF;
+  --text: #0F172A;
+  --text-muted: #64748B;
+  --border: #E2E8F0;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --info: #0284C7;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 4px 14px rgba(10,37,64,0.08);
+  --shadow-lg: 0 10px 25px rgba(10,37,64,0.12);
+}
+
+body[data-theme="dark"] {
+  --bg: #07121E;
+  --card-bg: #0D1E32;
+  --text: #F1F5F9;
+  --text-muted: #94A3B8;
+  --border: #1E3A5F;
+  --gold-light: rgba(212,175,55,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* NAVBAR */
+.header-bar {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+  color: #fff;
+  padding: 0.65rem 1.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--gold);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.shield-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--gold) 0%, #F59E0B 100%);
+  color: var(--navy);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(212,175,55,0.4);
+}
+
+.brand-text h1 {
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.brand-text p {
+  font-size: 0.72rem;
+  color: #94A3B8;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.iso-badge {
+  background: rgba(212,175,55,0.2);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.btn-tool {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: #fff;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all 0.2s;
+}
+
+.btn-tool:hover {
+  background: rgba(255,255,255,0.22);
+  color: var(--gold);
+}
+
+/* NAVEGACIÓN */
+.nav-bar {
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.75rem;
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+}
+
+.nav-tab {
+  padding: 0.85rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.nav-tab:hover {
+  color: var(--navy);
+}
+
+body[data-theme="dark"] .nav-tab:hover {
+  color: var(--gold);
+}
+
+.nav-tab.active {
+  color: var(--navy);
+  border-bottom-color: var(--gold);
+}
+
+body[data-theme="dark"] .nav-tab.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+/* CONTENEDOR */
+.main-wrapper {
+  max-width: 1350px;
+  margin: 1.5rem auto;
+  padding: 0 1.25rem;
+  flex: 1;
+  width: 100%;
+}
+
+.panel-view {
+  display: none;
+}
+
+.panel-view.active {
+  display: block;
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* TARJETAS & FORMULARIO */
+.card-box {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 1.5rem;
+}
+
+.card-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+body[data-theme="dark"] .card-title {
+  color: var(--gold);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.15rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-group.full {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.form-control {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 2px rgba(10,37,64,0.15);
+}
+
+body[data-theme="dark"] .form-control:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(212,175,55,0.25);
+}
+
+/* DROPZONE */
+.dropzone {
+  border: 2px dashed var(--gold);
+  background: var(--gold-light);
+  border-radius: var(--radius-md);
+  padding: 2rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dropzone:hover {
+  background: rgba(212,175,55,0.25);
+  border-color: var(--gold-hover);
+}
+
+.dropzone i {
+  font-size: 2.2rem;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.dropzone p {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.dropzone small {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* BOTONES */
+.btn-primary {
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  background: var(--navy-light);
+  box-shadow: 0 4px 12px rgba(10,37,64,0.25);
+  transform: translateY(-1px);
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s;
+}
+
+.btn-gold:hover {
+  background: var(--gold-hover);
+  transform: translateY(-1px);
+}
+
+/* TABLA DE ENTREGAS */
+.table-responsive {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.data-table th {
+  background: var(--navy);
+  color: #fff;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.data-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table tr:hover {
+  background: rgba(0,0,0,0.02);
+}
+
+/* BADGES */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-entregado { background: #DBEAFE; color: #1E40AF; }
+.status-revision { background: #FEF3C7; color: #92400E; }
+.status-observado { background: #FEE2E2; color: #991B1B; }
+.status-aprobado { background: #DCFCE7; color: #166534; }
+
+.compliance-ontime { background: #DCFCE7; color: #166534; }
+.compliance-late { background: #FEE2E2; color: #991B1B; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(10,37,64,0.6);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--cbsc-z-modal-backdrop, 1100);
+  padding: 1rem;
+}
+
+.modal-content {
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 600px;
+  padding: 1.75rem;
+  animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: var(--cbsc-z-modal-box, 1110);
+}
+
+@keyframes modalIn {
+  from { transform: scale(0.94); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* TOAST */
+#toast-box {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: var(--cbsc-z-toast, 2500) !important;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  background: var(--navy);
+  color: #fff;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--gold);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  animation: slideToast 0.25s ease;
+}
+
+@keyframes slideToast {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* RESPONSIVE DESIGN ERGONÓMICO MÓVIL Y TABLET */
+@media (max-width: 768px) {
+  .header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+  }
+  .brand-box {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .user-badge-box {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .nav-tabs {
+    padding: 0 0.75rem;
+    gap: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-tab {
+    padding: 0.75rem 0.65rem;
+    font-size: 0.82rem;
+  }
+  .main-wrapper {
+    padding: 0 0.65rem;
+    margin: 1rem auto;
+  }
+  .card-box {
+    padding: 1.15rem;
+    border-radius: var(--radius-md);
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+  .form-group.full {
+    grid-column: 1 / -1;
+  }
+  .form-control {
+    font-size: 16px; /* Evita zoom automático en iOS */
+    padding: 0.75rem 0.85rem;
+    min-height: 46px;
+  }
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+  .btn-primary, .btn-secondary, .btn-outline {
+    width: 100%;
+    min-height: 48px;
+    font-size: 0.95rem;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  .modal-content {
+    margin: 0.5rem;
+    padding: 1.25rem;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .table-responsive {
+    border-radius: var(--radius-sm);
+    -webkit-overflow-scrolling: touch;
+  }
+  .data-table th, .data-table td {
+    padding: 0.65rem 0.5rem;
+    font-size: 0.8rem;
+  }
+}
+
+.cbsc-check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-transform: none;
+  background: #fff;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  transition: all 0.15s ease;
+}
+.cbsc-check-card:hover {
+  border-color: var(--navy);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+.cbsc-check-card input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--navy);
+  flex-shrink: 0;
+}
+.cbsc-check-card div strong {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--navy);
+  line-height: 1.2;
+}
+.cbsc-check-card div p {
+  margin: 3px 0 0 0;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+@media (max-width: 480px) {
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header-bar">
+  <div class="brand-box">
+    <div class="shield-icon"><i class="fa-solid fa-folder-closed"></i></div>
+    <div class="brand-text">
+      <h1>Colegio Británico Santa Cruz</h1>
+      <p>Gestión y Entrega Documental Docente &middot; Ciclo 2026</p>
+    </div>
+  </div>
+  <div id="cbsc-header-actions" class="header-tools header-actions">
+    <!-- Botón de Instalación PWA (PC, Android, iOS) -->
+    <?!= include('CBSC_PWA_Install'); ?>
+
+    <button class="cbsc-btn-help" onclick="abrirModalTutorialCBSC('declaracion')" title="Guía de Uso & Marco Institucional" type="button">
+      <i class="fa-solid fa-circle-question"></i> <span>Tutorial & Uso</span>
+    </button>
+    <button type="button" class="btn-tool" onclick="abrirSelectorCuentaGoogleCBSC()" title="Cambiar cuenta Google activa" style="display: inline-flex; align-items: center; gap: 0.35rem; width: auto; padding: 0.35rem 0.65rem;">
+      <i class="fa-solid fa-arrows-rotate" style="color: var(--cbsc-gold, #D4AF37);"></i>
+      <span style="font-size: 0.78rem;">Cuenta</span>
+    </button>
+    <span class="iso-badge"><i class="fa-solid fa-certificate"></i> ISO 9001 / ISO 15489</span>
+    <button class="btn-tool" onclick="toggleTheme()" title="Modo Oscuro / Claro"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
+    <button class="btn-tool" onclick="toggleFont()" title="Tamaño de Texto"><i class="fa-solid fa-text-height"></i></button>
+    <div class="btn-tool" style="cursor: default;" title="Hora Oficial de Bolivia">
+      <i class="fa-solid fa-clock"></i>
+      <span id="reloj-scz">--:--:-- SCZ</span>
+    </div>
+    <!-- Botón Waffle Inline Oficial -->
+    <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+      <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+    </button>
+  </div>
+</header>
+
+<!-- NAVEGACIÓN -->
+<nav class="nav-bar">
+  <div class="nav-tab active" data-tab="panel-nueva-entrega" onclick="cambiarTab(this, 'panel-nueva-entrega')">
+    <i class="fa-solid fa-cloud-arrow-up"></i> 1. Nueva Entrega de Documento
+  </div>
+  <div class="nav-tab" data-tab="panel-pendientes" onclick="cambiarTab(this, 'panel-pendientes')">
+    <i class="fa-solid fa-bell"></i> 2. Mis Pendientes
+    <span id="badge-pendientes" style="display:none; background:var(--danger); color:#fff; font-size:0.7rem; padding:1px 6px; border-radius:9999px; font-weight:800; margin-left:4px;"></span>
+  </div>
+  <div class="nav-tab" data-tab="panel-mis-entregas" onclick="cambiarTab(this, 'panel-mis-entregas')">
+    <i class="fa-solid fa-folder-open"></i> 3. Mis Entregas &amp; Acuses
+  </div>
+  <div class="nav-tab" id="tab-carpeta-fisica" data-tab="panel-carpeta-fisica" onclick="cambiarTab(this, 'panel-carpeta-fisica')">
+    <i class="fa-solid fa-clipboard-check"></i> 4. Matriz Carpetas Pedagógicas (13 Indicadores)
+  </div>
+  <div class="nav-tab" id="tab-directivo" style="display: none;" data-tab="panel-directivo" onclick="cambiarTab(this, 'panel-directivo')">
+    <i class="fa-solid fa-clipboard-check"></i> 5. Panel de Revisión Directiva
+  </div>
+  <div class="nav-tab" id="tab-convocatorias" style="display: none;" data-tab="panel-convocatorias" onclick="cambiarTab(this, 'panel-convocatorias')">
+    <i class="fa-solid fa-calendar-plus"></i> 6. Programar Convocatoria
+  </div>
+</nav>
+
+
+<!-- CONTENEDOR PRINCIPAL -->
+<main class="main-wrapper">
+
+  <!-- VISTA 1: NUEVA ENTREGA -->
+  <section id="panel-nueva-entrega" class="panel-view active">
+    <div class="card-box">
+      <div class="card-title">
+        <i class="fa-solid fa-file-shield" style="color: var(--gold);"></i>
+        Formulario de Entrega Documental con Certificación ISO
+      </div>
+      <!-- GUÍA VISUAL DE PASOS NUMERADOS -->
+      <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 180px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-left: 4px solid var(--navy, #0A2540); border-radius: 8px; padding: 10px 14px;">
+          <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--gold, #D4AF37);">Paso 1</div>
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--navy, #0A2540);">Metadatos & Plazo</div>
+          <div style="font-size: 0.75rem; color: #64748B;">Convocatoria, tipo, nivel y materia</div>
+        </div>
+        <div style="flex: 1; min-width: 180px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-left: 4px solid #3B82F6; border-radius: 8px; padding: 10px 14px;">
+          <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #3B82F6;">Paso 2</div>
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--navy, #0A2540);">Archivo o Drive</div>
+          <div style="font-size: 0.75rem; color: #64748B;">Cargar PDF/Word o enlace Drive</div>
+        </div>
+        <div style="flex: 1; min-width: 180px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-left: 4px solid #10B981; border-radius: 8px; padding: 10px 14px;">
+          <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #10B981;">Paso 3</div>
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--navy, #0A2540);">Envío & Acuse ISO</div>
+          <div style="font-size: 0.75rem; color: #64748B;">Recibo oficial inalterable en nube</div>
+        </div>
+      </div>
+
+      <form id="form-entrega" onsubmit="enviarEntrega(event)">
+        <div class="form-grid">
+          
+          <div class="form-group">
+            <label>Convocatoria / Plazo Oficial *</label>
+            <select class="form-control" id="doc-plazo" onchange="actualizarDesdePlazo(this.value)" required>
+              <option value="">— Seleccionar plazo activo —</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Tipo de Documento *</label>
+            <select class="form-control" id="doc-tipo" required>
+              <option value="PDC">Plan de Desarrollo Curricular (PDC)</option>
+              <option value="PDB">Plan de Desarrollo Bimestral / Trimestral (PDB)</option>
+              <option value="INF">Informe Pedagógico Trimestral</option>
+              <option value="REG">Registro / Cuaderno Pedagógico de Notas</option>
+              <option value="EXA">Batería de Exámenes / Rúbricas</option>
+              <option value="DIA">Evaluación Diagnóstica Inicial</option>
+              <option value="ACT">Acta de Reunión / Calificaciones</option>
+              <option value="OTR">Otro Documento Oficial</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Nivel Educativo *</label>
+            <select class="form-control" id="doc-nivel" required>
+              <option value="Inicial">Nivel Inicial</option>
+              <option value="Primaria">Nivel Primario</option>
+              <option value="Secundaria">Nivel Secundario</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Modalidad de Entrega *</label>
+            <select class="form-control" id="doc-modalidad" onchange="alCambiarModalidadEntrega(this.value)" required style="border: 1.5px solid var(--navy); font-weight: 700; color: var(--navy);">
+              <option value="DIGITAL">💻 Digital (Cargar archivo o Google Drive)</option>
+              <option value="IMPRESO">📄 Impreso / Físico (Entregado en Dirección / Secretaría)</option>
+              <option value="MIXTO">📑 Mixto (Digital + Ejemplar Impreso Físico)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Trimestre *</label>
+            <select class="form-control" id="doc-trimestre" required>
+              <option value="1er Trimestre">1er Trimestre</option>
+              <option value="2do Trimestre">2do Trimestre</option>
+              <option value="3er Trimestre">3er Trimestre</option>
+              <option value="Anual">Gestión Anual 2026</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Materia / Área *</label>
+            <input type="text" class="form-control" id="doc-materia" placeholder="Ej: Matemática, Lenguaje, Biología, etc." required/>
+          </div>
+
+          <div class="form-group">
+            <label>Curso(s) / Paralelo</label>
+            <input type="text" class="form-control" id="doc-curso" placeholder="Ej: 3ro Secundaria A y B" required/>
+          </div>
+
+          <div class="form-group full">
+            <label>Título del Documento * (Denominación formal)</label>
+            <input type="text" class="form-control" id="doc-titulo" placeholder="Ej: PDC Trimestre 1 - Unidad 2: Álgebra Lineal y Matrices" required/>
+          </div>
+
+          <div class="form-group full" id="box-adjunto-entrega">
+            <label id="lbl-adjunto-doc">Adjuntar Archivo Digital (PDF / Word / Excel / ZIP / Foto de Recibo) *</label>
+            <div class="dropzone" id="drop-area" onclick="document.getElementById('doc-file-input').click()">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <p id="file-name-label">Haz clic o arrastra aquí tu documento oficial</p>
+              <small id="sub-adjunto-doc">Tamaño máximo directo: 35 MB &middot; Formatos aceptados: .pdf, .docx, .xlsx, .zip, .jpg, .png</small>
+            </div>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
+              <button type="button" class="btn-outline" style="flex: 1; min-height: 42px; font-size: 0.82rem; padding: 0.4rem 0.75rem; border-color: var(--gold);" onclick="document.getElementById('doc-camera-input').click()">
+                <i class="fa-solid fa-camera" style="color: var(--gold);"></i> 📷 Tomar Foto de Documento o Recibo Físico (Móvil)
+              </button>
+            </div>
+            <input type="file" id="doc-file-input" style="display: none;" onchange="procesarArchivoSeleccionado(this)"/>
+            <input type="file" id="doc-camera-input" accept="image/*" capture="environment" style="display: none;" onchange="procesarArchivoSeleccionado(this)"/>
+          </div>
+
+          <div class="form-group full" id="box-drive-url">
+            <label>O enlace directo de Google Drive (Alternativo para archivos mayores a 35 MB sin límite de tamaño)</label>
+            <input type="url" class="form-control" id="doc-drive-url" placeholder="https://drive.google.com/file/d/.../view"/>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 1rem;">
+          <button type="submit" class="btn-primary" id="btn-enviar-doc">
+            <i class="fa-solid fa-paper-plane"></i> Registrar y Enviar Entrega
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- VISTA 3: MIS ENTREGAS -->
+  <section id="panel-mis-entregas" class="panel-view">
+    <!-- 1. MIS MÉTRICAS DE CUMPLIMIENTO DOCUMENTAL (ISO 9001) -->
+    <div class="card-box" style="margin-bottom: 1.25rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+        <div>
+          <div class="card-title" style="margin-bottom: 0.2rem;">
+            <i class="fa-solid fa-chart-line" style="color: var(--gold);"></i>
+            Mis Métricas de Cumplimiento Documental (ISO 9001)
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+            Desempeño personal acumulado de entregas pedagógicas y puntualidad conforme a la norma de aseguramiento de calidad escolar.
+          </p>
+        </div>
+        <button class="btn-tool" onclick="cargarMisEntregas()" style="font-size: 0.8rem; padding: 0.35rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm);"><i class="fa-solid fa-arrows-rotate"></i> Actualizar</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem;" id="kpis-mis-entregas">
+        <!-- Render dinámico de mis KPIs -->
+      </div>
+    </div>
+
+    <!-- 2. AVANCE Y RECONOCIMIENTO DE FIN DE AÑO (DICIEMBRE 2026) -->
+    <div class="card-box" id="box-reconocimiento-fin-ano" style="margin-bottom: 1.25rem; border-left: 5px solid #D4AF37;">
+      <!-- Render dinámico: Progreso hacia Carta de Cumplimiento (>90%) o Diploma de Honor (100%) -->
+      <div style="text-align: center; padding: 1rem; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Calculando avance hacia el reconocimiento de fin de año...</div>
+    </div>
+
+    <!-- 3. HISTORIAL DE ENTREGAS, CONSTANCIAS Y COMENTARIOS DE REVISIÓN -->
+    <div class="card-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+        <div>
+          <div class="card-title" style="margin-bottom: 0.2rem;">
+            <i class="fa-solid fa-clock-rotate-left" style="color: var(--gold);"></i>
+            Historial de Entregas, Constancias y Comentarios de Revisión
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+            Consulte el acuse inalterable y la retroalimentación cualitativa dictaminada por Dirección Académica.
+          </p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Código ISO</th>
+              <th>Modalidad</th>
+              <th>Documento</th>
+              <th>Materia / Curso</th>
+              <th>Fecha Entrega</th>
+              <th>Plazo</th>
+              <th>Estado &amp; Comentarios</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-mis-entregas">
+            <tr><td colspan="8" style="text-align: center; padding: 2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando entregas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 4: MATRIZ OFICIAL DE EVALUACIÓN DE CARPETAS PEDAGÓGICAS (13 INDICADORES) -->
+  <section id="panel-carpeta-fisica" class="panel-view">
+    <!-- Header General -->
+    <div class="card-box" style="border-left: 5px solid var(--gold);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <div class="card-title" style="margin-bottom: 0.35rem;">
+            <i class="fa-solid fa-clipboard-check" style="color: var(--gold);"></i>
+            Matriz Oficial de Evaluación de Carpetas Pedagógicas CBSC (13 Indicadores)
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted);" id="subtitulo-carpeta-fisica">
+            Instrumento oficial de auditoría curricular in situ, bitácora de control físico y seguimiento pedagógico integral CBSC.
+          </p>
+        </div>
+        <button class="btn-tool" onclick="cargarCarpetasFisicas()" style="font-size: 0.8rem; padding: 0.4rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-sm);"><i class="fa-solid fa-arrows-rotate"></i> Actualizar</button>
+      </div>
+    </div>
+
+    <!-- PANEL DE ESTADÍSTICAS DINÁMICO (SI ES MAESTRO, SU ESTADÍSTICA | SI ES ADMIN/DIRECTOR/SECRETARÍA, LA DE TODOS) -->
+    <div id="box-estadisticas-carpeta-fisica"></div>
+
+    <!-- FORMULARIO DE EVALUACIÓN: EXCLUSIVO PARA ADMINISTRADORES, DIRECTORES Y SECRETARÍA -->
+    <div class="card-box" id="box-form-registro-carpeta-fisica" style="display: none;">
+        <div class="card-title">
+          <i class="fa-solid fa-file-signature" style="color: var(--navy);"></i>
+          Registrar Verificación Física de Carpeta Pedagógica
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Exclusivo Dirección, Administración, Secretaría, Psicología y Psicopedagogía. Complete el <strong>Instrumento Oficial de Evaluación de Carpeta Pedagógica CBSC</strong> (13 indicadores estructurados según la matriz institucional: Organización Pedagógica General, Seguimiento a Dificultades Cognitivas y Dificultades Conductuales).
+        </p>
+
+        <form id="form-revision-fisica" onsubmit="enviarRevisionFisica(event)">
+          <div id="banner-edicion-carpeta" style="display:none; margin-bottom: 1.25rem;"></div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Docente a Evaluar *</label>
+              <select class="form-control" id="fis-docente-select" onchange="alSeleccionarDocenteFisica(this.value)" required>
+                <option value="">— Seleccionar Docente del Padrón —</option>
+              </select>
+              <div id="resumen-docente-trimestres" style="display:none; margin-top: 0.45rem; font-size: 0.8rem;"></div>
+            </div>
+
+            <div class="form-group">
+              <label>Nivel Educativo *</label>
+              <select class="form-control" id="fis-nivel" required>
+                <option value="Inicial">Nivel Inicial</option>
+                <option value="Primaria">Nivel Primario</option>
+                <option value="Secundaria">Nivel Secundario</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Turno *</label>
+              <select class="form-control" id="fis-turno" required>
+                <option value="Mañana (TM)">Turno Mañana (TM)</option>
+                <option value="Tarde (TT)">Turno Tarde (TT)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Trimestre / Ciclo Evaluado *</label>
+              <select class="form-control" id="fis-trimestre" onchange="alCambiarTrimestreFisica()" required>
+                <option value="1er Trimestre">1er Trimestre</option>
+                <option value="2do Trimestre">2do Trimestre</option>
+                <option value="3er Trimestre">3er Trimestre</option>
+                <option value="Gestión Anual 2026">Gestión Anual 2026</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Dictamen de la Carpeta Física *</label>
+              <select class="form-control" id="fis-estado" required style="font-weight: 700; border: 1.5px solid var(--navy);">
+                <option value="APROBADA_COMPLETA">✅ APROBADA COMPLETA (Cumple 100% requisitos)</option>
+                <option value="OBSERVADA">⚠️ OBSERVADA (Requiere complementación)</option>
+                <option value="EN_PROCESO">⏳ EN PROCESO DE REVISIÓN</option>
+                <option value="NO_PRESENTADA">❌ NO PRESENTADA / EN FALTA</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Ubicación en Archivo Secretaría *</label>
+              <input type="text" class="form-control" id="fis-ubicacion" placeholder="Ej: Estante B, Casillero 14 — Archivo Central" required/>
+            </div>
+
+            <div class="form-group">
+              <label>Fecha Límite de Subsanación (Si aplica)</label>
+              <input type="date" class="form-control" id="fis-fecha-subsanacion"/>
+            </div>
+
+            <div class="form-group full">
+              <label>Grado(s) y Áreas / Asignaturas de la Carpeta *</label>
+              <input type="text" class="form-control" id="fis-grado-areas" placeholder="Ej: 3ro y 4to Primaria - Lenguaje y Matemáticas / 1ro a 6to Sec - Artes Plásticas" required/>
+              <small style="color: var(--text-muted); font-size: 0.78rem;">Especifique los cursos/grados y áreas curriculares correspondientes a esta carpeta física evaluada.</small>
+            </div>
+
+            <!-- INSTRUMENTO OFICIAL DE EVALUACIÓN DE CARPETA PEDAGÓGICA (13 INDICADORES CBSC) -->
+            <div class="form-group full" style="background: var(--bg); padding: 1.25rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; border-bottom: 2px solid var(--gold); padding-bottom: 0.65rem;">
+                <div>
+                  <label style="font-size: 0.92rem; font-weight: 800; color: var(--navy); margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-clipboard-check" style="color: var(--gold); font-size: 1.1rem;"></i>
+                    Matriz Oficial de Evaluación de Carpetas Pedagógicas CBSC (13 Indicadores)
+                  </label>
+                  <small style="color: var(--text-muted); font-size: 0.78rem;">Instrumento institucional de control curricular y seguimiento integral a estudiantes.</small>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                  <span id="fis-badge-cumplimiento" style="background: #10B981; color: #fff; font-weight: 800; font-size: 0.78rem; padding: 3px 10px; border-radius: 9999px;">
+                    13 / 13 Cumplidos (100%)
+                  </span>
+                  <button type="button" class="btn-tool" onclick="marcarTodosIndicadores(true)" style="font-size: 0.75rem; padding: 0.25rem 0.55rem; border: 1px solid var(--border);"><i class="fa-solid fa-check-double"></i> Todo Cumple</button>
+                  <button type="button" class="btn-tool" onclick="marcarTodosIndicadores(false)" style="font-size: 0.75rem; padding: 0.25rem 0.55rem; border: 1px solid var(--border);"><i class="fa-solid fa-xmark"></i> Desmarcar</button>
+                </div>
+              </div>
+
+              <!-- SECCIÓN 1: ORGANIZACIÓN PEDAGÓGICA GENERAL (7 CRITERIOS) -->
+              <div style="margin-bottom: 1.25rem;">
+                <div style="font-size: 0.83rem; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
+                  <span style="background: var(--navy); color: #fff; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem;">1</span>
+                  Organización Pedagógica y Documentación General (7 Criterios)
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.6rem;">
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-reg-docente" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>1. Registro Docente</strong>
+                      <p>Identificación del profesor, materias asignadas y carga horaria oficial.</p>
+                    </div>
+                  </label>
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-calendario" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>2. Calendario Escolar</strong>
+                      <p>Calendario institucional 2026 con cronograma trimestral y fechas clave.</p>
+                    </div>
+                  </label>
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-horario" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>3. Horario de Clases</strong>
+                      <p>Distribución horaria pedagógica semanal por cursos y periodos de aula.</p>
+                    </div>
+                  </label>
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-doc-interna" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>4. Documentación Interna</strong>
+                      <p>Circulares, normativas vigentes, instructivos y comunicados institucionales CBSC.</p>
+                    </div>
+                  </label>
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-filiacion" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>5. Filiación de Estudiantes</strong>
+                      <p>Nóminas oficiales actualizadas y fichas biopsicosociales de cada grado.</p>
+                    </div>
+                  </label>
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-reg-notas" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>6. Registro de Notas</strong>
+                      <p>Centralizador de notas y dimensiones evaluativas (Ser/Saber/Hacer/Decidir) al día.</p>
+                    </div>
+                  </label>
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-eval-diagnostica" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>7. Informes de Evaluación Diagnóstica</strong>
+                      <p>Diagnóstico curricular inicial por materia y grado con plan de nivelación.</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- SECCIÓN 2: DIFICULTADES COGNITIVAS (3 CRITERIOS) -->
+              <div style="margin-bottom: 1.25rem;">
+                <div style="font-size: 0.83rem; font-weight: 800; color: #1E40AF; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
+                  <span style="background: #1E40AF; color: #fff; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem;">2</span>
+                  Seguimiento a Estudiantes con Dificultades Cognitivas (3 Criterios)
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.6rem;">
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-cog-caratula" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>8. Carátula del Estudiante</strong>
+                      <p>Fotografía reciente y datos personales/familiares del estudiante.</p>
+                    </div>
+                  </label>
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-cog-derivacion" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>9. Derivación & Informes Integrales</strong>
+                      <p>Carta de derivación aprobada por PPFF / Informes internos o externos (Evaluación Integral).</p>
+                    </div>
+                  </label>
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-cog-comunicacion" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>10. Comunicación a los PPFF</strong>
+                      <p>Citaciones formales, actas de compromiso suscritas y exámenes firmados.</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- SECCIÓN 3: DIFICULTADES CONDUCTUALES (3 CRITERIOS) -->
+              <div>
+                <div style="font-size: 0.83rem; font-weight: 800; color: #7C2D12; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
+                  <span style="background: #C2410C; color: #fff; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem;">3</span>
+                  Seguimiento a Estudiantes con Dificultades Conductuales (3 Criterios)
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.6rem;">
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-cond-caratula" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>11. Carátula del Estudiante</strong>
+                      <p>Fotografía reciente y datos personales/familiares del estudiante.</p>
+                    </div>
+                  </label>
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-cond-derivacion" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>12. Derivación a Dirección de Disciplina</strong>
+                      <p>Derivación formal a Disciplina escolar con registro de medidas formativas.</p>
+                    </div>
+                  </label>
+                  <label class="cbsc-check-card">
+                    <input type="checkbox" id="chk-cond-comunicacion" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
+                    <div>
+                      <strong>13. Comunicación a los PPFF</strong>
+                      <p>Citaciones formales, actas suscritas y seguimiento continuo en agenda.</p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label>Observaciones y Retroalimentación Pedagógica</label>
+              <textarea class="form-control" id="fis-observaciones" rows="3" placeholder="Detalle observaciones específicas, felicitaciones o requerimientos de corrección para el docente..."></textarea>
+            </div>
+
+            <div class="form-group full" style="display: flex; align-items: center; gap: 0.5rem;">
+              <input type="checkbox" id="fis-notificar-docente" checked style="width: 18px; height: 18px; cursor: pointer;">
+              <label for="fis-notificar-docente" style="cursor: pointer; text-transform: none; font-size: 0.88rem; font-weight: 600; color: var(--navy); margin-bottom: 0;">
+                Notificar dictamen físico formalmente al docente mediante correo institucional con el desglose del instrumento
+              </label>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.25rem; display: flex; justify-content: flex-end; gap: 1rem;">
+            <button type="submit" class="btn-primary" id="btn-guardar-revision-fisica" style="background: var(--navy);">
+              <i class="fa-solid fa-stamp"></i> Registrar Dictamen Físico y Archivar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- BITÁCORA INSTITUCIONAL DE CARPETAS PEDAGÓGICAS FÍSICAS: EXCLUSIVO ADMINISTRADORES, DIRECTORES Y SECRETARÍA -->
+      <div class="card-box" id="box-bitacora-institucional-carpeta-fisica" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+          <div class="card-title" style="margin-bottom: 0;">
+            <i class="fa-solid fa-boxes-stacked" style="color: var(--navy);"></i>
+            Bitácora Institucional de Carpetas Pedagógicas Físicas
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; gap: 0.25rem;">
+              <button type="button" class="btn-tool btn-filtro-trim active" id="btn-filtro-trim-todos" onclick="filtrarBitacoraPorTrimestre('')" style="font-size:0.75rem; padding:0.25rem 0.55rem; border:1px solid var(--border); border-radius:var(--radius-sm); font-weight:700;">Todos</button>
+              <button type="button" class="btn-tool btn-filtro-trim" id="btn-filtro-trim-1t" onclick="filtrarBitacoraPorTrimestre('1er Trimestre')" style="font-size:0.75rem; padding:0.25rem 0.55rem; border:1px solid var(--border); border-radius:var(--radius-sm);">1er Trimestre</button>
+              <button type="button" class="btn-tool btn-filtro-trim" id="btn-filtro-trim-2t" onclick="filtrarBitacoraPorTrimestre('2do Trimestre')" style="font-size:0.75rem; padding:0.25rem 0.55rem; border:1px solid var(--border); border-radius:var(--radius-sm);">2do Trimestre</button>
+              <button type="button" class="btn-tool btn-filtro-trim" id="btn-filtro-trim-3t" onclick="filtrarBitacoraPorTrimestre('3er Trimestre')" style="font-size:0.75rem; padding:0.25rem 0.55rem; border:1px solid var(--border); border-radius:var(--radius-sm);">3er Trimestre</button>
+            </div>
+            <input type="text" id="filtro-buscar-carpeta-fisica" class="form-control" placeholder="Buscar por docente..." oninput="filtrarTablaCarpetasFisicas(this.value)" style="max-width: 190px; font-size: 0.8rem; padding: 0.35rem 0.65rem;">
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fecha Revisión</th>
+                <th>Docente</th>
+                <th>Nivel / Turno</th>
+                <th>Trimestre</th>
+                <th>Estado Físico</th>
+                <th>Instrumento Oficial CBSC</th>
+                <th>Ubicación Archivo</th>
+                <th>Revisor</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-carpetas-fisicas">
+              <tr><td colspan="9" style="text-align: center; padding: 2rem;">Cargando bitácora física...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CONSULTA Y DESGLOSE DETALLADO DE MI CARPETA FÍSICA PERSONAL (13 INDICADORES) -->
+      <div class="card-box" id="card-mi-carpeta-fisica" style="margin-top: 1.5rem;">
+        <div class="card-title" style="font-size: 1rem;" id="titulo-mi-carpeta-fisica">
+          <i class="fa-solid fa-id-card-clip" style="color: var(--navy);"></i> Detalle y Cumplimiento de mi Carpeta Pedagógica Física (13 Indicadores)
+        </div>
+        <div id="mi-carpeta-estado-box">
+          <div style="text-align: center; padding: 1.5rem; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Consultando estado en secretaría...</div>
+        </div>
+      </div>
+  </section>
+
+  <!-- VISTA 5: PANEL DIRECTIVO -->
+  <section id="panel-directivo" class="panel-view">
+    <div class="card-box">
+      <div class="card-title">
+        <i class="fa-solid fa-chart-pie" style="color: var(--gold);"></i>
+        Métricas de Cumplimiento Documental (ISO 9001)
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;" id="kpis-directivos">
+        <!-- Render dinámico de KPIs -->
+      </div>
+
+      <!-- Cuadro de Honor y Nivel de Madurez Institucional ISO 9001 -->
+      <div id="box-cuadro-honor-directivo" style="margin-bottom: 1.75rem;"></div>
+
+      <div class="card-title" style="margin-top: 1.5rem;">
+        <i class="fa-solid fa-list-check" style="color: var(--navy);"></i>
+        Bandeja General de Dictamen y Aprobación
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Código ISO</th>
+              <th>Modalidad</th>
+              <th>Docente</th>
+              <th>Nivel</th>
+              <th>Tipo</th>
+              <th>Título</th>
+              <th>Cumplimiento</th>
+              <th>Estado</th>
+              <th>Revisión</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-directiva">
+            <tr><td colspan="9" style="text-align: center; padding: 2rem;">Cargando registros directivos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+  <!-- VISTA EXTRA: MIS PENDIENTES (Todos los docentes) -->
+  <section id="panel-pendientes" class="panel-view" style="display:none;">
+    <div style="max-width:1350px; margin:0 auto; padding:0 1.25rem 2rem;">
+
+      <!-- Barra de progreso de cumplimiento -->
+      <div class="card-box" id="card-progreso-cumplimiento">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <div class="card-title" style="margin-bottom:0.35rem;"><i class="fa-solid fa-chart-pie" style="color:var(--gold);"></i> Mi Cumplimiento Documental</div>
+            <p style="font-size:0.83rem; color:var(--text-muted);">Porcentaje de convocatorias activas que has entregado.</p>
+          </div>
+          <div style="text-align:right;">
+            <div id="pct-cumplimiento-num" style="font-size:2rem; font-weight:900; color:var(--navy);">—%</div>
+            <div id="pct-cumplimiento-det" style="font-size:0.8rem; color:var(--text-muted);">— / — documentos entregados</div>
+          </div>
+        </div>
+        <div style="background:var(--border); border-radius:9999px; height:10px; margin-top:1rem; overflow:hidden;">
+          <div id="barra-cumplimiento" style="height:100%; background:var(--success); border-radius:9999px; width:0%; transition:width 0.6s ease;"></div>
+        </div>
+
+        <!-- Tarjeta Motivacional Individual de Puntualidad y Reconocimiento -->
+        <div id="mi-distintivo-box" style="display:none; margin-top:1.25rem;"></div>
+      </div>
+
+      <!-- Lista de pendientes -->
+      <div class="card-box">
+        <div class="card-title"><i class="fa-solid fa-list-check" style="color:var(--gold);"></i> Convocatorias Asignadas</div>
+        <div id="lista-pendientes">
+          <div style="text-align:center; padding:2rem; color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Cargando pendientes...</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA EXTRA: PROGRAMAR CONVOCATORIA (Solo Directivos) -->
+  <section id="panel-convocatorias" class="panel-view" style="display:none;">
+    <div style="max-width:1350px; margin:0 auto; padding:0 1.25rem 2rem;">
+
+      <!-- Formulario nueva convocatoria -->
+      <div class="card-box">
+        <div class="card-title"><i class="fa-solid fa-calendar-plus" style="color:var(--gold);"></i> Nueva Convocatoria de Entrega Documental</div>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.25rem;">
+          Programa una fecha límite y asigna destinatarios por rol, grupo de nivel o correos individuales.
+        </p>
+
+        <form id="form-convocatoria" onsubmit="crearConvocatoria(event)">
+          <div class="form-grid">
+
+            <div class="form-group full">
+              <label>Título de la Convocatoria *</label>
+              <input type="text" class="form-control" id="conv-titulo" placeholder="Ej: Entrega PDC Trimestre 3 — Nivel Secundario" required/>
+            </div>
+
+            <div class="form-group">
+              <label>Tipo de Documento *</label>
+              <select class="form-control" id="conv-tipo" required>
+                <option value="PDC">Plan de Desarrollo Curricular (PDC)</option>
+                <option value="PDB">Plan Bimestral / Trimestral (PDB)</option>
+                <option value="INF">Informe Pedagógico Trimestral</option>
+                <option value="REG">Registro / Cuaderno Pedagógico</option>
+                <option value="EXA">Batería de Exámenes / Rúbricas</option>
+                <option value="DIA">Evaluación Diagnóstica Inicial</option>
+                <option value="ACT">Acta de Reunión / Calificaciones</option>
+                <option value="OTR">Otro Documento Oficial</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Nivel Educativo</label>
+              <select class="form-control" id="conv-nivel">
+                <option value="TODOS">Todos los niveles</option>
+                <option value="Inicial">Nivel Inicial</option>
+                <option value="Primaria">Nivel Primario</option>
+                <option value="Secundaria">Nivel Secundario</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Trimestre</label>
+              <select class="form-control" id="conv-trimestre">
+                <option value="1er Trimestre">1er Trimestre</option>
+                <option value="2do Trimestre">2do Trimestre</option>
+                <option value="3er Trimestre">3er Trimestre</option>
+                <option value="Anual">Gestión Anual 2026</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Fecha Límite de Entrega *</label>
+              <input type="date" class="form-control" id="conv-fecha-limite" required/>
+            </div>
+
+            <div class="form-group">
+              <label>Alertar con anticipación (días)</label>
+              <input type="number" class="form-control" id="conv-alerta-dias" value="3" min="1" max="30"/>
+            </div>
+
+            <div class="form-group">
+              <label>¿Aceptar fuera de fecha? *</label>
+              <select class="form-control" id="conv-acepta-tardia" onchange="alCambiarAceptaTardia(this.value)" style="font-weight: 700; border: 1.5px solid var(--navy);">
+                <option value="SI">✅ SÍ — Aceptar entregas extemporáneas</option>
+                <option value="NO">❌ NO — Bloquear entregas tras la fecha límite</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="box-dias-tolerancia">
+              <label>Días de tolerancia máxima *</label>
+              <input type="number" class="form-control" id="conv-dias-tolerancia" value="3" min="0" max="60"/>
+              <small style="color:var(--text-muted); font-size:0.75rem;">Días hábiles/calendario posteriores a la fecha límite para admitir entregas con retraso.</small>
+            </div>
+
+            <!-- Asignación de destinatarios -->
+            <div class="form-group">
+              <label>Asignar por</label>
+              <select class="form-control" id="conv-asignacion-tipo" onchange="actualizarPanelAsignacion(this.value)">
+                <option value="TODOS">🌐 Todos los Docentes</option>
+                <option value="ROL">👤 Por Rol</option>
+                <option value="GRUPO">🏫 Por Grupo / Nivel</option>
+                <option value="CORREO">✉️ Por Correo(s) Específico(s)</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="panel-asignacion-valor" style="display:none;">
+              <label id="label-asignacion-valor">Valores</label>
+              <input type="text" class="form-control" id="conv-asignacion-valor" placeholder="Separados por coma"/>
+              <small id="hint-asignacion" style="color:var(--text-muted); font-size:0.78rem;"></small>
+            </div>
+
+            <div class="form-group full">
+              <label>Descripción / Instrucciones para el Docente</label>
+              <textarea class="form-control" id="conv-descripcion" rows="3" placeholder="Instrucciones específicas, requisitos del archivo, modelo a utilizar..."></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label>Notas Adicionales (Internas)</label>
+              <input type="text" class="form-control" id="conv-notas" placeholder="Observaciones internas de seguimiento"/>
+            </div>
+
+          </div>
+
+          <div style="margin-top:1.5rem; display:flex; justify-content:flex-end; gap:1rem;">
+            <button type="submit" class="btn-gold" id="btn-crear-conv">
+              <i class="fa-solid fa-calendar-plus"></i> Publicar Convocatoria
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabla de convocatorias existentes -->
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <div class="card-title" style="margin-bottom:0;"><i class="fa-solid fa-list" style="color:var(--navy);"></i> Convocatorias Publicadas</div>
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <span id="badge-trigger-alertas" class="iso-badge" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; font-size:0.72rem; padding:4px 8px;">
+              <i class="fa-solid fa-circle-notch fa-spin"></i> Estado Alertas...
+            </span>
+            <button type="button" class="btn-tool" style="font-size:0.78rem; padding:4px 10px; border:1px solid var(--border); border-radius:var(--radius-sm); cursor:pointer;" onclick="alternarTriggerAlertas()" title="Activar o desactivar el envío automático diario de recordatorios por email">
+              <i class="fa-solid fa-clock"></i> <span id="lbl-btn-trigger">Trigger 07:00 AM</span>
+            </button>
+            <button type="button" class="btn-tool" style="font-size:0.78rem; padding:4px 10px; border:1px solid var(--gold); border-radius:var(--radius-sm); color:var(--navy); font-weight:700; background:var(--gold-light); cursor:pointer;" onclick="enviarAlertasManuales()" title="Enviar recordatorios de convocatorias por email en este instante">
+              <i class="fa-solid fa-paper-plane"></i> Enviar Alertas Ahora
+            </button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Convocatoria</th>
+                <th>Tipo / Nivel</th>
+                <th>Fecha Límite</th>
+                <th>Asignación</th>
+                <th>Entregas</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-convocatorias">
+              <tr><td colspan="7" style="text-align:center; padding:2rem;">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL DICTAMEN DIRECTIVO Y RETROALIMENTACIÓN PEDAGÓGICA -->
+<div class="modal-overlay" id="modal-dictamen">
+  <div class="modal-content" style="max-width: 600px;">
+    <div class="card-title" style="margin-bottom: 0.5rem;">
+      <i class="fa-solid fa-stamp" style="color: var(--gold);"></i>
+      Dictamen Pedagógico y Retroalimentación Directiva
+    </div>
+    <p id="dictamen-doc-info" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.85rem; line-height: 1.4;"></p>
+    
+    <div id="dictamen-archivo-box" style="margin-bottom: 1rem; display: none;">
+      <a id="dictamen-enlace-archivo" href="#" target="_blank" class="btn-tool" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--navy); border: 1.5px solid var(--gold); background: #FFFDF5; font-weight: 700; padding: 0.45rem 0.85rem; border-radius: var(--radius-sm);">
+        <i class="fa-solid fa-arrow-up-right-from-square" style="color: var(--gold);"></i> Abrir Documento Adjunto para Revisión
+      </a>
+    </div>
+
+    <input type="hidden" id="dictamen-id-entrega"/>
+
+    <div class="form-group" style="margin-bottom: 1rem;">
+      <label>Resolución Directiva *</label>
+      <select class="form-control" id="dictamen-estado" required style="font-weight: 700;">
+        <option value="APROBADO">✅ APROBADO (Conforme a norma institucional)</option>
+        <option value="OBSERVADO">⚠️ OBSERVADO (Requiere complementación / corrección)</option>
+        <option value="EN_REVISION">⏳ EN REVISIÓN (En análisis técnico pedagógico)</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 1rem;">
+      <label>Comentarios y Retroalimentación Pedagógica *</label>
+      <textarea class="form-control" id="dictamen-observaciones" rows="4" placeholder="Escriba aquí los comentarios pedagógicos, observaciones de mejora o felicitaciones para el docente..."></textarea>
+      <small style="color: var(--text-muted); font-size: 0.78rem;">Estos comentarios serán visibles para el docente en su panel de entregas y constancias.</small>
+    </div>
+
+    <div style="margin-bottom: 1.25rem;">
+      <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; cursor: pointer; color: var(--navy); font-weight: 600;">
+        <input type="checkbox" id="dictamen-notificar-docente" checked style="accent-color: var(--navy); width: 17px; height: 17px; cursor: pointer;"/>
+        <span>Notificar al docente por correo con este dictamen y comentarios</span>
+      </label>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+      <button class="btn-tool" onclick="cerrarModalDictamen()">Cancelar</button>
+      <button class="btn-primary" onclick="guardarDictamen()"><i class="fa-solid fa-stamp"></i> Registrar Dictamen y Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALLE DE REVISIÓN FÍSICA (INSTRUMENTO OFICIAL CBSC) -->
+<div class="modal-overlay" id="modal-detalle-carpeta-fisica">
+  <div class="modal-content" style="max-width: 720px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+      <h3 style="margin: 0; color: var(--navy); font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-file-contract" style="color: var(--gold);"></i>
+        Instrumento Oficial de Evaluación de Carpeta Pedagógica Física
+      </h3>
+      <button class="btn-tool" onclick="cerrarModalDetalleCarpetaFisica()" style="font-size: 1.2rem; line-height: 1; padding: 0.2rem 0.5rem;">&times;</button>
+    </div>
+    <div id="modal-detalle-carpeta-body">
+      <!-- Se llena dinámicamente con las 3 secciones y 13 indicadores -->
+    </div>
+    <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
+      <button class="btn-primary" onclick="cerrarModalDetalleCarpetaFisica()" style="background: var(--navy);">Cerrar Detalle</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALLE DE COMENTARIOS Y DICTAMEN DE ENTREGA -->
+<div class="modal-overlay" id="modal-detalle-comentarios-entrega">
+  <div class="modal-content" style="max-width: 650px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--gold); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+      <h3 style="margin: 0; color: var(--navy); font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-comments" style="color: var(--gold);"></i>
+        Dictamen y Comentarios Pedagógicos de Revisión
+      </h3>
+      <button class="btn-tool" onclick="cerrarModalComentariosEntrega()" style="font-size: 1.2rem; line-height: 1; padding: 0.2rem 0.5rem;">&times;</button>
+    </div>
+    <div id="modal-comentarios-entrega-body">
+      <!-- Contenido dinámico -->
+    </div>
+    <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
+      <button class="btn-primary" onclick="cerrarModalComentariosEntrega()" style="background: var(--navy);">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-box"></div>
+
+<script>
+// Estado de la App
+var APP_STATE = {
+  usuario: null,
+  esDirectivo: false,
+  paginaInicial: '<?= pagina ?>',
+  plazos: [],
+  archivoBase64: null,
+  archivoNombre: null,
+  mimeType: null,
+  fechaLimiteSeleccionada: null,
+  tema: localStorage.getItem('cbsc_docs_theme') || 'light',
+  fontSize: parseInt(localStorage.getItem('cbsc_docs_font') || '16')
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  iniciarReloj();
+  aplicarTema(APP_STATE.tema);
+  aplicarFont(APP_STATE.fontSize);
+  cargarDatosServidor();
+});
+
+function iniciarReloj() {
+  setInterval(function() {
+    var ahora = new Date().toLocaleTimeString('es-BO', { timeZone: 'America/La_Paz', hour12: false });
+    var el = document.getElementById('reloj-scz');
+    if (el) el.textContent = ahora + ' SCZ';
+  }, 1000);
+}
+
+function toggleTheme() {
+  APP_STATE.tema = (APP_STATE.tema === 'dark') ? 'light' : 'dark';
+  aplicarTema(APP_STATE.tema);
+  localStorage.setItem('cbsc_docs_theme', APP_STATE.tema);
+}
+
+function aplicarTema(t) {
+  document.body.setAttribute('data-theme', t);
+  var icon = document.getElementById('theme-icon');
+  if (icon) icon.className = (t === 'dark') ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+}
+
+function toggleFont() {
+  APP_STATE.fontSize = (APP_STATE.fontSize >= 20) ? 14 : APP_STATE.fontSize + 2;
+  aplicarFont(APP_STATE.fontSize);
+  localStorage.setItem('cbsc_docs_font', APP_STATE.fontSize);
+}
+
+function aplicarFont(size) {
+  document.documentElement.style.fontSize = size + 'px';
+}
+
+function cambiarTab(tabEl, panelId) {
+  if (panelId === 'panel-convocatorias' && !APP_STATE.puedeProgramarConvocatorias) {
+    mostrarToast('Acceso restringido: Solo Administradores, Directores y Secretarias pueden programar convocatorias.', 'warning');
+    return;
+  }
+  if (panelId === 'panel-directivo' && !APP_STATE.puedeRevisarDirectivo && !APP_STATE.esDirectivo) {
+    mostrarToast('Acceso restringido: Panel exclusivo de Directores, Administradores, Secretarías, Psicólogos y Psicopedagogos.', 'warning');
+    return;
+  }
+
+  document.querySelectorAll('.nav-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.panel-view').forEach(function(p) {
+    p.classList.remove('active');
+    p.style.display = 'none';
+  });
+  if (tabEl) tabEl.classList.add('active');
+  var target = document.getElementById(panelId);
+  if (target) { target.classList.add('active'); target.style.display = 'block'; }
+
+  if (panelId === 'panel-mis-entregas') cargarMisEntregas();
+  if (panelId === 'panel-directivo') cargarPanelDirectivo();
+  if (panelId === 'panel-pendientes') cargarPendientesDocente();
+  if (panelId === 'panel-convocatorias') cargarConvocatorias();
+  if (panelId === 'panel-carpeta-fisica') cargarCarpetasFisicas();
+}
+
+function cargarDatosServidor() {
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.ok) { mostrarToast('Error al iniciar: ' + res.error, 'danger'); return; }
+      APP_STATE.usuario = res.email;
+      APP_STATE.esDirectivo = !!(res.puedeRevisarDirectivo || res.esDirectivo);
+      APP_STATE.puedeRevisarDirectivo = !!(res.puedeRevisarDirectivo || res.esDirectivo);
+      APP_STATE.puedeProgramarConvocatorias = !!res.puedeProgramarConvocatorias;
+      APP_STATE.esAdminDirectorSecretaria = !!res.esAdminDirectorSecretaria;
+      APP_STATE.plazos = res.plazosActivos || [];
+
+      // Convocatorias: exclusivo para Admin, Directores y Secretarias
+      if (res.puedeProgramarConvocatorias) {
+        document.getElementById('tab-convocatorias').style.display = 'flex';
+      } else {
+        document.getElementById('tab-convocatorias').style.display = 'none';
+      }
+
+      // Panel Directivo (Tab 5): Directores, Admin, Secretarias, Psicólogos y Psicopedagogos
+      var tabDir = document.getElementById('tab-directivo');
+      if (tabDir) {
+        tabDir.style.display = APP_STATE.puedeRevisarDirectivo ? 'flex' : 'none';
+      }
+
+      // Matriz Carpetas Pedagógicas (Tab 4): VISIBLE PARA TODOS (Maestros y Directivos/Admin/Secretaría)
+      var tabFisica = document.getElementById('tab-carpeta-fisica');
+      if (tabFisica) {
+        tabFisica.style.display = 'flex';
+      }
+
+      // Control RBAC interno en Tab 4 (Formulario y Bitácora solo para Admin, Directores y Secretaría)
+      var boxFormFisica = document.getElementById('box-form-registro-carpeta-fisica');
+      var boxBitacoraFisica = document.getElementById('box-bitacora-institucional-carpeta-fisica');
+      if (APP_STATE.esAdminDirectorSecretaria) {
+        if (boxFormFisica) boxFormFisica.style.display = 'block';
+        if (boxBitacoraFisica) boxBitacoraFisica.style.display = 'block';
+      } else {
+        if (boxFormFisica) boxFormFisica.style.display = 'none';
+        if (boxBitacoraFisica) boxBitacoraFisica.style.display = 'none';
+      }
+
+      // Activar la pestaña solicitada por URL (Hub Central, notificaciones o enlaces directos)
+      var tabSol = (APP_STATE.paginaInicial || 'entrega').toLowerCase().trim();
+      var panelTarget = 'panel-nueva-entrega';
+      var tabSelector = '[data-tab="panel-nueva-entrega"]';
+
+      if (tabSol === 'pendientes' || tabSol === 'panel-pendientes' || tabSol === 'mis_pendientes') {
+        panelTarget = 'panel-pendientes';
+        tabSelector = '[data-tab="panel-pendientes"]';
+      } else if (tabSol === 'historial' || tabSol === 'mis-entregas' || tabSol === 'entregas' || tabSol === 'panel-mis-entregas') {
+        panelTarget = 'panel-mis-entregas';
+        tabSelector = '[data-tab="panel-mis-entregas"]';
+      } else if (tabSol === 'directivo' || tabSol === 'directivos' || tabSol === 'supervision' || tabSol === 'panel-directivo') {
+        if (res.esDirectivo || APP_STATE.puedeRevisarDirectivo) {
+          panelTarget = 'panel-directivo';
+          tabSelector = '#tab-directivo';
+        }
+      } else if (tabSol === 'convocatorias' || tabSol === 'programar' || tabSol === 'panel-convocatorias') {
+        if (res.puedeProgramarConvocatorias) {
+          panelTarget = 'panel-convocatorias';
+          tabSelector = '#tab-convocatorias';
+        }
+      } else if (tabSol === 'dossier' || tabSol === 'dossiers' || tabSol === 'carpeta-fisica' || tabSol === 'panel-carpeta-fisica' || tabSol === 'matriz') {
+        panelTarget = 'panel-carpeta-fisica';
+        tabSelector = '#tab-carpeta-fisica';
+      }
+
+      var tabEl = document.querySelector(tabSelector);
+      if (tabEl && panelTarget !== 'panel-nueva-entrega') {
+        cambiarTab(tabEl, panelTarget);
+      }
+
+      // Poblar selector de plazos
+      var sel = document.getElementById('doc-plazo');
+      sel.innerHTML = '<option value="">— Seleccionar plazo activo —</option>';
+      APP_STATE.plazos.forEach(function(p) {
+        var opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.titulo + ' (Límite: ' + p.fechaLimite + ')';
+        sel.appendChild(opt);
+      });
+
+      // Cargar badge de pendientes para todos
+      google.script.run
+        .withSuccessHandler(function(rPend) {
+          if (!rPend.ok) return;
+          var sinEntregar = (rPend.pendientes || []).filter(function(p) { return !p.entregado && !p.vencida; });
+          var badge = document.getElementById('badge-pendientes');
+          if (sinEntregar.length > 0 && badge) {
+            badge.textContent = sinEntregar.length;
+            badge.style.display = 'inline-block';
+          }
+        })
+        .withFailureHandler(function() {})
+        .obtenerPendientesDocente();
+
+      // Enrutamiento directo por parámetros URL (Hub subacciones)
+      var params = new URLSearchParams(window.location.search);
+      var tabParam = params.get('tab') || params.get('page');
+      if (tabParam === 'historial' || tabParam === 'mis_entregas' || tabParam === 'entregas') {
+        var tabBtn = document.querySelector('[onclick*="panel-mis-entregas"]');
+        if (tabBtn) cambiarTab(tabBtn, 'panel-mis-entregas');
+      } else if (tabParam === 'directivo' || tabParam === 'panel_directivo' || tabParam === 'metricas') {
+        if (APP_STATE.puedeRevisarDirectivo) {
+          var tabBtn = document.querySelector('[onclick*="panel-directivo"]');
+          if (tabBtn) cambiarTab(tabBtn, 'panel-directivo');
+        }
+      } else if (tabParam === 'pendientes' || tabParam === 'mis_pendientes') {
+        var tabBtn = document.querySelector('[onclick*="panel-pendientes"]');
+        if (tabBtn) cambiarTab(tabBtn, 'panel-pendientes');
+      } else if (tabParam === 'carpeta_fisica' || tabParam === 'carpeta' || tabParam === 'fisica' || tabParam === 'matriz') {
+        if (APP_STATE.puedeRevisarDirectivo) {
+          var tabBtn = document.querySelector('[onclick*="panel-carpeta-fisica"]');
+          if (tabBtn) cambiarTab(tabBtn, 'panel-carpeta-fisica');
+        }
+      } else if (tabParam === 'convocatorias' || tabParam === 'programar') {
+        if (res.puedeProgramarConvocatorias) {
+          var tabBtn = document.querySelector('[onclick*="panel-convocatorias"]');
+          if (tabBtn) cambiarTab(tabBtn, 'panel-convocatorias');
+        }
+      }
+
+    })
+    .withFailureHandler(function(err) {
+      mostrarToast('Error de conexión: ' + err.message, 'danger');
+    })
+    .obtenerDatosIniciales();
+}
+
+function actualizarDesdePlazo(plazoId) {
+  var p = APP_STATE.plazos.find(function(item) { return item.id === plazoId; });
+  if (!p) {
+    APP_STATE.fechaLimiteSeleccionada = null;
+    return;
+  }
+  APP_STATE.fechaLimiteSeleccionada = p.fechaLimite;
+  if (p.tipo && document.getElementById('doc-tipo')) document.getElementById('doc-tipo').value = p.tipo;
+  if (p.trimestre && document.getElementById('doc-trimestre')) document.getElementById('doc-trimestre').value = p.trimestre;
+  if (p.nivel && p.nivel !== 'TODOS' && document.getElementById('doc-nivel')) document.getElementById('doc-nivel').value = p.nivel;
+}
+
+function alCambiarModalidadEntrega(val) {
+  var lbl = document.getElementById('lbl-adjunto-doc');
+  var sub = document.getElementById('sub-adjunto-doc');
+  if (val === 'IMPRESO') {
+    if (lbl) lbl.textContent = 'Adjuntar Respaldo / Constancia de Entrega Física en Secretaría (Opcional)';
+    if (sub) sub.textContent = 'Opcional si entregó en Dirección/Secretaría: puede tomar foto del cargo firmado o archivador.';
+  } else {
+    if (lbl) lbl.textContent = 'Adjuntar Archivo Digital (PDF / Word / Excel / ZIP / Foto) *';
+    if (sub) sub.textContent = 'Tamaño máximo directo: 35 MB · Formatos aceptados: .pdf, .docx, .xlsx, .zip, .jpg, .png (Archivos mayores a 35 MB mediante enlace Drive)';
+  }
+}
+
+function procesarArchivoSeleccionado(input) {
+  var file = input.files[0];
+  if (!file) return;
+
+  // Límite ampliado: 35 MB directo (GAS payload seguro)
+  var MAX_BYTES = 35 * 1024 * 1024;
+  if (file.size > MAX_BYTES) {
+    var tamanoMB = (file.size / 1024 / 1024).toFixed(2);
+    mostrarToast('⚠️ El archivo pesa ' + tamanoMB + ' MB y supera el límite directo de 35 MB. Pegue el enlace de Google Drive en el campo alternativo o comprima el documento.', 'warning');
+    input.value = '';
+    document.getElementById('file-name-label').textContent = '⚠️ Archivo excedió 35 MB (' + tamanoMB + ' MB). Use enlace de Google Drive.';
+    APP_STATE.archivoNombre = null;
+    APP_STATE.archivoBase64 = null;
+    APP_STATE.mimeType = null;
+    return;
+  }
+
+  APP_STATE.archivoNombre = file.name;
+  APP_STATE.mimeType = file.type;
+  document.getElementById('file-name-label').textContent = '📄 ' + file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)';
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var raw = e.target.result;
+    APP_STATE.archivoBase64 = raw.split(',')[1];
+  };
+  reader.readAsDataURL(file);
+}
+
+function enviarEntrega(e) {
+  e.preventDefault();
+  var btn = document.getElementById('btn-enviar-doc');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registrando en archivo ISO...';
+
+  var modalidad = document.getElementById('doc-modalidad') ? document.getElementById('doc-modalidad').value : 'DIGITAL';
+
+  var payload = {
+    docenteEmail: APP_STATE.usuario,
+    docenteNombre: APP_STATE.usuario ? APP_STATE.usuario.split('@')[0].replace(/[._]/g, ' ') : 'Docente CBSC',
+    tipoDoc: document.getElementById('doc-tipo').value,
+    nivel: document.getElementById('doc-nivel').value,
+    trimestre: document.getElementById('doc-trimestre').value,
+    materia: document.getElementById('doc-materia').value.trim(),
+    curso: document.getElementById('doc-curso').value.trim(),
+    titulo: document.getElementById('doc-titulo').value.trim(),
+    modalidad: modalidad,
+    archivoUrl: document.getElementById('doc-drive-url').value.trim(),
+    archivoBase64: APP_STATE.archivoBase64,
+    archivoNombre: APP_STATE.archivoNombre,
+    mimeType: APP_STATE.mimeType,
+    fechaLimite: APP_STATE.fechaLimiteSeleccionada,
+    version: 'v1.0'
+  };
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Registrar y Enviar Entrega';
+      if (!res.ok) { mostrarToast('Error: ' + res.error, 'danger'); return; }
+
+      mostrarToast('✅ ' + res.mensaje + ' Código: ' + res.codigoISO, 'success');
+      document.getElementById('form-entrega').reset();
+      document.getElementById('file-name-label').textContent = 'Haz clic o arrastra aquí tu documento oficial';
+      APP_STATE.archivoBase64 = null;
+      APP_STATE.archivoNombre = null;
+
+      // Cambiar a pestaña de mis entregas
+      var tabMisEntregas = document.querySelector('[onclick*="panel-mis-entregas"]');
+      if (tabMisEntregas) cambiarTab(tabMisEntregas, 'panel-mis-entregas');
+    })
+    .withFailureHandler(function(err) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Registrar y Enviar Entrega';
+      mostrarToast('Error al enviar: ' + err.message, 'danger');
+    })
+    .registrarEntregaDocumental(payload);
+}
+
+var _MIS_ENTREGAS_CACHE = [];
+
+function cargarMisEntregas() {
+  var tbody = document.getElementById('tabla-mis-entregas');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando entregas y métricas personales...</td></tr>';
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.ok) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color:var(--danger);"><i class="fa-solid fa-circle-exclamation"></i> Error al cargar entregas: ' + res.error + '</td></tr>';
+        return;
+      }
+
+      _MIS_ENTREGAS_CACHE = res.entregas || [];
+      var m = res.metricas || {
+        total: 0,
+        aprobados: 0,
+        observados: 0,
+        enRevision: 0,
+        tasaPuntualidad: 100,
+        tasaAprobacion: 100,
+        reconocimientoFinAno: { pct: 100, esDiciembre: false }
+      };
+
+      // 1. Renderizar KPIs Personales ISO 9001
+      var kpisBox = document.getElementById('kpis-mis-entregas');
+      if (kpisBox) {
+        kpisBox.innerHTML = ''
+          + '<div style="background:var(--bg); padding:1rem; border-radius:var(--radius-sm); border-left:4px solid var(--navy);">'
+          + '  <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">MIS ENTREGAS</div>'
+          + '  <div style="font-size:1.6rem; font-weight:800; color:var(--navy);">' + m.total + '</div>'
+          + '</div>'
+          + '<div style="background:var(--bg); padding:1rem; border-radius:var(--radius-sm); border-left:4px solid var(--success);">'
+          + '  <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">APROBADAS (' + (m.tasaAprobacion !== undefined ? m.tasaAprobacion : 100) + '%)</div>'
+          + '  <div style="font-size:1.6rem; font-weight:800; color:var(--success);">' + m.aprobados + '</div>'
+          + '</div>'
+          + '<div style="background:var(--bg); padding:1rem; border-radius:var(--radius-sm); border-left:4px solid #1D4ED8;">'
+          + '  <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">MI PUNTUALIDAD ISO</div>'
+          + '  <div style="font-size:1.6rem; font-weight:800; color:#1D4ED8;">' + (m.tasaPuntualidad !== undefined ? m.tasaPuntualidad : 100) + '%</div>'
+          + '</div>'
+          + '<div style="background:var(--bg); padding:1rem; border-radius:var(--radius-sm); border-left:4px solid var(--warning);">'
+          + '  <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">EN REVISIÓN</div>'
+          + '  <div style="font-size:1.6rem; font-weight:800; color:var(--warning);">' + m.enRevision + '</div>'
+          + '</div>'
+          + '<div style="background:var(--bg); padding:1rem; border-radius:var(--radius-sm); border-left:4px solid var(--danger);">'
+          + '  <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">OBSERVADAS</div>'
+          + '  <div style="font-size:1.6rem; font-weight:800; color:var(--danger);">' + m.observados + '</div>'
+          + '</div>';
+      }
+
+      // 2. Renderizar Progreso y Reconocimiento de Fin de Año (Diciembre 2026)
+      var boxRec = document.getElementById('box-reconocimiento-fin-ano');
+      if (boxRec) {
+        var rec = m.reconocimientoFinAno || {};
+        var pct = m.tasaPuntualidad !== undefined ? m.tasaPuntualidad : 100;
+        var esDic = !!rec.esDiciembre;
+        var tieneEntregas = (m.total > 0);
+
+        var badgeEstado = '';
+        var colorBarra = '#10B981';
+        var textoDiagnostico = '';
+        var botonesRecHtml = '';
+
+        if (pct === 100 && tieneEntregas) {
+          badgeEstado = '<span style="background:#FEF3C7; color:#92400E; padding:4px 10px; border-radius:9999px; font-weight:800; font-size:0.78rem; border:1px solid #FCD34D;"><i class="fa-solid fa-graduation-cap"></i> Clasificado a Diploma de Honor CBSC</span>';
+          colorBarra = 'linear-gradient(90deg, #F59E0B 0%, #D4AF37 100%)';
+          textoDiagnostico = '🏆 <strong>¡Récord Impecable!</strong> Mantienes el <strong>100% de puntualidad perfecta</strong>. Cumples el criterio para recibir el <strong>Diploma de Honor a la Excelencia Curricular CBSC 2026</strong>.';
+          if (esDic) {
+            botonesRecHtml = '<button class="btn-gold" style="font-size:0.84rem; padding:0.45rem 1rem;" onclick="descargarReconocimientoFinAno(\'DIPLOMA_EXCELENCIA\')"><i class="fa-solid fa-graduation-cap"></i> Descargar Diploma de Honor Oficial (Diciembre 2026)</button>';
+          } else {
+            botonesRecHtml = '<button class="btn-gold" style="font-size:0.84rem; padding:0.45rem 1rem;" onclick="descargarReconocimientoFinAno(\'DIPLOMA_EXCELENCIA\')"><i class="fa-solid fa-eye"></i> Previsualizar Diploma de Honor 2026</button>'
+              + ' <span style="font-size:0.75rem; color:#64748B; margin-left:0.5rem;"><i class="fa-solid fa-calendar"></i> Entrega oficial en Diciembre 2026</span>';
+          }
+        } else if (pct >= 90 && tieneEntregas) {
+          badgeEstado = '<span style="background:#EFF6FF; color:#1E40AF; padding:4px 10px; border-radius:9999px; font-weight:800; font-size:0.78rem; border:1px solid #BFDBFE;"><i class="fa-solid fa-file-contract"></i> Clasificado a Carta de Cumplimiento ISO 9001</span>';
+          colorBarra = 'linear-gradient(90deg, #3B82F6 0%, #10B981 100%)';
+          textoDiagnostico = '📜 <strong>¡Alto Rendimiento!</strong> Tu puntualidad es del <strong>' + pct + '% (≥90%)</strong>. Tienes asegurada tu <strong>Carta Oficial de Cumplimiento Curricular y Puntualidad ISO 9001</strong>.';
+          if (esDic) {
+            botonesRecHtml = '<button class="btn-primary" style="font-size:0.84rem; padding:0.45rem 1rem;" onclick="descargarReconocimientoFinAno(\'CARTA_CUMPLIMIENTO\')"><i class="fa-solid fa-file-contract"></i> Descargar Carta Oficial de Cumplimiento (Diciembre 2026)</button>';
+          } else {
+            botonesRecHtml = '<button class="btn-outline" style="font-size:0.84rem; padding:0.45rem 1rem; border-color:var(--navy); color:var(--navy);" onclick="descargarReconocimientoFinAno(\'CARTA_CUMPLIMIENTO\')"><i class="fa-solid fa-eye"></i> Previsualizar Carta de Cumplimiento</button>'
+              + ' <span style="font-size:0.75rem; color:#64748B; margin-left:0.5rem;"><i class="fa-solid fa-calendar"></i> Entrega oficial en Diciembre 2026</span>';
+          }
+        } else if (tieneEntregas) {
+          badgeEstado = '<span style="background:#FFFBEB; color:#B45309; padding:4px 10px; border-radius:9999px; font-weight:800; font-size:0.78rem; border:1px solid #FDE68A;"><i class="fa-solid fa-hourglass-start"></i> En Camino (Meta: 90%)</span>';
+          colorBarra = '#F59E0B';
+          var faltan = Math.max(0, 90 - pct);
+          textoDiagnostico = '🎯 <strong>Meta de Fin de Año:</strong> Tu puntualidad actual es del <strong>' + pct + '%</strong>. Te faltan <strong>' + faltan + ' puntos porcentuales</strong> para alcanzar el 90% requerido para tu Carta de Cumplimiento. ¡Continúa entregando tus planificaciones en plazo!';
+          botonesRecHtml = '<button class="btn-outline" style="font-size:0.82rem; padding:0.4rem 0.9rem; border-color:#CBD5E1; color:#94A3B8; cursor:not-allowed;" disabled><i class="fa-solid fa-lock"></i> Requiere 90% para habilitar Certificación Oficial</button>'
+            + ' <span style="font-size:0.75rem; color:#64748B; margin-left:0.5rem;"><i class="fa-solid fa-calendar"></i> Evaluación de cierre en Diciembre 2026</span>';
+        } else {
+          badgeEstado = '<span style="background:#F1F5F9; color:#475569; padding:4px 10px; border-radius:9999px; font-weight:700; font-size:0.78rem;">Inicio de Gestión</span>';
+          colorBarra = '#CBD5E1';
+          textoDiagnostico = '🌱 Inicia tus entregas curriculares de la gestión para registrar tu tasa de puntualidad hacia el reconocimiento de Diciembre.';
+          botonesRecHtml = '<span style="font-size:0.78rem; color:#64748B;"><i class="fa-solid fa-info-circle"></i> Registra tus primeras entregas para computar tu avance.</span>';
+        }
+
+        boxRec.innerHTML = ''
+          + '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">'
+          + '  <div>'
+          + '    <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:1px; color:#D4AF37; font-weight:800;"><i class="fa-solid fa-award"></i> Reconocimiento Institucional de Fin de Año (Diciembre 2026)</div>'
+          + '    <div style="font-size:1.1rem; font-weight:800; color:var(--navy); margin-top:0.2rem;">Carta Oficial de Cumplimiento (≥90%) y Diploma de Honor (100%)</div>'
+          + '    <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">Monitorea en tiempo real tu clasificación para los galardones oficiales que se emiten al cierre de gestión.</div>'
+          + '  </div>'
+          + '  <div>' + badgeEstado + '</div>'
+          + '</div>'
+          + '<div style="background:#F1F5F9; border-radius:9999px; height:12px; position:relative; overflow:hidden; margin-bottom:0.75rem;">'
+          + '  <div style="height:100%; border-radius:9999px; width:' + pct + '%; background:' + colorBarra + '; transition:width 0.8s ease;"></div>'
+          + '</div>'
+          + '<div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-muted); font-weight:700; margin-bottom:1rem;">'
+          + '  <span>0%</span>'
+          + '  <span style="color:#1E40AF;"><i class="fa-solid fa-flag"></i> 90%: Carta de Cumplimiento</span>'
+          + '  <span style="color:#D4AF37;"><i class="fa-solid fa-star"></i> 100%: Diploma de Honor</span>'
+          + '</div>'
+          + '<div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:var(--radius-sm); padding:0.85rem 1rem; margin-bottom:1rem; font-size:0.83rem; color:#334155;">'
+          + '  ' + textoDiagnostico
+          + '</div>'
+          + '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">'
+          + '  <div>' + botonesRecHtml + '</div>'
+          + '  <div style="font-size:0.75rem; color:#64748B;">Puntualidad personal: <strong>' + pct + '%</strong> (' + m.aTiempo + ' a tiempo / ' + m.total + ' entregas)</div>'
+          + '</div>';
+      }
+
+      // 3. Renderizar Tabla de Entregas y Comentarios de Revisión
+      if (!_MIS_ENTREGAS_CACHE || _MIS_ENTREGAS_CACHE.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2.5rem; color:var(--text-muted);"><i class="fa-solid fa-folder-open fa-2x" style="color:#CBD5E1;"></i><br/><br/>No tienes documentos registrados aún en el ciclo actual.</td></tr>';
+        return;
+      }
+
+      var html = '';
+      _MIS_ENTREGAS_CACHE.forEach(function(d) {
+        var badgeClase = 'status-entregado';
+        if (d.estado === 'APROBADO') badgeClase = 'status-aprobado';
+        if (d.estado === 'OBSERVADO') badgeClase = 'status-observado';
+        if (d.estado === 'EN_REVISION') badgeClase = 'status-revision';
+
+        var compClase = (d.cumplimiento === 'A_TIEMPO') ? 'compliance-ontime' : 'compliance-late';
+        var compTexto = (d.cumplimiento === 'A_TIEMPO') ? 'A tiempo' : 'Con retraso';
+
+        var mod = d.modalidad || 'DIGITAL';
+        var modIcon = (mod === 'IMPRESO') ? 'fa-print' : (mod === 'MIXTO' ? 'fa-copy' : 'fa-laptop');
+        var modColor = (mod === 'IMPRESO') ? '#92400E' : (mod === 'MIXTO' ? '#6B21A8' : '#1D4ED8');
+        var modBg = (mod === 'IMPRESO') ? '#FEF3C7' : (mod === 'MIXTO' ? '#F3E8FF' : '#EFF6FF');
+        var modHtml = '<span class="status-pill" style="background:' + modBg + '; color:' + modColor + '; font-weight:800; font-size:0.72rem;"><i class="fa-solid ' + modIcon + '"></i> ' + mod + '</span>';
+
+        // Comentarios de revisión directiva
+        var colEstadoComentarioHtml = '<div style="margin-bottom:0.25rem;"><span class="status-pill ' + badgeClase + '" style="font-weight:800;">' + d.estado + '</span></div>';
+        if (d.observaciones && d.observaciones.trim()) {
+          var fbColor = (d.estado === 'APROBADO') ? '#059669' : ((d.estado === 'OBSERVADO') ? '#DC2626' : '#D97706');
+          var fbBg = (d.estado === 'APROBADO') ? '#ECFDF5' : ((d.estado === 'OBSERVADO') ? '#FEF2F2' : '#FFFBEB');
+          colEstadoComentarioHtml += '<div style="margin-top:0.35rem; padding:0.45rem 0.65rem; background:' + fbBg + '; border-left:3px solid ' + fbColor + '; border-radius:4px; font-size:0.75rem; color:#1F2937; max-width:280px;">'
+            + '<div style="font-weight:700; color:' + fbColor + '; margin-bottom:2px; display:flex; align-items:center; gap:0.3rem;"><i class="fa-solid fa-comment-dots"></i> Retroalimentación Dirección:</div>'
+            + '<div style="line-height:1.35;">' + d.observaciones + '</div>'
+            + (d.fechaRevision ? '<div style="font-size:0.68rem; color:#6B7280; margin-top:3px;">Revisado: ' + d.fechaRevision.split(' ')[0] + (d.revisorEmail ? ' por ' + d.revisorEmail.split('@')[0] : '') + '</div>' : '')
+            + '</div>';
+        } else {
+          if (d.estado === 'APROBADO') {
+            colEstadoComentarioHtml += '<div style="font-size:0.72rem; color:#059669; margin-top:2px;"><i class="fa-solid fa-circle-check"></i> Conforme sin observaciones</div>';
+          } else if (d.estado === 'EN_REVISION') {
+            colEstadoComentarioHtml += '<div style="font-size:0.72rem; color:#D97706; margin-top:2px;"><i class="fa-solid fa-hourglass-half"></i> En revisión por Dirección</div>';
+          }
+        }
+
+        var fechaLimpia = String(d.fechaEntrega || '').split(' ')[0] || '—';
+
+        html += '<tr>'
+          + '<td><strong>' + d.codigoISO + '</strong><br/><small style="color:var(--text-muted); font-size:0.7rem;">' + (d.hashAcuse || '') + '</small></td>'
+          + '<td>' + modHtml + '</td>'
+          + '<td><strong>' + d.titulo + '</strong><br/><small style="color:var(--text-muted);">' + d.tipoDoc + ' &middot; ' + d.trimestre + '</small></td>'
+          + '<td>' + d.materia + ' (' + d.curso + ')</td>'
+          + '<td>' + fechaLimpia + '</td>'
+          + '<td><span class="status-pill ' + compClase + '">' + compTexto + '</span></td>'
+          + '<td>' + colEstadoComentarioHtml + '</td>'
+          + '<td>'
+          + '  <div style="display:flex; gap:0.35rem; align-items:center;">'
+          + (d.archivoUrl && d.archivoUrl !== 'ENTREGA_FISICA_SECRETARIA' ? '    <a href="' + d.archivoUrl + '" target="_blank" class="btn-tool" title="Ver Archivo Digital"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>' : '<span style="font-size:0.7rem; color:var(--text-muted); padding:3px;"><i class="fa-solid fa-boxes-packing"></i> Secretaría</span>')
+          + '    <button class="btn-tool" onclick="generarAcuseDoc(\'' + d.id + '\')" title="Descargar Constancia Oficial Google Docs"><i class="fa-solid fa-file-pdf"></i></button>'
+          + (d.observaciones ? '    <button class="btn-tool" onclick="abrirModalComentariosEntrega(\'' + d.id + '\')" title="Ver Dictamen y Comentarios"><i class="fa-solid fa-comments" style="color:var(--gold);"></i></button>' : '')
+          + '  </div>'
+          + '</td>'
+          + '</tr>';
+      });
+      tbody.innerHTML = html;
+    })
+    .withFailureHandler(function(err) {
+      if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color:var(--danger);"><i class="fa-solid fa-circle-exclamation"></i> Error al conectar con el servidor: ' + err.message + '</td></tr>';
+      mostrarToast('Error al cargar entregas: ' + err.message, 'danger');
+    })
+    .obtenerMisEntregas();
+}
+
+function abrirModalComentariosEntrega(idEntrega) {
+  var item = (_MIS_ENTREGAS_CACHE || []).find(function(d) { return String(d.id) === String(idEntrega); });
+  if (!item) return;
+
+  var body = document.getElementById('modal-comentarios-entrega-body');
+  if (!body) return;
+
+  var color = item.estado === 'APROBADO' ? '#059669' : (item.estado === 'OBSERVADO' ? '#DC2626' : '#D97706');
+  var bg = item.estado === 'APROBADO' ? '#ECFDF5' : (item.estado === 'OBSERVADO' ? '#FEF2F2' : '#FFFBEB');
+
+  body.innerHTML = ''
+    + '<div style="margin-bottom:1rem; padding:0.85rem 1rem; background:#F8FAFC; border-radius:var(--radius-sm); border:1px solid #E2E8F0;">'
+    + '  <div style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">DOCUMENTO EVALUADO</div>'
+    + '  <div style="font-size:1.05rem; font-weight:800; color:var(--navy);">' + item.titulo + '</div>'
+    + '  <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">' + item.tipoDoc + ' &middot; ' + item.nivel + ' &middot; ' + item.trimestre + ' &middot; Código: <code>' + item.codigoISO + '</code></div>'
+    + '</div>'
+    + '<div style="background:' + bg + '; border-left:4px solid ' + color + '; border-radius:var(--radius-sm); padding:1rem 1.25rem; margin-bottom:1rem;">'
+    + '  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">'
+    + '    <span style="font-weight:900; font-size:0.95rem; color:' + color + '; text-transform:uppercase;">ESTADO: ' + item.estado + '</span>'
+    + '    <span style="font-size:0.75rem; color:#6B7280;">' + (item.fechaRevision || 'Fecha no registrada') + '</span>'
+    + '  </div>'
+    + '  <div style="font-size:0.78rem; color:#4B5563; margin-bottom:0.5rem;">Revisado por: <strong>' + (item.revisorEmail || 'Dirección Académica') + '</strong></div>'
+    + '  <div style="font-size:0.88rem; color:#1F2937; line-height:1.45; white-space:pre-wrap;">' + (item.observaciones || 'Sin comentarios registrados.') + '</div>'
+    + '</div>'
+    + '<div style="font-size:0.78rem; color:var(--text-muted); text-align:center;">'
+    + '  Sistema de Gestión Documental ISO 9001 · Colegio Británico Santa Cruz'
+    + '</div>';
+
+  document.getElementById('modal-detalle-comentarios-entrega').style.display = 'flex';
+}
+
+function cerrarModalComentariosEntrega() {
+  var m = document.getElementById('modal-detalle-comentarios-entrega');
+  if (m) m.style.display = 'none';
+}
+
+function descargarReconocimientoFinAno(tipo) {
+  mostrarToast('Generando documento oficial en Google Docs...', 'info');
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.ok && res.docUrl) {
+        window.open(res.docUrl, '_blank');
+        mostrarToast(res.mensaje || 'Documento generado con éxito.', 'success');
+      } else {
+        mostrarToast('Error al generar: ' + (res ? res.error : 'Respuesta no válida'), 'danger');
+      }
+    })
+    .withFailureHandler(function(err) {
+      mostrarToast('Error de comunicación: ' + err.message, 'danger');
+    })
+    .generarReconocimientoFinDeAno(tipo);
+}
+
+function generarAcuseDoc(idEntrega) {
+  mostrarToast('Generando constancia oficial Google Doc...', 'info');
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res.ok && res.docUrl) {
+        window.open(res.docUrl, '_blank');
+        mostrarToast('Constancia oficial generada correctamente.', 'success');
+      } else {
+        mostrarToast('Error al generar constancia: ' + res.error, 'danger');
+      }
+    })
+    .generarAcuseReciboDoc(idEntrega);
+}
+
+function cargarPanelDirectivo() {
+  var tbody = document.getElementById('tabla-directiva');
+  tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando registros directivos...</td></tr>';
+
+  // Cargar métricas
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.ok) return;
+      var s = res.stats;
+      var kpis = document.getElementById('kpis-directivos');
+      kpis.innerHTML = ''
+        + '<div style="background:var(--bg); padding:1rem; border-radius:var(--radius-sm); border-left:4px solid var(--navy);">'
+        + '  <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">TOTAL RECIBIDOS</div>'
+        + '  <div style="font-size:1.6rem; font-weight:800; color:var(--navy);">' + s.total + '</div>'
+        + '</div>'
+        + '<div style="background:var(--bg); padding:1rem; border-radius:var(--radius-sm); border-left:4px solid var(--success);">'
+        + '  <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">APROBADOS (' + (s.tasaAprobacion !== undefined ? s.tasaAprobacion : 100) + '%)</div>'
+        + '  <div style="font-size:1.6rem; font-weight:800; color:var(--success);">' + s.aprobados + '</div>'
+        + '</div>'
+        + '<div style="background:var(--bg); padding:1rem; border-radius:var(--radius-sm); border-left:4px solid #1D4ED8;">'
+        + '  <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">TASA DE PUNTUALIDAD</div>'
+        + '  <div style="font-size:1.6rem; font-weight:800; color:#1D4ED8;">' + (s.tasaPuntualidad !== undefined ? s.tasaPuntualidad : 100) + '%</div>'
+        + '</div>'
+        + '<div style="background:var(--bg); padding:1rem; border-radius:var(--radius-sm); border-left:4px solid var(--warning);">'
+        + '  <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">EN REVISIÓN</div>'
+        + '  <div style="font-size:1.6rem; font-weight:800; color:var(--warning);">' + s.enRevision + '</div>'
+        + '</div>'
+        + '<div style="background:var(--bg); padding:1rem; border-radius:var(--radius-sm); border-left:4px solid var(--danger);">'
+        + '  <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">OBSERVADOS</div>'
+        + '  <div style="font-size:1.6rem; font-weight:800; color:var(--danger);">' + s.observados + '</div>'
+        + '</div>';
+
+      // Renderizar Banner de Madurez ISO y Cuadro de Honor CBSC
+      var boxHonor = document.getElementById('box-cuadro-honor-directivo');
+      if (boxHonor) {
+        var honorHtml = '';
+        var cuadroDocentes = s.cuadroDeHonor || [];
+        var badgeMadurez = s.nivelMadurezISO || '🏆 Nivel Diamante ISO (Excelencia y Rigor Institucional)';
+
+        honorHtml += '<div style="background:linear-gradient(135deg, #0A2540 0%, #1e3a8a 100%); border-radius:var(--radius); padding:1.25rem 1.5rem; color:#fff; box-shadow:0 8px 24px rgba(10,37,64,0.15); margin-bottom:1.25rem;">'
+          + '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">'
+          + '  <div>'
+          + '    <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:1.5px; color:#D4AF37; font-weight:800;"><i class="fa-solid fa-award"></i> Estándar de Calidad Documental ISO 9001 · Ciclo 2026</div>'
+          + '    <div style="font-size:1.25rem; font-weight:800; margin-top:0.25rem; color:#FFFFFF;">' + badgeMadurez + '</div>'
+          + '  </div>'
+          + '  <div style="text-align:right;">'
+          + '    <div style="font-size:0.75rem; color:#93C5FD; font-weight:700;">TASA PUNTUALIDAD COLECTIVA</div>'
+          + '    <div style="font-size:1.8rem; font-weight:900; color:#D4AF37;">' + (s.tasaPuntualidad !== undefined ? s.tasaPuntualidad : 100) + '%</div>'
+          + '  </div>'
+          + '</div>'
+          + '</div>';
+
+        // Cuadro de Honor
+        honorHtml += '<div style="background:#FFFDF5; border:1.5px solid #FDE68A; border-radius:var(--radius); padding:1.25rem 1.5rem;">'
+          + '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">'
+          + '  <div>'
+          + '    <div style="font-weight:800; font-size:1.05rem; color:#92400E; display:flex; align-items:center; gap:0.5rem;">'
+          + '      <i class="fa-solid fa-star" style="color:#D4AF37; font-size:1.2rem;"></i> Cuadro de Honor CBSC — Docentes con 100% de Puntualidad'
+          + '    </div>'
+          + '    <div style="font-size:0.8rem; color:#B45309; margin-top:0.2rem;">Docentes destacados por entrega puntual rigurosa y compromiso con la gestión curricular.</div>'
+          + '  </div>'
+          + '  <span style="background:#FEF3C7; color:#92400E; font-size:0.78rem; font-weight:800; padding:4px 10px; border-radius:9999px; border:1px solid #FCD34D;">'
+          + '    ' + cuadroDocentes.length + ' Docentes Destacados'
+          + '  </span>'
+          + '</div>';
+
+        if (cuadroDocentes.length === 0) {
+          honorHtml += '<div style="text-align:center; padding:1.5rem; color:#B45309; font-size:0.85rem;"><i class="fa-solid fa-hourglass-start"></i> Las estadísticas de honor se actualizarán a medida que los docentes registren sus entregas.</div>';
+        } else {
+          honorHtml += '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:0.85rem;">';
+          cuadroDocentes.forEach(function(doc) {
+            var nom = doc.nombre || 'Docente CBSC';
+            var inis = nom.split(' ').map(function(w){ return w[0]; }).slice(0, 2).join('').toUpperCase();
+            honorHtml += '<div style="background:#FFFFFF; border:1px solid #FCD34D; border-radius:var(--radius-sm); padding:0.85rem 1rem; display:flex; align-items:center; gap:0.75rem; box-shadow:0 2px 6px rgba(212,175,55,0.08);">'
+              + '<div style="width:40px; height:40px; border-radius:50%; background:#0A2540; color:#D4AF37; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.85rem; flex-shrink:0; border:2px solid #D4AF37;">' + inis + '</div>'
+              + '<div style="min-width:0; flex:1;">'
+              + '  <div style="font-weight:700; font-size:0.88rem; color:#1E293B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + nom + '</div>'
+              + '  <div style="font-size:0.75rem; color:#64748B;">' + (doc.nivel || 'Docente') + ' &middot; <strong style="color:#059669;">' + doc.totalEntregas + ' entrega(s) 100% a tiempo</strong></div>'
+              + '</div>'
+              + '<i class="fa-solid fa-medal" style="color:#D4AF37; font-size:1.15rem; flex-shrink:0;"></i>'
+              + '</div>';
+          });
+          honorHtml += '</div>';
+        }
+
+        honorHtml += '</div>';
+        boxHonor.innerHTML = honorHtml;
+      }
+    })
+    .obtenerMetricasDocumentales();
+
+  // Cargar lista directiva
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.ok || !res.entregas || res.entregas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem;">No hay registros disponibles.</td></tr>';
+        return;
+      }
+      var html = '';
+      res.entregas.forEach(function(d) {
+        var compClase = (d.cumplimiento === 'A_TIEMPO') ? 'compliance-ontime' : 'compliance-late';
+        var compTexto = (d.cumplimiento === 'A_TIEMPO') ? 'A tiempo' : 'Con retraso';
+
+        var mod = d.modalidad || 'DIGITAL';
+        var modIcon = (mod === 'IMPRESO') ? 'fa-print' : (mod === 'MIXTO' ? 'fa-copy' : 'fa-laptop');
+        var modColor = (mod === 'IMPRESO') ? '#92400E' : (mod === 'MIXTO' ? '#6B21A8' : '#1D4ED8');
+        var modBg = (mod === 'IMPRESO') ? '#FEF3C7' : (mod === 'MIXTO' ? '#F3E8FF' : '#EFF6FF');
+        var modHtml = '<span class="status-pill" style="background:' + modBg + '; color:' + modColor + '; font-weight:800; font-size:0.72rem;"><i class="fa-solid ' + modIcon + '"></i> ' + mod + '</span>';
+
+        var obsDirectivoHtml = '';
+        if (d.observaciones && d.observaciones.trim()) {
+          obsDirectivoHtml = '<div style="margin-top:0.35rem; padding:0.3rem 0.5rem; background:#F8FAFC; border-left:3px solid var(--gold); border-radius:4px; font-size:0.73rem; color:#334155;">'
+            + '<strong><i class="fa-solid fa-comment-dots" style="color:var(--gold);"></i> Comentario:</strong> ' + d.observaciones
+            + (d.fechaRevision ? '<br/><small style="color:#64748B;">Revisado: ' + d.fechaRevision + (d.revisorEmail ? ' por ' + d.revisorEmail.split('@')[0] : '') + '</small>' : '')
+            + '</div>';
+        }
+
+        var docNomEsc = (d.docenteNombre || '').replace(/'/g, "\\'");
+        var titEsc = (d.titulo || '').replace(/'/g, "\\'");
+        var obsEsc = (d.observaciones || '').replace(/'/g, "\\'").replace(/\r?\n/g, ' ');
+        var arcUrl = (d.archivoUrl && d.archivoUrl !== 'ENTREGA_FISICA_SECRETARIA') ? d.archivoUrl : '';
+
+        html += '<tr>'
+          + '<td><strong>' + d.codigoISO + '</strong></td>'
+          + '<td>' + modHtml + '</td>'
+          + '<td><strong>' + d.docenteNombre + '</strong><br/><small>' + d.docenteEmail + '</small></td>'
+          + '<td>' + d.nivel + '</td>'
+          + '<td>' + d.tipoDoc + '</td>'
+          + '<td><strong>' + d.titulo + '</strong>' + obsDirectivoHtml + '</td>'
+          + '<td><span class="status-pill ' + compClase + '">' + compTexto + '</span></td>'
+          + '<td><strong>' + d.estado + '</strong></td>'
+          + '<td>'
+          + '  <div style="display:flex; gap:0.35rem; align-items:center;">'
+          + (arcUrl ? '    <a href="' + arcUrl + '" target="_blank" class="btn-tool" title="Ver Archivo Adjunto"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>' : '')
+          + '    <button class="btn-primary" style="padding:0.3rem 0.65rem; font-size:0.78rem;" onclick="abrirModalDictamen(\'' + d.id + '\', \'' + d.codigoISO + '\', \'' + docNomEsc + '\', \'' + titEsc + '\', \'' + d.estado + '\', \'' + arcUrl + '\', \'' + obsEsc + '\')">'
+          + '      <i class="fa-solid fa-stamp"></i> Dictamen'
+          + '    </button>'
+          + '  </div>'
+          + '</td>'
+          + '</tr>';
+      });
+      tbody.innerHTML = html;
+    })
+    .obtenerMisEntregas(); // Al ser directivo, el backend entrega todos los registros
+}
+
+function abrirModalDictamen(id, iso, docente, titulo, estadoActual, archivoUrl, obsActual) {
+  document.getElementById('dictamen-id-entrega').value = id;
+  document.getElementById('dictamen-doc-info').innerHTML = '<strong>' + iso + '</strong> &middot; ' + docente + '<br/>' + titulo;
+  document.getElementById('dictamen-estado').value = (estadoActual !== 'ENTREGADO') ? estadoActual : 'APROBADO';
+  document.getElementById('dictamen-observaciones').value = obsActual || '';
+
+  var boxArc = document.getElementById('dictamen-archivo-box');
+  var lnkArc = document.getElementById('dictamen-enlace-archivo');
+  if (archivoUrl && archivoUrl !== 'ENTREGA_FISICA_SECRETARIA' && lnkArc && boxArc) {
+    lnkArc.href = archivoUrl;
+    boxArc.style.display = 'block';
+  } else if (boxArc) {
+    boxArc.style.display = 'none';
+  }
+
+  document.getElementById('modal-dictamen').style.display = 'flex';
+}
+
+function cerrarModalDictamen() {
+  document.getElementById('modal-dictamen').style.display = 'none';
+}
+
+function guardarDictamen() {
+  var id = document.getElementById('dictamen-id-entrega').value;
+  var estado = document.getElementById('dictamen-estado').value;
+  var obs = document.getElementById('dictamen-observaciones').value.trim();
+  var notificar = document.getElementById('dictamen-notificar-docente') ? document.getElementById('dictamen-notificar-docente').checked : true;
+
+  var btnGuardar = document.querySelector('#modal-dictamen .btn-primary');
+  if (btnGuardar) {
+    btnGuardar.disabled = true;
+    btnGuardar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+  }
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (btnGuardar) {
+        btnGuardar.disabled = false;
+        btnGuardar.innerHTML = '<i class="fa-solid fa-stamp"></i> Registrar Dictamen y Guardar';
+      }
+      cerrarModalDictamen();
+      if (res.ok) {
+        mostrarToast(res.mensaje, 'success');
+        cargarPanelDirectivo();
+      } else {
+        mostrarToast('Error: ' + res.error, 'danger');
+      }
+    })
+    .withFailureHandler(function(err) {
+      if (btnGuardar) {
+        btnGuardar.disabled = false;
+        btnGuardar.innerHTML = '<i class="fa-solid fa-stamp"></i> Registrar Dictamen y Guardar';
+      }
+      mostrarToast('Error de conexión: ' + err.message, 'danger');
+    })
+    .revisarDocumento(id, estado, obs, notificar);
+}
+
+// ============================================================================
+// MÓDULO CARPETA PEDAGÓGICA FÍSICA (FRONTEND)
+// ============================================================================
+var _DOCENTES_PADRON_FISICA = [];
+var _REVISIONES_FISICAS_LISTA = [];
+var _MIS_REVISIONES_FISICAS_LISTA = [];
+var _ESTADISTICAS_FISICAS_DATA = null;
+
+function cargarCarpetasFisicas() {
+  var miBox = document.getElementById('mi-carpeta-estado-box');
+  if (miBox) miBox.innerHTML = '<div style="text-align: center; padding: 1.5rem; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Consultando estado de carpeta física...</div>';
+
+  var boxStats = document.getElementById('box-estadisticas-carpeta-fisica');
+  if (boxStats) boxStats.innerHTML = '<div style="text-align: center; padding: 1.5rem; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Cargando estadísticas de verificación física...</div>';
+
+  var esAdminSec = !!APP_STATE.esAdminDirectorSecretaria;
+  var boxForm = document.getElementById('box-form-registro-carpeta-fisica');
+  var boxBitacora = document.getElementById('box-bitacora-institucional-carpeta-fisica');
+
+  if (esAdminSec) {
+    if (boxForm) boxForm.style.display = 'block';
+    if (boxBitacora) boxBitacora.style.display = 'block';
+
+    // Cargar lista de docentes para el selector de evaluación
+    if (_DOCENTES_PADRON_FISICA.length === 0) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.ok && res.docentes) {
+            _DOCENTES_PADRON_FISICA = res.docentes;
+            var selDoc = document.getElementById('fis-docente-select');
+            if (selDoc) {
+              selDoc.innerHTML = '<option value="">— Seleccionar Docente del Padrón —</option>';
+              res.docentes.forEach(function(doc) {
+                var opt = document.createElement('option');
+                opt.value = doc.email;
+                opt.textContent = doc.nombre + ' (' + doc.email + ' · ' + (doc.nivel || '') + ')';
+                opt.dataset.nombre = doc.nombre;
+                opt.dataset.nivel = doc.nivel || 'Secundaria';
+                opt.dataset.turno = doc.turno || 'Mañana (TM)';
+                selDoc.appendChild(opt);
+              });
+            }
+          }
+        })
+        .obtenerDocentesParaRevisionFisica();
+    }
+  } else {
+    // Maestro: Ocultar formulario de evaluación y ocultar bitácora institucional
+    if (boxForm) boxForm.style.display = 'none';
+    if (boxBitacora) boxBitacora.style.display = 'none';
+  }
+
+  // Cargar revisiones físicas y estadísticas
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.ok) {
+        if (miBox) miBox.innerHTML = '<p style="color:var(--danger); text-align:center;">Error: ' + res.error + '</p>';
+        if (boxStats) boxStats.innerHTML = '';
+        return;
+      }
+
+      var esAdminResp = !!res.esAdminDirectorSecretaria;
+      _ESTADISTICAS_FISICAS_DATA = res.estadisticas;
+      _MIS_REVISIONES_FISICAS_LISTA = res.misRevisiones || [];
+
+      // 1. Renderizar estadísticas (si es maestro, su estadística; si es admin/director/secretaría, la de todos)
+      renderizarEstadisticasCarpetasFisicas(res.estadisticas, esAdminResp);
+
+      // 2. Renderizar Bitácora Institucional: SOLO si es admin, directores o secretaría
+      if (esAdminResp) {
+        _REVISIONES_FISICAS_LISTA = res.revisiones || [];
+        renderizarTablaCarpetasFisicas(_REVISIONES_FISICAS_LISTA);
+        if (boxBitacora) boxBitacora.style.display = 'block';
+        if (boxForm) boxForm.style.display = 'block';
+      } else {
+        _REVISIONES_FISICAS_LISTA = [];
+        if (boxBitacora) boxBitacora.style.display = 'none';
+        if (boxForm) boxForm.style.display = 'none';
+      }
+
+      // 3. Renderizar el estado propio del docente activo (sus 3 trimestres y 13 indicadores)
+      renderizarMiCarpetaFisica(_MIS_REVISIONES_FISICAS_LISTA.length > 0 ? _MIS_REVISIONES_FISICAS_LISTA : (res.revisiones || []));
+    })
+    .withFailureHandler(function(err) {
+      if (miBox) miBox.innerHTML = '<p style="color:var(--danger); text-align:center;">Error de conexión: ' + err.message + '</p>';
+      if (boxStats) boxStats.innerHTML = '<p style="color:var(--danger); text-align:center;">Error de conexión con el servidor.</p>';
+    })
+    .obtenerRevisionesCarpetasFisicas();
+}
+
+/**
+ * Renderiza el panel de estadísticas de verificación física:
+ * - Si es Admin, Director o Secretaría: Estadísticas consolidadas de TODOS los docentes.
+ * - Si es Maestro: Estadística individual propia.
+ */
+function renderizarEstadisticasCarpetasFisicas(stats, esAdminSec) {
+  var box = document.getElementById('box-estadisticas-carpeta-fisica');
+  if (!box) return;
+
+  if (!stats) {
+    box.innerHTML = '';
+    return;
+  }
+
+  var sub = document.getElementById('subtitulo-carpeta-fisica');
+  var titMi = document.getElementById('titulo-mi-carpeta-fisica');
+  if (esAdminSec) {
+    if (sub) sub.textContent = 'Auditoría curricular in situ, bitácora de control físico institucional y seguimiento psicopedagógico integral CBSC 2026.';
+    if (titMi) titMi.innerHTML = '<i class="fa-solid fa-id-card-clip" style="color:var(--navy);"></i> Estado Oficial de mi Carpeta Pedagógica Personal (Evaluador / Docente)';
+  } else {
+    if (sub) sub.textContent = 'Consulte el dictamen emitido por Secretaría Académica, métricas de cumplimiento de los 13 indicadores y estado de su carpeta física.';
+    if (titMi) titMi.innerHTML = '<i class="fa-solid fa-id-card-clip" style="color:var(--navy);"></i> Detalle y Cumplimiento de mi Carpeta Pedagógica Física (13 Indicadores)';
+  }
+
+  if (esAdminSec && stats.tipo === 'GLOBAL') {
+    // =========================================================================
+    // CASO 1: ADMINISTRADOR, DIRECTOR O SECRETARÍA -> ESTADÍSTICAS DE TODOS
+    // =========================================================================
+    var pctAprob = stats.totalCarpetas > 0 ? Math.round((stats.aprobadas / stats.totalCarpetas) * 100) : 0;
+    var pctObs = stats.totalCarpetas > 0 ? Math.round((stats.observadas / stats.totalCarpetas) * 100) : 0;
+
+    var orgDim = (stats.porDimension && stats.porDimension.orgPedagogica) || { promCumplidos: '0.0', pct: 0 };
+    var cogDim = (stats.porDimension && stats.porDimension.dificultadesCognitivas) || { promCumplidos: '0.0', pct: 0 };
+    var condDim = (stats.porDimension && stats.porDimension.dificultadesConductuales) || { promCumplidos: '0.0', pct: 0 };
+
+    var iniNiv = (stats.porNivel && stats.porNivel.Inicial) || { total: 0, pct: 0, aprobadas: 0 };
+    var priNiv = (stats.porNivel && stats.porNivel.Primaria) || { total: 0, pct: 0, aprobadas: 0 };
+    var secNiv = (stats.porNivel && stats.porNivel.Secundaria) || { total: 0, pct: 0, aprobadas: 0 };
+
+    box.innerHTML = '<div class="card-box" style="border-left: 5px solid var(--navy); margin-bottom: 1.5rem; background: #fff;">'
+      + '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">'
+      + '  <div>'
+      + '    <div class="card-title" style="margin-bottom:0.25rem; font-size:1.05rem;">'
+      + '      <i class="fa-solid fa-chart-pie" style="color:var(--gold);"></i>'
+      + '      Estadísticas Institucionales de Verificación Física de Carpetas Pedagógicas'
+      + '    </div>'
+      + '    <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">'
+      + '      Panel consolidado de Dirección y Secretaría Académica &middot; <strong>Métricas de todos los docentes</strong> bajo los 13 indicadores oficiales.'
+      + '    </p>'
+      + '  </div>'
+      + '  <div>'
+      + '    <span style="background:rgba(10,37,64,0.08); color:var(--navy); font-size:0.75rem; font-weight:800; padding:4px 12px; border-radius:9999px; border:1px solid rgba(10,37,64,0.15); display:inline-flex; align-items:center; gap:0.35rem;">'
+      + '      <i class="fa-solid fa-shield-halved" style="color:var(--gold);"></i> Dirección &middot; Secretaría &middot; Administración'
+      + '    </span>'
+      + '  </div>'
+      + '</div>'
+
+      // 4 KPIs principales
+      + '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:1rem; margin-bottom:1.25rem;">'
+      // KPI 1: Total Carpetas
+      + '  <div style="background:#FAFCFF; border:1px solid #E2E8F0; border-top:4px solid var(--navy); border-radius:8px; padding:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.04);">'
+      + '    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">'
+      + '      <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Carpetas Evaluadas</span>'
+      + '      <div style="width:30px; height:30px; border-radius:6px; background:rgba(10,37,64,0.08); color:var(--navy); display:flex; align-items:center; justify-content:center; font-size:0.85rem;"><i class="fa-solid fa-folder-closed"></i></div>'
+      + '    </div>'
+      + '    <div style="font-size:2rem; font-weight:900; color:var(--navy); line-height:1.1;">' + (stats.totalCarpetas || 0) + '</div>'
+      + '    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.35rem;"><i class="fa-solid fa-users" style="color:var(--gold);"></i> <strong>' + (stats.docentesUnicos || 0) + '</strong> docentes evaluados</div>'
+      + '  </div>'
+      // KPI 2: Aprobadas
+      + '  <div style="background:#FAFCFF; border:1px solid #E2E8F0; border-top:4px solid #10B981; border-radius:8px; padding:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.04);">'
+      + '    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">'
+      + '      <span style="font-size:0.76rem; font-weight:700; color:#047857; text-transform:uppercase; letter-spacing:0.5px;">Aprobadas (100%)</span>'
+      + '      <div style="width:30px; height:30px; border-radius:6px; background:#DCFCE7; color:#10B981; display:flex; align-items:center; justify-content:center; font-size:0.85rem;"><i class="fa-solid fa-circle-check"></i></div>'
+      + '    </div>'
+      + '    <div style="font-size:2rem; font-weight:900; color:#10B981; line-height:1.1;">' + (stats.aprobadas || 0) + '</div>'
+      + '    <div style="font-size:0.75rem; color:#047857; margin-top:0.35rem;"><strong>' + pctAprob + '%</strong> de aprobación total</div>'
+      + '  </div>'
+      // KPI 3: Observadas
+      + '  <div style="background:#FAFCFF; border:1px solid #E2E8F0; border-top:4px solid #EF4444; border-radius:8px; padding:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.04);">'
+      + '    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">'
+      + '      <span style="font-size:0.76rem; font-weight:700; color:#B91C1C; text-transform:uppercase; letter-spacing:0.5px;">Observadas / Subsanación</span>'
+      + '      <div style="width:30px; height:30px; border-radius:6px; background:#FEE2E2; color:#EF4444; display:flex; align-items:center; justify-content:center; font-size:0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i></div>'
+      + '    </div>'
+      + '    <div style="font-size:2rem; font-weight:900; color:#EF4444; line-height:1.1;">' + (stats.observadas || 0) + '</div>'
+      + '    <div style="font-size:0.75rem; color:#B91C1C; margin-top:0.35rem;"><strong>' + pctObs + '%</strong> con requerimiento de ajuste</div>'
+      + '  </div>'
+      // KPI 4: Cumplimiento Promedio
+      + '  <div style="background:#FAFCFF; border:1px solid #E2E8F0; border-top:4px solid var(--gold); border-radius:8px; padding:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.04);">'
+      + '    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">'
+      + '      <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Cumplimiento Promedio</span>'
+      + '      <div style="width:30px; height:30px; border-radius:6px; background:rgba(212,175,55,0.15); color:var(--navy); display:flex; align-items:center; justify-content:center; font-size:0.85rem;"><i class="fa-solid fa-award"></i></div>'
+      + '    </div>'
+      + '    <div style="font-size:2rem; font-weight:900; color:var(--navy); line-height:1.1;">' + (stats.promedioCumplimiento || 0) + '%</div>'
+      + '    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.35rem;">Promedio: <strong>' + (stats.promedioIndicadores || 0) + '</strong> / 13 indicadores</div>'
+      + '  </div>'
+      + '</div>'
+
+      // Barras de progreso de las 3 Dimensiones Oficiales
+      + '<div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:1rem; margin-bottom:1rem;">'
+      + '  <div style="font-size:0.8rem; font-weight:800; color:var(--navy); text-transform:uppercase; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.4rem;">'
+      + '    <i class="fa-solid fa-layer-group" style="color:var(--gold);"></i> Cumplimiento Institucional por Dimensión Curricular Oficial'
+      + '  </div>'
+      + '  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:0.75rem;">'
+      + '    <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:0.75rem;">'
+      + '      <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; margin-bottom:0.35rem;">'
+      + '        <span style="color:var(--navy);"><i class="fa-solid fa-folder-closed" style="color:var(--navy);"></i> 1. Org. Pedagógica General</span>'
+      + '        <span style="color:var(--navy); font-weight:800;">' + orgDim.promCumplidos + ' / 7 (' + orgDim.pct + '%)</span>'
+      + '      </div>'
+      + '      <div style="width:100%; height:6px; background:#E2E8F0; border-radius:9999px; overflow:hidden;">'
+      + '        <div style="width:' + orgDim.pct + '%; height:100%; background:#2563EB; border-radius:9999px;"></div>'
+      + '      </div>'
+      + '      <div style="font-size:0.7rem; color:var(--text-muted); margin-top:0.3rem;">7 criterios: registros, horarios, filiación, circulares, notas, diagnóstica</div>'
+      + '    </div>'
+      + '    <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:0.75rem;">'
+      + '      <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; margin-bottom:0.35rem;">'
+      + '        <span style="color:#1E40AF;"><i class="fa-solid fa-brain" style="color:#3B82F6;"></i> 2. Dificultades Cognitivas</span>'
+      + '        <span style="color:#1E40AF; font-weight:800;">' + cogDim.promCumplidos + ' / 3 (' + cogDim.pct + '%)</span>'
+      + '      </div>'
+      + '      <div style="width:100%; height:6px; background:#E2E8F0; border-radius:9999px; overflow:hidden;">'
+      + '        <div style="width:' + cogDim.pct + '%; height:100%; background:#3B82F6; border-radius:9999px;"></div>'
+      + '      </div>'
+      + '      <div style="font-size:0.7rem; color:var(--text-muted); margin-top:0.3rem;">3 criterios: carátula/foto, derivación/informes, actas con PPFF</div>'
+      + '    </div>'
+      + '    <div style="background:#fff; border:1px solid var(--border); border-radius:6px; padding:0.75rem;">'
+      + '      <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; margin-bottom:0.35rem;">'
+      + '        <span style="color:#C2410C;"><i class="fa-solid fa-scale-balanced" style="color:#F97316;"></i> 3. Dificultades Conductuales</span>'
+      + '        <span style="color:#C2410C; font-weight:800;">' + condDim.promCumplidos + ' / 3 (' + condDim.pct + '%)</span>'
+      + '      </div>'
+      + '      <div style="width:100%; height:6px; background:#E2E8F0; border-radius:9999px; overflow:hidden;">'
+      + '        <div style="width:' + condDim.pct + '%; height:100%; background:#F97316; border-radius:9999px;"></div>'
+      + '      </div>'
+      + '      <div style="font-size:0.7rem; color:var(--text-muted); margin-top:0.3rem;">3 criterios: carátula/foto, derivación disciplina, actas/agenda PPFF</div>'
+      + '    </div>'
+      + '  </div>'
+      + '</div>'
+
+      // Desglose rápido por Nivel
+      + '<div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; font-size:0.78rem;">'
+      + '  <strong style="color:var(--navy);"><i class="fa-solid fa-school" style="color:var(--gold);"></i> Desglose por Nivel:</strong>'
+      + '  <span style="background:#fff; border:1px solid var(--border); padding:3px 10px; border-radius:6px;">Inicial: <strong>' + iniNiv.total + '</strong> evaluadas &middot; <strong>' + iniNiv.pct + '%</strong> cump.</span>'
+      + '  <span style="background:#fff; border:1px solid var(--border); padding:3px 10px; border-radius:6px;">Primaria: <strong>' + priNiv.total + '</strong> evaluadas &middot; <strong>' + priNiv.pct + '%</strong> cump.</span>'
+      + '  <span style="background:#fff; border:1px solid var(--border); padding:3px 10px; border-radius:6px;">Secundaria: <strong>' + secNiv.total + '</strong> evaluadas &middot; <strong>' + secNiv.pct + '%</strong> cump.</span>'
+      + '</div>'
+      + '</div>';
+
+  } else {
+    // =========================================================================
+    // CASO 2: MAESTRO (DOCENTE REGULAR) -> SU ESTADÍSTICA INDIVIDUAL
+    // =========================================================================
+    renderizarEstadisticasDocenteIndividual(stats, _TRIMESTRE_DOCENTE_ACTIVO || '1er Trimestre');
+  }
+}
+
+function renderizarEstadisticasDocenteIndividual(stats, trimActivo) {
+  var box = document.getElementById('box-estadisticas-carpeta-fisica');
+  if (!box || !stats) return;
+
+  var infoTrim = (stats.porTrimestre && stats.porTrimestre[trimActivo]) ? stats.porTrimestre[trimActivo] : null;
+
+  var estado = infoTrim ? infoTrim.estado : (stats.ultimoEstado || 'PENDIENTE');
+  var totalCumplidos = infoTrim ? (infoTrim.totalCumplidos !== undefined ? infoTrim.totalCumplidos : 0) : (stats.totalCumplidos || 0);
+  var pct = infoTrim ? (infoTrim.porcentajeCumplimiento !== undefined ? infoTrim.porcentajeCumplimiento : 0) : (stats.porcentajeCumplimiento || 0);
+  var ubicacion = infoTrim ? (infoTrim.ubicacionEstante || stats.ubicacionEstante) : (stats.ubicacionEstante || 'Secretaría Académica');
+  var fechaSub = infoTrim ? infoTrim.fechaSubsanacion : stats.fechaSubsanacion;
+  var observaciones = infoTrim ? infoTrim.observaciones : stats.observaciones;
+
+  var orgCump = infoTrim ? [infoTrim.chkRegDocente, infoTrim.chkCalendario, infoTrim.chkHorario, infoTrim.chkDocInterna, infoTrim.chkFiliacion, infoTrim.chkRegNotas, infoTrim.chkEvalDiagnostica].filter(Boolean).length : (stats.orgPedagogica ? stats.orgPedagogica.cumplidos : 0);
+  var cogCump = infoTrim ? [infoTrim.chkCogCaratula, infoTrim.chkCogDerivacion, infoTrim.chkCogComunicacion].filter(Boolean).length : (stats.dificultadesCognitivas ? stats.dificultadesCognitivas.cumplidos : 0);
+  var condCump = infoTrim ? [infoTrim.chkCondCaratula, infoTrim.chkCondDerivacion, infoTrim.chkCondComunicacion].filter(Boolean).length : (stats.dificultadesConductuales ? stats.dificultadesConductuales.cumplidos : 0);
+
+  var colorEstado = '#10B981', bgEstado = '#DCFCE7', iconoEstado = 'fa-solid fa-circle-check', textoEstado = 'APROBADA COMPLETA';
+  if (estado === 'OBSERVADA') {
+    colorEstado = '#EF4444'; bgEstado = '#FEE2E2'; iconoEstado = 'fa-solid fa-triangle-exclamation'; textoEstado = 'OBSERVADA';
+  } else if (estado === 'EN_PROCESO') {
+    colorEstado = '#F59E0B'; bgEstado = '#FEF3C7'; iconoEstado = 'fa-solid fa-hourglass-half'; textoEstado = 'EN PROCESO';
+  } else if (estado === 'NO_PRESENTADA' || estado === 'PENDIENTE' || !infoTrim) {
+    colorEstado = '#64748B'; bgEstado = '#F1F5F9'; iconoEstado = 'fa-solid fa-inbox'; textoEstado = infoTrim ? 'NO PRESENTADA' : 'PENDIENTE DE DICTAMEN';
+  }
+
+  var alertaObsHtml = '';
+  if (observaciones) {
+    alertaObsHtml = '<div style="margin-top:1rem; background:#FFFBEB; border:1px solid #FCD34D; border-left:4px solid #F59E0B; border-radius:6px; padding:0.85rem 1rem; font-size:0.82rem; color:#92400E;">'
+      + '<div style="display:flex; align-items:center; gap:0.5rem; font-weight:800; margin-bottom:0.25rem;">'
+      + '  <i class="fa-solid fa-comment-dots" style="color:#D97706;"></i> Observaciones y Orientaciones de Secretaría Académica:'
+      + '</div>'
+      + '<p style="margin:0;">' + observaciones + '</p>'
+      + (fechaSub ? '<div style="margin-top:0.4rem; color:#DC2626; font-weight:bold;"><i class="fa-solid fa-clock"></i> Plazo límite para subsanar: ' + fechaSub + '</div>' : '')
+      + '</div>';
+  }
+
+  box.innerHTML = '<div class="card-box" style="border-left: 5px solid var(--gold); margin-bottom: 1.5rem; background: #fff;">'
+    + '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">'
+    + '  <div>'
+    + '    <div class="card-title" style="margin-bottom:0.25rem; font-size:1.05rem;">'
+    + '      <i class="fa-solid fa-chart-line" style="color:var(--gold);"></i>'
+    + '      Mi Estadística de Verificación Física de Carpeta Pedagógica'
+    + '    </div>'
+    + '    <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">'
+    + '      Expediente personal docente &middot; Dictamen técnico oficial bajo la matriz de 13 criterios CBSC (<strong>' + trimActivo + '</strong>).'
+    + '    </p>'
+    + '  </div>'
+    + '  <div>'
+    + '    <span style="background:#DCFCE7; color:#15803D; font-size:0.75rem; font-weight:800; padding:4px 12px; border-radius:9999px; border:1px solid rgba(22,101,52,0.2); display:inline-flex; align-items:center; gap:0.35rem;">'
+    + '      <i class="fa-solid fa-user-check"></i> Mi Expediente Individual'
+    + '    </span>'
+    + '  </div>'
+    + '</div>'
+
+    // 4 KPIs individuales
+    + '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:1rem;">'
+    // KPI 1: Estado Oficial
+    + '  <div style="background:#FAFCFF; border:1px solid #E2E8F0; border-top:4px solid ' + colorEstado + '; border-radius:8px; padding:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.04);">'
+    + '    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">'
+    + '      <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Estado Oficial (' + trimActivo + ')</span>'
+    + '      <div style="width:30px; height:30px; border-radius:6px; background:' + bgEstado + '; color:' + colorEstado + '; display:flex; align-items:center; justify-content:center; font-size:0.85rem;"><i class="' + iconoEstado + '"></i></div>'
+    + '    </div>'
+    + '    <div style="font-size:1.3rem; font-weight:900; color:' + colorEstado + '; line-height:1.2; text-transform:uppercase;">' + textoEstado + '</div>'
+    + '    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.35rem;"><i class="fa-solid fa-calendar"></i> Dictamen: ' + (infoTrim && infoTrim.fechaRevision ? infoTrim.fechaRevision.split(' ')[0] : 'En espera') + '</div>'
+    + '  </div>'
+
+    // KPI 2: Indicadores Cumplidos
+    + '  <div style="background:#FAFCFF; border:1px solid #E2E8F0; border-top:4px solid var(--navy); border-radius:8px; padding:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.04);">'
+    + '    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">'
+    + '      <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Indicadores Cumplidos</span>'
+    + '      <div style="width:30px; height:30px; border-radius:6px; background:rgba(10,37,64,0.08); color:var(--navy); display:flex; align-items:center; justify-content:center; font-size:0.85rem;"><i class="fa-solid fa-clipboard-check"></i></div>'
+    + '    </div>'
+    + '    <div style="font-size:2rem; font-weight:900; color:var(--navy); line-height:1.1;">' + totalCumplidos + ' <span style="font-size:0.95rem; font-weight:700; color:var(--text-muted);">/ 13</span></div>'
+    + '    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.35rem;"><strong>' + pct + '%</strong> de la matriz institucional</div>'
+    + '  </div>'
+
+    // KPI 3: Dimensiones Curriculares
+    + '  <div style="background:#FAFCFF; border:1px solid #E2E8F0; border-top:4px solid #3B82F6; border-radius:8px; padding:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.04);">'
+    + '    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">'
+    + '      <span style="font-size:0.76rem; font-weight:700; color:#1E40AF; text-transform:uppercase; letter-spacing:0.5px;">Dimensiones Evaluadas</span>'
+    + '      <div style="width:30px; height:30px; border-radius:6px; background:#EFF6FF; color:#3B82F6; display:flex; align-items:center; justify-content:center; font-size:0.85rem;"><i class="fa-solid fa-layer-group"></i></div>'
+    + '    </div>'
+    + '    <div style="font-size:0.82rem; font-weight:700; color:var(--navy); line-height:1.45;">'
+    + '      <div>1. Pedagógica: <strong>' + orgCump + ' / 7</strong></div>'
+    + '      <div>2. Cognitiva: <strong>' + cogCump + ' / 3</strong></div>'
+    + '      <div>3. Conductual: <strong>' + condCump + ' / 3</strong></div>'
+    + '    </div>'
+    + '  </div>'
+
+    // KPI 4: Ubicación & Archivo
+    + '  <div style="background:#FAFCFF; border:1px solid #E2E8F0; border-top:4px solid var(--gold); border-radius:8px; padding:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.04);">'
+    + '    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">'
+    + '      <span style="font-size:0.76rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Archivo en Secretaría</span>'
+    + '      <div style="width:30px; height:30px; border-radius:6px; background:rgba(212,175,55,0.15); color:var(--navy); display:flex; align-items:center; justify-content:center; font-size:0.85rem;"><i class="fa-solid fa-box-archive"></i></div>'
+    + '    </div>'
+    + '    <div style="font-size:0.92rem; font-weight:800; color:var(--navy); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="' + ubicacion + '">' + ubicacion + '</div>'
+    + '    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.35rem;">' + (fechaSub ? '<span style="color:#DC2626; font-weight:bold;">Subsanar hasta: ' + fechaSub + '</span>' : '<span style="color:#10B981; font-weight:bold;">Archivo regular al día</span>') + '</div>'
+    + '  </div>'
+    + '</div>'
+
+    + alertaObsHtml
+    + '</div>';
+}
+
+var _TRIMESTRE_DOCENTE_ACTIVO = '1er Trimestre';
+var _FILTRO_TRIMESTRE_BITACORA = '';
+
+function alSeleccionarDocenteFisica(emailDoc) {
+  var sel = document.getElementById('fis-docente-select');
+  if (!sel || !sel.selectedIndex) return;
+  var opt = sel.options[sel.selectedIndex];
+  if (opt && opt.dataset) {
+    if (opt.dataset.nivel && document.getElementById('fis-nivel')) document.getElementById('fis-nivel').value = opt.dataset.nivel;
+    if (opt.dataset.turno && document.getElementById('fis-turno')) document.getElementById('fis-turno').value = opt.dataset.turno;
+  }
+
+  actualizarResumenTrimestresDocente(emailDoc);
+  precargarDatosDocenteTrimestre();
+}
+
+function alCambiarTrimestreFisica() {
+  precargarDatosDocenteTrimestre();
+}
+
+function actualizarResumenTrimestresDocente(emailDoc) {
+  var resBox = document.getElementById('resumen-docente-trimestres');
+  if (!resBox) return;
+  if (!emailDoc || !_REVISIONES_FISICAS_LISTA) {
+    resBox.style.display = 'none';
+    return;
+  }
+
+  var emNorm = emailDoc.toLowerCase().trim();
+  var revs = _REVISIONES_FISICAS_LISTA.filter(function(r) { return r.docenteEmail && r.docenteEmail.toLowerCase().trim() === emNorm; });
+  var mapTrim = {};
+  revs.forEach(function(r) { mapTrim[r.trimestre] = r; });
+
+  var badgeTrim = function(tName) {
+    var r = mapTrim[tName];
+    if (r) {
+      var icon = r.estado === 'APROBADA_COMPLETA' ? '✅' : (r.estado === 'OBSERVADA' ? '⚠️' : '⏳');
+      var color = r.estado === 'APROBADA_COMPLETA' ? '#166534' : (r.estado === 'OBSERVADA' ? '#991B1B' : '#854D0E');
+      var bg = r.estado === 'APROBADA_COMPLETA' ? '#DCFCE7' : (r.estado === 'OBSERVADA' ? '#FEE2E2' : '#FEF3C7');
+      return '<span style="background:' + bg + '; color:' + color + '; padding:2px 8px; border-radius:12px; font-weight:700;">' + tName + ': ' + icon + ' ' + (r.totalCumplidos || 0) + '/13</span>';
+    }
+    return '<span style="background:#F1F5F9; color:#64748B; padding:2px 8px; border-radius:12px;">' + tName + ': ⏳ Pendiente</span>';
+  };
+
+  resBox.innerHTML = '<div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; margin-top:4px;">'
+    + '<strong style="color:var(--navy);">Historial Anual:</strong> '
+    + badgeTrim('1er Trimestre') + ' '
+    + badgeTrim('2do Trimestre') + ' '
+    + badgeTrim('3er Trimestre')
+    + '</div>';
+  resBox.style.display = 'block';
+}
+
+function precargarDatosDocenteTrimestre() {
+  var selDoc = document.getElementById('fis-docente-select');
+  var selTrim = document.getElementById('fis-trimestre');
+  var banner = document.getElementById('banner-edicion-carpeta');
+  if (!selDoc || !selDoc.value || !selTrim) {
+    if (banner) banner.style.display = 'none';
+    return;
+  }
+
+  var emNorm = selDoc.value.toLowerCase().trim();
+  var trim = selTrim.value;
+  var rev = (_REVISIONES_FISICAS_LISTA || []).find(function(r) {
+    return r.docenteEmail && r.docenteEmail.toLowerCase().trim() === emNorm && r.trimestre === trim;
+  });
+
+  var setChecked = function(id, val) {
+    var el = document.getElementById(id);
+    if (el) el.checked = !!val;
+  };
+
+  if (rev) {
+    if (banner) {
+      banner.style.cssText = 'display:block; background:#EFF6FF; border-left:4px solid #3B82F6; padding:0.6rem 0.85rem; border-radius:4px; font-size:0.8rem; color:#1E40AF; margin-bottom:1rem;';
+      banner.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> <strong>Modo Edición / Actualización:</strong> Se cargaron los datos de la revisión registrada para <strong>' + trim + '</strong> (Dictamen: ' + rev.fechaRevision + ' por ' + (rev.revisorNombre || rev.revisorEmail) + '). Al guardar se actualizará este trimestre.';
+    }
+    if (document.getElementById('fis-estado')) document.getElementById('fis-estado').value = rev.estado;
+    if (document.getElementById('fis-grado-areas')) document.getElementById('fis-grado-areas').value = rev.gradoAreas || '';
+    if (document.getElementById('fis-ubicacion')) document.getElementById('fis-ubicacion').value = rev.ubicacionEstante || 'Secretaría Académica';
+    if (document.getElementById('fis-fecha-subsanacion')) document.getElementById('fis-fecha-subsanacion').value = rev.fechaSubsanacion || '';
+    if (document.getElementById('fis-observaciones')) document.getElementById('fis-observaciones').value = rev.observaciones || '';
+
+    setChecked('chk-reg-docente', rev.chkRegDocente);
+    setChecked('chk-calendario', rev.chkCalendario);
+    setChecked('chk-horario', rev.chkHorario);
+    setChecked('chk-doc-interna', rev.chkDocInterna);
+    setChecked('chk-filiacion', rev.chkFiliacion);
+    setChecked('chk-reg-notas', rev.chkRegNotas);
+    setChecked('chk-eval-diagnostica', rev.chkEvalDiagnostica);
+
+    setChecked('chk-cog-caratula', rev.chkCogCaratula);
+    setChecked('chk-cog-derivacion', rev.chkCogDerivacion);
+    setChecked('chk-cog-comunicacion', rev.chkCogComunicacion);
+
+    setChecked('chk-cond-caratula', rev.chkCondCaratula);
+    setChecked('chk-cond-derivacion', rev.chkCondDerivacion);
+    setChecked('chk-cond-comunicacion', rev.chkCondComunicacion);
+  } else {
+    if (banner) {
+      banner.style.cssText = 'display:block; background:#F0FDF4; border-left:4px solid #10B981; padding:0.6rem 0.85rem; border-radius:4px; font-size:0.8rem; color:#166534; margin-bottom:1rem;';
+      banner.innerHTML = '<i class="fa-solid fa-folder-plus"></i> <strong>Nueva Evaluación:</strong> Registrando dictamen para <strong>' + trim + '</strong> (Sin evaluación previa registrada).';
+    }
+    if (document.getElementById('fis-estado')) document.getElementById('fis-estado').value = 'APROBADA_COMPLETA';
+    if (document.getElementById('fis-grado-areas')) document.getElementById('fis-grado-areas').value = '';
+    if (document.getElementById('fis-observaciones')) document.getElementById('fis-observaciones').value = '';
+    if (document.getElementById('fis-fecha-subsanacion')) document.getElementById('fis-fecha-subsanacion').value = '';
+    marcarTodosIndicadores(true);
+  }
+  alCambiarIndicadorFisica();
+}
+
+function alCambiarIndicadorFisica() {
+  var cbs = document.querySelectorAll('.chk-indicador-fisica');
+  var total = 0;
+  cbs.forEach(function(cb) { if (cb.checked) total++; });
+  var max = cbs.length || 13;
+  var pct = Math.round((total / max) * 100);
+
+  var badge = document.getElementById('fis-badge-cumplimiento');
+  if (badge) {
+    badge.textContent = total + ' / ' + max + ' Cumplidos (' + pct + '%)';
+    if (total === max) {
+      badge.style.background = '#10B981';
+    } else if (total >= 10) {
+      badge.style.background = '#F59E0B';
+    } else {
+      badge.style.background = '#EF4444';
+    }
+  }
+
+  // Sugerir dictamen en base a cumplimiento
+  var selEstado = document.getElementById('fis-estado');
+  if (selEstado) {
+    if (total === max && selEstado.value === 'OBSERVADA') {
+      selEstado.value = 'APROBADA_COMPLETA';
+    } else if (total < max && selEstado.value === 'APROBADA_COMPLETA') {
+      selEstado.value = 'OBSERVADA';
+    }
+  }
+}
+
+function marcarTodosIndicadores(valor) {
+  var cbs = document.querySelectorAll('.chk-indicador-fisica');
+  cbs.forEach(function(cb) { cb.checked = !!valor; });
+  alCambiarIndicadorFisica();
+}
+
+function seleccionarTrimestreDocente(trimestre) {
+  _TRIMESTRE_DOCENTE_ACTIVO = trimestre;
+  renderizarMiCarpetaFisica(_MIS_REVISIONES_FISICAS_LISTA.length > 0 ? _MIS_REVISIONES_FISICAS_LISTA : _REVISIONES_FISICAS_LISTA);
+  if (!APP_STATE.esAdminDirectorSecretaria && _ESTADISTICAS_FISICAS_DATA) {
+    renderizarEstadisticasDocenteIndividual(_ESTADISTICAS_FISICAS_DATA, _TRIMESTRE_DOCENTE_ACTIVO);
+  }
+}
+
+function renderizarMiCarpetaFisica(revisiones) {
+  var miBox = document.getElementById('mi-carpeta-estado-box');
+  if (!miBox) return;
+
+  var miEmail = APP_STATE.usuario ? APP_STATE.usuario.toLowerCase().trim() : '';
+  var misRev = (revisiones || []).filter(function(r) { return r.docenteEmail && r.docenteEmail.toLowerCase().trim() === miEmail; });
+  if (misRev.length === 0 && revisiones && revisiones.length > 0 && !APP_STATE.esAdminDirectorSecretaria) {
+    misRev = revisiones;
+  }
+
+  var mapRev = {};
+  misRev.forEach(function(r) {
+    if (r.trimestre) mapRev[r.trimestre] = r;
+  });
+
+  var TRIMESTRES = ['1er Trimestre', '2do Trimestre', '3er Trimestre'];
+  if (!_TRIMESTRE_DOCENTE_ACTIVO || TRIMESTRES.indexOf(_TRIMESTRE_DOCENTE_ACTIVO) === -1) {
+    _TRIMESTRE_DOCENTE_ACTIVO = '1er Trimestre';
+  }
+
+  // Grid de 3 tarjetas de trimestres
+  var cardsHtml = '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; margin-bottom:1.5rem;">';
+
+  TRIMESTRES.forEach(function(trim) {
+    var r = mapRev[trim];
+    var esActivo = (_TRIMESTRE_DOCENTE_ACTIVO === trim);
+    var activoBorder = esActivo ? 'border: 2px solid var(--navy); box-shadow: 0 6px 18px rgba(10,37,64,0.15); transform: translateY(-2px);' : 'border: 1px solid var(--border);';
+    var bgCard = esActivo ? '#FAFCFF' : '#FFFFFF';
+
+    if (r) {
+      var badgeColor = '#10B981';
+      var badgeText = 'APROBADA';
+      if (r.estado === 'OBSERVADA') { badgeColor = '#EF4444'; badgeText = 'OBSERVADA'; }
+      else if (r.estado === 'EN_PROCESO') { badgeColor = '#F59E0B'; badgeText = 'EN PROCESO'; }
+      else if (r.estado === 'NO_PRESENTADA') { badgeColor = '#64748B'; badgeText = 'NO PRESENTADA'; }
+
+      var total = r.totalCumplidos !== undefined ? r.totalCumplidos : 13;
+      var pct = r.porcentajeCumplimiento !== undefined ? r.porcentajeCumplimiento : 100;
+
+      cardsHtml += '<div onclick="seleccionarTrimestreDocente(\'' + trim + '\')" style="background:' + bgCard + '; ' + activoBorder + ' border-radius:8px; padding:1.15rem; cursor:pointer; transition:all 0.2s ease;">'
+        + '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">'
+        + '  <span style="font-weight:800; font-size:0.95rem; color:var(--navy);"><i class="fa-solid fa-calendar-check" style="color:var(--gold);"></i> ' + trim + '</span>'
+        + '  <span style="background:' + badgeColor + '; color:#fff; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:9999px;">' + badgeText + '</span>'
+        + '</div>'
+        + '<div style="font-size:1.35rem; font-weight:900; color:var(--navy); margin:0.35rem 0;">' + total + ' <span style="font-size:0.8rem; font-weight:600; color:var(--text-muted);">/ 13 Indicadores (' + pct + '%)</span></div>'
+        + '<div style="font-size:0.75rem; color:var(--text-muted);"><i class="fa-solid fa-clock"></i> Revisado: ' + (r.fechaRevision ? r.fechaRevision.split(' ')[0] : 'S/F') + '</div>'
+        + '<div style="margin-top:0.75rem; font-size:0.75rem; font-weight:700; color:' + (esActivo ? 'var(--navy)' : '#64748B') + '; display:flex; align-items:center; gap:0.3rem;">'
+        + (esActivo ? '<i class="fa-solid fa-circle-dot" style="color:var(--gold);"></i> Viendo matriz detallada' : '<i class="fa-regular fa-circle"></i> Clic para ver matriz')
+        + '</div>'
+        + '</div>';
+    } else {
+      cardsHtml += '<div onclick="seleccionarTrimestreDocente(\'' + trim + '\')" style="background:' + bgCard + '; ' + activoBorder + ' border-radius:8px; padding:1.15rem; cursor:pointer; transition:all 0.2s ease; opacity:' + (esActivo ? '1' : '0.85') + ';">'
+        + '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">'
+        + '  <span style="font-weight:800; font-size:0.95rem; color:var(--navy);"><i class="fa-solid fa-calendar" style="color:#94A3B8;"></i> ' + trim + '</span>'
+        + '  <span style="background:#E2E8F0; color:#475569; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:9999px;">PENDIENTE</span>'
+        + '</div>'
+        + '<div style="font-size:1.1rem; font-weight:700; color:#94A3B8; margin:0.35rem 0;">Sin Dictamen</div>'
+        + '<div style="font-size:0.75rem; color:var(--text-muted);"><i class="fa-solid fa-inbox"></i> En espera de revisión física</div>'
+        + '<div style="margin-top:0.75rem; font-size:0.75rem; font-weight:700; color:' + (esActivo ? 'var(--navy)' : '#94A3B8') + '; display:flex; align-items:center; gap:0.3rem;">'
+        + (esActivo ? '<i class="fa-solid fa-circle-dot" style="color:var(--gold);"></i> Viendo estado' : '<i class="fa-regular fa-circle"></i> Clic para consultar')
+        + '</div>'
+        + '</div>';
+    }
+  });
+  cardsHtml += '</div>';
+
+  // Desglose del trimestre seleccionado
+  var rActivo = mapRev[_TRIMESTRE_DOCENTE_ACTIVO];
+  var detalleHtml = '';
+
+  if (!rActivo) {
+    detalleHtml = '<div style="padding: 1.5rem; background: var(--bg); border-radius: var(--radius-sm); border: 1.5px dashed var(--border); text-align: center;">'
+      + '<i class="fa-solid fa-folder-open" style="font-size: 2.2rem; color: var(--gold); margin-bottom: 0.5rem; display: block;"></i>'
+      + '<h4 style="font-size: 0.98rem; color: var(--navy); margin-bottom: 0.35rem;">Carpeta Pedagógica Física — ' + _TRIMESTRE_DOCENTE_ACTIVO + ' (Pendiente de Dictamen)</h4>'
+      + '<p style="font-size: 0.83rem; color: var(--text-muted); max-width: 580px; margin: 0 auto;">Presente su archivador oficial correspondiente al <strong>' + _TRIMESTRE_DOCENTE_ACTIVO + '</strong> con carátula CBSC, registros pedagógicos y seguimiento integral en Secretaría Académica para emitir el dictamen bajo la matriz de 13 criterios institucionales.</p>'
+      + '</div>';
+  } else {
+    var badgeColor = '#10B981';
+    var badgeText = 'APROBADA COMPLETA';
+    if (rActivo.estado === 'OBSERVADA') { badgeColor = '#EF4444'; badgeText = 'OBSERVADA (Requiere Complementación)'; }
+    else if (rActivo.estado === 'EN_PROCESO') { badgeColor = '#F59E0B'; badgeText = 'EN PROCESO DE REVISIÓN'; }
+    else if (rActivo.estado === 'NO_PRESENTADA') { badgeColor = '#64748B'; badgeText = 'NO PRESENTADA'; }
+
+    var checkItem = function(num, label, checked) {
+      var icon = checked ? '<i class="fa-solid fa-circle-check" style="color:#10B981; font-size:0.95rem;"></i>' : '<i class="fa-solid fa-circle-xmark" style="color:#EF4444; font-size:0.95rem;"></i>';
+      var textClass = checked ? 'color: var(--text);' : 'color: #991B1B; font-weight: 600;';
+      return '<div style="display:flex; align-items:flex-start; gap:0.45rem; font-size:0.8rem; background:#fff; padding:0.45rem 0.6rem; border-radius:4px; border:1px solid #E2E8F0;">'
+        + '<span style="margin-top:1px;">' + icon + '</span>'
+        + '<span style="' + textClass + '"><strong>' + num + '.</strong> ' + label + '</span>'
+        + '</div>';
+    };
+
+    var totalCumplidos = (rActivo.totalCumplidos !== undefined) ? rActivo.totalCumplidos : 13;
+    var maxIndicadores = (rActivo.totalIndicadores !== undefined) ? rActivo.totalIndicadores : 13;
+    var pct = (rActivo.porcentajeCumplimiento !== undefined) ? rActivo.porcentajeCumplimiento : Math.round((totalCumplidos / maxIndicadores) * 100);
+
+    detalleHtml = '<div style="background:var(--bg); border-radius:var(--radius-sm); border-left:5px solid ' + badgeColor + '; padding:1.25rem;">'
+      + '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">'
+      + '  <div>'
+      + '    <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">'
+      + '      <span style="background:' + badgeColor + '; color:#fff; font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:9999px; letter-spacing:0.5px;">' + badgeText + '</span>'
+      + '      <span style="background:#0A2540; color:#D4AF37; font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:9999px;">' + totalCumplidos + ' / ' + maxIndicadores + ' Indicadores (' + pct + '%)</span>'
+      + '    </div>'
+      + '    <h3 style="font-size:1.1rem; font-weight:700; color:var(--navy); margin-top:0.45rem;">' + rActivo.docenteNombre + ' &middot; ' + rActivo.trimestre + ' (' + rActivo.nivel + ' &middot; ' + rActivo.turno + ')' + (rActivo.gradoAreas ? ' &middot; <span style="color:#1D4ED8;"><i class="fa-solid fa-graduation-cap"></i> ' + rActivo.gradoAreas + '</span>' : '') + '</h3>'
+      + '    <p style="font-size:0.78rem; color:var(--text-muted); margin:0.2rem 0 0 0;"><i class="fa-solid fa-calendar"></i> Dictamen: ' + rActivo.fechaRevision + ' &middot; <i class="fa-solid fa-user-check"></i> Revisor: ' + (rActivo.revisorNombre || rActivo.revisorEmail) + '</p>'
+      + '  </div>'
+      + '  <div style="text-align:right;">'
+      + '    <span style="font-size:0.72rem; color:var(--text-muted); display:block; font-weight:700;">UBICACIÓN FÍSICA:</span>'
+      + '    <span style="font-size:0.85rem; font-weight:800; color:var(--navy);"><i class="fa-solid fa-box-archive"></i> ' + (rActivo.ubicacionEstante || 'Secretaría Académica') + '</span>'
+      + '  </div>'
+      + '</div>'
+
+      // Desglose de las 3 secciones
+      + '<div style="margin-bottom:0.85rem;">'
+      + '  <div style="font-size:0.78rem; font-weight:800; color:var(--navy); text-transform:uppercase; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.35rem;"><i class="fa-solid fa-folder-closed" style="color:var(--gold);"></i> 1. Organización Pedagógica General (7)</div>'
+      + '  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.45rem;">'
+      + checkItem(1, 'Registro Docente', rActivo.chkRegDocente)
+      + checkItem(2, 'Calendario Escolar', rActivo.chkCalendario)
+      + checkItem(3, 'Horario de Clases', rActivo.chkHorario)
+      + checkItem(4, 'Documentación Interna', rActivo.chkDocInterna)
+      + checkItem(5, 'Filiación de Estudiantes', rActivo.chkFiliacion)
+      + checkItem(6, 'Registro de Notas', rActivo.chkRegNotas)
+      + checkItem(7, 'Evaluación Diagnóstica', rActivo.chkEvalDiagnostica)
+      + '  </div>'
+      + '</div>'
+
+      + '<div style="margin-bottom:0.85rem;">'
+      + '  <div style="font-size:0.78rem; font-weight:800; color:#1E40AF; text-transform:uppercase; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.35rem;"><i class="fa-solid fa-brain" style="color:#3B82F6;"></i> 2. Seguimiento Dificultades Cognitivas (3)</div>'
+      + '  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.45rem;">'
+      + checkItem(8, 'Carátula con foto y datos', rActivo.chkCogCaratula)
+      + checkItem(9, 'Derivación / Informes integrales', rActivo.chkCogDerivacion)
+      + checkItem(10, 'Comunicación a PPFF (actas/exámenes)', rActivo.chkCogComunicacion)
+      + '  </div>'
+      + '</div>'
+
+      + '<div style="margin-bottom:0.85rem;">'
+      + '  <div style="font-size:0.78rem; font-weight:800; color:#C2410C; text-transform:uppercase; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.35rem;"><i class="fa-solid fa-scale-balanced" style="color:#F97316;"></i> 3. Seguimiento Dificultades Conductuales (3)</div>'
+      + '  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:0.45rem;">'
+      + checkItem(11, 'Carátula con foto y datos', rActivo.chkCondCaratula)
+      + checkItem(12, 'Derivación a Dirección Disciplina', rActivo.chkCondDerivacion)
+      + checkItem(13, 'Comunicación a PPFF (agenda/actas)', rActivo.chkCondComunicacion)
+      + '  </div>'
+      + '</div>'
+
+      + (rActivo.observaciones ? '<div style="font-size:0.82rem; color:var(--text); background:rgba(212,175,55,0.08); padding:0.65rem 0.85rem; border-radius:6px; border-left:3px solid var(--gold); margin-top:0.75rem;"><i class="fa-solid fa-comment-dots" style="color:var(--gold);"></i> <strong>Observaciones de Secretaría:</strong> ' + rActivo.observaciones + '</div>' : '')
+      + (rActivo.fechaSubsanacion ? '<div style="font-size:0.8rem; color:#DC2626; margin-top:0.5rem; font-weight:bold;"><i class="fa-solid fa-clock"></i> Plazo Límite de Complementación / Subsanación: ' + rActivo.fechaSubsanacion + '</div>' : '')
+      + (rActivo.hashConstancia ? '<div style="font-size:0.72rem; color:var(--text-muted); margin-top:0.6rem; font-family:monospace;"><i class="fa-solid fa-fingerprint"></i> Verificación Constancia: ' + rActivo.hashConstancia + '</div>' : '')
+      + '</div>';
+  }
+
+  miBox.innerHTML = cardsHtml + detalleHtml;
+}
+
+function filtrarBitacoraPorTrimestre(trimestre) {
+  _FILTRO_TRIMESTRE_BITACORA = trimestre;
+  
+  var btns = document.querySelectorAll('.btn-filtro-trim');
+  btns.forEach(function(b) { b.classList.remove('active'); b.style.fontWeight = 'normal'; });
+
+  var btnId = 'btn-filtro-trim-todos';
+  if (trimestre === '1er Trimestre') btnId = 'btn-filtro-trim-1t';
+  else if (trimestre === '2do Trimestre') btnId = 'btn-filtro-trim-2t';
+  else if (trimestre === '3er Trimestre') btnId = 'btn-filtro-trim-3t';
+
+  var btnAct = document.getElementById(btnId);
+  if (btnAct) { btnAct.classList.add('active'); btnAct.style.fontWeight = '700'; }
+
+  filtrarTablaCarpetasFisicas((document.getElementById('filtro-buscar-carpeta-fisica') || {}).value || '');
+}
+
+function renderizarTablaCarpetasFisicas(lista) {
+  var tbody = document.getElementById('tabla-carpetas-fisicas');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  if (!lista || lista.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:2rem; color:var(--text-muted);">No hay revisiones físicas registradas aún.</td></tr>';
+    return;
+  }
+
+  var html = '';
+  lista.forEach(function(r) {
+    var badgeColor = '#10B981';
+    var badgeText = 'APROBADA';
+    if (r.estado === 'OBSERVADA') { badgeColor = '#EF4444'; badgeText = 'OBSERVADA'; }
+    else if (r.estado === 'EN_PROCESO') { badgeColor = '#F59E0B'; badgeText = 'EN PROCESO'; }
+    else if (r.estado === 'NO_PRESENTADA') { badgeColor = '#64748B'; badgeText = 'NO PRESENTADA'; }
+
+    var totalCumplidos = (r.totalCumplidos !== undefined) ? r.totalCumplidos : ((r.checkCaratula?1:0)+(r.checkPdc?1:0)+(r.checkRegistro?1:0)+(r.checkInstrumentos?1:0)+(r.checkDuaNee?1:0)+(r.checkCitaciones?1:0));
+    var maxIndicadores = (r.totalIndicadores !== undefined) ? r.totalIndicadores : 13;
+    var pct = (r.porcentajeCumplimiento !== undefined) ? r.porcentajeCumplimiento : Math.round((totalCumplidos / maxIndicadores) * 100);
+
+    var pillBg = totalCumplidos === maxIndicadores ? '#DCFCE7' : (totalCumplidos >= 10 ? '#FEF3C7' : '#FEE2E2');
+    var pillColor = totalCumplidos === maxIndicadores ? '#15803D' : (totalCumplidos >= 10 ? '#B45309' : '#B91C1C');
+    var rubricaPill = '<span class="status-pill" style="background:' + pillBg + '; color:' + pillColor + '; font-weight:800;">' + totalCumplidos + ' / ' + maxIndicadores + ' (' + pct + '%)</span>';
+
+    html += '<tr>'
+      + '<td><strong>' + r.fechaRevision.split(' ')[0] + '</strong><br/><small style="color:var(--text-muted); font-family:monospace;">' + (r.hashConstancia || '') + '</small></td>'
+      + '<td><strong>' + r.docenteNombre + '</strong>' + (r.gradoAreas ? '<br/><span style="display:inline-block; font-size:0.75rem; color:#1E40AF; font-weight:700;"><i class="fa-solid fa-graduation-cap"></i> ' + r.gradoAreas + '</span>' : '') + '<br/><small style="color:var(--text-muted);">' + r.docenteEmail + '</small></td>'
+      + '<td>' + r.nivel + '<br/><small>' + r.turno + '</small></td>'
+      + '<td><strong>' + r.trimestre + '</strong></td>'
+      + '<td><span class="status-pill" style="background:' + badgeColor + '; color:#fff; font-weight:800;">' + badgeText + '</span></td>'
+      + '<td>' + rubricaPill + '</td>'
+      + '<td><i class="fa-solid fa-box-archive" style="color:var(--gold);"></i> ' + (r.ubicacionEstante || 'Secretaría') + '</td>'
+      + '<td>' + (r.revisorNombre || r.revisorEmail) + '</td>'
+      + '<td><button type="button" class="btn-tool" onclick="verDetalleRevisionFisica(\'' + r.id + '\')" title="Ver matriz completa de 13 indicadores" style="font-size:0.75rem; padding:0.25rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm);"><i class="fa-solid fa-eye"></i> Detalle</button></td>'
+      + '</tr>';
+  });
+  tbody.innerHTML = html;
+}
+
+function filtrarTablaCarpetasFisicas(query) {
+  if (!_REVISIONES_FISICAS_LISTA) return;
+  var q = (query || '').toLowerCase().trim();
+  var filtrados = _REVISIONES_FISICAS_LISTA.filter(function(r) {
+    var matchTexto = !q || (
+      (r.docenteNombre && r.docenteNombre.toLowerCase().indexOf(q) !== -1) ||
+      (r.docenteEmail && r.docenteEmail.toLowerCase().indexOf(q) !== -1) ||
+      (r.nivel && r.nivel.toLowerCase().indexOf(q) !== -1) ||
+      (r.ubicacionEstante && r.ubicacionEstante.toLowerCase().indexOf(q) !== -1)
+    );
+    var matchTrim = !_FILTRO_TRIMESTRE_BITACORA || (r.trimestre === _FILTRO_TRIMESTRE_BITACORA);
+    return matchTexto && matchTrim;
+  });
+  renderizarTablaCarpetasFisicas(filtrados);
+}
+
+function verDetalleRevisionFisica(id) {
+  if (!_REVISIONES_FISICAS_LISTA) return;
+  var r = _REVISIONES_FISICAS_LISTA.find(function(item) { return item.id === id; });
+  if (!r) return;
+
+  var modal = document.getElementById('modal-detalle-carpeta-fisica');
+  var body = document.getElementById('modal-detalle-carpeta-body');
+  if (!modal || !body) return;
+
+  var checkTag = function(num, label, checked) {
+    var ico = checked ? '<span style="color:#10B981; font-weight:bold;"><i class="fa-solid fa-circle-check"></i> Cumple</span>' : '<span style="color:#EF4444; font-weight:bold;"><i class="fa-solid fa-circle-xmark"></i> Pendiente</span>';
+    return '<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:#fff; border-radius:4px; border:1px solid #E2E8F0; font-size:0.8rem;">'
+      + '<span><strong>' + num + '.</strong> ' + label + '</span>'
+      + '<span>' + ico + '</span>'
+      + '</div>';
+  };
+
+  var totalCumplidos = (r.totalCumplidos !== undefined) ? r.totalCumplidos : 0;
+  var maxIndicadores = (r.totalIndicadores !== undefined) ? r.totalIndicadores : 13;
+  var pct = (r.porcentajeCumplimiento !== undefined) ? r.porcentajeCumplimiento : Math.round((totalCumplidos / maxIndicadores) * 100);
+
+  var badgeColor = r.estado === 'APROBADA_COMPLETA' ? '#10B981' : (r.estado === 'OBSERVADA' ? '#EF4444' : '#F59E0B');
+
+  body.innerHTML = '<div style="background:#F8FAFC; padding:1rem; border-radius:8px; margin-bottom:1rem; border:1px solid #E2E8F0;">'
+    + '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">'
+    + '  <span style="font-size:1.05rem; font-weight:800; color:var(--navy);">' + r.docenteNombre + '</span>'
+    + '  <span style="background:' + badgeColor + '; color:#fff; font-size:0.75rem; font-weight:800; padding:3px 10px; border-radius:9999px;">' + r.estado + ' (' + totalCumplidos + '/' + maxIndicadores + ' - ' + pct + '%)</span>'
+    + '</div>'
+    + '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.5rem; font-size:0.78rem; color:var(--text-muted);">'
+    + '  <div><strong>Correo:</strong> ' + r.docenteEmail + '</div>'
+    + '  <div><strong>Nivel / Turno:</strong> ' + r.nivel + ' · ' + r.turno + '</div>'
+    + '  <div><strong>Grado(s) y Áreas:</strong> ' + (r.gradoAreas || 'Todas las áreas') + '</div>'
+    + '  <div><strong>Trimestre:</strong> ' + r.trimestre + '</div>'
+    + '  <div><strong>Ubicación:</strong> ' + (r.ubicacionEstante || 'Secretaría') + '</div>'
+    + '  <div><strong>Fecha Dictamen:</strong> ' + r.fechaRevision + '</div>'
+    + '  <div><strong>Revisor:</strong> ' + (r.revisorNombre || r.revisorEmail) + '</div>'
+    + '</div>'
+    + '</div>'
+
+    + '<div style="margin-bottom:1rem;">'
+    + '  <div style="font-size:0.82rem; font-weight:800; color:var(--navy); text-transform:uppercase; margin-bottom:0.5rem; border-bottom:1px solid #E2E8F0; padding-bottom:3px;">1. Organización Pedagógica General (7)</div>'
+    + '  <div style="display:flex; flex-direction:column; gap:0.35rem;">'
+    + checkTag(1, 'Registro Docente (Datos y carga horaria)', r.chkRegDocente)
+    + checkTag(2, 'Calendario Escolar Institucional 2026', r.chkCalendario)
+    + checkTag(3, 'Horario de Clases Pedagógico', r.chkHorario)
+    + checkTag(4, 'Documentación Interna (Circulares)', r.chkDocInterna)
+    + checkTag(5, 'Filiación (Nóminas y fichas de estudiantes)', r.chkFiliacion)
+    + checkTag(6, 'Registro de Notas y Dimensiones', r.chkRegNotas)
+    + checkTag(7, 'Informes de Evaluación Diagnóstica Inicial', r.chkEvalDiagnostica)
+    + '  </div>'
+    + '</div>'
+
+    + '<div style="margin-bottom:1rem;">'
+    + '  <div style="font-size:0.82rem; font-weight:800; color:#1E40AF; text-transform:uppercase; margin-bottom:0.5rem; border-bottom:1px solid #E2E8F0; padding-bottom:3px;">2. Seguimiento Dificultades Cognitivas (3)</div>'
+    + '  <div style="display:flex; flex-direction:column; gap:0.35rem;">'
+    + checkTag(8, 'Carátula con foto y datos personales', r.chkCogCaratula)
+    + checkTag(9, 'Derivación / Informes de Evaluación Integral', r.chkCogDerivacion)
+    + checkTag(10, 'Comunicación a PPFF (Actas, citaciones y exámenes)', r.chkCogComunicacion)
+    + '  </div>'
+    + '</div>'
+
+    + '<div style="margin-bottom:1rem;">'
+    + '  <div style="font-size:0.82rem; font-weight:800; color:#C2410C; text-transform:uppercase; margin-bottom:0.5rem; border-bottom:1px solid #E2E8F0; padding-bottom:3px;">3. Seguimiento Dificultades Conductuales (3)</div>'
+    + '  <div style="display:flex; flex-direction:column; gap:0.35rem;">'
+    + checkTag(11, 'Carátula con foto y datos personales', r.chkCondCaratula)
+    + checkTag(12, 'Derivación a Dirección de Disciplina', r.chkCondDerivacion)
+    + checkTag(13, 'Comunicación a PPFF (Citaciones, actas y notas en agenda)', r.chkCondComunicacion)
+    + '  </div>'
+    + '</div>'
+
+    + (r.observaciones ? '<div style="background:#FFFBEB; border-left:4px solid var(--gold); padding:0.75rem; border-radius:4px; font-size:0.82rem; color:#92400E; margin-bottom:0.75rem;"><strong>Observaciones / Retroalimentación:</strong> ' + r.observaciones + '</div>' : '')
+    + (r.fechaSubsanacion ? '<div style="color:#DC2626; font-size:0.8rem; font-weight:bold; margin-bottom:0.5rem;"><i class="fa-solid fa-calendar-xmark"></i> Subsanación Límite: ' + r.fechaSubsanacion + '</div>' : '')
+    + (r.hashConstancia ? '<div style="font-size:0.72rem; color:var(--text-muted); font-family:monospace;">Constancia Digital: ' + r.hashConstancia + '</div>' : '');
+
+  modal.classList.add('active');
+  modal.style.display = 'flex';
+}
+
+function cerrarModalDetalleCarpetaFisica() {
+  var modal = document.getElementById('modal-detalle-carpeta-fisica');
+  if (modal) {
+    modal.classList.remove('active');
+    modal.style.display = 'none';
+  }
+}
+
+function enviarRevisionFisica(e) {
+  e.preventDefault();
+  var selDoc = document.getElementById('fis-docente-select');
+  if (!selDoc || !selDoc.value) {
+    mostrarToast('Seleccione un docente del padrón.', 'warning');
+    return;
+  }
+  var opt = selDoc.options[selDoc.selectedIndex];
+  var docenteNombre = opt ? opt.dataset.nombre : selDoc.value.split('@')[0];
+
+  var btn = document.getElementById('btn-guardar-revision-fisica');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registrando dictamen...';
+
+  var getChecked = function(id) {
+    var el = document.getElementById(id);
+    return el ? el.checked : false;
+  };
+
+  var payload = {
+    docenteEmail: selDoc.value,
+    docenteNombre: docenteNombre,
+    nivel: document.getElementById('fis-nivel').value,
+    turno: document.getElementById('fis-turno').value,
+    trimestre: document.getElementById('fis-trimestre').value,
+    estado: document.getElementById('fis-estado').value,
+    gradoAreas: document.getElementById('fis-grado-areas') ? document.getElementById('fis-grado-areas').value.trim() : '',
+    ubicacionEstante: document.getElementById('fis-ubicacion').value.trim(),
+    fechaSubsanacion: document.getElementById('fis-fecha-subsanacion').value,
+
+    // 13 Indicadores Matriz Oficial CBSC
+    chkRegDocente: getChecked('chk-reg-docente'),
+    chkCalendario: getChecked('chk-calendario'),
+    chkHorario: getChecked('chk-horario'),
+    chkDocInterna: getChecked('chk-doc-interna'),
+    chkFiliacion: getChecked('chk-filiacion'),
+    chkRegNotas: getChecked('chk-reg-notas'),
+    chkEvalDiagnostica: getChecked('chk-eval-diagnostica'),
+
+    chkCogCaratula: getChecked('chk-cog-caratula'),
+    chkCogDerivacion: getChecked('chk-cog-derivacion'),
+    chkCogComunicacion: getChecked('chk-cog-comunicacion'),
+
+    chkCondCaratula: getChecked('chk-cond-caratula'),
+    chkCondDerivacion: getChecked('chk-cond-derivacion'),
+    chkCondComunicacion: getChecked('chk-cond-comunicacion'),
+
+    observaciones: document.getElementById('fis-observaciones').value.trim(),
+    notificarDocente: document.getElementById('fis-notificar-docente').checked,
+    revisorNombre: APP_STATE.usuario ? APP_STATE.usuario.split('@')[0].replace(/[._]/g, ' ') : 'Dirección Académica'
+  };
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-stamp"></i> Registrar Dictamen Físico y Archivar';
+      if (!res.ok) { mostrarToast('Error: ' + res.error, 'danger'); return; }
+
+      mostrarToast('✅ Dictamen oficial registrado exitosamente.', 'success');
+      document.getElementById('form-revision-fisica').reset();
+      marcarTodosIndicadores(true);
+      var banner = document.getElementById('banner-edicion-carpeta');
+      if (banner) banner.style.display = 'none';
+      var resBox = document.getElementById('resumen-docente-trimestres');
+      if (resBox) resBox.style.display = 'none';
+      cargarCarpetasFisicas();
+    })
+    .withFailureHandler(function(err) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-stamp"></i> Registrar Dictamen Físico y Archivar';
+      mostrarToast('Error de conexión: ' + err.message, 'danger');
+    })
+    .registrarRevisionCarpetaFisica(payload);
+}
+
+function mostrarToast(msg, tipo) {
+  var box = document.getElementById('toast-box');
+  var toast = document.createElement('div');
+  toast.className = 'toast';
+  var icon = 'fa-circle-info';
+  if (tipo === 'success') icon = 'fa-circle-check';
+  if (tipo === 'danger') icon = 'fa-circle-exclamation';
+  toast.innerHTML = '<i class="fa-solid ' + icon + '"></i> <span>' + msg + '</span>';
+  box.appendChild(toast);
+  setTimeout(function() { toast.remove(); }, 4000);
+}
+
+// ============================================================================
+// MIS PENDIENTES — Funciones del panel para docentes
+// ============================================================================
+
+function cargarPendientesDocente() {
+  var contenedor = document.getElementById('lista-pendientes');
+  contenedor.innerHTML = '<div style="text-align:center; padding:2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando pendientes...</div>';
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.ok) {
+        contenedor.innerHTML = '<p style="color:var(--danger); text-align:center; padding:2rem;">Error al cargar: ' + res.error + '</p>';
+        return;
+      }
+      // Actualizar barra de cumplimiento
+      var pct = res.pctCumplimiento || 0;
+      document.getElementById('pct-cumplimiento-num').textContent = pct + '%';
+      document.getElementById('pct-cumplimiento-det').textContent = res.totalEntregadas + ' / ' + res.totalConvocatorias + ' documentos entregados';
+      var barra = document.getElementById('barra-cumplimiento');
+      barra.style.width = pct + '%';
+      barra.style.background = pct >= 80 ? 'var(--success)' : pct >= 50 ? 'var(--warning)' : 'var(--danger)';
+
+      // Distintivo individual y métricas motivacionales del docente
+      var distBox = document.getElementById('mi-distintivo-box');
+      if (distBox && res.miEstadisticas) {
+        var me = res.miEstadisticas;
+        distBox.style.display = 'block';
+        distBox.innerHTML = '<div style="background:linear-gradient(135deg, #0A2540 0%, #1E3A8A 100%); border-radius:var(--radius-sm); padding:1rem 1.25rem; color:#FFFFFF; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; border:1px solid rgba(212,175,55,0.4);">'
+          + '<div style="flex:1; min-width:240px;">'
+          + '  <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; color:#D4AF37; font-weight:800;">Mi Reconocimiento Institucional</div>'
+          + '  <div style="font-size:1.05rem; font-weight:800; margin-top:0.2rem; color:#FFFFFF;">' + me.distintivo + '</div>'
+          + '  <div style="font-size:0.8rem; color:#CBD5E1; margin-top:0.35rem; font-style:italic;">' + me.fraseMotivacional + '</div>'
+          + '</div>'
+          + '<div style="display:flex; gap:1.25rem; text-align:right;">'
+          + '  <div>'
+          + '    <div style="font-size:0.7rem; color:#93C5FD; font-weight:700;">MI PUNTUALIDAD</div>'
+          + '    <div style="font-size:1.5rem; font-weight:900; color:#D4AF37;">' + me.pctPuntualidad + '%</div>'
+          + '  </div>'
+          + '  <div>'
+          + '    <div style="font-size:0.7rem; color:#93C5FD; font-weight:700;">ENTREGAS A TIEMPO</div>'
+          + '    <div style="font-size:1.5rem; font-weight:900; color:#10B981;">' + me.entregasPuntuales + ' <span style="font-size:0.85rem; color:#CBD5E1; font-weight:500;">/ ' + me.totalEntregas + '</span></div>'
+          + '  </div>'
+          + '</div>'
+          + '</div>';
+      }
+
+      if (!res.pendientes || res.pendientes.length === 0) {
+        contenedor.innerHTML = '<div style="text-align:center; padding:3rem; color:var(--text-muted);"><i class="fa-solid fa-circle-check fa-2x" style="color:var(--success);"></i><br/><br/>No tienes convocatorias asignadas actualmente. ¡Todo al día!</div>';
+        return;
+      }
+
+      var html = '';
+      res.pendientes.forEach(function(p) {
+        var colorBorde = '#e2e8f0';
+        var colorEstado = '';
+        var iconoEstado = '';
+        var textoEstado = p.estado;
+
+        if (p.entregado) {
+          colorBorde = '#16a34a';
+          iconoEstado = '<i class="fa-solid fa-circle-check" style="color:var(--success);"></i>';
+          colorEstado = 'var(--success)';
+          textoEstado = p.entregaEstadoRevision || 'ENTREGADO';
+        } else if (p.enPeriodoTolerancia) {
+          colorBorde = '#d97706';
+          iconoEstado = '<i class="fa-solid fa-clock-rotate-left" style="color:#d97706;"></i>';
+          colorEstado = '#d97706';
+          textoEstado = 'PERIODO DE TOLERANCIA';
+        } else if (p.bloqueoEntrega) {
+          colorBorde = '#dc2626';
+          iconoEstado = '<i class="fa-solid fa-ban" style="color:var(--danger);"></i>';
+          colorEstado = 'var(--danger)';
+          textoEstado = 'BLOQUEADO / PLAZO EXPIRADO';
+        } else if (p.vencida) {
+          colorBorde = '#dc2626';
+          iconoEstado = '<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);"></i>';
+          colorEstado = 'var(--danger)';
+          textoEstado = 'VENCIDA';
+        } else if (p.tieneAlerta) {
+          colorBorde = '#d97706';
+          iconoEstado = '<i class="fa-solid fa-bell fa-shake" style="color:var(--warning);"></i>';
+          colorEstado = 'var(--warning)';
+          textoEstado = 'PRÓXIMO A VENCER';
+        } else {
+          iconoEstado = '<i class="fa-solid fa-clock" style="color:var(--text-muted);"></i>';
+          colorEstado = 'var(--text-muted)';
+        }
+
+        var diasTexto = '';
+        if (!p.entregado) {
+          if (p.enPeriodoTolerancia) {
+            diasTexto = '<span style="color:#d97706; font-weight:700;"><i class="fa-solid fa-shield-halved"></i> Gracia: ' + p.diasToleranciaRestantes + 'd restantes</span>';
+          } else if (p.bloqueoEntrega) {
+            diasTexto = '<span style="color:var(--danger); font-weight:700;"><i class="fa-solid fa-lock"></i> Plazo y tolerancia expirados</span>';
+          } else if (p.vencida) {
+            diasTexto = '<span style="color:var(--danger); font-weight:700;">Vencida hace ' + Math.abs(p.diasRestantes) + ' día(s)</span>';
+          } else if (p.diasRestantes === 0) {
+            diasTexto = '<span style="color:var(--danger); font-weight:700;">⚠️ Vence HOY</span>';
+          } else {
+            diasTexto = '<span style="color:' + colorEstado + '; font-weight:600;">' + p.diasRestantes + ' día(s) restantes</span>';
+          }
+        }
+
+        var tolBadge = p.aceptaTardia 
+          ? '<span style="background:#ECFDF5; color:#065F46; font-size:0.73rem; font-weight:700; padding:2px 8px; border-radius:9999px; border:1px solid #A7F3D0; margin-left:6px;"><i class="fa-solid fa-shield-halved"></i> Tol: +' + (p.diasTolerancia || 0) + 'd</span>'
+          : '<span style="background:#F3F4F6; color:#6B7280; font-size:0.73rem; font-weight:600; padding:2px 8px; border-radius:9999px; border:1px solid #E5E7EB; margin-left:6px;"><i class="fa-solid fa-lock"></i> Sin tolerancia</span>';
+
+        var bannerAviso = '';
+        if (p.entregado) {
+          bannerAviso = '<div style="background:#DCFCE7; border:1px solid #16a34a; border-radius:6px; padding:0.5rem 0.75rem; margin-top:0.75rem; font-size:0.82rem; color:#166534;"><i class="fa-solid fa-circle-check"></i> Documento entregado. Código: <strong>' + (p.entregaCodigoISO || '—') + '</strong> · Estado de revisión: <strong>' + (p.entregaEstadoRevision || 'ENTREGADO') + '</strong></div>';
+        } else if (p.enPeriodoTolerancia) {
+          bannerAviso = '<div style="background:#FFFBEB; border:1.5px solid #F59E0B; border-radius:6px; padding:0.6rem 0.85rem; margin-top:0.75rem; font-size:0.83rem; color:#92400E;"><i class="fa-solid fa-triangle-exclamation"></i> <strong>Periodo de Gracia Activo:</strong> La fecha límite oficial venció el ' + p.fechaLimite + ', pero se admiten entregas con retraso. Quedan <strong>' + p.diasToleranciaRestantes + ' día(s) de tolerancia</strong>.</div>';
+        } else if (p.bloqueoEntrega) {
+          bannerAviso = '<div style="background:#FEE2E2; border:1.5px solid #DC2626; border-radius:6px; padding:0.6rem 0.85rem; margin-top:0.75rem; font-size:0.83rem; color:#991B1B;"><i class="fa-solid fa-ban"></i> <strong>Recepción Cerrada:</strong> Esta convocatoria venció el ' + p.fechaLimite + (p.aceptaTardia ? ' y excedió el límite de tolerancia (' + p.diasTolerancia + ' días).' : ' y no admite entregas extemporáneas.') + ' Regularice su situación con Dirección Académica o Secretaría.</div>';
+        } else if (p.tieneAlerta) {
+          bannerAviso = '<div style="background:#FEF3C7; border:1px solid #F59E0B; border-radius:6px; padding:0.5rem 0.75rem; margin-top:0.75rem; font-size:0.82rem; color:#92400E;"><i class="fa-solid fa-bell"></i> <strong>Alerta de vencimiento:</strong> Quedan ' + p.diasRestantes + ' día(s) para la fecha límite oficial. Recuerda subir tu archivo a tiempo.</div>';
+        }
+
+        var botonAccion = '';
+        if (!p.entregado) {
+          if (p.enPeriodoTolerancia) {
+            botonAccion = '<div style="margin-top:0.75rem;"><button type="button" class="btn-warning" style="padding:0.4rem 1.1rem; font-size:0.82rem; background:#D97706; color:#FFFFFF; border:none; border-radius:var(--radius-sm); font-weight:700; cursor:pointer;" onclick="irAEntregarPara(\'' + p.tipoDoc + '\',\'' + p.nivel + '\',\'' + p.trimestre + '\',\'' + p.id + '\')"><i class="fa-solid fa-clock-rotate-left"></i> Entregar con retraso (Tolerancia: ' + p.diasToleranciaRestantes + 'd restantes)</button></div>';
+          } else if (!p.vencida) {
+            botonAccion = '<div style="margin-top:0.75rem;"><button type="button" class="btn-gold" style="padding:0.4rem 1.1rem; font-size:0.82rem; cursor:pointer;" onclick="irAEntregarPara(\'' + p.tipoDoc + '\',\'' + p.nivel + '\',\'' + p.trimestre + '\',\'' + p.id + '\')"><i class="fa-solid fa-cloud-arrow-up"></i> Entregar ahora</button></div>';
+          }
+        }
+
+        html += '<div style="border:1.5px solid ' + colorBorde + '; border-radius:var(--radius); padding:1.1rem 1.25rem; margin-bottom:0.85rem; background:var(--card);">'
+          + '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">'
+          + '  <div>'
+          + '    <div style="font-weight:700; font-size:1rem; margin-bottom:0.2rem; display:flex; align-items:center; flex-wrap:wrap;">' + iconoEstado + ' <span style="margin-left:6px;">' + p.titulo + '</span> ' + tolBadge + '</div>'
+          + '    <div style="font-size:0.8rem; color:var(--text-muted);">' + p.tipoDoc + ' &middot; ' + p.nivel + ' &middot; ' + p.trimestre + '</div>'
+          + (p.descripcion ? '<div style="font-size:0.82rem; color:var(--text-muted); margin-top:0.4rem;">' + p.descripcion + '</div>' : '')
+          + '  </div>'
+          + '  <div style="text-align:right; min-width:140px;">'
+          + '    <div style="font-size:0.78rem; color:var(--text-muted);">Fecha límite</div>'
+          + '    <div style="font-weight:700; color:var(--navy);">' + p.fechaLimite + '</div>'
+          + '    <div style="font-size:0.8rem; margin-top:0.25rem;">' + diasTexto + '</div>'
+          + '  </div>'
+          + '</div>'
+          + bannerAviso
+          + botonAccion
+          + '</div>';
+      });
+      contenedor.innerHTML = html;
+    })
+    .withFailureHandler(function(err) {
+      contenedor.innerHTML = '<p style="color:var(--danger); text-align:center; padding:2rem;">Error de conexión: ' + err.message + '</p>';
+    })
+    .obtenerPendientesDocente();
+}
+
+function irAEntregarPara(tipoDoc, nivel, trimestre, convId) {
+  // Pre-llenar el formulario de entrega y navegar a esa pestaña
+  var tabBtn = document.querySelector('[onclick*="panel-nueva-entrega"]');
+  if (tabBtn) cambiarTab(tabBtn, 'panel-nueva-entrega');
+  setTimeout(function() {
+    var selTipo = document.getElementById('doc-tipo');
+    var selNivel = document.getElementById('doc-nivel');
+    var selTrim = document.getElementById('doc-trimestre');
+    var selPlazo = document.getElementById('doc-plazo');
+    if (convId && selPlazo) {
+      selPlazo.value = convId;
+      actualizarDesdePlazo(convId);
+    } else if (selPlazo && APP_STATE.plazos) {
+      var found = APP_STATE.plazos.find(function(item) {
+        return item.tipo === tipoDoc && (item.trimestre === trimestre || !item.trimestre) && (item.nivel === nivel || item.nivel === 'TODOS');
+      });
+      if (found) {
+        selPlazo.value = found.id;
+        actualizarDesdePlazo(found.id);
+      }
+    }
+    if (selTipo && tipoDoc) selTipo.value = tipoDoc;
+    if (selNivel && nivel && nivel !== 'TODOS') selNivel.value = nivel;
+    if (selTrim && trimestre) selTrim.value = trimestre;
+  }, 200);
+}
+
+// ============================================================================
+// PROGRAMAR CONVOCATORIA — Funciones del panel directivo
+// ============================================================================
+
+function actualizarPanelAsignacion(tipo) {
+  var panel = document.getElementById('panel-asignacion-valor');
+  var label = document.getElementById('label-asignacion-valor');
+  var hint = document.getElementById('hint-asignacion');
+  var input = document.getElementById('conv-asignacion-valor');
+
+  if (tipo === 'TODOS') {
+    panel.style.display = 'none';
+    input.value = '';
+    return;
+  }
+  panel.style.display = 'block';
+  if (tipo === 'ROL') {
+    label.textContent = 'Roles';
+    hint.textContent = 'Ej: docente, coordinacion, primaria, secundaria, inicial (separados por coma)';
+    input.placeholder = 'docente, coordinacion';
+  } else if (tipo === 'GRUPO') {
+    label.textContent = 'Grupos / Niveles';
+    hint.textContent = 'Ej: Primaria, Secundaria, Inicial (separados por coma)';
+    input.placeholder = 'Primaria, Secundaria';
+  } else if (tipo === 'CORREO') {
+    label.textContent = 'Correos específicos';
+    hint.textContent = 'Ej: personal.83@tu-colegio.edu.bo, personal.84@tu-colegio.edu.bo';
+    input.placeholder = 'correo1@tu-colegio.edu.bo, correo2@...';
+  }
+}
+
+function alCambiarAceptaTardia(val) {
+  var box = document.getElementById('box-dias-tolerancia');
+  if (box) {
+    box.style.display = (val === 'SI') ? 'block' : 'none';
+  }
+}
+
+function crearConvocatoria(e) {
+  e.preventDefault();
+  var btn = document.getElementById('btn-crear-conv');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Publicando...';
+
+  var asignTipo = document.getElementById('conv-asignacion-tipo').value;
+  var asignValor = document.getElementById('conv-asignacion-valor').value.trim();
+  var aceptaTardia = document.getElementById('conv-acepta-tardia') ? (document.getElementById('conv-acepta-tardia').value === 'SI') : true;
+  var diasTolerancia = document.getElementById('conv-dias-tolerancia') ? (parseInt(document.getElementById('conv-dias-tolerancia').value) || 0) : 3;
+
+  var payload = {
+    titulo: document.getElementById('conv-titulo').value.trim(),
+    tipoDoc: document.getElementById('conv-tipo').value,
+    nivel: document.getElementById('conv-nivel').value,
+    trimestre: document.getElementById('conv-trimestre').value,
+    fechaLimite: document.getElementById('conv-fecha-limite').value,
+    alertaDias: document.getElementById('conv-alerta-dias').value,
+    asignacionTipo: asignTipo,
+    asignacionValor: asignValor,
+    descripcion: document.getElementById('conv-descripcion').value.trim(),
+    notasAdicionales: document.getElementById('conv-notas').value.trim(),
+    aceptaTardia: aceptaTardia,
+    diasTolerancia: diasTolerancia
+  };
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-calendar-plus"></i> Publicar Convocatoria';
+      if (!res.ok) { mostrarToast('Error: ' + res.error, 'danger'); return; }
+      mostrarToast('✅ ' + res.mensaje + ' ID: ' + res.idConvocatoria, 'success');
+      document.getElementById('form-convocatoria').reset();
+      document.getElementById('panel-asignacion-valor').style.display = 'none';
+      cargarConvocatorias();
+    })
+    .withFailureHandler(function(err) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-calendar-plus"></i> Publicar Convocatoria';
+      mostrarToast('Error: ' + err.message, 'danger');
+    })
+    .programarConvocatoria(payload);
+}
+
+function cargarConvocatorias() {
+  var tbody = document.getElementById('tabla-convocatorias');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:2rem;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</td></tr>';
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res.ok) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--danger); padding:2rem;">Error: ' + res.error + '</td></tr>';
+        return;
+      }
+
+      // Cargar también el resumen de cumplimiento
+      google.script.run
+        .withSuccessHandler(function(rRes) {
+          if (!rRes.ok) return;
+          var resumenMap = {};
+          rRes.resumen.forEach(function(r) { resumenMap[r.id] = r.cantEntregadas; });
+          renderTablaConvocatorias(res.convocatorias, resumenMap);
+        })
+        .withFailureHandler(function() {
+          renderTablaConvocatorias(res.convocatorias, {});
+        })
+        .obtenerResumenCumplimientoConvocatorias();
+    })
+    .withFailureHandler(function(err) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--danger); padding:2rem;">Error de conexión.</td></tr>';
+    })
+    .obtenerConvocatorias();
+
+  consultarEstadoTriggerAlertas();
+}
+
+function renderTablaConvocatorias(convocatorias, resumenMap) {
+  var tbody = document.getElementById('tabla-convocatorias');
+  if (!convocatorias || convocatorias.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:2rem; color:var(--text-muted);">No hay convocatorias publicadas aún.</td></tr>';
+    return;
+  }
+
+  var hoy = new Date().toISOString().split('T')[0];
+  var html = '';
+  convocatorias.forEach(function(c) {
+    var vencida = c.fechaLimite < hoy;
+    var estadoTxt = !c.activa ? '<span style="color:var(--text-muted);">Desactivada</span>'
+      : vencida ? '<span style="color:var(--danger); font-weight:700;">Vencida</span>'
+      : '<span style="color:var(--success); font-weight:700;">Activa</span>';
+
+    var asigBadge = { 'TODOS': '🌐 Todos', 'ROL': '👤 Rol: ' + (c.asignacionValor || '—'), 'GRUPO': '🏫 Grupo: ' + (c.asignacionValor || '—'), 'CORREO': '✉️ Correos' };
+    var asigTexto = asigBadge[c.asignacionTipo] || c.asignacionTipo;
+
+    var cantEnt = resumenMap[c.id] !== undefined ? resumenMap[c.id] : '—';
+    var tolBadge = c.aceptaTardia ? '<span class="status-pill" style="background:#EFF6FF; color:#1D4ED8; font-size:0.68rem; margin-top:3px; display:inline-block;"><i class="fa-solid fa-clock-rotate-left"></i> Tol: +' + (c.diasTolerancia || 0) + 'd</span>' : '<span class="status-pill" style="background:#FEE2E2; color:#DC2626; font-size:0.68rem; margin-top:3px; display:inline-block;"><i class="fa-solid fa-ban"></i> Sin tolerancia</span>';
+
+    html += '<tr>'
+      + '<td><strong>' + c.titulo + '</strong><br/><small style="color:var(--text-muted);">' + c.id + '</small></td>'
+      + '<td>' + c.tipoDoc + '<br/><small>' + c.nivel + ' · ' + c.trimestre + '</small></td>'
+      + '<td style="font-weight:700; ' + (vencida ? 'color:var(--danger)' : '') + ';">' + c.fechaLimite + '<br/>' + tolBadge + '</td>'
+      + '<td style="font-size:0.82rem;">' + asigTexto + '</td>'
+      + '<td style="text-align:center; font-weight:700;">' + cantEnt + '</td>'
+      + '<td>' + estadoTxt + '</td>'
+      + '<td>'
+      + '  <button class="btn-tool" title="' + (c.activa ? 'Desactivar' : 'Activar') + '" onclick="toggleConv(\'' + c.id + '\',' + !c.activa + ')">'
+      + '    <i class="fa-solid ' + (c.activa ? 'fa-toggle-on' : 'fa-toggle-off') + '" style="font-size:1.1rem; color:' + (c.activa ? 'var(--success)' : 'var(--text-muted)') + ';"></i>'
+      + '  </button>'
+      + '</td>'
+      + '</tr>';
+  });
+  tbody.innerHTML = html;
+}
+
+function toggleConv(idConv, activar) {
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res.ok) { mostrarToast(res.mensaje, 'success'); cargarConvocatorias(); }
+      else mostrarToast('Error: ' + res.error, 'danger');
+    })
+    .toggleConvocatoria(idConv, activar);
+}
+
+function consultarEstadoTriggerAlertas() {
+  google.script.run
+    .withSuccessHandler(function(res) {
+      var badge = document.getElementById('badge-trigger-alertas');
+      var lbl = document.getElementById('lbl-btn-trigger');
+      if (!badge) return;
+      if (res && res.activo) {
+        badge.style.background = '#dcfce7';
+        badge.style.color = '#15803d';
+        badge.style.borderColor = '#86efac';
+        badge.innerHTML = '<i class="fa-solid fa-bell"></i> Alertas 07:00 AM: ACTIVAS';
+        if (lbl) lbl.textContent = 'Desactivar Trigger';
+      } else {
+        badge.style.background = '#fef3c7';
+        badge.style.color = '#b45309';
+        badge.style.borderColor = '#fde68a';
+        badge.innerHTML = '<i class="fa-solid fa-bell-slash"></i> Alertas 07:00 AM: INACTIVAS';
+        if (lbl) lbl.textContent = 'Activar Trigger (07:00 AM)';
+      }
+    })
+    .withFailureHandler(function() {})
+    .obtenerEstadoTriggerNotificaciones();
+}
+
+function alternarTriggerAlertas() {
+  var lbl = document.getElementById('lbl-btn-trigger');
+  var esActivo = lbl && lbl.textContent.indexOf('Desactivar') !== -1;
+  mostrarToast(esActivo ? 'Desactivando trigger diario...' : 'Activando trigger diario...', 'info');
+
+  if (esActivo) {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        mostrarToast('Trigger diario desactivado.', 'warning');
+        consultarEstadoTriggerAlertas();
+      })
+      .desactivarTriggerNotificaciones();
+  } else {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        mostrarToast('Trigger diario configurado para las 07:00 AM SCZ.', 'success');
+        consultarEstadoTriggerAlertas();
+      })
+      .configurarTriggerDiarioNotificaciones();
+  }
+}
+
+function enviarAlertasManuales() {
+  if (!confirm('¿Desea evaluar y enviar recordatorios por correo a los docentes con convocatorias próximas a vencer o vencidas en este momento?')) return;
+  mostrarToast('Evaluando convocatorias y enviando notificaciones...', 'info');
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.ok) {
+        mostrarToast('✅ Envío completado. ' + res.enviadas + ' correo(s) enviado(s).', 'success');
+      } else {
+        mostrarToast('Aviso: ' + (res ? (res.error || '0 correos enviados') : 'Sin datos'), 'warning');
+      }
+    })
+    .withFailureHandler(function(err) {
+      mostrarToast('Error al conectar: ' + err.message, 'danger');
+    })
+    .enviarNotificacionesVencimiento();
+}
+
+</script>
+
+  <!-- CBSC Copilot Universal v2.0 (Exclusivo Escritorio) -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher'); ?>
+
+  <!-- Componente Universal de Ayuda, Tutorial y Declaración Institucional -->
+  <?!= include('CBSC_Help_Tutorial'); ?>
+
+  <!-- Componente Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal'); ?>
+</body>
+</html>

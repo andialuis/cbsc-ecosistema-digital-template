@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Gestor de Padrón y Novedades de Matrícula - CBSC</title>
+  <script>
+    // Prevención de Parpadeo Blanco (Zero FOUC)
+    (function() {
+      try {
+        var temaGuardado = localStorage.getItem('cbsc_padron_theme');
+        if (temaGuardado === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        var tamanoGuardado = localStorage.getItem('cbsc_padron_text_size');
+        if (tamanoGuardado === 'large') {
+          document.documentElement.setAttribute('data-text-size', 'large');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Tokens de Diseño CBSC 2026 -->
+  <?!= include('CBSC_Design_Tokens'); ?>
+  <?!= include('CBSC_Padron_Styles'); ?>
+</head>
+<body>
+
+  <!-- Cabecera Institucional CBSC -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-crest">🏛️</div>
+        <div class="brand-title">
+          <h1>Colegio Británico Santa Cruz</h1>
+          <p>Gestor Central de Padrón y Novedades de Matrícula &bull; Gestión 2026</p>
+        </div>
+      </div>
+      
+      <div id="cbsc-header-actions" class="header-actions">
+        <!-- Reloj en vivo de Santa Cruz -->
+        <div class="live-clock-badge">
+          🕒 <span id="reloj-sede">--:--:--</span> (UTC-4)
+        </div>
+
+        <!-- Selector de Tamaño de Texto -->
+        <button id="btn-toggle-font-size" class="btn-acc" onclick="alternarTamanoTexto()" title="Alternar entre tamaño de letra Normal y Grande">
+          🔤 <span id="lbl-font-size">Texto: Normal</span>
+        </button>
+
+        <!-- Selector de Tema (Oscuro / Claro) -->
+        <button id="btn-toggle-theme" class="btn-acc" onclick="alternarTema()" title="Alternar entre Modo Claro y Modo Oscuro">
+          <span id="lbl-theme-icon">🌙</span> <span id="lbl-theme-text">Modo Oscuro</span>
+        </button>
+
+        <!-- Identidad de Usuario y Cambio de Cuenta -->
+        <div class="user-badge" id="user-badge-container" onclick="abrirSelectorCuentaGoogleCBSC()" style="cursor: pointer;" title="Haga clic para cambiar de cuenta o verificar perfil (@colegiobritanico.edu.bo)">
+          <div class="avatar" id="user-avatar-initial"><?= (emailUsuario || "U").charAt(0).toUpperCase() ?></div>
+          <span id="user-email-display"><?= emailUsuario || "Seleccionar Cuenta" ?></span>
+        </div>
+
+        <button class="btn btn-secondary btn-sm" onclick="abrirModalTutorialCBSC('declaracion')" title="Ver tutorial y declaración de uso">
+          ❓ Ayuda
+        </button>
+
+        <!-- Botón Waffle Inline Oficial -->
+        <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+          <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+        </button>
+        <!-- Botón de Instalación PWA Universal CBSC -->
+        <?!= include('CBSC_PWA_Install'); ?>
+
+        <!-- Botón de Sincronización Manual -->
+        <button class="btn btn-secondary btn-sm" onclick="cargarEstudiantes(true)" title="Sincronizar directamente con la hoja maestra en la nube">
+          🔄 Sincronizar Nube
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Navegación de Pestañas -->
+    <nav class="tab-nav">
+      <button id="tab-btn-padron" class="tab-btn active" onclick="cambiarPestana('padron')">
+        📋 Padrón General <span id="pill-padron-count" class="badge-pill">0</span>
+      </button>
+      <button id="tab-btn-historial" class="tab-btn" onclick="cambiarPestana('historial')">
+        📜 Bitácora de Novedades y Auditoría <span id="pill-historial-count" class="badge-pill">0</span>
+      </button>
+    </nav>
+
+    <!-- Franja de Tranquilidad Psicológica e Integridad Histórica -->
+    <div class="reassurance-banner">
+      <span style="font-size: 1.3rem;">🏛️</span>
+      <div>
+        <strong>Garantía de Integridad y Continuidad Histórica CBSC 2026:</strong>
+        Toda novedad registrada (cambio de paralelo, retiro o abandono) preserva intacto el historial previo de asistencias, notas y calificaciones en Google Sheets. La fila anterior queda legalmente congelada sin riesgo de pérdidas.
+      </div>
+    </div>
+
+    <!-- KPI Metrics -->
+    <section class="metrics-grid">
+      <div class="metric-card" onclick="filtrarPorChipEstado('TODOS')" style="cursor:pointer;" title="Ver todos los estudiantes">
+        <div class="metric-info">
+          <h3>Total Estudiantes</h3>
+          <div id="stat-total" class="metric-num">0</div>
+        </div>
+        <div class="metric-icon-wrap icon-total">👥</div>
+      </div>
+      <div class="metric-card" onclick="filtrarPorChipEstado('ACTIVO')" style="cursor:pointer;" title="Filtrar estudiantes activos">
+        <div class="metric-info">
+          <h3>Estudiantes Activos</h3>
+          <div id="stat-activos" class="metric-num">0</div>
+        </div>
+        <div class="metric-icon-wrap icon-active">✅</div>
+      </div>
+      <div class="metric-card" onclick="filtrarPorChipEstado('CAMBIO_PARALELO')" style="cursor:pointer;" title="Filtrar cambios de paralelo">
+        <div class="metric-info">
+          <h3>Cambios de Paralelo</h3>
+          <div id="stat-cambios" class="metric-num">0</div>
+        </div>
+        <div class="metric-icon-wrap icon-cambio">🔀</div>
+      </div>
+      <div class="metric-card" onclick="filtrarPorChipEstado('RETIRADO')" style="cursor:pointer;" title="Filtrar retiros formales">
+        <div class="metric-info">
+          <h3>Retiros Formales</h3>
+          <div id="stat-retirados" class="metric-num">0</div>
+        </div>
+        <div class="metric-icon-wrap icon-retiro">🚫</div>
+      </div>
+      <div class="metric-card" onclick="filtrarPorChipEstado('ABANDONO')" style="cursor:pointer;" title="Filtrar abandonos escolares">
+        <div class="metric-info">
+          <h3>Abandonos Registrados</h3>
+          <div id="stat-abandonos" class="metric-num">0</div>
+        </div>
+        <div class="metric-icon-wrap icon-abandono">⚠️</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VISTA 1: PADRÓN GENERAL DE ESTUDIANTES    -->
+    <!-- ========================================== -->
+    <div id="view-padron">
+      <!-- Filtros y Búsqueda -->
+      <div class="toolbar-card">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Buscar por RUDE, Apellidos, Nombres o Correo...">
+          <button type="button" id="btn-clear-search" class="search-clear-btn" onclick="limpiarBusqueda()" title="Borrar búsqueda">&times;</button>
+        </div>
+
+        <select id="filter-turno" class="filter-select">
+          <option value="TODOS">Todos los Turnos</option>
+          <option value="MAÑANA">Turno Mañana (TM)</option>
+          <option value="TARDE">Turno Tarde (TT)</option>
+        </select>
+
+        <select id="filter-curso" class="filter-select">
+          <option value="TODOS">Todos los Cursos</option>
+        </select>
+
+        <select id="filter-estado" class="filter-select">
+          <option value="TODOS">Todos los Estados</option>
+          <option value="ACTIVO">Activos</option>
+          <option value="CAMBIO_PARALELO">Cambio de Paralelo</option>
+          <option value="RETIRADO">Retirados</option>
+          <option value="ABANDONO">Abandonos</option>
+        </select>
+      </div>
+
+      <!-- Chips de Filtro Rápido en 1 Clic -->
+      <div class="quick-chips-bar">
+        <span style="font-size: 0.8rem; font-weight: 700; color: var(--cbsc-muted); text-transform: uppercase;">Filtros rápidos:</span>
+        <button class="quick-chip active" id="chip-todos" onclick="filtrarPorChipEstado('TODOS')">
+          🌐 Todos (<span id="chip-count-todos">0</span>)
+        </button>
+        <button class="quick-chip" id="chip-activos" onclick="filtrarPorChipEstado('ACTIVO')">
+          ✅ Activos (<span id="chip-count-activos">0</span>)
+        </button>
+        <button class="quick-chip" id="chip-cambios" onclick="filtrarPorChipEstado('CAMBIO_PARALELO')">
+          🔀 Traspasos (<span id="chip-count-cambios">0</span>)
+        </button>
+        <button class="quick-chip" id="chip-retirados" onclick="filtrarPorChipEstado('RETIRADO')">
+          🚫 Retirados (<span id="chip-count-retirados">0</span>)
+        </button>
+        <button class="quick-chip" id="chip-abandonos" onclick="filtrarPorChipEstado('ABANDONO')">
+          ⚠️ Abandonos (<span id="chip-count-abandonos">0</span>)
+        </button>
+      </div>
+
+      <!-- Tabla Desktop / Tablet -->
+      <div class="table-card table-desktop-view">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 110px;">RUDE / ID</th>
+                <th>Estudiante</th>
+                <th>Curso</th>
+                <th>Turno</th>
+                <th>Estado</th>
+                <th>Observación / Movimiento</th>
+                <th style="width: 260px; text-align: center;">Acciones Inteligentes</th>
+              </tr>
+            </thead>
+            <tbody id="padron-table-body">
+              <!-- Renderizado dinámico -->
+            </tbody>
+            <tr id="empty-desktop" style="display:none;">
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-state-icon">📋</div>
+                  <h4>No se encontraron estudiantes</h4>
+                  <p>Ajuste los filtros o términos de búsqueda para encontrar registros.</p>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Vista Móvil (Tarjetas) -->
+      <div class="mobile-cards-view" id="padron-mobile-cards">
+        <!-- Renderizado dinámico móvil -->
+      </div>
+      <div id="empty-mobile" class="empty-state" style="display:none;">
+        <div class="empty-state-icon">📋</div>
+        <h4>No se encontraron estudiantes</h4>
+        <p>Ajuste los filtros o términos de búsqueda.</p>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VISTA 2: BITÁCORA INMUTABLE DE NOVEDADES  -->
+    <!-- ========================================== -->
+    <div id="view-historial" style="display: none;">
+      <div class="table-card">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha y Hora Oficial (UTC-4)</th>
+                <th>Estudiante</th>
+                <th>Tipo de Novedad</th>
+                <th>Movimiento</th>
+                <th>Motivo Registrado</th>
+                <th>Acta / Documento</th>
+                <th>Operador Responsable</th>
+              </tr>
+            </thead>
+            <tbody id="historial-table-body">
+              <!-- Renderizado dinámico -->
+            </tbody>
+            <tr id="empty-historial" style="display:none;">
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-state-icon">📜</div>
+                  <h4>No hay novedades registradas</h4>
+                  <p>Las modificaciones de matrícula y traspasos aparecerán en esta bitácora oficial.</p>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL: CAMBIO DE PARALELO INTELIGENTE      -->
+  <!-- ========================================== -->
+  <div id="modal-cambio-overlay" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔀 Cambio Inteligente de Paralelo</h3>
+        <button class="btn-close-modal" onclick="cerrarModales()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-callout">
+          <strong>Garantía de Continuidad Histórica:</strong>
+          El estudiante se mantendrá en su curso anterior con estado bloqueado (<code>CAMBIO DE PARALELO</code>) para salvaguardar asistencias y notas previas, y se enrolará en el nuevo paralelo a partir de la fecha seleccionada.
+        </div>
+
+        <div class="form-group" style="background:var(--cbsc-surface-alt); padding:12px 14px; border-radius:10px; border:1px solid var(--cbsc-border); margin-bottom:1.15rem;">
+          <div style="font-size:0.75rem; color:var(--cbsc-muted); text-transform:uppercase; font-weight:700;">Estudiante Seleccionado</div>
+          <div id="modal-cambio-nombre" style="font-size:1.05rem; font-weight:700; color:var(--cbsc-navy); margin-top:3px;"></div>
+          <div style="font-size:0.82rem; color:var(--cbsc-muted); margin-top:3px;">
+            ID/RUDE: <span id="modal-cambio-id" style="font-weight:600; color:var(--cbsc-text);"></span> &bull; Curso Actual: <span id="modal-cambio-curso-actual" style="font-weight:700; color:var(--cbsc-navy);"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-cambio-curso-destino">Nuevo Curso Destino *</label>
+          <select id="modal-cambio-curso-destino" class="form-control" onchange="validarModalCambio()">
+            <!-- Poblar dinámicamente -->
+          </select>
+          <small id="hint-cambio-curso" class="validation-hint hint-neutral">Seleccione el paralelo hacia el cual se traspasa el estudiante.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-cambio-fecha">Fecha Efectiva del Traspaso *</label>
+          <input type="date" id="modal-cambio-fecha" class="form-control" onchange="validarModalCambio()">
+          <small id="hint-cambio-fecha" class="validation-hint hint-neutral">Fecha en la que entra en vigencia el nuevo paralelo.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-cambio-motivo">Motivo Pedagógico / Administrativo *</label>
+          <input type="text" id="modal-cambio-motivo" class="form-control" placeholder="Ej: Solicitud de padres / Ajuste pedagógico" oninput="validarModalCambio()">
+          <small id="hint-cambio-motivo" class="validation-hint hint-neutral">Justificación formal de la dirección o bienestar estudiantil.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-cambio-acta">Acta o Resolución de Dirección</label>
+          <input type="text" id="modal-cambio-acta" class="form-control" placeholder="Ej: ACT-CBSC-2026-042" oninput="validarModalCambio()">
+          <small id="hint-cambio-acta" class="validation-hint hint-neutral">Código documental interno (opcional pero recomendado).</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="cerrarModales()">Cancelar</button>
+        <button id="btn-submit-cambio" class="btn btn-primary" onclick="confirmarCambioParalelo()">
+          🔀 Guardar y Propagar Cambio
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: RETIRO FORMAL                      -->
+  <!-- ========================================== -->
+  <div id="modal-retiro-overlay" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="color:#DC2626;">🚫 Registro de Retiro Formal</h3>
+        <button class="btn-close-modal" onclick="cerrarModales()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-callout form-callout-danger">
+          <strong>Aviso de Congelamiento Legal:</strong>
+          El estudiante será marcado como <code>RETIRADO</code>. Sus asistencias acumuladas y notas previas se congelarán de manera inalterable. La fila quedará bloqueada para nuevos partes diarios.
+        </div>
+
+        <div class="form-group" style="background:var(--cbsc-surface-alt); padding:12px 14px; border-radius:10px; border:1px solid var(--cbsc-border); margin-bottom:1.15rem;">
+          <div id="modal-retiro-nombre" style="font-size:1.05rem; font-weight:700; color:var(--cbsc-navy);"></div>
+          <div style="font-size:0.82rem; color:var(--cbsc-muted); margin-top:3px;">
+            Curso Oficial: <span id="modal-retiro-curso" style="font-weight:700; color:var(--cbsc-text);"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-retiro-fecha">Fecha Oficial de Retiro *</label>
+          <input type="date" id="modal-retiro-fecha" class="form-control" onchange="validarModalRetiro()">
+          <small id="hint-retiro-fecha" class="validation-hint hint-neutral">Fecha registrada en el acta formal de retiro.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-retiro-motivo">Causa o Justificación del Retiro *</label>
+          <input type="text" id="modal-retiro-motivo" class="form-control" placeholder="Ej: Traslado de ciudad / Solicitud voluntaria de padres" oninput="validarModalRetiro()">
+          <small id="hint-retiro-motivo" class="validation-hint hint-neutral">Mínimo 5 caracteres para respaldo del expediente.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-retiro-acta">N° Acta de Retiro / Documento Notarial</label>
+          <input type="text" id="modal-retiro-acta" class="form-control" placeholder="Ej: ACTA-RET-2026-015" oninput="validarModalRetiro()">
+          <small id="hint-retiro-acta" class="validation-hint hint-neutral">Identificador del documento firmado por secretaría.</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="cerrarModales()">Cancelar</button>
+        <button id="btn-submit-retiro" class="btn btn-danger" onclick="confirmarRetiro()">
+          🚫 Registrar Retiro Formal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: DECLARACIÓN DE ABANDONO ESCOLAR     -->
+  <!-- ========================================== -->
+  <div id="modal-abandono-overlay" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="color:#D97706;">⚠️ Declaración de Abandono Escolar</h3>
+        <button class="btn-close-modal" onclick="cerrarModales()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-callout form-callout-warning">
+          <strong>Alerta de Deserción Escolar:</strong>
+          Se formalizará el estado <code>ABANDONO</code> tras agotarse las instancias de contacto por Bienestar/Gabinete. La fila quedará bloqueada para registrar asistencias a partir de la fecha de corte.
+        </div>
+
+        <div class="form-group" style="background:var(--cbsc-surface-alt); padding:12px 14px; border-radius:10px; border:1px solid var(--cbsc-border); margin-bottom:1.15rem;">
+          <div id="modal-abandono-nombre" style="font-size:1.05rem; font-weight:700; color:var(--cbsc-navy);"></div>
+          <div style="font-size:0.82rem; color:var(--cbsc-muted); margin-top:3px;">
+            Curso Oficial: <span id="modal-abandono-curso" style="font-weight:700; color:var(--cbsc-text);"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-abandono-fecha">Fecha de Corte / Última Asistencia *</label>
+          <input type="date" id="modal-abandono-fecha" class="form-control" onchange="validarModalAbandono()">
+          <small id="hint-abandono-fecha" class="validation-hint hint-neutral">Último día lectivo en que el estudiante asistió a clases.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-abandono-motivo">Detalle del Informe de Abandono *</label>
+          <input type="text" id="modal-abandono-motivo" class="form-control" placeholder="Ej: Inasistencia injustificada mayor a 10 días continuos" oninput="validarModalAbandono()">
+          <small id="hint-abandono-motivo" class="validation-hint hint-neutral">Detalle de las gestiones previas de contacto sin respuesta.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-abandono-acta">Informe Psicológico / Social / Dirección</label>
+          <input type="text" id="modal-abandono-acta" class="form-control" placeholder="Ej: INF-PSIC-2026-08" oninput="validarModalAbandono()">
+          <small id="hint-abandono-acta" class="validation-hint hint-neutral">Número de informe emitido por el gabinete de orientación.</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="cerrarModales()">Cancelar</button>
+        <button id="btn-submit-abandono" class="btn btn-warning" onclick="confirmarAbandono()">
+          ⚠️ Declarar Abandono
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: REINCORPORACIÓN                    -->
+  <!-- ========================================== -->
+  <div id="modal-reinc-overlay" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="color:#059669;">🔄 Reincorporación de Estudiante</h3>
+        <button class="btn-close-modal" onclick="cerrarModales()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-callout">
+          <strong>Reactivación de Matrícula:</strong>
+          El estudiante retornará al estado <code>ACTIVO</code> en su curso. Se habilitará nuevamente para la toma diaria de asistencia y registros pedagógicos.
+        </div>
+
+        <div class="form-group" style="background:var(--cbsc-surface-alt); padding:12px 14px; border-radius:10px; border:1px solid var(--cbsc-border); margin-bottom:1.15rem;">
+          <div id="modal-reinc-nombre" style="font-size:1.05rem; font-weight:700; color:var(--cbsc-navy);"></div>
+          <div style="font-size:0.82rem; color:var(--cbsc-muted); margin-top:3px;">
+            Curso Oficial: <span id="modal-reinc-curso" style="font-weight:700; color:var(--cbsc-text);"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-reinc-fecha">Fecha de Reincorporación *</label>
+          <input type="date" id="modal-reinc-fecha" class="form-control" onchange="validarModalReinc()">
+          <small id="hint-reinc-fecha" class="validation-hint hint-neutral">Fecha en la que el estudiante retoma sus actividades regulares.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-reinc-motivo">Motivo / Autorización *</label>
+          <input type="text" id="modal-reinc-motivo" class="form-control" placeholder="Ej: Regularización de matrícula autorizada por Dirección" oninput="validarModalReinc()">
+          <small id="hint-reinc-motivo" class="validation-hint hint-neutral">Resolución o justificación que ampara la reactivación.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-reinc-acta">Resolución de Reincorporación</label>
+          <input type="text" id="modal-reinc-acta" class="form-control" placeholder="Ej: RES-REINC-2026-03" oninput="validarModalReinc()">
+          <small id="hint-reinc-acta" class="validation-hint hint-neutral">Código de la resolución administrativa.</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="cerrarModales()">Cancelar</button>
+        <button id="btn-submit-reinc" class="btn btn-success" onclick="confirmarReincorporacion()">
+          🔄 Reincorporar Estudiante
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spinner Overlay con Tarjeta Accesible -->
+  <div id="spinner-overlay" class="spinner-overlay">
+    <div class="spinner-card">
+      <div class="spinner"></div>
+      <div id="spinner-text" style="font-weight:700; color:var(--cbsc-text); font-size:1rem;">Procesando...</div>
+      <div style="font-size:0.8rem; color:var(--cbsc-muted);">Por favor espera un instante mientras se sincronizan las hojas de cálculo.</div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Pie Institucional -->
+  <footer class="footer">
+    Colegio Británico Santa Cruz &bull; Santa Cruz de la Sierra, Bolivia &bull; Gestión 2026 &bull; Sede Oficial America/La_Paz (UTC-4)
+  </footer>
+
+  <!-- Modal Universal de Tutorial & Declaración de Uso CBSC -->
+  <?!= include('CBSC_Help_Tutorial'); ?>
+
+  <!-- Modal Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal'); ?>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher'); ?>
+
+  <!-- CBSC Copilot Universal -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+
+  <!-- Componente Universal: Instalador PWA -->
+  <?!= include('CBSC_PWA_Install'); ?>
+
+  <?!= include('CBSC_Padron_Scripts'); ?>
+</body>
+</html>

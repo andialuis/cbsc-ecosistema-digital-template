@@ -1,0 +1,528 @@
+<!-- ==============================================================
+     🏛️ COLEGIO BRITÁNICO SANTA CRUZ (CBSC)
+     COMPONENTE UNIVERSAL: SELECTOR DE CUENTA GOOGLE & MULTI-SESIÓN
+     ==============================================================
+     Proporciona el modal y utilidades para que cualquier usuario
+     con múltiples cuentas de Google en su navegador pueda conmutar
+     fácilmente a su cuenta institucional @colegiobritanico.edu.bo.
+-->
+
+<style>
+  /* MODAL SELECTOR DE CUENTA GOOGLE CBSC */
+  .cbsc-account-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(10, 37, 64, 0.8) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    display: none;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 2600 !important; /* Por encima de modales (1100) y de toasts (2500) */
+    padding: 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  .cbsc-account-card {
+    background: #FFFFFF !important;
+    width: 100% !important;
+    max-width: 540px !important;
+    border-radius: 20px !important;
+    overflow: hidden !important;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(212, 175, 55, 0.3) !important;
+    animation: cbscAccountScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    color: #1E293B !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+  }
+
+  @keyframes cbscAccountScaleIn {
+    from { opacity: 0; transform: scale(0.94) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .cbsc-account-header {
+    background: linear-gradient(135deg, #0A2540 0%, #16385C 100%) !important;
+    color: #FFFFFF !important;
+    padding: 24px 24px 20px !important;
+    text-align: center !important;
+    position: relative !important;
+    border-bottom: 4px solid #D4AF37 !important;
+  }
+
+  .cbsc-account-header .cbsc-account-logo-box {
+    width: 58px;
+    height: 58px;
+    background: #FFFFFF;
+    border-radius: 14px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    border: 2px solid #D4AF37;
+  }
+
+  .cbsc-account-header .cbsc-account-logo-box img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+  }
+
+  .cbsc-account-header h3 {
+    margin: 0 0 4px 0 !important;
+    font-size: 1.25rem !important;
+    font-weight: 800 !important;
+    color: #FFFFFF !important;
+    letter-spacing: 0.5px !important;
+  }
+
+  .cbsc-account-header p {
+    margin: 0 !important;
+    font-size: 0.85rem !important;
+    color: #CBD5E1 !important;
+  }
+
+  .cbsc-account-btn-close {
+    position: absolute !important;
+    top: 14px !important;
+    right: 14px !important;
+    background: rgba(255, 255, 255, 0.15) !important;
+    border: none !important;
+    color: #FFFFFF !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    cursor: pointer !important;
+    font-size: 1.1rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.2s !important;
+  }
+
+  .cbsc-account-btn-close:hover {
+    background: rgba(239, 68, 68, 0.8) !important;
+    transform: rotate(90deg) !important;
+  }
+
+  .cbsc-account-body {
+    padding: 24px !important;
+    box-sizing: border-box !important;
+  }
+
+  .cbsc-account-detected-box {
+    background: #F8FAFC !important;
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .cbsc-account-detected-label {
+    font-size: 0.78rem !important;
+    text-transform: uppercase !important;
+    font-weight: 700 !important;
+    color: #64748B !important;
+    letter-spacing: 0.5px !important;
+    margin-bottom: 6px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  .cbsc-account-detected-email {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+    color: #0A2540 !important;
+    background: #EAF2FC !important;
+    border: 1px solid #1558A2 !important;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    display: inline-block !important;
+    word-break: break-all !important;
+  }
+
+  .cbsc-account-switch-box {
+    background: #EFF6FF !important;
+    border: 1.5px solid #BFDBFE !important;
+    border-radius: 14px !important;
+    padding: 16px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .cbsc-account-switch-title {
+    font-size: 0.88rem !important;
+    font-weight: 700 !important;
+    color: #1E3A8A !important;
+    margin-bottom: 12px !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    line-height: 1.4 !important;
+  }
+
+  .cbsc-account-actions-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .cbsc-account-btn {
+    width: 100% !important;
+    padding: 12px 16px !important;
+    border-radius: 10px !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    transition: all 0.2s ease !important;
+    text-decoration: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .cbsc-account-btn-primary {
+    background: linear-gradient(135deg, #0A2540 0%, #1558A2 100%) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(10, 37, 64, 0.25) !important;
+  }
+
+  .cbsc-account-btn-primary:hover {
+    background: linear-gradient(135deg, #1558A2 0%, #0A2540 100%) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px rgba(10, 37, 64, 0.35) !important;
+  }
+
+  .cbsc-account-btn-outline {
+    background: #FFFFFF !important;
+    color: #0A2540 !important;
+    border: 1.5px solid #CBD5E1 !important;
+  }
+
+  .cbsc-account-btn-outline:hover {
+    background: #F8FAFC !important;
+    border-color: #0A2540 !important;
+    color: #0A2540 !important;
+  }
+
+  .cbsc-account-btn-reload {
+    background: #F1F5F9 !important;
+    color: #334155 !important;
+    border: 1px solid #CBD5E1 !important;
+    padding: 10px 14px !important;
+    font-size: 0.85rem !important;
+  }
+
+  .cbsc-account-btn-reload:hover {
+    background: #E2E8F0 !important;
+    color: #0F172A !important;
+  }
+
+  .cbsc-account-tips {
+    font-size: 0.76rem !important;
+    color: #64748B !important;
+    line-height: 1.45 !important;
+    margin-top: 10px !important;
+  }
+
+  .cbsc-account-pro-tip {
+    background: #FEF9C3 !important;
+    border: 1px solid #FDE047 !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    font-size: 0.78rem !important;
+    color: #854D0E !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    margin-top: 14px !important;
+    line-height: 1.4 !important;
+  }
+</style>
+
+<!-- MODAL HTML ESTRUCTURAL -->
+<div id="cbsc-account-modal" class="cbsc-account-backdrop" role="dialog" aria-modal="true" aria-labelledby="cbsc-account-modal-title">
+  <div class="cbsc-account-card">
+    <div class="cbsc-account-header">
+      <button type="button" class="cbsc-account-btn-close" onclick="cerrarSelectorCuentaGoogleCBSC()" aria-label="Cerrar">&times;</button>
+      <div class="cbsc-account-logo-box">
+        <img src="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png" alt="CBSC Logo" onerror="this.style.display='none'">
+      </div>
+      <h3 id="cbsc-account-modal-title">Colegio Británico Santa Cruz</h3>
+      <p>Gestor de Sesión Multi-Cuenta Google Workspace</p>
+    </div>
+
+    <div class="cbsc-account-body">
+      <!-- Cuenta detectada actualmente -->
+      <div class="cbsc-account-detected-box">
+        <div class="cbsc-account-detected-label">
+          <i class="fa-solid fa-circle-user" style="color: #3B82F6;"></i>
+          <span>Cuenta Google detectada en este navegador:</span>
+        </div>
+        <div>
+          <span id="cbsc-account-detected-val" class="cbsc-account-detected-email">Cargando...</span>
+        </div>
+      </div>
+
+      <!-- Opciones de conmutación multi-cuenta -->
+      <div class="cbsc-account-switch-box">
+        <div class="cbsc-account-switch-title">
+          <i class="fa-solid fa-circle-question" style="color: #2563EB; font-size: 1.1rem; flex-shrink: 0; margin-top: 1px;"></i>
+          <span>¿Entraste con tu cuenta personal de Gmail? Selecciona tu cuenta institucional para continuar:</span>
+        </div>
+
+        <div class="cbsc-account-actions-grid">
+          <button type="button" class="cbsc-account-btn cbsc-account-btn-primary" onclick="cbscElegirOtraCuentaGoogle()">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span>Ingresar con otra cuenta (Selector Google)</span>
+          </button>
+
+          <button type="button" class="cbsc-account-btn cbsc-account-btn-outline" onclick="cbscCerrarSesionGoogle()">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Cerrar sesión de Google y volver a entrar</span>
+          </button>
+        </div>
+
+        <div class="cbsc-account-tips">
+          <strong>¿Cómo funciona?</strong> La primera opción te conecta con tu correo institucional <code>@colegiobritanico.edu.bo</code>. La segunda cierra las sesiones de este navegador (úsala solo si la anterior no cambia de cuenta).
+        </div>
+
+        <!-- Selector rápido por índice de cuenta Google activa (authuser) -->
+        <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #CBD5E1;">
+          <div style="font-size:0.8rem;font-weight:700;color:#334155;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
+            <i class="fa-solid fa-users" style="color:#2563EB;"></i>
+            <span>Alternar cuentas activas en este navegador:</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            <button type="button" class="cbsc-account-btn" style="padding:8px 4px;font-size:0.8rem;background:#F8FAFC;color:#1E293B;border:1px solid #CBD5E1;border-radius:8px;" onclick="cbscProbarCuentaAuthUser(0)" title="Primera cuenta Google activa">
+              <i class="fa-solid fa-user"></i> <span>Cuenta #1</span>
+            </button>
+            <button type="button" class="cbsc-account-btn" style="padding:8px 4px;font-size:0.8rem;background:#F8FAFC;color:#1E293B;border:1px solid #CBD5E1;border-radius:8px;" onclick="cbscProbarCuentaAuthUser(1)" title="Segunda cuenta Google activa (habitual institucional)">
+              <i class="fa-solid fa-user-check" style="color:#10B981;"></i> <span>Cuenta #2</span>
+            </button>
+            <button type="button" class="cbsc-account-btn" style="padding:8px 4px;font-size:0.8rem;background:#F8FAFC;color:#1E293B;border:1px solid #CBD5E1;border-radius:8px;" onclick="cbscProbarCuentaAuthUser(2)" title="Tercera cuenta Google activa">
+              <i class="fa-solid fa-user"></i> <span>Cuenta #3</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ingreso directo por correo institucional -->
+        <div style="margin-top:12px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:10px;padding:10px;">
+          <div style="font-size:0.78rem;font-weight:700;color:#1E293B;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+            <i class="fa-solid fa-envelope" style="color:#D4AF37;"></i>
+            <span>O escribe tu correo oficial para ingresar:</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input type="email" id="cbscDirectEmailModal" placeholder="personal.86@tu-colegio.edu.bo" style="flex:1;padding:7px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:0.8rem;outline:none;" onkeypress="if(event.key==='Enter')cbscEntrarConCorreoDirecto()">
+            <button type="button" onclick="cbscEntrarConCorreoDirecto()" style="padding:7px 12px;background:#0A2540;color:#D4AF37;border:none;border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;">
+              Ingresar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón de recarga -->
+      <button type="button" class="cbsc-account-btn cbsc-account-btn-reload" onclick="cbscRecargarConEstaCuenta()">
+        <i class="fa-solid fa-rotate"></i>
+        <span>Reintentar / Recargar aplicación con esta cuenta</span>
+      </button>
+
+      <!-- Pro-tip de Chrome -->
+      <div class="cbsc-account-pro-tip">
+        <i class="fa-solid fa-lightbulb" style="color: #CA8A04; font-size: 1rem; flex-shrink: 0; margin-top: 2px;"></i>
+        <div>
+          <strong>Recomendación para docentes y personal:</strong>
+          Para no mezclar tus cuentas personales y laborales, crea un <strong>perfil separado en Google Chrome</strong> exclusivo para tu correo del colegio.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /**
+   * Obtiene la URL canónica de la Web App en ejecución.
+   */
+  /**
+   * Obtiene la URL canónica de la Web App en ejecución.
+   * NUNCA devuelve googleusercontent.com (evita Error 400 de Google Accounts).
+   */
+  function cbscObtenerUrlCanonicalApp() {
+    try {
+      if (typeof CBSC_SCRIPT_URL !== 'undefined' && CBSC_SCRIPT_URL && CBSC_SCRIPT_URL.indexOf('https://script.google.com') === 0) {
+        return CBSC_SCRIPT_URL;
+      }
+      if (typeof URL_APP !== 'undefined' && URL_APP && URL_APP.indexOf('https://script.google.com') === 0) {
+        return URL_APP;
+      }
+      if (typeof State !== 'undefined' && State && State.urlBase && State.urlBase.indexOf('https://script.google.com') === 0) {
+        return State.urlBase;
+      }
+      if (document.referrer && document.referrer.indexOf('https://script.google.com') === 0) {
+        return document.referrer.split('#')[0].split('?')[0];
+      }
+    } catch(e) {}
+    return 'https://script.google.com';
+  }
+
+  /**
+   * Conmuta rápidamente entre cuentas Google por su índice en el navegador (?authuser=0, 1, 2)
+   */
+  function cbscProbarCuentaAuthUser(idx) {
+    var appUrl = cbscObtenerUrlCanonicalApp();
+    var limpia = appUrl.replace(/([?&])authuser=\d+/g, '$1').replace(/[?&]&+/g, '&').replace(/[?&]$/, '');
+    var sep = limpia.indexOf('?') === -1 ? '?' : '&';
+    var destino = limpia + sep + 'authuser=' + idx;
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.href = destino;
+      } else {
+        window.location.href = destino;
+      }
+    } catch(e) {
+      window.location.href = destino;
+    }
+  }
+
+  /**
+   * Ingresa directamente pasando el correo institucional verificado
+   */
+  function cbscEntrarConCorreoDirecto() {
+    var input = document.getElementById('cbscDirectEmailModal') || document.getElementById('txtDirectEmail');
+    var email = input ? input.value.trim().toLowerCase() : '';
+    if (!email) {
+      alert('Por favor escribe tu correo electrónico institucional.');
+      return;
+    }
+    if (email.indexOf('@') === -1) {
+      alert('Ingresa una dirección de correo válida (ejemplo: personal.32@tu-colegio.edu.bo).');
+      return;
+    }
+    var appUrl = cbscObtenerUrlCanonicalApp();
+    var limpia = appUrl.replace(/([?&])(email|user|correo)=[^&]*/gi, '$1').replace(/[?&]&+/g, '&').replace(/[?&]$/, '');
+    var sep = limpia.indexOf('?') === -1 ? '?' : '&';
+    var destino = limpia + sep + 'email=' + encodeURIComponent(email);
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.href = destino;
+      } else {
+        window.location.href = destino;
+      }
+    } catch(e) {
+      window.location.href = destino;
+    }
+  }
+
+  /**
+   * Abre el selector oficial de Google (AccountChooser) para conectar cuenta institucional.
+   */
+  function cbscElegirOtraCuentaGoogle() {
+    var appUrl = cbscObtenerUrlCanonicalApp();
+    var selectorUrl = 'https://accounts.google.com/AccountChooser?service=wise&continue=' + encodeURIComponent(appUrl);
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.href = selectorUrl;
+      } else {
+        window.location.href = selectorUrl;
+      }
+    } catch(e) {
+      window.open(selectorUrl, '_blank');
+    }
+  }
+
+  /**
+   * Cierra sesión en Google y redirige a la aplicación.
+   */
+  function cbscCerrarSesionGoogle() {
+    if (!confirm('Se cerrará la sesión de todas las cuentas de Google en este navegador para que puedas iniciar con tu cuenta institucional. ¿Deseas continuar?')) {
+      return;
+    }
+    var appUrl = cbscObtenerUrlCanonicalApp();
+    var logoutUrl = 'https://accounts.google.com/Logout?continue=' + encodeURIComponent(appUrl);
+    try {
+      if (window.top && window.top !== window) {
+        window.top.location.href = logoutUrl;
+      } else {
+        window.location.href = logoutUrl;
+      }
+    } catch(e) {
+      window.open(logoutUrl, '_blank');
+    }
+  }
+
+  /**
+   * Recarga la página actual.
+   */
+  function cbscRecargarConEstaCuenta() {
+    window.location.reload();
+  }
+
+  /**
+   * Abre el modal interactivo de cuenta institucional.
+   * @param {string} [emailDetectado] Correo detectado por el sistema o vacío.
+   */
+  function abrirSelectorCuentaGoogleCBSC(emailDetectado) {
+    var modal = document.getElementById('cbsc-account-modal');
+    if (!modal) return;
+    
+    var valEl = document.getElementById('cbsc-account-detected-val');
+    if (valEl) {
+      var email = emailDetectado || 
+        (typeof USER_EMAIL !== 'undefined' && USER_EMAIL) ||
+        (typeof CURRENT_USER !== 'undefined' && CURRENT_USER.email) ||
+        (typeof USUARIO !== 'undefined' && USUARIO.email) ||
+        '';
+      
+      if (!email) {
+        try {
+          var headerPill = document.querySelector('#header-admin-email, #lblUserEmail, #user-email-display, #greetingMsg');
+          if (headerPill && headerPill.textContent && headerPill.textContent.indexOf('@') !== -1) {
+            email = headerPill.textContent.trim();
+          }
+        } catch(e) {}
+      }
+
+      if (email && email.indexOf('@') !== -1) {
+        valEl.textContent = email;
+        valEl.style.color = email.toLowerCase().indexOf('@colegiobritanico.edu.bo') !== -1 ? '#0A2540' : '#DC2626';
+      } else {
+        valEl.textContent = 'No se detectó ninguna cuenta de Google activa';
+        valEl.style.color = '#DC2626';
+      }
+    }
+
+    modal.style.display = 'flex';
+    document.body.classList.add('cbsc-modal-open');
+  }
+
+  /**
+   * Cierra el modal de selector de cuenta Google.
+   */
+  function cerrarSelectorCuentaGoogleCBSC() {
+    var modal = document.getElementById('cbsc-account-modal');
+    if (modal) modal.style.display = 'none';
+    document.body.classList.remove('cbsc-modal-open');
+  }
+
+  // Soporte para cerrar con tecla Escape
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      var modal = document.getElementById('cbsc-account-modal');
+      if (modal && modal.style.display === 'flex') {
+        cerrarSelectorCuentaGoogleCBSC();
+      }
+    }
+  });
+
+  // Alias universales institucionales para compatibilidad en todo el ecosistema
+  window.abrirSelectorCuentaGoogleCBSC = abrirSelectorCuentaGoogleCBSC;
+  window.abrirModalSelectorCuenta = abrirSelectorCuentaGoogleCBSC;
+  window.abrirModalCuenta = abrirSelectorCuentaGoogleCBSC;
+  window.cerrarSelectorCuentaGoogleCBSC = cerrarSelectorCuentaGoogleCBSC;
+</script>

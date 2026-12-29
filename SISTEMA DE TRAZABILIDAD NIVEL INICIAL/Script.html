@@ -1,0 +1,2315 @@
+<script>
+(function() {
+  'use strict';
+
+  // ============================================================================
+  // GESTORES DE PERSISTENCIA Y RENDIMIENTO (Cookies y Local/Session Cache)
+  // ============================================================================
+  const CookieManager = {
+    set(name, value, days = 30) {
+      try {
+        const d = new Date();
+        d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+        const expires = "expires=" + d.toUTCString();
+        document.cookie = name + "=" + encodeURIComponent(value) + ";" + expires + ";path=/;SameSite=Lax";
+      } catch (e) {}
+      try { localStorage.setItem(name, value); } catch (e) {}
+    },
+    get(name) {
+      try {
+        const nameEQ = name + "=";
+        const ca = document.cookie.split(';');
+        for (let i = 0; i < ca.length; i++) {
+          let c = ca[i].trim();
+          if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length, c.length));
+        }
+      } catch (e) {}
+      try { return localStorage.getItem(name) || ''; } catch (e) { return ''; }
+    },
+    remove(name) {
+      try { document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"; } catch (e) {}
+      try { localStorage.removeItem(name); } catch (e) {}
+    }
+  };
+
+  const CacheManager = {
+    set(key, data, ttlSeconds = 300) {
+      try {
+        const item = { data: data, expiry: Date.now() + (ttlSeconds * 1000) };
+        sessionStorage.setItem(key, JSON.stringify(item));
+      } catch (e) {}
+    },
+    get(key) {
+      try {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        const item = JSON.parse(raw);
+        if (Date.now() > item.expiry) {
+          sessionStorage.removeItem(key);
+          return null;
+        }
+        return item.data;
+      } catch (e) { return null; }
+    },
+    remove(key) {
+      try { sessionStorage.removeItem(key); } catch (e) {}
+    },
+    clearPattern(prefix) {
+      try {
+        const keysToRemove = [];
+        for (let i = 0; i < sessionStorage.length; i++) {
+          const k = sessionStorage.key(i);
+          if (k && k.indexOf(prefix) === 0) keysToRemove.push(k);
+        }
+        keysToRemove.forEach(k => sessionStorage.removeItem(k));
+      } catch (e) {}
+    }
+  };
+
+  // ============================================================================
+  // 1. ESTADO GLOBAL DE LA APLICACIÓN
+  // ============================================================================
+  const AppState = {
+    datos: {},
+    triActivo: '',
+    urlBase: '',
+    labelsChart: [],
+    dataChart: [],
+    pointColors: [],
+    hasUnsavedChanges: false,
+    isProcessing: false,
+    
+    init() {
+      this.datos = window.SERVER_DATA || {};
+      this.triActivo = window.TRI_ACTIVO || '';
+      this.labelsChart = window.LABELS_GRAFICO || [];
+      this.dataChart = window.VALORES_GRAFICO || [];
+      this.pointColors = window.COLORES_PUNTOS || [];
+      this.urlBase = window.APP_URL || CacheManager.get('cb_app_url') || '';
+
+      if (this.curso) CookieManager.set('cb_last_curso', this.curso);
+      if (this.fila) CookieManager.set('cb_last_est', this.fila);
+      if (this.triActivo) CookieManager.set('cb_last_tri', this.triActivo);
+    },
+    
+    get curso() { return this.datos.curso || ''; },
+    get fila() { return this.datos.fila || null; },
+    get nombre() { return this.datos.nombre || ''; }
+  };
+
+  // ============================================================================
+  // 2. SERVICIO DE DATOS (Construcción de payload y persistencia)
+  // ============================================================================
+  const DataService = {
+    _notaMap: new Map(),
+
+    init() {
+      document.querySelectorAll('.nota-select').forEach(select => {
+        if (select.dataset.originalIndex !== undefined) {
+          this._notaMap.set(select.dataset.originalIndex, select);
+        }
+      });
+    },
+
+    getAllNotas() {
+      const notas = [];
+      this._notaMap.forEach((select, key) => {
+        notas[parseInt(key, 10)] = select.value || '';
+      });
+      return notas;
+    },
+
+    getFieldValue(id) {
+      const el = document.getElementById(id);
+      if (!el) return '';
+      if (el.quillInstance) {
+        // Si tiene editor Quill, extrae el HTML directamente
+        return el.quillInstance.root.innerHTML.trim();
+      }
+      return (el.value || '').trim();
+    },
+
+    getFieldChecked(id) {
+      const el = document.getElementById(id);
+      return el ? el.checked : false;
+    },
+
+    buildPayload() {
+      if (AppState.triActivo === 'traz') {
+        return {
+          curso: AppState.curso,
+          fila: AppState.fila,
+          tri: '1',
+          isTraz: true,
+          condicion: this.getFieldValue('val_condicion'),
+          trazConclusiones: this.getFieldValue('val_trazConclusiones'),
+          trazGabinete: this.getFieldValue('val_trazGabinete'),
+          trazProgreso: this.getFieldValue('val_trazProgreso'),
+          trazAcuerdos: this.getFieldValue('val_trazAcuerdos'),
+          trazPalanca: this.getFieldValue('val_trazPalanca')
+        };
+      }
+
+      return {
+        curso: AppState.curso,
+        fila: AppState.fila,
+        tri: AppState.triActivo,
+        isTraz: false,
+        conductaNum: this.getFieldValue('val_conductaNum'),
+        conductaLit: this.getFieldValue('val_conductaLit'),
+        notas: this.getAllNotas(),
+        criterio: this.getFieldValue('val_criterio'),
+        cosmos: this.getFieldValue('val_cosmos'),
+        ciencia: this.getFieldValue('val_ciencia'),
+        comunidad: this.getFieldValue('val_comunidad'),
+        tierra: this.getFieldValue('val_tierra'),
+        entrevista: this.getFieldValue('val_entrevista'),
+        estrategias: this.getFieldValue('val_estrategias'),
+        sucesos: this.getFieldValue('val_sucesos'),
+        condicion: this.getFieldValue('val_condicion'),
+        derivacion: this.getFieldValue('val_derivacion'),
+        evaluacion: this.getFieldValue('val_evaluacion'),
+        devolucion: this.getFieldValue('val_devolucion'),
+        intervencion: this.getFieldValue('val_intervencion'),
+        psiDerivacion: this.getFieldValue('val_psiDerivacion'),
+        psiEvaluacion: this.getFieldValue('val_psiEvaluacion'),
+        psiDevolucion: this.getFieldValue('val_psiDevolucion'),
+        psiIntervencion: this.getFieldValue('val_psiIntervencion'),
+        conclusion: this.getFieldValue('val_conclusion'),
+        direccionGral: this.getFieldValue('val_direccionGral'),
+        chkDerivado: this.getFieldChecked('chk_derivado'),
+        chkValorado: this.getFieldChecked('chk_valorado'),
+        chkDevolucion: this.getFieldChecked('chk_devolucion'),
+        chkIntegradora: this.getFieldChecked('chk_integradora'),
+        chkAdaptaciones: this.getFieldChecked('chk_adaptaciones'),
+        chkInformeExt: this.getFieldChecked('chk_informe_ext'),
+        chkIntervencionExt: this.getFieldChecked('chk_intervencion_ext'),
+        chkAulaApoyo: this.getFieldChecked('chk_aula_apoyo'),
+        psiChkDerivado: this.getFieldChecked('chk_psiDerivado'),
+        psiChkValorado: this.getFieldChecked('chk_psiValorado'),
+        psiChkDevolucion: this.getFieldChecked('chk_psiDevolucion'),
+        psiChkAdaptaciones: this.getFieldChecked('chk_psiAdaptaciones'),
+        psiChkInformeExt: this.getFieldChecked('chk_psiInformeExt'),
+        psiChkIntervencionExt: this.getFieldChecked('chk_psiIntervencion_ext'),
+        psiChkPsicoeducativa: this.getFieldChecked('chk_psiPsicoeducativa'),
+        chkEP1: AppState.triActivo === '1' ? this.getFieldChecked('chk_dyn1') : false,
+        chkRP1: AppState.triActivo === '1' ? this.getFieldChecked('chk_dyn2') : false,
+        chkEP2: AppState.triActivo === '2' ? this.getFieldChecked('chk_dyn1') : false,
+        chkEP3: AppState.triActivo === '2' ? this.getFieldChecked('chk_dyn2') : false,
+        chkEP4: AppState.triActivo === '3' ? this.getFieldChecked('chk_dyn1') : false,
+        chkRP2: AppState.triActivo === '3' ? this.getFieldChecked('chk_dyn2') : false
+      };
+    },
+
+    save(payload) {
+      if (window.ES_CONSOLIDADO_ACTIVO && window.USER_INFO && window.USER_INFO.rol === 'DOCENTE' && !payload.isTraz) {
+        return Promise.reject(new Error('🔒 Este trimestre ha sido consolidado por Administración. El sistema se encuentra en modo solo lectura para profesores.'));
+      }
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler((err) => reject(new Error(err.message || 'Error de comunicación con el servidor')))
+          .guardarDatosHolisticos(payload);
+      });
+    }
+  };
+
+  // ============================================================================
+  // 3. GESTOR DE INTERFAZ DE USUARIO (UI)
+  // ============================================================================
+  const UIManager = {
+    init() {
+      this.setupEventDelegation();
+      document.addEventListener('input', (e) => {
+        if (e.target.matches('input, textarea, select')) {
+          AppState.hasUnsavedChanges = true;
+        }
+      });
+    },
+
+    navigateSafe(url) {
+      try {
+        if (window.top && window.top !== window) {
+          window.top.location.href = url;
+          return;
+        }
+      } catch (e) {
+        // Fallback si top está bloqueado por sandbox cross-origin
+      }
+      window.location.href = url;
+    },
+
+    setupEventDelegation() {
+      document.addEventListener('click', (e) => {
+        const target = e.target.closest('.tab, [data-action]');
+        if (!target) return;
+
+        if (target.classList.contains('tab')) {
+          const tri = target.getAttribute('data-tri');
+          if (tri && tri !== AppState.triActivo) {
+            if (AppState.hasUnsavedChanges && !confirm('Tienes modificaciones sin guardar. ¿Deseas descartarlas y cambiar de pestaña?')) {
+              return;
+            }
+            CookieManager.set('cb_last_tri', tri);
+            const base = window.APP_URL || AppState.urlBase || CacheManager.get('cb_app_url') || '';
+            const urlDestino = (base || window.location.pathname) + "?curso=" + encodeURIComponent(AppState.curso) + "&fila=" + AppState.fila + "&tri=" + tri;
+            this.navigateSafe(urlDestino);
+          }
+          return;
+        }
+
+        const action = target.dataset.action;
+        if (action) {
+          this.handleAction(action, target, e);
+        }
+      });
+    },
+
+    handleAction(action, target, event) {
+      switch(action) {
+        case 'volver': 
+          if (AppState.hasUnsavedChanges && !confirm('¿Deseas descartar los cambios y volver al portal principal?')) return;
+          CookieManager.set('cb_last_curso', AppState.curso);
+          CookieManager.set('cb_last_est', AppState.fila);
+          CookieManager.set('cb_last_tri', AppState.triActivo);
+          const baseVolver = window.APP_URL || AppState.urlBase || CacheManager.get('cb_app_url') || '';
+          this.navigateSafe(baseVolver || window.location.pathname); 
+          break;
+        case 'guardar': 
+          this.handleSave(target); 
+          break;
+        case 'asistencia': 
+          window.open('https://docs.google.com/spreadsheets/d/TU_GOOGLE_ID_AQUI/edit', '_blank'); 
+          break;
+        case 'indicadores': 
+          this.openModalIndicadores(); 
+          break;
+        case 'pdf-manual':
+          this.generarPlanillaManual(target);
+          break;
+        case 'pdf-manual-sel': {
+          const sel = document.getElementById('sel_tri_manual');
+          const selTri = sel ? sel.value : '1';
+          this.generarPlanillaManual(target, selTri);
+          break;
+        }
+        case 'pdf-puente':
+          this.generarInformePuente(target);
+          break;
+        case 'pdf-interno': 
+          this.generarPDF(target, 'interno'); 
+          break;
+        case 'pdf-interno-sel': {
+          const sel = document.getElementById('sel_tri_interno');
+          const selTri = sel ? sel.value : '1';
+          this.generarPDFIndividualPorTri(target, selTri, 'interno');
+          break;
+        }
+        case 'print-interno-sel': {
+          const sel = document.getElementById('sel_tri_interno');
+          const selTri = sel ? sel.value : '1';
+          this.imprimirDirecto(target, selTri, 'interno');
+          break;
+        }
+        case 'pdf-padres': 
+          this.generarPDF(target, 'padres'); 
+          break;
+        case 'pdf-padres-sel': {
+          const sel = document.getElementById('sel_tri_padres');
+          const selTri = sel ? sel.value : '1';
+          this.generarPDFIndividualPorTri(target, selTri, 'padres');
+          break;
+        }
+        case 'print-padres-sel': {
+          const sel = document.getElementById('sel_tri_padres');
+          const selTri = sel ? sel.value : '1';
+          this.imprimirDirecto(target, selTri, 'padres');
+          break;
+        }
+        case 'pdf-curso-padres-sel': {
+          const sel = document.getElementById('sel_tri_curso_padres');
+          const selTri = sel ? sel.value : '1';
+          this.generarPDFCurso(target, 'padres', selTri);
+          break;
+        }
+        case 'pdf-curso-interno-sel': {
+          const sel = document.getElementById('sel_tri_curso_interno');
+          const selTri = sel ? sel.value : '1';
+          this.generarPDFCurso(target, 'interno', selTri);
+          break;
+        }
+        case 'toggle-details': 
+          const panel = document.getElementById('asis_details');
+          if (panel) panel.style.display = (panel.style.display === 'block') ? 'none' : 'block'; 
+          break;
+        case 'cerrar-modal': 
+          const modal = document.getElementById('modalEditorIndicadores');
+          if (modal) modal.style.display = 'none';
+          break;
+        case 'cargar-pdf': 
+          this.ejecutarCargaPDF(); 
+          break;
+      }
+    },
+
+    async handleSave(btn) {
+      if (AppState.isProcessing) return;
+      AppState.isProcessing = true;
+      const statusEl = document.getElementById('status');
+      const textoOriginal = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Sincronizando...'; 
+      if (statusEl) statusEl.textContent = 'Guardando en la nube...';
+      
+      try {
+        const result = await DataService.save(DataService.buildPayload());
+        AppState.hasUnsavedChanges = false;
+        
+        if (result && result.success) {
+          CacheManager.remove('cb_est_' + AppState.curso);
+          if (statusEl) statusEl.textContent = '✅ Guardado exitosamente';
+          this.mostrarNotificacion(result.message || 'Datos sincronizados correctamente', 'success');
+        } else {
+          if (statusEl) statusEl.textContent = '⚠️ ' + (result ? result.message : 'Error desconocido');
+          this.mostrarNotificacion(result ? result.message : 'No se pudo completar el guardado', 'warning');
+        }
+
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.innerHTML = textoOriginal;
+          if (statusEl) statusEl.textContent = '';
+        }, 2200);
+
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '❌ ' + err.message;
+        this.mostrarNotificacion('Error al guardar: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.innerHTML = textoOriginal;
+      } finally {
+        AppState.isProcessing = false;
+      }
+    },
+
+    openModalIndicadores() {
+      const comps = AppState.datos.competencies || [];
+      const lblEst = document.getElementById('lblEstudianteModal');
+      if (lblEst) lblEst.innerText = AppState.nombre + " (" + AppState.curso + ")";
+      
+      const container = document.getElementById('listaIndicadoresModal');
+      if (!container) return;
+      container.innerHTML = "";
+
+      comps.forEach((comp, i) => {
+        const card = document.createElement('div');
+        card.className = 'indicator-card';
+        card.style.cssText = 'background:#f8fafc;padding:14px;border-radius:8px;margin-bottom:12px;border:1px solid #e2e8f0;';
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="display:inline-block;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:800;background:#eff6ff;color:#1e40af;text-transform:uppercase;">${comp.dimension || 'General'}</span>
+            <span style="font-size:11px;color:#64748b;font-weight:600;">${comp.campo || ''}</span>
+          </div>
+          <textarea id="txt_ind_${i}" class="editable-input" style="min-height:50px;margin-top:6px;width:100%;">${comp.texto || ''}</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;">
+            <select id="scope_ind_${i}" style="padding:6px 10px;border-radius:6px;border:1px solid #cbd5e1;font-size:12px;background:#fff;">
+              <option value="estudiante">Solo este estudiante</option>
+              <option value="curso">Todo el curso</option>
+              <option value="grado">Todo el grado</option>
+            </select>
+            <button class="btn-action" style="background:#10b981;padding:6px 14px;font-size:11px;" onclick="guardarIndicadorDesdeModal(${i}, this)">💾 Guardar</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      const modal = document.getElementById('modalEditorIndicadores');
+      if (modal) modal.style.display = 'flex';
+    },
+
+    generarPDF(btn, tipo) {
+      if (AppState.isProcessing) return;
+      AppState.isProcessing = true;
+      const orig = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = 'Generando PDF... ⏳';
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerText = orig;
+          const url = (typeof res === 'object' && res) ? (res.url || res.urlPdf) : res;
+          if (url) {
+            mostrarModalDescargaPDF(
+              `Informe Holístico ${tipo === 'padres' ? 'para Familias' : 'de Uso Interno'}`,
+              url,
+              `Informe_${AppState.curso}_${tipo}.pdf`,
+              'Documento generado en Drive con permisos de lectura para el usuario y familias.'
+            );
+            try { window.open(url, '_blank'); } catch(e) {}
+            this.mostrarNotificacion(`PDF ${tipo === 'padres' ? 'para Padres' : 'Interno'} generado con éxito`, 'success');
+          } else {
+            this.mostrarNotificacion('El PDF se generó pero no se pudo obtener el enlace', 'warning');
+          }
+        })
+        .withFailureHandler((err) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerText = orig;
+          this.mostrarNotificacion("Error al generar PDF: " + (err ? err.message : 'Error desconocido'), 'error');
+        })
+        .generarPDFDesdeMaqueta(AppState.datos, tipo);
+    },
+
+    generarPDFIndividualPorTri(btn, tri, tipo) {
+      if (AppState.isProcessing) return;
+      AppState.isProcessing = true;
+      const orig = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = 'Generando PDF... ⏳';
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerText = orig;
+          const url = (typeof res === 'object' && res) ? (res.url || res.urlPdf) : res;
+          if (url) {
+            const nomEst = (res && res.nombre) ? res.nombre : (AppState.datos ? AppState.datos.nombre : 'Estudiante');
+            mostrarModalDescargaPDF(
+              `Boletín / Informe ${tipo === 'padres' ? 'para Familias' : 'de Uso Interno'} (${tri}T)`,
+              url,
+              `Informe_${AppState.curso}_T${tri}_${tipo}.pdf`,
+              `Estudiante: ${nomEst} · Trimestre: ${tri}T. Documento disponible con enlace oficial.`
+            );
+            try { window.open(url, '_blank'); } catch(e) {}
+            this.mostrarNotificacion(`PDF ${tipo === 'padres' ? 'para Padres' : 'Interno'} (${tri}T) generado con éxito`, 'success');
+          } else {
+            this.mostrarNotificacion('El PDF se generó pero no se pudo obtener el enlace', 'warning');
+          }
+        })
+        .withFailureHandler((err) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerText = orig;
+          this.mostrarNotificacion("Error al generar PDF: " + (err ? err.message : 'Error desconocido'), 'error');
+        })
+        .generarPDFIndividualPorTri(AppState.curso, AppState.fila, tri, tipo);
+    },
+
+    generarPlanillaManual(btn, tri) {
+      if (AppState.isProcessing) return;
+      AppState.isProcessing = true;
+      const orig = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = 'Generando Planilla... ⏳';
+      const triDestino = tri || AppState.triActivo || '1';
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerText = orig;
+          const url = (typeof res === 'object' && res) ? (res.url || res.urlPdf) : res;
+          if (url) {
+            mostrarModalDescargaPDF(
+              `Planilla Manual de Calificación (${triDestino}T)`,
+              url,
+              `Planilla_Manual_${AppState.curso}_T${triDestino}.pdf`,
+              `Curso: ${AppState.curso} · Lista oficial de cotejo para toma de datos física.`
+            );
+            try { window.open(url, '_blank'); } catch(e) {}
+            this.mostrarNotificacion('Planilla de calificación manual abierta con éxito', 'success');
+          } else {
+            this.mostrarNotificacion('Error: ' + (res ? res.message : 'No se pudo generar la planilla'), 'warning');
+          }
+        })
+        .withFailureHandler((err) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerText = orig;
+          this.mostrarNotificacion('Error al generar planilla: ' + (err ? err.message : 'Error desconocido'), 'error');
+        })
+        .generarPDFRegistroManual(AppState.curso, triDestino);
+    },
+
+    generarInformePuente(btn) {
+      if (AppState.isProcessing) return;
+      AppState.isProcessing = true;
+      const orig = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = 'Generando Informe Puente... ⏳';
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerText = orig;
+          const url = (typeof res === 'object' && res) ? (res.url || res.urlPdf) : res;
+          if (url) {
+            mostrarModalDescargaPDF(
+              'Informe Puente de Articulación (Kinder → Primaria)',
+              url,
+              `Informe_Puente_${AppState.curso}.pdf`,
+              'Diagnóstico de transición e indicadores de continuidad pedagógica.'
+            );
+            try { window.open(url, '_blank'); } catch(e) {}
+            this.mostrarNotificacion('Informe Puente de Transición abierto exitosamente', 'success');
+          } else {
+            this.mostrarNotificacion('Error: ' + (res ? res.message : 'No se pudo generar el informe puente'), 'warning');
+          }
+        })
+        .withFailureHandler((err) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerText = orig;
+          this.mostrarNotificacion('Error al generar informe puente: ' + (err ? err.message : 'Error desconocido'), 'error');
+        })
+        .generarInformePuentePDF(AppState.curso, AppState.fila);
+    },
+
+    generarPDFCurso(btn, tipo, tri) {
+      if (AppState.isProcessing) return;
+      AppState.isProcessing = true;
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Generando Lote... ⏳';
+      const tipoTexto = tipo === 'padres' ? 'Boletines para Familias' : 'Expedientes Internos';
+      const triNorm = String(tri || '1').replace(/[^123]/g, '') || '1';
+
+      this.mostrarNotificacion(`Iniciando compilación masiva de ${tipoTexto} (${triNorm}T). Esto puede tomar unos segundos...`, 'info');
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerHTML = orig;
+          const url = (typeof res === 'object' && res) ? (res.url || res.urlPdf) : res;
+          if (url) {
+            mostrarModalDescargaPDF(
+              `Lote Masivo: ${tipoTexto} (${triNorm}T)`,
+              url,
+              `Lote_${AppState.curso}_T${triNorm}_${tipo}.pdf`,
+              `Se compilaron exitosamente ${res.cantidad || 'todos los'} reportes en un solo archivo PDF oficial.`
+            );
+            try { window.open(url, '_blank'); } catch(e) {}
+            this.mostrarNotificacion(`Lote de ${res.cantidad || ''} reportes generado exitosamente`, 'success');
+          } else {
+            this.mostrarNotificacion('Error: ' + (res ? res.message : 'No se pudo generar el lote del curso'), 'error');
+          }
+        })
+        .withFailureHandler((err) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerHTML = orig;
+          this.mostrarNotificacion('Error al generar lote de curso: ' + (err ? err.message : 'Desconocido'), 'error');
+        })
+        .generarPDFCursoCompleto(AppState.curso, tipo, triNorm);
+    },
+
+    imprimirDirecto(btn, tri, tipo) {
+      if (AppState.isProcessing) return;
+      AppState.isProcessing = true;
+      const orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Preparando... ⏳';
+      const triNorm = String(tri || '1').replace(/[^123]/g, '') || '1';
+
+      google.script.run
+        .withSuccessHandler((html) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerHTML = orig;
+          if (!html) {
+            this.mostrarNotificacion('No se pudo obtener el contenido imprimible', 'error');
+            return;
+          }
+          const printFrame = document.createElement('iframe');
+          printFrame.style.position = 'fixed';
+          printFrame.style.right = '0';
+          printFrame.style.bottom = '0';
+          printFrame.style.width = '0';
+          printFrame.style.height = '0';
+          printFrame.style.border = '0';
+          document.body.appendChild(printFrame);
+          
+          const frameDoc = printFrame.contentWindow.document;
+          frameDoc.open();
+          frameDoc.write(html);
+          frameDoc.close();
+          
+          printFrame.contentWindow.focus();
+          setTimeout(() => {
+            try {
+              printFrame.contentWindow.print();
+            } catch (e) {
+              const win = window.open('', '_blank');
+              if (win) {
+                win.document.write(html);
+                win.document.close();
+                win.focus();
+                win.print();
+              }
+            }
+            setTimeout(() => {
+              if (document.body.contains(printFrame)) document.body.removeChild(printFrame);
+            }, 60000);
+          }, 500);
+          this.mostrarNotificacion('Ventana de impresión iniciada', 'info');
+        })
+        .withFailureHandler((err) => {
+          AppState.isProcessing = false;
+          btn.disabled = false;
+          btn.innerHTML = orig;
+          this.mostrarNotificacion('Error al preparar impresión: ' + (err ? err.message : 'Error desconocido'), 'error');
+        })
+        .obtenerHTMLInformeIndividual(AppState.curso, AppState.fila, triNorm, tipo);
+    },
+
+    ejecutarCargaPDF() {
+      const fileInput = document.getElementById('traz_pdf_file');
+      const boxStatus = document.getElementById('upload_status');
+      const catSelect = document.getElementById('sel_categoria_doc');
+      const descInput = document.getElementById('txt_desc_doc');
+
+      if (!fileInput || !fileInput.files.length) {
+        return this.mostrarNotificacion("Seleccione un archivo PDF primero", 'warning');
+      }
+      const file = fileInput.files[0];
+      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        return this.mostrarNotificacion("Solo se permiten archivos en formato .pdf", 'error');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        return this.mostrarNotificacion("El archivo excede el tamaño máximo permitido de 5 MB.", 'error');
+      }
+
+      const categoria = catSelect ? catSelect.value : 'Acta de Compromiso';
+      const descripcion = descInput ? descInput.value.trim() : '';
+
+      if (boxStatus) boxStatus.innerHTML = "📤 Subiendo archivo y registrando en expediente digital... ⏳";
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res.success) { 
+              if (boxStatus) boxStatus.innerHTML = `✅ Expediente subido. <a href="${res.url}" target="_blank" style="color:#10b981;font-weight:bold;">Ver en Drive</a>`; 
+              UIManager.cargarHistorialDocumentos();
+              fileInput.value = ""; 
+              if (descInput) descInput.value = "";
+              this.mostrarNotificacion('Expediente digital guardado y categorizado', 'success');
+            } else {
+              if (boxStatus) boxStatus.innerText = "❌ Error: " + res.message;
+              this.mostrarNotificacion('Error al subir: ' + res.message, 'error');
+            }
+          })
+          .withFailureHandler((err) => {
+            if (boxStatus) boxStatus.innerText = "❌ Error de red: " + err.message;
+            this.mostrarNotificacion('Error de red: ' + err.message, 'error');
+          })
+          .uploadTrazFile(e.target.result, "TRAZ_" + AppState.nombre.replace(/\s+/g, '_') + "_" + file.name, AppState.curso, AppState.nombre, AppState.datos.cod, categoria, descripcion);
+      };
+      reader.readAsDataURL(file);
+    },
+
+    cargarHistorialDocumentos() {
+      const tbody = document.getElementById('lista_documentos_traz');
+      const badgeTotal = document.getElementById('badge_total_docs');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:15px;color:#64748b;">Cargando historial de expedientes... ⏳</td></tr>';
+
+      google.script.run
+        .withSuccessHandler((archivos) => {
+          if (badgeTotal) {
+            badgeTotal.textContent = `📁 ${archivos && archivos.length ? archivos.length : 0} documento(s)`;
+          }
+          if (!archivos || !archivos.length) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:15px;color:#94a3b8;">Sin expedientes registrados para este estudiante</td></tr>';
+            return;
+          }
+          tbody.innerHTML = archivos.map(f => `
+            <tr id="fila_doc_${f.id}">
+              <td style="padding:10px 8px;font-size:12px;color:#64748b;">${f.date || '-'}</td>
+              <td style="padding:10px 8px;font-size:13px;">
+                <span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:10.5px;font-weight:700;margin-bottom:4px;background:#e0e7ff;color:#3730a3;">${f.categoria || 'Expediente'}</span><br>
+                <strong>${f.name || '-'}</strong>
+              </td>
+              <td style="padding:10px 8px;"><input type="text" value="${f.descripcion || ''}" onblur="actualizarDescripcion('${f.id}', this.value)" style="width:100%;padding:6px 10px;border:1.5px solid #e2e8f0;border-radius:6px;font-size:12px;"></td>
+              <td style="padding:10px 8px;text-align:center;">
+                <a href="${f.url}" target="_blank" style="color:#2563eb;text-decoration:none;margin-right:12px;font-weight:700;font-size:12px;">👁️ Ver</a> 
+                <button onclick="eliminarArchivo('${f.id}')" style="color:#ef4444;border:none;background:none;cursor:pointer;font-size:14px;" title="Eliminar expediente">🗑️</button>
+              </td>
+            </tr>`).join('');
+        })
+        .withFailureHandler((err) => {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:15px;color:#e11d48;">Error al consultar: ${err.message}</td></tr>`;
+        })
+        .obtenerArchivosTrazabilidad(AppState.curso, AppState.nombre, AppState.datos.cod);
+    },
+
+    mostrarNotificacion(mensaje, tipo) {
+      const notif = document.createElement('div');
+      notif.style.cssText = `position:fixed;top:20px;right:20px;padding:12px 24px;border-radius:10px;font-weight:700;font-size:13px;z-index:99999;box-shadow:0 10px 25px rgba(0,0,0,0.15);color:#ffffff;display:flex;align-items:center;gap:8px;background:${tipo === 'success' ? '#10b981' : tipo === 'error' ? '#ef4444' : '#f59e0b'};animation:slideUp 0.3s ease-out;`;
+      notif.innerHTML = `${tipo === 'success' ? '✅' : tipo === 'error' ? '❌' : '⚠️'} <span>${mensaje}</span>`;
+      document.body.appendChild(notif);
+      setTimeout(() => {
+        notif.style.opacity = '0';
+        notif.style.transition = 'opacity 0.4s ease';
+        setTimeout(() => notif.remove(), 400);
+      }, 4000);
+    }
+  };
+
+  // ============================================================================
+  // 4. GESTOR DE GRÁFICO RADAR (Chart.js)
+  // ============================================================================
+  const ChartManager = {
+    chartInstance: null,
+
+    renderRadarChart(customLabels, customData, customColors) {
+      if (AppState.triActivo === 'anual' || AppState.triActivo === 'traz' || AppState.triActivo === 'informes') return;
+      const ctx = document.getElementById('radarChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+
+      const labels = customLabels || AppState.labelsChart;
+      const data = customData || AppState.dataChart;
+      const colors = customColors || AppState.pointColors;
+      if (!labels || !labels.length) return;
+
+      if (this.chartInstance) {
+        try { this.chartInstance.destroy(); } catch(e) {}
+        this.chartInstance = null;
+      }
+
+      this.chartInstance = new Chart(ctx.getContext('2d'), {
+        type: 'radar',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: data,
+            fill: true,
+            backgroundColor: 'rgba(37, 99, 235, 0.15)',
+            borderColor: 'rgba(37, 99, 235, 0.6)',
+            borderWidth: 2,
+            pointBackgroundColor: colors,
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 1.5,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 4,
+              ticks: {
+                stepSize: 1,
+                font: { size: 10, weight: 'bold' },
+                callback: (v) => ['', 'ED', 'DA', 'DO', 'DP'][v] || ''
+              },
+              grid: { color: 'rgba(226, 232, 240, 0.8)' },
+              angleLines: { color: 'rgba(203, 213, 225, 0.8)' },
+              pointLabels: {
+                font: { size: 11, weight: 'bold' },
+                color: '#334155'
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.raw;
+                  const nombres = ['', 'En Desarrollo (ED)', 'Desarrollo Aceptable (DA)', 'Desarrollo Óptimo (DO)', 'Desarrollo Pleno (DP)'];
+                  return ' Nivel: ' + (nombres[val] || 'Sin evaluación');
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+  };
+
+  // ============================================================================
+  // 5.B PERSONALIZADOR DE INDICADORES EN ANALÍTICA Y ESTADÍSTICAS (DIRECCIÓN / ADMIN)
+  // ============================================================================
+  const AnalyticsCustomizer = {
+    isInitialized: false,
+    currentFilter: null,
+    competenciesList: [],
+
+    init() {
+      const userInfo = window.USER_INFO || {};
+      const esAdminODir = userInfo.rol === 'ADMIN' || userInfo.rol === 'DIRECCION';
+      if (!esAdminODir) return;
+
+      this.isInitialized = true;
+      this.cargarCompetenciasDisponibles();
+
+      const filterKey = 'cb_filter_' + (AppState.curso || '') + '_' + (AppState.triActivo || 'anual');
+      try {
+        const saved = sessionStorage.getItem(filterKey);
+        if (saved) {
+          this.currentFilter = JSON.parse(saved);
+          if (Array.isArray(this.currentFilter) && this.currentFilter.length > 0) {
+            this.aplicarFiltroEnVista();
+          }
+        }
+      } catch(e) {}
+    },
+
+    cargarCompetenciasDisponibles() {
+      if (AppState.datos && Array.isArray(AppState.datos.competencies) && AppState.datos.competencies.length > 0) {
+        this.competenciesList = AppState.datos.competencies.map((c, idx) => ({
+          originalIndex: (typeof c.originalIndex !== 'undefined') ? c.originalIndex : (typeof c.colIdx !== 'undefined' ? c.colIdx : idx),
+          campo: c.campo || '',
+          dimension: c.dimension || 'General',
+          texto: c.texto || '',
+          nota: c.nota || '',
+          isPalanca: this.verificarPalanca(c.texto)
+        }));
+      } else if (AppState.datos && (AppState.datos.t1 || AppState.datos.t2 || AppState.datos.t3)) {
+        const mapIndices = {};
+        [AppState.datos.t1, AppState.datos.t2, AppState.datos.t3].forEach(tObj => {
+          if (tObj && Array.isArray(tObj.competencies)) {
+            tObj.competencies.forEach((c, idx) => {
+              const oIdx = (typeof c.originalIndex !== 'undefined') ? c.originalIndex : (typeof c.colIdx !== 'undefined' ? c.colIdx : idx);
+              if (!mapIndices[oIdx]) {
+                mapIndices[oIdx] = {
+                  originalIndex: oIdx,
+                  campo: c.campo || '',
+                  dimension: c.dimension || 'General',
+                  texto: c.texto || '',
+                  nota: c.nota || '',
+                  isPalanca: this.verificarPalanca(c.texto)
+                };
+              }
+            });
+          }
+        });
+        this.competenciesList = Object.values(mapIndices).sort((a, b) => a.originalIndex - b.originalIndex);
+      }
+    },
+
+    verificarPalanca(texto) {
+      const t = String(texto || '').toLowerCase();
+      return (
+        t.includes('autorregula') || t.includes('impulsos') || t.includes('espera') ||
+        t.includes('turnos') || t.includes('frustraci') || t.includes('perseverancia') ||
+        t.includes('planifica') || t.includes('gestiona su tiempo') || t.includes('persiste') ||
+        t.includes('resiliencia') || t.includes('errores') || t.includes('concentraci') ||
+        t.includes('decisiones justificando') || t.includes('reflexiona sobre su proceso') ||
+        t.includes('fonol') || t.includes('sonidos iniciales') || t.includes('conteo de s') ||
+        t.includes('nombre completo') || t.includes('nombre de su mam') || t.includes('escritura comunica') ||
+        t.includes('grafia de las letras') || t.includes('grafemas de las vocales') ||
+        t.includes('auditiva y visualmente las vocales') || t.includes('trazo de las vocales') ||
+        t.includes('rimas') || t.includes('adivinanzas') || t.includes('antónimos') ||
+        t.includes('trabalenguas') || t.includes('expresan sus ideas') || t.includes('sonidos finales') ||
+        t.includes('palabras complejas') || t.includes('relaciona n') || t.includes('meros del 1 al 5') ||
+        t.includes('cantidad secuencial') || t.includes('cuenta elementos hasta el tres') ||
+        t.includes('contamos hasta el 50') || t.includes('sumas y restas') || t.includes('serie y secuencias') ||
+        t.includes('series l') || t.includes('cuantificadores') || t.includes('números 8') ||
+        t.includes('número 0') || t.includes('ordinales') || t.includes('seriaciones') ||
+        t.includes('rompecabezas') || t.includes('figuras geom') || t.includes('reloj') ||
+        t.includes('series num') || t.includes('más y menos') || t.includes('mas y menos') ||
+        t.includes('derecha/izquierda') || t.includes('cerca/lejos') || t.includes('razonamiento') ||
+        t.includes('problemas lógicos') || t.includes('óvalo') || t.includes('ovalo') ||
+        t.includes('rombo') || t.includes('ancho/estrecho') || t.includes('número y cantidad') ||
+        t.includes('resuelve conflictos') || t.includes('estrategias restaurativas') ||
+        t.includes('buen trato y la inclusi') || t.includes('espacio personal y materiales de pares') ||
+        t.includes('normas de convivencia') || t.includes('acuerdos') || t.includes('colabora') ||
+        t.includes('empatía') || t.includes('empatia') || t.includes('comentarios hirientes') ||
+        t.includes('lenguaje positivo') || t.includes('compromisos') || t.includes('cuidado del agua') ||
+        t.includes('seres vivos') || t.includes('acciones que promueven la armonía') ||
+        t.includes('pinza tr') || t.includes('pinza motora') || t.includes('controlando la direccionalidad') ||
+        t.includes('trazos preescritores') || t.includes('trazos complejos') || t.includes('punzon') ||
+        t.includes('punzón') || t.includes('tijeras') || t.includes('tijera') || t.includes('recorta') ||
+        t.includes('bucles') || t.includes('bucle') || t.includes('espiral') ||
+        t.includes('esquema corporal') || t.includes('trozado y rasgado') || t.includes('precisión digital')
+      );
+    },
+
+    abrirModal() {
+      const modal = document.getElementById('modalPersonalizarAnalitica');
+      if (!modal) return;
+      this.cargarCompetenciasDisponibles();
+      this.renderList();
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    },
+
+    cerrarModal() {
+      const modal = document.getElementById('modalPersonalizarAnalitica');
+      if (modal) modal.style.display = 'none';
+      document.body.style.overflow = '';
+    },
+
+    renderList() {
+      const container = document.getElementById('cust_indicator_list');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const total = this.competenciesList.length;
+      let selectedCount = 0;
+
+      this.competenciesList.forEach((c) => {
+        const isChecked = !this.currentFilter || this.currentFilter.includes(c.originalIndex);
+        if (isChecked) selectedCount++;
+
+        const row = document.createElement('label');
+        row.className = 'indicator-filter-row' + (isChecked ? ' active' : '');
+        row.dataset.idx = c.originalIndex;
+        row.dataset.campo = c.campo;
+        row.dataset.dimension = c.dimension;
+        row.dataset.palanca = c.isPalanca ? 'true' : 'false';
+
+        let abrCampo = 'CyP', bgCampo = '#7c3aed';
+        const lowC = (c.campo || '').toLowerCase();
+        if (lowC.includes('cosmos') || lowC.includes('pensamiento')) { abrCampo = 'CyP'; bgCampo = '#7c3aed'; }
+        else if (lowC.includes('comunidad') || lowC.includes('sociedad')) { abrCampo = 'CyS'; bgCampo = '#db2777'; }
+        else if (lowC.includes('tierra') || lowC.includes('vida')) { abrCampo = 'VTT'; bgCampo = '#059669'; }
+        else if (lowC.includes('ciencia') || lowC.includes('tecnolog') || lowC.includes('producci')) { abrCampo = 'CTP'; bgCampo = '#d97706'; }
+
+        row.innerHTML = `
+          <input type="checkbox" value="${c.originalIndex}" ${isChecked ? 'checked' : ''} onchange="AnalyticsCustomizer.onCheckboxChange(this)">
+          <span style="background: ${bgCampo}; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.5px;">${abrCampo}</span>
+          <span style="background: #e2e8f0; color: #334155; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">${c.dimension || 'SER'}</span>
+          ${c.isPalanca ? '<span style="background: #fef3c7; color: #92400e; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; border: 1px solid #fde68a;">🧠 Palanca</span>' : ''}
+          <span style="flex: 1; color: #1e293b; line-height: 1.35;">${c.texto}</span>
+        `;
+        container.appendChild(row);
+      });
+
+      this.actualizarContadoresUI(selectedCount, total);
+    },
+
+    onCheckboxChange(checkbox) {
+      const row = checkbox.closest('.indicator-filter-row');
+      if (row) {
+        if (checkbox.checked) row.classList.add('active');
+        else row.classList.remove('active');
+      }
+      this.recalcularContadoresModal();
+    },
+
+    recalcularContadoresModal() {
+      const checkboxes = document.querySelectorAll('#cust_indicator_list input[type="checkbox"]');
+      let sel = 0;
+      checkboxes.forEach(cb => { if (cb.checked) sel++; });
+      this.actualizarContadoresUI(sel, checkboxes.length);
+    },
+
+    actualizarContadoresUI(sel, total) {
+      const elSel = document.getElementById('cust_count_sel');
+      const elTot = document.getElementById('cust_count_total');
+      const elPct = document.getElementById('cust_pct_sel');
+      if (elSel) elSel.textContent = sel;
+      if (elTot) elTot.textContent = total;
+      if (elPct) {
+        const pct = total > 0 ? Math.round((sel / total) * 100) : 0;
+        elPct.textContent = `(${pct}%)`;
+      }
+    },
+
+    marcarTodos(estado) {
+      const checkboxes = document.querySelectorAll('#cust_indicator_list input[type="checkbox"]');
+      checkboxes.forEach(cb => {
+        cb.checked = estado;
+        const row = cb.closest('.indicator-filter-row');
+        if (row) {
+          if (estado) row.classList.add('active');
+          else row.classList.remove('active');
+        }
+      });
+      this.actualizarContadoresUI(estado ? checkboxes.length : 0, checkboxes.length);
+      this.marcarPresetBoton(estado ? 'todos' : null);
+    },
+
+    aplicarPreset(tipo, valor) {
+      const rows = document.querySelectorAll('#cust_indicator_list .indicator-filter-row');
+      let count = 0;
+      rows.forEach(r => {
+        const cb = r.querySelector('input[type="checkbox"]');
+        let match = false;
+        if (tipo === 'todos') {
+          match = true;
+        } else if (tipo === 'palancas') {
+          match = r.dataset.palanca === 'true';
+        } else if (tipo === 'campo') {
+          match = r.dataset.campo.toLowerCase().includes(valor.toLowerCase());
+        } else if (tipo === 'dimension') {
+          match = (r.dataset.dimension || '').toUpperCase() === valor.toUpperCase();
+        }
+        cb.checked = match;
+        if (match) {
+          r.classList.add('active');
+          count++;
+        } else {
+          r.classList.remove('active');
+        }
+      });
+      this.actualizarContadoresUI(count, rows.length);
+      this.marcarPresetBoton(tipo === 'campo' ? valor : tipo);
+    },
+
+    marcarPresetBoton(id) {
+      document.querySelectorAll('.btn-preset').forEach(b => {
+        if (b.dataset.preset === id) b.classList.add('active');
+        else b.classList.remove('active');
+      });
+    },
+
+    aplicarYRecalcular() {
+      const checkboxes = document.querySelectorAll('#cust_indicator_list input[type="checkbox"]');
+      const total = checkboxes.length;
+      const seleccionados = [];
+      checkboxes.forEach(cb => {
+        if (cb.checked) seleccionados.push(parseInt(cb.value, 10));
+      });
+
+      if (seleccionados.length === 0) {
+        alert('Debes seleccionar al menos 1 indicador para calcular las estadísticas.');
+        return;
+      }
+
+      const filterKey = 'cb_filter_' + (AppState.curso || '') + '_' + (AppState.triActivo || 'anual');
+      if (seleccionados.length === total) {
+        this.currentFilter = null;
+        try { sessionStorage.removeItem(filterKey); } catch(e) {}
+      } else {
+        this.currentFilter = seleccionados;
+        try { sessionStorage.setItem(filterKey, JSON.stringify(seleccionados)); } catch(e) {}
+      }
+
+      this.aplicarFiltroEnVista();
+      this.cerrarModal();
+
+      if (window.CBSC_Toast) {
+        window.CBSC_Toast.show(`Analítica actualizada (${seleccionados.length} indicadores activos)`, 'success');
+      }
+    },
+
+    restablecerTodos() {
+      const filterKey = 'cb_filter_' + (AppState.curso || '') + '_' + (AppState.triActivo || 'anual');
+      try { sessionStorage.removeItem(filterKey); } catch(e) {}
+      this.currentFilter = null;
+      this.aplicarFiltroEnVista();
+      this.cerrarModal();
+      if (window.CBSC_Toast) {
+        window.CBSC_Toast.show('Analítica restablecida a la malla curricular completa (100%)', 'info');
+      }
+    },
+
+    aplicarFiltroEnVista() {
+      const total = this.competenciesList.length;
+      const tieneFiltro = Array.isArray(this.currentFilter) && this.currentFilter.length > 0 && this.currentFilter.length < total;
+      const count = tieneFiltro ? this.currentFilter.length : total;
+
+      // 1. Banners
+      const bRadar = document.getElementById('banner_filtro_radar');
+      const bAnual = document.getElementById('banner_filtro_anual');
+      const bRadarCount = document.getElementById('banner_filtro_radar_count');
+      const bAnualCount = document.getElementById('banner_filtro_anual_count');
+      const bAnualTot = document.getElementById('banner_filtro_anual_total');
+
+      if (bRadar) {
+        bRadar.style.display = tieneFiltro ? 'flex' : 'none';
+        if (bRadarCount) bRadarCount.textContent = count;
+      }
+      if (bAnual) {
+        bAnual.style.display = tieneFiltro ? 'flex' : 'none';
+        if (bAnualCount) bAnualCount.textContent = count;
+        if (bAnualTot) bAnualTot.textContent = total;
+      }
+
+      // 2. Radar Chart
+      if (AppState.triActivo !== 'anual' && AppState.triActivo !== 'traz' && AppState.triActivo !== 'informes') {
+        let subsetLabels = [], subsetData = [], subsetColors = [];
+        if (AppState.datos && Array.isArray(AppState.datos.competencies)) {
+          const comps = AppState.datos.competencies.slice().sort((a, b) => (a.campo || '').localeCompare(b.campo || ''));
+          const contadores = {};
+          comps.forEach((it, idx) => {
+            const oIdx = (typeof it.originalIndex !== 'undefined') ? it.originalIndex : (typeof it.colIdx !== 'undefined' ? it.colIdx : idx);
+            if (!tieneFiltro || this.currentFilter.includes(oIdx)) {
+              let abr = 'CyP', colorIcono = '#7c3aed';
+              const lowC = (it.campo || '').toLowerCase();
+              if (lowC.includes('cosmos') || lowC.includes('pensamiento')) { abr = 'CyP'; colorIcono = '#7c3aed'; }
+              else if (lowC.includes('comunidad') || lowC.includes('sociedad')) { abr = 'CyS'; colorIcono = '#db2777'; }
+              else if (lowC.includes('tierra') || lowC.includes('vida')) { abr = 'VTT'; colorIcono = '#059669'; }
+              else if (lowC.includes('ciencia') || lowC.includes('tecnolog') || lowC.includes('producci')) { abr = 'CTP'; colorIcono = '#d97706'; }
+
+              if (!contadores[abr]) contadores[abr] = 1;
+              const codigoCompetencia = abr + contadores[abr];
+              contadores[abr]++;
+              subsetLabels.push(codigoCompetencia);
+              subsetColors.push(colorIcono);
+              const val = it.nota === 'DP' ? 4 : it.nota === 'DO' ? 3 : it.nota === 'DA' ? 2 : it.nota === 'ED' ? 1 : 0;
+              subsetData.push(val);
+            }
+          });
+        }
+        ChartManager.renderRadarChart(subsetLabels, subsetData, subsetColors);
+      }
+
+      // 3. Recalcular KPIs Anuales
+      this.recalcularKpisAnuales(tieneFiltro ? this.currentFilter : null);
+    },
+
+    recalcularKpisAnuales(filtro) {
+      const calcStats = (tObj) => {
+        if (!tObj || !Array.isArray(tObj.competencies) || !tObj.competencies.length) {
+          return { total: 0, dp: 0, do: 0, da: 0, ed: 0, il: 0, tcf: 0, zpd: 0 };
+        }
+        let total = 0, dp = 0, doCount = 0, da = 0, ed = 0;
+        tObj.competencies.forEach((c, idx) => {
+          const oIdx = (typeof c.originalIndex !== 'undefined') ? c.originalIndex : (typeof c.colIdx !== 'undefined' ? c.colIdx : idx);
+          if (filtro && !filtro.includes(oIdx)) return;
+          const n = String(c.nota || '').trim().toUpperCase();
+          if (!['DP', 'DO', 'DA', 'ED'].includes(n)) return;
+          total++;
+          if (n === 'DP') dp++; else if (n === 'DO') doCount++; else if (n === 'DA') da++; else if (n === 'ED') ed++;
+        });
+        const il = total > 0 ? Math.round(((4 * dp + 3 * doCount + 2 * da + 1 * ed) / (4 * total)) * 100) : 0;
+        const tcf = total > 0 ? Math.round(((dp + doCount) / total) * 100) : 0;
+        const zpd = total > 0 ? Math.round((da / total) * 100) : 0;
+        return { total, dp, do: doCount, da, ed, il, tcf, zpd };
+      };
+
+      const s1 = calcStats(AppState.datos.t1 || (AppState.triActivo === '1' ? AppState.datos : null));
+      const s2 = calcStats(AppState.datos.t2 || (AppState.triActivo === '2' ? AppState.datos : null));
+      const s3 = calcStats(AppState.datos.t3 || (AppState.triActivo === '3' ? AppState.datos : null));
+
+      let decaying = 0;
+      if (s3.total > 0 && s2.total > 0 && s1.total > 0) decaying = Math.round(s1.il * 0.20 + s2.il * 0.35 + s3.il * 0.45);
+      else if (s2.total > 0 && s1.total > 0) decaying = Math.round(s1.il * 0.35 + s2.il * 0.65);
+      else if (s3.total > 0) decaying = s3.il;
+      else if (s2.total > 0) decaying = s2.il;
+      else if (s1.total > 0) decaying = s1.il;
+
+      const ultimo = (s3.total > 0) ? s3 : ((s2.total > 0) ? s2 : s1);
+
+      const elIL = document.getElementById('kpi_val_il');
+      const elTCF = document.getElementById('kpi_val_tcf');
+      const elZPD = document.getElementById('kpi_val_zpd');
+      const elDecaying = document.getElementById('kpi_val_decaying');
+
+      if (elIL) elIL.textContent = ultimo.il + '%';
+      if (elTCF) elTCF.textContent = ultimo.tcf + '%';
+      if (elZPD) elZPD.textContent = ultimo.zpd + '%';
+      if (elDecaying) elDecaying.textContent = (decaying || ultimo.il) + '%';
+    },
+
+    guardarInstitucional() {
+      const checkboxes = document.querySelectorAll('#cust_indicator_list input[type="checkbox"]');
+      const seleccionados = [];
+      checkboxes.forEach(cb => { if (cb.checked) seleccionados.push(parseInt(cb.value, 10)); });
+
+      if (seleccionados.length === 0) {
+        alert('Debes seleccionar al menos un indicador antes de guardar la configuración predeterminada.');
+        return;
+      }
+
+      if (!confirm(`¿Deseas guardar esta selección (${seleccionados.length} indicadores) como vista predeterminada institucional para este curso?`)) {
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (res && res.success) {
+            alert('✓ Configuración institucional guardada exitosamente.');
+          } else {
+            alert('Error: ' + ((res && res.message) || 'No se pudo guardar la configuración.'));
+          }
+        })
+        .withFailureHandler((err) => {
+          alert('Error de conexión: ' + err.toString());
+        })
+        .guardarPresetAnaliticaInstitucional(AppState.curso, AppState.triActivo, seleccionados);
+    }
+  };
+
+  // ============================================================================
+  // 6. ASISTENTE PEDAGÓGICO CON GEMINI AI
+  // ============================================================================
+  const AIAssistant = {
+    targetFieldId: null,
+    targetCampo: '',
+    lastTrazData: null,
+
+    init() {
+      document.addEventListener('click', (e) => {
+        const btnAI = e.target.closest('.btn-magic-ai');
+        if (btnAI) {
+          e.preventDefault();
+          this.handleAIClick(btnAI);
+          return;
+        }
+
+        const btnCerrar = e.target.closest('#btnCerrarModalIA');
+        if (btnCerrar) {
+          e.preventDefault();
+          this.cerrarModal();
+          return;
+        }
+
+        const btnApply = e.target.closest('.btn-ai-apply');
+        if (btnApply) {
+          e.preventDefault();
+          const encodedText = btnApply.dataset.text || '';
+          const text = decodeURIComponent(encodedText);
+          this.aplicarTexto(text);
+          return;
+        }
+
+        const btnApplyTrazAll = e.target.closest('.btn-ai-apply-traz-all');
+        if (btnApplyTrazAll) {
+          e.preventDefault();
+          if (this.lastTrazData) {
+            this.aplicarTrazCompleta(this.lastTrazData);
+          }
+          return;
+        }
+
+        const btnCopy = e.target.closest('.btn-ai-copy');
+        if (btnCopy) {
+          e.preventDefault();
+          const encodedText = btnCopy.dataset.text || '';
+          const text = decodeURIComponent(encodedText);
+          navigator.clipboard.writeText(text).then(() => {
+            const orig = btnCopy.innerText;
+            btnCopy.innerText = '✅ ¡Copiado!';
+            setTimeout(() => btnCopy.innerText = orig, 1800);
+          });
+          return;
+        }
+      });
+    },
+
+    abrirModal(titulo, subtitulo) {
+      const modal = document.getElementById('modalSugerenciasIA');
+      const lblTitulo = document.getElementById('tituloModalIA');
+      const lblSub = document.getElementById('subtituloModalIA');
+      const cuerpo = document.getElementById('cuerpoModalIA');
+      
+      if (lblTitulo) lblTitulo.innerText = titulo || 'Asistente Pedagógico IA · Nivel Inicial';
+      if (lblSub) lblSub.innerText = subtitulo || 'Colegio Británico Santa Cruz · Gemini 2.5 Flash';
+      
+      if (cuerpo) {
+        cuerpo.innerHTML = `
+          <div class="ai-loading-container">
+            <div class="ai-spinner"></div>
+            <strong style="color: #5b21b6; font-size: 15px; display: block; margin-bottom: 6px;">
+              Consultando al Asistente Pedagógico IA...
+            </strong>
+            <span style="font-size: 13px; color: #64748b;">
+              Generando sugerencias formativas adaptadas al ritmo madurativo y al currículo de Nivel Inicial (Ley 070 + DUA).
+            </span>
+          </div>
+        `;
+      }
+      
+      if (modal) modal.classList.add('active');
+    },
+
+    cerrarModal() {
+      const modal = document.getElementById('modalSugerenciasIA');
+      if (modal) modal.classList.remove('active');
+    },
+
+    setFieldValue(fieldId, texto) {
+      if (!fieldId) return;
+      const el = document.getElementById(fieldId);
+      if (!el) return;
+
+      if (el.quillInstance) {
+        el.quillInstance.root.innerHTML = '<p>' + texto.replace(/\n/g, '<br>') + '</p>';
+        el.value = el.quillInstance.root.innerHTML;
+      } else {
+        el.value = texto;
+      }
+
+      if (window.AppState) window.AppState.hasUnsavedChanges = true;
+      el.classList.add('highlight-inserted');
+      setTimeout(() => el.classList.remove('highlight-inserted'), 1600);
+    },
+
+    aplicarTexto(texto) {
+      if (!this.targetFieldId) return;
+      this.setFieldValue(this.targetFieldId, texto);
+      this.cerrarModal();
+      if (window.UIManager) {
+        window.UIManager.mostrarNotificacion('✨ Sugerencia de IA aplicada con éxito', 'success');
+      }
+    },
+
+    aplicarTrazCompleta(data) {
+      if (!data) return;
+      if (data.conclusionesGenerales) this.setFieldValue('val_trazConclusiones', data.conclusionesGenerales);
+      if (data.intervencionesGabinete) this.setFieldValue('val_trazGabinete', data.intervencionesGabinete);
+      if (data.progresoAnual) this.setFieldValue('val_trazProgreso', data.progresoAnual);
+      if (data.acuerdosFamilia) this.setFieldValue('val_trazAcuerdos', data.acuerdosFamilia);
+      if (data.analisisHabilidadesPalanca) this.setFieldValue('val_trazPalanca', data.analisisHabilidadesPalanca);
+      
+      this.cerrarModal();
+      if (window.UIManager) {
+        window.UIManager.mostrarNotificacion('✨ Expediente de Trazabilidad completado con éxito', 'success');
+      }
+    },
+
+    obtenerIndicadoresCampo(campoFiltro) {
+      const lista = [];
+      const filas = document.querySelectorAll('#tabla_competencias tbody tr');
+      filas.forEach(tr => {
+        const campoEl = tr.querySelector('td:nth-child(1) div');
+        const textoEl = tr.querySelector('td:nth-child(2)');
+        const selectEl = tr.querySelector('.nota-select');
+        if (campoEl && textoEl && selectEl) {
+          const campoNombre = campoEl.innerText.trim();
+          const texto = textoEl.innerText.trim();
+          const nota = selectEl.value;
+          if (!campoFiltro || campoFiltro === 'Criterio General Integral' || campoNombre.toLowerCase().indexOf(campoFiltro.toLowerCase()) !== -1) {
+            lista.push({ campo: campoNombre, texto: texto, nota: nota });
+          }
+        }
+      });
+      return lista;
+    },
+
+    handleAIClick(btn) {
+      const targetId = btn.dataset.aiTarget;
+      const campo = btn.dataset.aiCampo || '';
+      const action = btn.dataset.aiAction || 'criterio';
+
+      this.targetFieldId = targetId;
+      this.targetCampo = campo;
+
+      const nombreEst = (AppState.datos && AppState.datos.nombre) || 'Estudiante';
+      const cursoEst = (AppState.datos && AppState.datos.curso) || 'Nivel Inicial';
+      const triEst = AppState.triActivo || '1';
+      const condEst = (document.getElementById('val_condicion') ? document.getElementById('val_condicion').value : '') || (AppState.datos && AppState.datos.condicion) || 'Sin registro';
+
+      if (action === 'sugerir-dua') {
+        this.abrirModal('🧠 Adaptaciones DUA y Acompañamiento', 'Estrategias pedagógicas de aula y orientaciones familiares · ' + nombreEst);
+        google.script.run
+          .withSuccessHandler((res) => this.renderResultadosDUA(res))
+          .withFailureHandler((err) => this.renderError(err.message))
+          .generarSugerenciaDuaIA({
+            nombre: nombreEst,
+            curso: cursoEst,
+            condicion: condEst,
+            necesidades: 'Fortalecer estimulación integral, autorregulación y expresión lúdica'
+          });
+        return;
+      }
+
+      if (action === 'devolucion-padres') {
+        this.abrirModal('👨‍👩‍👧 Devolución Oficial a Padres de Familia', 'Síntesis empática y formativa · ' + nombreEst);
+        const informePrevio = document.getElementById(targetId) ? document.getElementById(targetId).value : '';
+        google.script.run
+          .withSuccessHandler((res) => this.renderResultadosDevolucion(res))
+          .withFailureHandler((err) => this.renderError(err.message))
+          .generarDevolucionPadresIA({
+            nombre: nombreEst,
+            curso: cursoEst,
+            informeTecnico: informePrevio || 'Desarrollo favorable con recomendaciones de estimulación afectiva y comunicativa.'
+          });
+        return;
+      }
+
+      if (action === 'conclusion-nivel') {
+        this.abrirModal('🪄 Conclusión Pedagógica de Nivel', nombreEst + ' (' + cursoEst + ' - ' + triEst + 'º Trimestre)');
+        const crit = (document.getElementById('val_criterio') ? document.getElementById('val_criterio').value : '') || '';
+        const cond = (AppState.datos && AppState.datos.conductaNum) ? AppState.datos.conductaNum + '/100' : '90/100';
+        google.script.run
+          .withSuccessHandler((res) => this.renderResultadosCriterio(res))
+          .withFailureHandler((err) => this.renderError(err.message))
+          .generarConclusionNivelIA({
+            nombre: nombreEst,
+            curso: cursoEst,
+            tri: triEst,
+            condicion: condEst,
+            criterio: crit,
+            conducta: cond
+          });
+        return;
+      }
+
+      if (action === 'comentario-direccion') {
+        this.abrirModal('🪄 Revisiones y Observaciones de Dirección', nombreEst + ' (' + cursoEst + ' - ' + triEst + 'º Trimestre)');
+        const crit = (document.getElementById('val_criterio') ? document.getElementById('val_criterio').value : '') || '';
+        const conc = (document.getElementById('val_conclusion') ? document.getElementById('val_conclusion').value : '') || '';
+        google.script.run
+          .withSuccessHandler((res) => this.renderResultadosCriterio(res))
+          .withFailureHandler((err) => this.renderError(err.message))
+          .generarComentarioDireccionIA({
+            nombre: nombreEst,
+            curso: cursoEst,
+            tri: triEst,
+            condicion: condEst,
+            criterio: crit,
+            conclusion: conc
+          });
+        return;
+      }
+
+      if (action === 'traz-completa') {
+        this.abrirModal('✨ Síntesis Longitudinal Completa · Trazabilidad', 'Generando balance anual integral de los 3 trimestres · ' + nombreEst);
+        const d = AppState.datos || {};
+        google.script.run
+          .withSuccessHandler((res) => this.renderResultadosTrazCompleta(res))
+          .withFailureHandler((err) => this.renderError(err.message))
+          .generarSintesisTrazabilidadIA({
+            nombre: nombreEst,
+            curso: cursoEst,
+            condicion: condEst,
+            t1: d.t1 || {},
+            t2: d.t2 || {},
+            t3: d.t3 || {},
+            analitica: d.analitica || {}
+          });
+        return;
+      }
+
+      if (action.startsWith('traz-')) {
+        const campoNombreMap = {
+          'traz-conclusiones': 'Conclusiones Generales del Estudiante',
+          'traz-gabinete': 'Intervenciones de Gabinete Acumuladas',
+          'traz-progreso': 'Progreso y Evolución Anual',
+          'traz-acuerdos': 'Acuerdos y Compromisos con la Familia',
+          'traz-palanca': 'Análisis de Habilidades Palanca IELS'
+        };
+        const campoKeyMap = {
+          'traz-conclusiones': 'conclusionesGenerales',
+          'traz-gabinete': 'intervencionesGabinete',
+          'traz-progreso': 'progresoAnual',
+          'traz-acuerdos': 'acuerdosFamilia',
+          'traz-palanca': 'analisisHabilidadesPalanca'
+        };
+        const campoTitulo = campoNombreMap[action] || 'Trazabilidad Anual';
+        const fieldKey = campoKeyMap[action] || 'conclusionesGenerales';
+
+        this.abrirModal('🪄 ' + campoTitulo, 'Síntesis longitudinal basada en 1T, 2T y 3T · ' + nombreEst);
+        const d = AppState.datos || {};
+        google.script.run
+          .withSuccessHandler((res) => this.renderResultadosTrazCampo(res, fieldKey, campoTitulo))
+          .withFailureHandler((err) => this.renderError(err.message))
+          .generarSintesisTrazabilidadIA({
+            nombre: nombreEst,
+            curso: cursoEst,
+            condicion: condEst,
+            t1: d.t1 || {},
+            t2: d.t2 || {},
+            t3: d.t3 || {},
+            analitica: d.analitica || {}
+          });
+        return;
+      }
+
+      if (action === 'puente-transicion') {
+        this.abrirModal('🎓 Articulación a 1° de Primaria (Informe Puente)', 'Síntesis de madurez escolar y pautas para el docente receptor · ' + nombreEst);
+        const ctpVal = (document.getElementById('val_ciencia') ? document.getElementById('val_ciencia').value : '') || '';
+        const cysVal = (document.getElementById('val_comunidad') ? document.getElementById('val_comunidad').value : '') || '';
+        const cypVal = (document.getElementById('val_cosmos') ? document.getElementById('val_cosmos').value : '') || '';
+
+        google.script.run
+          .withSuccessHandler((res) => this.renderResultadosPuente(res))
+          .withFailureHandler((err) => this.renderError(err.message))
+          .generarSintesisPuenteIA({
+            nombre: nombreEst,
+            curso: cursoEst,
+            condicion: condEst,
+            ctp: ctpVal,
+            cys: cysVal,
+            cyp: cypVal
+          });
+        return;
+      }
+
+      // Sugerencia de Criterio / Campo / Conducta
+      this.abrirModal('🪄 Sugerencias Pedagógicas · ' + (campo || 'Criterio'), nombreEst + ' (' + cursoEst + ' - ' + triEst + 'º Trimestre)');
+      const inds = this.obtenerIndicadoresCampo(campo);
+      
+      google.script.run
+        .withSuccessHandler((res) => this.renderResultadosCriterio(res))
+        .withFailureHandler((err) => this.renderError(err.message))
+        .generarSugerenciaCriterioIA({
+          nombre: nombreEst,
+          curso: cursoEst,
+          campo: campo,
+          trimestre: triEst,
+          condicion: condEst,
+          indicadores: inds
+        });
+    },
+
+    renderResultadosCriterio(res) {
+      const cuerpo = document.getElementById('cuerpoModalIA');
+      if (!cuerpo) return;
+
+      if (!res || !res.success || !res.data || !res.data.sugerencias) {
+        this.renderError(res ? res.message : 'No se recibieron sugerencias de la IA.');
+        return;
+      }
+
+      const sugerencias = res.data.sugerencias;
+      const badges = ['ai-badge-purple', 'ai-badge-blue', 'ai-badge-emerald'];
+      
+      let html = `<p style="font-size: 13px; color: #475569; margin-bottom: 16px;">
+        Elige la propuesta que mejor represente el proceso formativo del estudiante o aplícala para editarla libremente:
+      </p>`;
+
+      sugerencias.forEach((sug, idx) => {
+        const badgeClass = badges[idx % badges.length];
+        const textoCompleto = sug.texto + (sug.recomendacion_hogar ? (' Recomendación para la familia: ' + sug.recomendacion_hogar) : '');
+        const encoded = encodeURIComponent(textoCompleto);
+
+        html += `
+          <div class="ai-suggestion-card">
+            <span class="ai-badge ${badgeClass}">${sug.titulo || ('Opción ' + (idx + 1))}</span>
+            <div class="ai-text-preview">${sug.texto}</div>
+            ${sug.recomendacion_hogar ? `
+              <div class="ai-home-tip">
+                <strong>🏡 Sugerencia para la familia:</strong> ${sug.recomendacion_hogar}
+              </div>
+            ` : ''}
+            <div class="ai-card-actions">
+              <button type="button" class="btn-ai-copy" data-text="${encoded}">📋 Copiar</button>
+              <button type="button" class="btn-ai-apply" data-text="${encoded}">✨ Aplicar al Informe</button>
+            </div>
+          </div>
+        `;
+      });
+
+      cuerpo.innerHTML = html;
+    },
+
+    renderResultadosDUA(res) {
+      const cuerpo = document.getElementById('cuerpoModalIA');
+      if (!cuerpo) return;
+
+      if (!res || !res.success || !res.data) {
+        this.renderError(res ? res.message : 'Error obteniendo pautas DUA.');
+        return;
+      }
+
+      const d = res.data;
+      const textoConsolidado = 
+        "PAUTAS DUA PARA EL AULA:\n" +
+        "• Representación (Sensorial/Visual): " + d.pauta_aula_representacion + "\n" +
+        "• Expresión y Acción: " + d.pauta_aula_expresion + "\n" +
+        "• Motivación y Compromiso: " + d.pauta_aula_compromiso + "\n\n" +
+        "ORIENTACIONES PARA EL HOGAR:\n" +
+        d.orientacion_familia;
+
+      const encoded = encodeURIComponent(textoConsolidado);
+
+      cuerpo.innerHTML = `
+        <div class="ai-suggestion-card" style="border-left-color: #f59e0b;">
+          <span class="ai-badge" style="background: #fef3c7; color: #b45309;">Estrategias DUA (Diseño Universal)</span>
+          <div class="ai-text-preview" style="white-space: pre-line;">${textoConsolidado}</div>
+          <div class="ai-card-actions">
+            <button type="button" class="btn-ai-copy" data-text="${encoded}">📋 Copiar</button>
+            <button type="button" class="btn-ai-apply" data-text="${encoded}">✨ Aplicar al Plan de Intervención</button>
+          </div>
+        </div>
+      `;
+    },
+
+    renderResultadosDevolucion(res) {
+      const cuerpo = document.getElementById('cuerpoModalIA');
+      if (!cuerpo) return;
+
+      if (!res || !res.success || !res.data) {
+        this.renderError(res ? res.message : 'Error generando devolución.');
+        return;
+      }
+
+      const d = res.data;
+      const texto = `${d.saludo_apreciacion}\n\nLogros destacados: ${d.logros_observados}\n\nAspectos a seguir acompañando: ${d.aspectos_a_acompanar}\n\nCompromisos escuela-familia: ${d.compromisos_conjuntos}`;
+      const encoded = encodeURIComponent(texto);
+
+      cuerpo.innerHTML = `
+        <div class="ai-suggestion-card" style="border-left-color: #059669;">
+          <span class="ai-badge ai-badge-emerald">Devolución Empática a Padres</span>
+          <div class="ai-text-preview" style="white-space: pre-line;">${texto}</div>
+          <div class="ai-card-actions">
+            <button type="button" class="btn-ai-copy" data-text="${encoded}">📋 Copiar</button>
+            <button type="button" class="btn-ai-apply" data-text="${encoded}">✨ Aplicar al Informe</button>
+          </div>
+        </div>
+      `;
+    },
+
+    renderResultadosTrazCompleta(res) {
+      const cuerpo = document.getElementById('cuerpoModalIA');
+      if (!cuerpo) return;
+
+      if (!res || !res.success || !res.data) {
+        this.renderError(res ? res.message : 'Error generando expediente de trazabilidad.');
+        return;
+      }
+
+      this.lastTrazData = res.data;
+      const d = res.data;
+
+      const encConc = encodeURIComponent(d.conclusionesGenerales || '');
+      const encGab = encodeURIComponent(d.intervencionesGabinete || '');
+      const encProg = encodeURIComponent(d.progresoAnual || '');
+      const encAcuer = encodeURIComponent(d.acuerdosFamilia || '');
+
+      cuerpo.innerHTML = `
+        <div style="background: #f5f3ff; border: 1.5px solid #ddd6fe; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <strong style="color: #6d28d9; font-size: 14px; display: block;">✨ Expediente Cuatri-Dimensional Generado</strong>
+            <span style="font-size: 12px; color: #5b21b6;">Gemini AI integró los registros cuantitativos y cualitativos de 1T, 2T y 3T.</span>
+          </div>
+          <button type="button" class="btn-ai-apply-traz-all" style="background: #7c3aed; color: #fff; border: none; padding: 9px 18px; border-radius: 7px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+            🚀 Aplicar las 4 Secciones al Informe
+          </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px; max-height: 52vh; overflow-y: auto; padding-right: 4px;">
+          <div class="ai-suggestion-card" style="border-left-color: #8b5cf6;">
+            <span class="ai-badge ai-badge-purple">1. Conclusiones Generales</span>
+            <div class="ai-text-preview">${d.conclusionesGenerales || ''}</div>
+            <div class="ai-card-actions">
+              <button type="button" class="btn-ai-copy" data-text="${encConc}">📋 Copiar</button>
+            </div>
+          </div>
+
+          <div class="ai-suggestion-card" style="border-left-color: #0284c7;">
+            <span class="ai-badge ai-badge-blue">2. Intervenciones de Gabinete Acumuladas</span>
+            <div class="ai-text-preview">${d.intervencionesGabinete || ''}</div>
+            <div class="ai-card-actions">
+              <button type="button" class="btn-ai-copy" data-text="${encGab}">📋 Copiar</button>
+            </div>
+          </div>
+
+          <div class="ai-suggestion-card" style="border-left-color: #10b981;">
+            <span class="ai-badge ai-badge-emerald">3. Progreso y Evolución Anual</span>
+            <div class="ai-text-preview">${d.progresoAnual || ''}</div>
+            <div class="ai-card-actions">
+              <button type="button" class="btn-ai-copy" data-text="${encProg}">📋 Copiar</button>
+            </div>
+          </div>
+
+          <div class="ai-suggestion-card" style="border-left-color: #f59e0b;">
+            <span class="ai-badge" style="background: #fef3c7; color: #b45309;">4. Acuerdos y Compromisos Familiares</span>
+            <div class="ai-text-preview">${d.acuerdosFamilia || ''}</div>
+            <div class="ai-card-actions">
+              <button type="button" class="btn-ai-copy" data-text="${encAcuer}">📋 Copiar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+
+    renderResultadosTrazCampo(res, fieldKey, campoTitulo) {
+      const cuerpo = document.getElementById('cuerpoModalIA');
+      if (!cuerpo) return;
+
+      if (!res || !res.success || !res.data) {
+        this.renderError(res ? res.message : 'Error generando contenido para ' + campoTitulo);
+        return;
+      }
+
+      const texto = res.data[fieldKey] || '';
+      const encoded = encodeURIComponent(texto);
+
+      cuerpo.innerHTML = `
+        <p style="font-size: 13px; color: #475569; margin-bottom: 14px;">
+          Propuesta longitudinal redactada para <strong>${campoTitulo}</strong> a partir de los datos consolidados de los 3 trimestres:
+        </p>
+        <div class="ai-suggestion-card" style="border-left-color: #8b5cf6;">
+          <span class="ai-badge ai-badge-purple">${campoTitulo}</span>
+          <div class="ai-text-preview" style="white-space: pre-line;">${texto}</div>
+          <div class="ai-card-actions">
+            <button type="button" class="btn-ai-copy" data-text="${encoded}">📋 Copiar</button>
+            <button type="button" class="btn-ai-apply" data-text="${encoded}">✨ Aplicar a este Campo</button>
+          </div>
+        </div>
+      `;
+    },
+
+    renderResultadosPuente(res) {
+      const cuerpo = document.getElementById('cuerpoModalIA');
+      if (!cuerpo) return;
+
+      if (!res || !res.success || !res.data) {
+        this.renderError(res ? res.message : 'Error generando síntesis de transición a Primaria.');
+        return;
+      }
+
+      const d = res.data;
+      const encGrafo = encodeURIComponent(d.madurezGrafomotriz || '');
+      const encFono = encodeURIComponent(d.concienciaFonologica || '');
+      const encAuto = encodeURIComponent(d.autonomiaSocioafectiva || '');
+      const encDoc = encodeURIComponent(d.pautasDocentePrimaria || '');
+
+      cuerpo.innerHTML = `
+        <div style="background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+          <strong style="color: #0f766e; font-size: 14px; display: block;">🎓 Síntesis de Articulación hacia 1° de Primaria</strong>
+          <span style="font-size: 12px; color: #115e59;">Recomendaciones generadas con Gemini 2.5 Flash para transferir al equipo docente receptor.</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px; max-height: 52vh; overflow-y: auto; padding-right: 4px;">
+          <div class="ai-suggestion-card" style="border-left-color: #d97706;">
+            <span class="ai-badge" style="background: #fef3c7; color: #92400e;">1. Madurez Grafomotriz y Nociones Prenuméricas</span>
+            <div class="ai-text-preview">${d.madurezGrafomotriz || ''}</div>
+            <div class="ai-card-actions">
+              <button type="button" class="btn-ai-copy" data-text="${encGrafo}">📋 Copiar</button>
+            </div>
+          </div>
+
+          <div class="ai-suggestion-card" style="border-left-color: #db2777;">
+            <span class="ai-badge" style="background: #fce7f3; color: #9d174d;">2. Conciencia Fonológica y Expresión Oral</span>
+            <div class="ai-text-preview">${d.concienciaFonologica || ''}</div>
+            <div class="ai-card-actions">
+              <button type="button" class="btn-ai-copy" data-text="${encFono}">📋 Copiar</button>
+            </div>
+          </div>
+
+          <div class="ai-suggestion-card" style="border-left-color: #7c3aed;">
+            <span class="ai-badge ai-badge-purple">3. Autonomía Socioafectiva y Convivencia</span>
+            <div class="ai-text-preview">${d.autonomiaSocioafectiva || ''}</div>
+            <div class="ai-card-actions">
+              <button type="button" class="btn-ai-copy" data-text="${encAuto}">📋 Copiar</button>
+            </div>
+          </div>
+
+          <div class="ai-suggestion-card" style="border-left-color: #059669;">
+            <span class="ai-badge ai-badge-emerald">4. Pautas DUA para el Docente Receptor de Primaria</span>
+            <div class="ai-text-preview">${d.pautasDocentePrimaria || ''}</div>
+            <div class="ai-card-actions">
+              <button type="button" class="btn-ai-copy" data-text="${encDoc}">📋 Copiar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+
+    renderError(msg) {
+      const cuerpo = document.getElementById('cuerpoModalIA');
+      if (cuerpo) {
+        let detalle = msg || 'Verifique la conexión o intente nuevamente.';
+        let sugerencia = '';
+        if (detalle.indexOf('429') !== -1 || detalle.indexOf('RESOURCE_EXHAUSTED') !== -1 || detalle.indexOf('saturado') !== -1) {
+          detalle = 'El servicio de IA se encuentra momentáneamente saturado o con límite de cuota por minuto.';
+          sugerencia = 'Por favor espera 15 a 30 segundos y vuelve a presionar el botón.';
+        } else if (detalle.indexOf('API_KEY') !== -1 || detalle.indexOf('API Key') !== -1 || detalle.indexOf('400') !== -1) {
+          detalle = 'Error de autenticación con la clave de Google Gemini.';
+          sugerencia = 'Comunícate con Administración o actualiza la clave en el menú "🤖 Configurar Gemini AI".';
+        }
+
+        cuerpo.innerHTML = `
+          <div style="text-align: center; padding: 25px; background: #fef2f2; border: 1.5px solid #fecaca; border-radius: var(--radius-md);">
+            <div style="font-size: 32px; margin-bottom: 8px;">⚠️</div>
+            <strong style="color: #991b1b; display: block; margin-bottom: 6px;">Asistente Pedagógico IA No Disponible</strong>
+            <p style="font-size: 13px; color: #b91c1c; margin-bottom: 8px;">${detalle}</p>
+            ${sugerencia ? `<p style="font-size: 12px; color: #7f1d1d; background: #fee2e2; padding: 8px 12px; border-radius: 6px; margin-bottom: 14px;">💡 ${sugerencia}</p>` : ''}
+            <button type="button" class="btn-action" style="background: #991b1b;" onclick="AIAssistant.cerrarModal()">Cerrar</button>
+          </div>
+        `;
+      }
+    }
+  };
+
+  // ============================================================================
+  // 7. INICIALIZACIÓN GENERAL
+  // ============================================================================
+  document.addEventListener('DOMContentLoaded', () => {
+    AppState.init();
+    DataService.init();
+    UIManager.init();
+    AIAssistant.init();
+    AnalyticsCustomizer.init();
+
+    const esPadres = window.USER_INFO && window.USER_INFO.rol === 'PADRES';
+
+    // Inicializar Quill en campos de texto enriquecido de forma no bloqueante
+    const quillIds = [
+      'val_criterio', 'val_cosmos', 'val_ciencia', 'val_comunidad', 'val_tierra', 
+      'val_conductaLit', 'val_sucesos', 'val_entrevista', 'val_estrategias', 
+      'val_derivacion', 'val_evaluacion', 'val_devolucion', 'val_intervencion', 
+      'val_psiDerivacion', 'val_psiEvaluacion', 'val_psiDevolucion', 'val_psiIntervencion', 
+      'val_conclusion', 'val_direccionGral',
+      'val_trazConclusiones', 'val_trazGabinete', 'val_trazProgreso', 'val_trazAcuerdos', 'val_trazPalanca'
+    ];
+
+    function initQuillDeferred() {
+      if (typeof Quill === 'undefined') return;
+      quillIds.forEach(id => {
+        const textarea = document.getElementById(id);
+        if (textarea && !textarea.quillInstance) {
+          const parentBox = textarea.closest('.text-box');
+          if (parentBox) parentBox.classList.add('rich-box');
+          
+          const editorDiv = document.createElement('div');
+          editorDiv.id = 'editor_' + id;
+          editorDiv.innerHTML = textarea.value;
+          textarea.parentNode.insertBefore(editorDiv, textarea);
+          textarea.style.display = 'none';
+
+          const quill = new Quill('#editor_' + id, {
+            theme: 'snow',
+            modules: {
+              toolbar: esPadres ? false : [
+                ['bold', 'italic', 'underline'],
+                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                [{ 'background': [] }],
+                ['clean']
+              ]
+            }
+          });
+
+          textarea.quillInstance = quill;
+          if (esPadres) {
+            quill.disable();
+          }
+
+          quill.on('text-change', () => {
+            textarea.value = quill.root.innerHTML;
+            AppState.hasUnsavedChanges = true;
+          });
+        }
+      });
+    }
+
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(initQuillDeferred, { timeout: 400 });
+    } else {
+      setTimeout(initQuillDeferred, 50);
+    }
+
+    // URL base instantánea desde caché y actualización en segundo plano
+    const cachedUrl = CacheManager.get('cb_app_url');
+    if (cachedUrl) AppState.urlBase = cachedUrl;
+    google.script.run.withSuccessHandler((url) => { 
+      AppState.urlBase = url; 
+      CacheManager.set('cb_app_url', url, 3600);
+    }).getAppUrl();
+
+    // Renderizado de gráfico optimizado en animación de frame
+    if (!AnalyticsCustomizer.currentFilter) {
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(() => ChartManager.renderRadarChart());
+      } else {
+        ChartManager.renderRadarChart();
+      }
+    }
+    if (AppState.triActivo === 'traz') {
+      UIManager.cargarHistorialDocumentos();
+    } else if (AppState.curso && AppState.datos && AppState.datos.cod) {
+      google.script.run
+        .withSuccessHandler((res) => {
+          const badge = document.getElementById('badge_total_docs');
+          if (badge && res && res.count !== undefined) {
+            badge.textContent = `📁 ${res.count} documento(s)`;
+          }
+        })
+        .obtenerContadorExpedientes(AppState.curso, AppState.datos.cod, AppState.nombre);
+    }
+  });
+
+  window.AppState = AppState;
+  window.UIManager = UIManager;
+  window.ChartManager = ChartManager;
+  window.AnalyticsCustomizer = AnalyticsCustomizer;
+})();
+
+// ============================================================================
+// 6. FUNCIONES GLOBALES PARA EVENTOS EN LÍNEA
+// ============================================================================
+
+function toggleSeccionAnual(id) {
+  var el = document.getElementById(id);
+  if (el) {
+    el.classList.toggle('active');
+  }
+}
+
+function desplegarTodoAnual() {
+  var accordions = document.querySelectorAll('.annual-accordion');
+  accordions.forEach(function(acc) {
+    acc.classList.add('active');
+  });
+}
+
+function colapsarTodoAnual() {
+  var accordions = document.querySelectorAll('.annual-accordion');
+  accordions.forEach(function(acc) {
+    acc.classList.remove('active');
+  });
+}
+
+window.toggleSeccionAnual = toggleSeccionAnual;
+window.desplegarTodoAnual = desplegarTodoAnual;
+window.colapsarTodoAnual = colapsarTodoAnual;
+
+function abrirModalExplicacionAnalitica(tipo) {
+  const modal = document.getElementById('modalExplicacionAnalitica');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  
+  // Normalizar el id de pestaña solicitado
+  var tabId = 'tab_diag_' + (tipo || 'trayectoria');
+  if (tipo === 'il' || tipo === 'tcf') tabId = 'tab_diag_zpd';
+  if (tipo === 'todo' || tipo === 'resumen') tabId = 'tab_diag_resumen';
+  if (tipo === 'palancas') tabId = 'tab_diag_palancas';
+  if (tipo === 'dimensiones' || tipo === 'dua' || tipo === 'armonia' || tipo === 'iade' || tipo === 'iac') tabId = 'tab_diag_dimensiones';
+  
+  cambiarTabModalAnalitica(tabId);
+}
+
+function cambiarTabModalAnalitica(tabId) {
+  var tabs = document.querySelectorAll('.modal-nav-tab');
+  var panels = document.querySelectorAll('.modal-tab-panel');
+  tabs.forEach(function(t) { t.classList.remove('active'); });
+  panels.forEach(function(p) { p.classList.remove('active'); });
+  
+  var targetTab = document.getElementById('btn_' + tabId);
+  var targetPanel = document.getElementById(tabId);
+  
+  if (targetTab) targetTab.classList.add('active');
+  if (targetPanel) {
+    targetPanel.classList.add('active');
+    setTimeout(function() {
+      targetPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+  }
+}
+
+function cerrarModalExplicacionAnalitica() {
+  const modal = document.getElementById('modalExplicacionAnalitica');
+  if (modal) modal.style.display = 'none';
+}
+
+function copiarDiagnosticoAnalitica() {
+  var d = window.SERVER_DATA || {};
+  var an = d.analitica || {};
+  var nombre = d.nombre || 'Estudiante';
+  var texto = "📊 BALANCE Y DIAGNÓSTICO PEDAGÓGICO CBSC 2026\n"
+    + "Colegio Británico Santa Cruz · Nivel Inicial\n"
+    + "Estudiante: " + nombre + " (" + (d.curso || '') + ")\n"
+    + "--------------------------------------------------------\n\n"
+    + "1. TRAYECTORIA Y RITMO ANUAL: " + (an.diagTrayectoriaNivel || an.tendencia || 'Consolidada') + "\n"
+    + (an.diagTrayectoria || 'Ritmo de evolución formativa continuo.') + "\n"
+    + (an.consejoAulaTrayectoria ? ("• En el Aula: " + an.consejoAulaTrayectoria + "\n") : "")
+    + (an.consejoHogarTrayectoria ? ("• En el Hogar: " + an.consejoHogarTrayectoria + "\n") : "")
+    + "\n"
+    + "2. MADUREZ FINAL PONDERADA (Bloom & Marzano): " + (an.decayingAverage || 0) + "% (" + (an.nivelMaestria || '') + ")\n"
+    + (an.diagMaestria || 'Valoración formativa ponderada acumulada.') + "\n"
+    + (an.garantiaPedagogicaMaestria ? ("• " + an.garantiaPedagogicaMaestria + "\n") : "")
+    + "\n"
+    + "3. PERFIL DE AUTONOMÍA Y ZPD (Lev Vygotsky):\n"
+    + "- Autonomía Conquistada (DP + DO): " + (an.zpdReal || 0) + "% (" + (an.destrezasAutonomas || 0) + "/" + (an.totalDestrezas || 0) + " destrezas)\n"
+    + "- Zona de Desarrollo Próximo (DA): " + (an.zpdProxima || 0) + "% (" + (an.destrezasEnGuia || 0) + " destrezas con guía)\n"
+    + "- Desafíos en Maduración (ED): " + (an.zpdFrustracion || 0) + "% (" + (an.destrezasEnMaduracion || 0) + " en proceso)\n"
+    + (an.diagZPD || '') + "\n"
+    + (an.consejoAulaZPD ? ("• En el Aula: " + an.consejoAulaZPD + "\n") : "")
+    + (an.consejoHogarZPD ? ("• En el Hogar: " + an.consejoHogarZPD + "\n") : "")
+    + "\n"
+    + "4. HABILIDADES CLAVE (IELS / OCDE):\n"
+    + "⭐ Superpoder (Mayor Fortaleza): " + (an.palancaFortaleza || 'Desarrollo Equilibrado') + "\n"
+    + "🌱 Semillero (Área de Acompañamiento): " + (an.palancaOportunidad || 'Refuerzo General') + "\n"
+    + (an.diagPalancas ? (an.diagPalancas + "\n") : "")
+    + ((an.actividadLúdicaRecomendada || an.actividadLudicaRecomendada) ? ("🎲 Actividad Lúdica Recomendada: " + (an.actividadLúdicaRecomendada || an.actividadLudicaRecomendada) + "\n") : "")
+    + "\n"
+    + "5. ASISTENCIA Y VIVENCIA EN EL AULA:\n"
+    + (an.correlacionAsistencia && an.correlacionAsistencia.diagnostico ? an.correlacionAsistencia.diagnostico : 'Presencia regular en aula.') + "\n"
+    + (an.correlacionAsistencia && an.correlacionAsistencia.orientacion ? ("Orientación DUA: " + an.correlacionAsistencia.orientacion + "\n") : "")
+    + "\n"
+    + "6. DIMENSIONES FORMATIVAS (Currículo CBSC 2026):\n"
+    + "• SER: " + (an.t2 && an.t2.ilSER ? an.t2.ilSER : (an.t1 ? an.t1.ilSER : 0)) + "% | SABER: " + (an.t2 && an.t2.ilSABER ? an.t2.ilSABER : (an.t1 ? an.t1.ilSABER : 0)) + "% | HACER: " + (an.t2 && an.t2.ilHACER ? an.t2.ilHACER : (an.t1 ? an.t1.ilHACER : 0)) + "% | DECIDIR: " + (an.t2 && an.t2.ilDECIDIR ? an.t2.ilDECIDIR : (an.t1 ? an.t1.ilDECIDIR : 0)) + "%\n"
+    + "• Armonía Holística (IADE): " + (an.iade || 100) + "% (" + (an.diagIADENivel || 'Armónico') + ")\n"
+    + "• Autodeterminación DUA (IAC): " + (an.iac || 0) + "% (" + (an.diagIACNivel || 'Activa') + ")\n"
+    + (an.tieneCondicion ? ("• Condición Inclusiva: " + (an.condicion || '') + "\n" + (an.diagNeurodivergencia || '') + "\n") : "")
+    + "--------------------------------------------------------\n"
+    + "Informe pedagógico generado por el Sistema de Trazabilidad Holística CBSC.";
+    
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(texto).then(function() {
+      if (typeof mostrarToast === 'function') {
+        mostrarToast('✓ Diagnóstico pedagógico copiado al portapapeles.', 'success');
+      } else {
+        alert('✓ Diagnóstico pedagógico de ' + nombre + ' copiado al portapapeles.');
+      }
+    }).catch(function() {
+      prompt('Copia el diagnóstico a continuación:', texto);
+    });
+  } else {
+    prompt('Copia el diagnóstico a continuación:', texto);
+  }
+}
+
+function imprimirDiagnosticoAnalitica() {
+  window.print();
+}
+
+window.abrirModalExplicacionAnalitica = abrirModalExplicacionAnalitica;
+window.cambiarTabModalAnalitica = cambiarTabModalAnalitica;
+window.cerrarModalExplicacionAnalitica = cerrarModalExplicacionAnalitica;
+window.copiarDiagnosticoAnalitica = copiarDiagnosticoAnalitica;
+window.imprimirDiagnosticoAnalitica = imprimirDiagnosticoAnalitica;
+
+function guardarIndicadorDesdeModal(colIdx, btnElement) {
+  if (window.ES_CONSOLIDADO_ACTIVO && window.USER_INFO && window.USER_INFO.rol === 'DOCENTE') {
+    alert("🔒 El trimestre se encuentra consolidado oficialmente en modo solo lectura. No se pueden modificar indicadores.");
+    return;
+  }
+  const txtEl = document.getElementById('txt_ind_' + colIdx);
+  const scopeEl = document.getElementById('scope_ind_' + colIdx);
+  if (!txtEl || !scopeEl) return;
+
+  const nuevoTexto = txtEl.value.trim();
+  const scope = scopeEl.value;
+  if (!nuevoTexto) {
+    alert("El indicador no puede estar vacío");
+    return;
+  }
+
+  const btn = btnElement || document.activeElement;
+  const origText = btn ? btn.innerText : 'Guardar';
+  if (btn) {
+    btn.innerText = "⏳...";
+    btn.disabled = true;
+  }
+
+  const fn = scope === "estudiante" ? 'guardarIndicadorNivelEstudiante' : (scope === "curso" ? 'guardarIndicadorNivelCurso' : 'guardarIndicadorNivelGrado');
+  
+  google.script.run
+    .withSuccessHandler((res) => {
+      if (btn) {
+        btn.innerText = "✅ ¡Listo!";
+        setTimeout(() => { btn.innerText = origText; btn.disabled = false; }, 2000);
+      }
+      if (res && !res.success) {
+        alert("Error: " + res.message);
+      } else {
+        if (window.AppState && window.AppState.datos && window.AppState.datos.competencies && window.AppState.datos.competencies[colIdx]) {
+          window.AppState.datos.competencies[colIdx].texto = nuevoTexto;
+        }
+        // Actualizar fila correspondiente en la tabla del DOM
+        const trs = document.querySelectorAll('#tabla_competencias tbody tr');
+        if (trs && trs[colIdx]) {
+          const tdTexto = trs[colIdx].querySelector('td:nth-child(2)');
+          if (tdTexto) tdTexto.innerText = nuevoTexto;
+        }
+        if (window.UIManager) {
+          window.UIManager.mostrarNotificacion('Indicador actualizado a nivel de ' + (res ? res.nivel : scope), 'success');
+        }
+      }
+    })
+    .withFailureHandler((err) => {
+      if (btn) {
+        btn.innerText = origText;
+        btn.disabled = false;
+      }
+      alert("Error al actualizar indicador: " + err.message);
+    })
+    [fn](window.AppState.curso, window.AppState.fila, window.AppState.triActivo, colIdx, nuevoTexto);
+}
+
+function actualizarDescripcion(id, desc) {
+  google.script.run
+    .withFailureHandler(err => console.error("Error al actualizar descripción:", err))
+    .updateFileMetadata(id, desc);
+}
+
+function eliminarArchivo(fileId) {
+  if (!confirm("¿Estás seguro de eliminar permanentemente este documento? Esta acción no se puede deshacer.")) return;
+  const fila = document.getElementById('fila_doc_' + fileId);
+  if (fila) fila.style.opacity = '0.4';
+  
+  google.script.run
+    .withSuccessHandler(() => {
+      if (fila) fila.remove();
+      if (window.UIManager) window.UIManager.mostrarNotificacion('Documento eliminado correctamente', 'success');
+    })
+    .withFailureHandler((err) => {
+      if (fila) fila.style.opacity = '1';
+      if (window.UIManager) window.UIManager.mostrarNotificacion('Error al eliminar: ' + err.message, 'error');
+    })
+    .deleteTrazFile(fileId);
+}
+
+// ============================================================================
+// ============================================================================
+// GOBERNANZA DE CONSOLIDACIÓN Y HABILITACIÓN DE TRIMESTRES (HITL)
+// ============================================================================
+window.abrirModalGobernanzaTrimestres = function() {
+  const modal = document.getElementById('modalGobernanzaTrimestres');
+  if (!modal) return;
+  renderizarEstadoGobernanzaTrimestres();
+  modal.style.display = 'flex';
+};
+
+window.cerrarModalGobernanzaTrimestres = function() {
+  const modal = document.getElementById('modalGobernanzaTrimestres');
+  if (modal) modal.style.display = 'none';
+};
+
+function renderizarEstadoGobernanzaTrimestres() {
+  const cont = document.getElementById('cuerpoGobernanzaTrimestres');
+  if (!cont) return;
+  const estados = window.ESTADOS_CONSOLIDACION || {};
+  let html = '<div style="display: flex; flex-direction: column; gap: 12px;">';
+  
+  ['1', '2', '3'].forEach(tri => {
+    const est = estados[tri] || { cerrado: false };
+    const estaCerrado = !!est.cerrado;
+    const color = estaCerrado ? '#dc2626' : '#16a34a';
+    const bg = estaCerrado ? '#fef2f2' : '#f0fdf4';
+    const border = estaCerrado ? '#fca5a5' : '#bbf7d0';
+    const label = tri + '° Trimestre';
+
+    html += `
+      <div style="padding: 14px 16px; border-radius: 12px; background: ${bg}; border: 1px solid ${border}; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+        <div style="flex: 1;">
+          <div style="font-weight: 700; font-size: 14px; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+            <span>${label}</span>
+            <span style="font-size: 11px; padding: 2px 8px; border-radius: 99px; background: ${color}; color: white; font-weight: 700;">
+              ${estaCerrado ? '🔒 BLOQUEADO (Solo Lectura)' : '🔓 HABILITADO (Edición Activa)'}
+            </span>
+          </div>
+          <div style="font-size: 11px; color: #64748b; margin-top: 4px;">
+            ${estaCerrado 
+              ? `Cerrado el ${est.fecha || 'N/D'} por <b>${est.admin || 'Dirección'}</b>${est.motivo ? ` · "${est.motivo}"` : ''}` 
+              : 'Los profesores pueden ingresar y editar calificaciones u observaciones libremente.'}
+          </div>
+        </div>
+        <div style="flex-shrink: 0;">
+          ${estaCerrado ? `
+            <button type="button" onclick="alternarConsolidacion('${tri}', false)" style="padding: 8px 14px; border-radius: 8px; background: #16a34a; border: none; color: #ffffff; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 4px rgba(22, 163, 74, 0.25);">
+              <i class="fa-solid fa-lock-open"></i> Habilitar
+            </button>
+          ` : `
+            <button type="button" onclick="alternarConsolidacion('${tri}', true)" style="padding: 8px 14px; border-radius: 8px; background: #dc2626; border: none; color: #ffffff; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 4px rgba(220, 38, 38, 0.25);">
+              <i class="fa-solid fa-lock"></i> Bloquear
+            </button>
+          `}
+        </div>
+      </div>
+    `;
+  });
+
+  html += '</div>';
+  cont.innerHTML = html;
+}
+
+window.alternarConsolidacion = function(tri, cerrar, customMotivo) {
+  const esTodos = (tri === 'todos');
+  const nombreTarget = esTodos ? 'TODOS los trimestres (1T, 2T y 3T)' : (tri + '° Trimestre');
+  const accion = cerrar ? 'BLOQUEAR / CONSOLIDAR' : 'HABILITAR para edición docente';
+  
+  let motivo = customMotivo;
+  if (typeof motivo === 'undefined' || motivo === null) {
+    const motivoDefault = cerrar 
+      ? 'Cierre de sistema por fin de período' 
+      : 'Habilitación autorizada por Administración para edición docente';
+      
+    motivo = window.prompt(
+      `¿Deseas ${accion} ${nombreTarget}?\n\n` +
+      (cerrar 
+        ? 'Los profesores no podrán editar calificaciones ni criterios.\n\nEscribe el motivo institucional de cierre:' 
+        : 'Los profesores podrán ingresar y guardar calificaciones normalmente.\n\nEscribe el motivo de habilitación:'),
+      motivoDefault
+    );
+    if (motivo === null) return; // Cancelado por el usuario
+  }
+
+  const statusEl = document.getElementById('status');
+  if (statusEl) statusEl.textContent = '⏳ Procesando en el servidor...';
+  
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.success) {
+        window.ESTADOS_CONSOLIDACION = res.estados || {};
+        renderizarEstadoGobernanzaTrimestres();
+        alert(res.message || res.mensaje || 'Estado de trimestres actualizado con éxito.');
+        
+        // Recarga limpia preservando navegación
+        const appState = window.AppState || {};
+        const base = window.APP_URL || appState.urlBase || '';
+        if (appState.curso && appState.fila) {
+          const triDestino = (tri === 'todos') ? (appState.triActivo || '1') : tri;
+          const urlDestino = (base || window.location.pathname) + "?curso=" + encodeURIComponent(appState.curso) + "&fila=" + appState.fila + "&tri=" + triDestino;
+          if (window.NavigationController && window.NavigationController.navigateSafe) {
+            window.NavigationController.navigateSafe(urlDestino);
+          } else {
+            window.location.href = urlDestino;
+          }
+        } else {
+          window.location.reload();
+        }
+      } else {
+        alert('Error: ' + ((res && (res.message || res.mensaje)) || 'No se pudo actualizar el estado.'));
+        if (statusEl) statusEl.textContent = '';
+      }
+    })
+    .withFailureHandler(function(err) {
+      alert('Error de conexión: ' + (err.message || err.toString()));
+      if (statusEl) statusEl.textContent = '';
+    })
+    .alternarConsolidacionTrimestre(tri, cerrar, motivo);
+};
+
+// Compatibilidad hacia atrás
+window.abrirModalConsolidarTrimestre = function(tri, cerrar) {
+  window.alternarConsolidacion(tri, cerrar);
+};
+window.cerrarModalConsolidarTrimestre = window.cerrarModalGobernanzaTrimestres;
+window.renderizarEstadoGobernanzaTrimestres = renderizarEstadoGobernanzaTrimestres;
+
+// ============================================================================
+// MODAL DE DESCARGA Y ACCESO DIRECTO A PDF
+// ============================================================================
+let currentDownloadPdfUrl = '';
+
+window.mostrarModalDescargaPDF = function(titulo, url, nombreArchivo, detalle) {
+  currentDownloadPdfUrl = url || '';
+  const modal = document.getElementById('modalDescargaPDF');
+  if (!modal) {
+    if (url) {
+      try { window.open(url, '_blank'); } catch(e) {}
+    }
+    return;
+  }
+  const elTitulo = document.getElementById('modalDescargaPDFTitle');
+  const elSub = document.getElementById('modalDescargaPDFSubtitulo');
+  const elDetalle = document.getElementById('modalDescargaPDFDetalle');
+  const btnAbrir = document.getElementById('btnModalDescargaAbrir');
+
+  if (elTitulo && titulo) elTitulo.textContent = titulo;
+  if (elSub) elSub.textContent = nombreArchivo || 'Documento PDF Compilado';
+  if (elDetalle && detalle) elDetalle.textContent = detalle;
+  if (btnAbrir) {
+    btnAbrir.href = url;
+    btnAbrir.setAttribute('download', nombreArchivo || 'documento.pdf');
+  }
+
+  modal.style.display = 'flex';
+};
+
+window.cerrarModalDescargaPDF = function() {
+  const modal = document.getElementById('modalDescargaPDF');
+  if (modal) modal.style.display = 'none';
+};
+
+window.copiarLinkModalPDF = function() {
+  if (!currentDownloadPdfUrl) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(currentDownloadPdfUrl).then(function() {
+      alert('Enlace del PDF copiado al portapapeles con éxito');
+    }).catch(function() {
+      prompt('Copia el enlace del PDF:', currentDownloadPdfUrl);
+    });
+  } else {
+    prompt('Copia el enlace del PDF:', currentDownloadPdfUrl);
+  }
+};
+</script>

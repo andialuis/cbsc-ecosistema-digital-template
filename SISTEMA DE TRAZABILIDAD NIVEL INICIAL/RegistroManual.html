@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Planilla de Calificación Manual de Indicadores</title>
+<style>
+  @page { size: letter landscape; margin: 6mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { 
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; 
+    font-size: 7.5pt; 
+    color: #0f172a; 
+    background: #ffffff;
+    padding: 2mm;
+  }
+  
+  .header { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 4px; margin-bottom: 6px; }
+  .school-name { font-size: 12pt; font-weight: 900; text-transform: uppercase; letter-spacing: 0.8px; color: #0f172a; }
+  .report-title { font-size: 10pt; font-weight: 800; color: #1e40af; margin: 1px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+  .report-sub { font-size: 8pt; color: #047857; font-weight: 800; text-transform: uppercase; }
+  
+  .meta-table { width: 100%; margin-bottom: 6px; border-collapse: collapse; font-size: 7.5pt; }
+  .meta-table td { border: 1px solid #cbd5e1; padding: 3px 8px; }
+  .meta-table td.k { background: #f1f5f9; font-weight: 800; width: 15%; color: #334155; text-transform: uppercase; font-size: 7pt; }
+  
+  .legend-box { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    background: #f8fafc; 
+    border: 1px solid #cbd5e1; 
+    padding: 3px 8px; 
+    border-radius: 4px; 
+    margin-bottom: 6px; 
+    font-size: 7pt; 
+    font-weight: 700;
+  }
+  .legend-items { display: flex; gap: 10px; }
+  .badge-scale { padding: 1px 6px; border-radius: 3px; font-weight: 800; font-size: 6.5pt; }
+  .b-dp { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .b-do { background: #d1fae5; color: #047857; border: 1px solid #6ee7b7; }
+  .b-da { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+  .b-ed { background: #fee2e2; color: #be123c; border: 1px solid #fca5a5; }
+
+  table.sheet-table { width: 100%; border-collapse: collapse; margin-top: 2px; }
+  th, td { border: 1px solid #94a3b8; text-align: center; }
+  
+  th.th-main { background: #0f172a; color: #ffffff; font-size: 6.5pt; font-weight: 800; text-transform: uppercase; padding: 4px 2px; }
+  th.th-campo { font-size: 6.5pt; font-weight: 800; text-transform: uppercase; padding: 3px 2px; color: #ffffff; }
+  th.th-ind { background: #f1f5f9; color: #0f172a; font-size: 6pt; font-weight: 800; padding: 2px 1px; }
+  
+  td.cell-num { font-size: 7pt; font-weight: 700; background: #f8fafc; width: 22px; }
+  td.cell-cod { font-size: 6.5pt; font-weight: 700; color: #475569; width: 48px; }
+  td.cell-name { text-align: left; font-size: 7pt; font-weight: 600; padding-left: 5px; white-space: nowrap; max-width: 170px; overflow: hidden; }
+  td.cell-blank { height: 18px; width: 22px; background: #ffffff; }
+  td.cell-conducta { width: 35px; background: #ffffff; }
+  td.cell-obs { text-align: left; background: #ffffff; width: 100px; }
+
+  .glossary-section { margin-top: 10px; page-break-inside: avoid; }
+  .glossary-title { font-size: 7.5pt; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-bottom: 3px; }
+  table.glossary-table { width: 100%; border-collapse: collapse; font-size: 6.5pt; }
+  table.glossary-table th { background: #334155; color: #ffffff; padding: 2.5px 5px; font-size: 6pt; text-align: left; }
+  table.glossary-table td { border: 1px solid #cbd5e1; padding: 2.5px 5px; text-align: left; }
+  table.glossary-table td.code-col { font-weight: 800; width: 50px; text-align: center; }
+
+  .firmas { width: 100%; margin-top: 16px; border-collapse: collapse; page-break-inside: avoid; }
+  .firmas td { width: 50%; text-align: center; padding-top: 22px; font-size: 7.5pt; border: none; }
+  .linea { border-top: 1.5px solid #0f172a; width: 60%; margin: 0 auto 3px auto; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="school-name">Colegio Británico Santa Cruz</div>
+    <div class="report-title">Planilla de Calificación Manual de Indicadores de Logro</div>
+    <div class="report-sub"><?= tri === '2' ? '2DO' : (tri === '3' ? '3ER' : '1ER') ?> TRIMESTRE · GESTIÓN <?= gestion || '2026' ?></div>
+  </div>
+
+  <table class="meta-table">
+    <tr>
+      <td class="k">Curso / Nivel:</td><td><strong><?= curso || 'N/A' ?></strong></td>
+      <td class="k">Maestra Titular:</td><td><strong><?= maestra || 'N/A' ?></strong></td>
+      <td class="k">Dirección:</td><td><?= directora || 'N/A' ?></td>
+      <td class="k">Fecha:</td><td><?= fechaEmision || '' ?></td>
+    </tr>
+  </table>
+
+  <div class="legend-box">
+    <span>ESCALA DE VALORACIÓN CUALITATIVA (LEY 070):</span>
+    <div class="legend-items">
+      <span class="badge-scale b-dp">DP: Desarrollo Pleno</span>
+      <span class="badge-scale b-do">DO: Desarrollo Óptimo</span>
+      <span class="badge-scale b-da">DA: Desarrollo Aceptable</span>
+      <span class="badge-scale b-ed">ED: En Desarrollo</span>
+    </div>
+    <span style="color: #64748b; font-size: 6.5pt;">* Registre las siglas de logro o puntaje en cada casilla</span>
+  </div>
+
+  <table class="sheet-table">
+    <thead>
+      <!-- Fila 1: Grupos de Campos de Saberes -->
+      <tr>
+        <th rowspan="2" class="th-main cell-num">N°</th>
+        <th rowspan="2" class="th-main cell-cod">Código</th>
+        <th rowspan="2" class="th-main" style="text-align: left; padding-left: 6px;">Apellidos y Nombres</th>
+        
+        <? for (var g = 0; g < gruposCampos.length; g++) { var grp = gruposCampos[g]; ?>
+          <th colspan="<?= grp.cantidad ?>" class="th-campo" style="background: <?= grp.color ?>;">
+            <?= grp.nombre ?>
+          </th>
+        <? } ?>
+
+        <th rowspan="2" class="th-main" style="width: 36px;">Cond. (/100)</th>
+        <th rowspan="2" class="th-main" style="width: 90px;">Observaciones</th>
+      </tr>
+
+      <!-- Fila 2: Códigos de Indicadores -->
+      <tr>
+        <? for (var k = 0; k < indicadores.length; k++) { var ind = indicadores[k]; ?>
+          <th class="th-ind" title="<?= ind.textoCompleto ?>">
+            <?= ind.codigo ?>
+          </th>
+        <? } ?>
+      </tr>
+    </thead>
+    <tbody>
+      <? for (var i = 0; i < estudiantes.length; i++) { var est = estudiantes[i]; ?>
+      <tr>
+        <td class="cell-num"><?= i + 1 ?></td>
+        <td class="cell-cod"><?= est.cod ?></td>
+        <td class="cell-name"><?= est.nombre ?></td>
+        
+        <? for (var j = 0; j < indicadores.length; j++) { ?>
+          <td class="cell-blank"></td>
+        <? } ?>
+
+        <td class="cell-conducta"></td>
+        <td class="cell-obs"></td>
+      </tr>
+      <? } ?>
+    </tbody>
+  </table>
+
+  <!-- GLOSARIO DE INDICADORES EVALUADOS -->
+  <div class="glossary-section">
+    <div class="glossary-title">📋 Glosario de Indicadores de Logro Evaluados en este Trimestre:</div>
+    <table class="glossary-table">
+      <thead>
+        <tr>
+          <th style="width: 55px; text-align: center;">Código</th>
+          <th style="width: 140px;">Campo de Saberes</th>
+          <th style="width: 60px; text-align: center;">Dimensión</th>
+          <th>Descripción del Indicador de Logro</th>
+        </tr>
+      </thead>
+      <tbody>
+        <? for (var gIdx = 0; gIdx < indicadores.length; gIdx++) { var item = indicadores[gIdx]; ?>
+        <tr>
+          <td class="code-col" style="color: <?= item.colorCampo ?>; font-weight: 900;"><?= item.codigo ?></td>
+          <td><strong><?= item.campo ?></strong></td>
+          <td style="text-align: center;"><span style="font-weight: 700;"><?= item.dimension ?></span></td>
+          <td><?= item.textoCompleto ?></td>
+        </tr>
+        <? } ?>
+      </tbody>
+    </table>
+  </div>
+
+  <table class="firmas">
+    <tr>
+      <td>
+        <div class="linea"></div>
+        <strong><?= maestra || 'Maestra Titular' ?></strong><br>
+        <span style="font-size: 6.5pt; color: #64748b;">Docente de Nivel Inicial</span>
+      </td>
+      <td>
+        <div class="linea"></div>
+        <strong><?= directora || 'Dirección de Nivel Inicial' ?></strong><br>
+        <span style="font-size: 6.5pt; color: #64748b;">Colegio Británico Santa Cruz</span>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

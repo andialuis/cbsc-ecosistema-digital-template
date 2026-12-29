@@ -1,0 +1,28 @@
+<!-- ============================================================================
+     CBSC PWA INSTALL — BOTÓN Y ACCIONADOR DE INSTALACIÓN PWA 2026
+     Colegio Británico Santa Cruz · Santa Cruz de la Sierra, Bolivia
+     Incrustar en barras de navegación, menús de usuario o dashboards para
+     permitir al usuario disparar la instalación PWA manualmente en cualquier momento.
+     ============================================================================ -->
+<div id="cbsc-pwa-inline-action-wrap" style="display: inline-block;">
+  <button type="button"
+          id="cbsc-btn-pwa-manual-trigger"
+          onclick="if(window.CBSC_abrirInstaladorPWA) { window.CBSC_abrirInstaladorPWA(); } else { alert('Instalación disponible desde el menú de tu navegador.'); }"
+          style="display: inline-flex; align-items: center; gap: 7px; background: rgba(212, 175, 55, 0.12); border: 1px solid #D4AF37; color: #D4AF37; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease; text-decoration: none;"
+          onmouseover="this.style.background='#D4AF37'; this.style.color='#0A2540';"
+          onmouseout="this.style.background='rgba(212, 175, 55, 0.12)'; this.style.color='#D4AF37';"
+          title="Instalar esta aplicación web en tu PC, Android o iPhone">
+    <i class="fa-solid fa-mobile-screen-button"></i>
+    <span class="cbsc-pwa-btn-label">Instalar App</span>
+  </button>
+</div>
+<script>
+  // Ocultar el botón manual si la app ya está corriendo instalada (Standalone)
+  (function() {
+    var esPwa = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (esPwa) {
+      var btn = document.getElementById('cbsc-pwa-inline-action-wrap');
+      if (btn) btn.style.display = 'none';
+    }
+  })();
+</script>

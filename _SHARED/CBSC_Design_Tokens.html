@@ -1,0 +1,551 @@
+<style>
+/**
+ * ============================================================================
+ * CBSC DESIGN SYSTEM — BRITISH MODERN TOKENS 2026
+ * Archivo transversal canónico de tokens CSS, capas z-index, componentes guiados
+ * y utilidades de prevención de sobreposición de ventanas para todo el ecosistema.
+ * ============================================================================
+ */
+:root {
+  /* Paleta Canónica CBSC */
+  --cbsc-navy: #0A2540;
+  --cbsc-navy-light: #16385C;
+  --cbsc-navy-dark: #061828;
+  --cbsc-gold: #D4AF37;
+  --cbsc-gold-hover: #B89628;
+  --cbsc-gold-light: #FDF8E7;
+
+  /* Aliases retrocompatibles */
+  --navy: var(--cbsc-navy);
+  --navy-light: var(--cbsc-navy-light);
+  --navy-dark: var(--cbsc-navy-dark);
+  --gold: var(--cbsc-gold);
+  --gold-hover: var(--cbsc-gold-hover);
+  --gold-light: var(--cbsc-gold-light);
+
+  /* Superficies y Neutros */
+  --white: #FFFFFF;
+  --bg: #F8FAFC;
+  --card-bg: #FFFFFF;
+  --text: #0F172A;
+  --text-muted: #64748B;
+  --border: #E2E8F0;
+
+  /* Estados y Alertas Semánticas */
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --info: #0284C7;
+
+  /* Geometría y Sombras */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --shadow-sm: 0 1px 3px rgba(10,37,64,0.06);
+  --shadow: 0 4px 14px rgba(10,37,64,0.08);
+  --shadow-lg: 0 10px 25px rgba(10,37,64,0.12);
+  --shadow-xl: 0 20px 35px rgba(10,37,64,0.16);
+
+  /* Tipografía */
+  --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: 'Cinzel', serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* ----------------------------------------------------------------------------
+   * ESCALA CANÓNICA DE CAPAS (Z-INDEX HIERARCHY ANTI-SOLAPAMIENTO)
+   * ----------------------------------------------------------------------------
+   * 1-10:   Contenido base, tablas, tarjetas
+   * 100:    Encabezados sticky, barras de navegación
+   * 500:    Menús desplegables, sugerencias de autocompletado del padrón
+   * 850:    Lanzador Waffle de aplicaciones
+   * 1100:   Fondo oscuro / Backdrop de modales estándar
+   * 1110:   Caja del modal estándar
+   * 1400:   Backdrop de modales secundarios / Pickers anidados
+   * 1410:   Caja de modales secundarios
+   * 2500:   Toasts, Notificaciones y Alertas del Sistema (SIEMPRE visibles)
+   * 3000:   Pantalla de bloqueo por carga crítica / Alertas de emergencia
+   * -------------------------------------------------------------------------- */
+  --cbsc-z-base: 1;
+  --cbsc-z-sticky: 100;
+  --cbsc-z-dropdown: 500;
+  --cbsc-z-waffle: 850;
+  --cbsc-z-modal-backdrop: 1100;
+  --cbsc-z-modal-box: 1110;
+  --cbsc-z-picker-backdrop: 1400;
+  --cbsc-z-picker-box: 1410;
+  --cbsc-z-toast: 2500;
+  --cbsc-z-alert-top: 3000;
+}
+
+/* Tokens Modo Oscuro */
+body[data-theme="dark"],
+.dark {
+  --bg: #07121E;
+  --card-bg: #0D1E32;
+  --text: #F1F5F9;
+  --text-muted: #94A3B8;
+  --border: #1E3A5F;
+  --cbsc-gold-light: rgba(212,175,55,0.12);
+  --gold-light: rgba(212,175,55,0.12);
+  --shadow: 0 4px 14px rgba(0,0,0,0.35);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+/* Transición suave para alternancia de temas */
+body {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ----------------------------------------------------------------------------
+ * ACCESIBILIDAD UNIVERSAL DUA (CAST 2024 & WCAG 2.2 NIVEL AA)
+ * -------------------------------------------------------------------------- */
+
+/* Indicador de Foco Accesible por Teclado */
+:focus-visible {
+  outline: 3px solid var(--cbsc-gold) !important;
+  outline-offset: 2px !important;
+}
+
+/* Soporte para Lectores de Pantalla */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Escalado de Tipografía DUA A+ */
+html[data-text-size="large"],
+body[data-text-size="large"] {
+  font-size: 115% !important;
+}
+html[data-text-size="extra-large"],
+body[data-text-size="extra-large"] {
+  font-size: 130% !important;
+}
+
+/* Modo de Alto Contraste */
+[data-contrast="high"] {
+  --text: #000000 !important;
+  --border: #000000 !important;
+}
+body[data-theme="dark"][data-contrast="high"] {
+  --text: #FFFFFF !important;
+  --border: #FFFFFF !important;
+}
+
+/* Respeto a la Preferencia de Movimiento Reducido */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Bloqueo del scroll del body cuando un modal está abierto */
+body.cbsc-modal-open {
+  overflow: hidden !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 1. BLINDAJE DE ALERTAS Y TOASTS (NUNCA QUEDAN OCULTOS DETRÁS DE MODALES)
+ * -------------------------------------------------------------------------- */
+#toast-container,
+.toast-container,
+.cbsc-toast-container,
+#cbsc-toast-container {
+  position: fixed !important;
+  bottom: 24px !important;
+  right: 24px !important;
+  z-index: var(--cbsc-z-toast) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  pointer-events: none !important;
+  max-width: calc(100vw - 32px);
+}
+
+.toast,
+.cbsc-toast {
+  pointer-events: auto !important;
+  min-width: 280px;
+  max-width: 440px;
+  background: #0A2540;
+  color: #FFFFFF;
+  border-left: 5px solid var(--cbsc-gold);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: cbscToastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.toast.success, .cbsc-toast.success { border-left-color: #10B981; }
+.toast.error, .cbsc-toast.error { border-left-color: #EF4444; }
+.toast.warning, .cbsc-toast.warning { border-left-color: #F59E0B; }
+.toast.info, .cbsc-toast.info { border-left-color: #3B82F6; }
+
+@keyframes cbscToastSlideIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ----------------------------------------------------------------------------
+ * 2. MODALES ESTÁNDAR Y PREVENCIÓN DE SOBREPOSICIÓN
+ * -------------------------------------------------------------------------- */
+.modal-backdrop,
+.modal-overlay,
+.admin-modal-overlay,
+.cbsc-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(10, 37, 64, 0.72) !important;
+  backdrop-filter: blur(5px) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
+  z-index: var(--cbsc-z-modal-backdrop) !important;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.modal-backdrop.active,
+.modal-overlay.active,
+.admin-modal-overlay.active,
+.cbsc-modal-backdrop.active {
+  display: flex !important;
+  animation: cbscModalFadeIn 0.2s ease-out forwards;
+}
+
+.modal-box,
+.admin-modal-box,
+.cbsc-modal-box {
+  position: relative !important;
+  z-index: var(--cbsc-z-modal-box) !important;
+  background: var(--card-bg, #FFFFFF);
+  color: var(--text, #0F172A);
+  border: 1px solid var(--border, #E2E8F0);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  max-width: 640px;
+  width: 100%;
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: cbscModalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cbscModalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cbscModalPop {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ----------------------------------------------------------------------------
+ * 3. COMPONENTES DE PASOS NUMERADOS (PASO 1, 2, 3...)
+ * -------------------------------------------------------------------------- */
+.cbsc-step-card {
+  background: var(--card-bg, #FFFFFF);
+  border: 1px solid var(--border, #E2E8F0);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.cbsc-step-card:hover {
+  border-color: #CBD5E1;
+  box-shadow: var(--shadow);
+}
+
+.cbsc-step-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cbsc-navy);
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1.5px solid #F1F5F9;
+}
+
+[data-theme="dark"] .cbsc-step-header {
+  color: #F1F5F9;
+  border-bottom-color: #1E3A5F;
+}
+
+.cbsc-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--cbsc-navy);
+  color: var(--cbsc-gold);
+  font-weight: 800;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+  box-shadow: 0 2px 5px rgba(10,37,64,0.2);
+}
+
+.cbsc-step-badge.completed {
+  background: #10B981;
+  color: #FFFFFF;
+}
+
+/* ----------------------------------------------------------------------------
+ * 4. AYUDAS VISUALES, TOOLTIPS E INFORMACIÓN CONTEXTUAL (i)
+ * -------------------------------------------------------------------------- */
+.cbsc-info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #EFF6FF;
+  color: #2563EB;
+  border: 1px solid #BFDBFE;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: help;
+  margin-left: 6px;
+  vertical-align: middle;
+  transition: all 0.15s ease-in-out;
+}
+
+.cbsc-info-icon:hover {
+  background: #2563EB;
+  color: #FFFFFF;
+  border-color: #2563EB;
+  transform: scale(1.12);
+}
+
+.cbsc-info-box {
+  background: #EFF6FF;
+  border-left: 4px solid #3B82F6;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  color: #1E40AF;
+  margin: 10px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.45;
+}
+
+[data-theme="dark"] .cbsc-info-box {
+  background: rgba(30, 64, 175, 0.18);
+  border-left-color: #60A5FA;
+  color: #93C5FD;
+}
+
+.cbsc-info-box i {
+  font-size: 1rem;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+/* Botón Global de Ayuda y Tutorial en Cabecera */
+.cbsc-btn-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--cbsc-gold);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 9999px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.cbsc-btn-help:hover {
+  background: var(--cbsc-gold);
+  color: var(--cbsc-navy);
+  border-color: var(--cbsc-gold);
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
+}
+
+/* ----------------------------------------------------------------------------
+ * 5. RESPONSIVE DESIGN, TOUCH ERGONOMICS Y SAFE AREA INSETS (MÓVILES Y TABLETS)
+ * -------------------------------------------------------------------------- */
+
+/* Safe Areas para notch, dynamic island y barras de gestos en iOS/Android */
+.cbsc-safe-area-top {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+.cbsc-safe-area-bottom {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.cbsc-safe-area-all {
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+
+/* Contenedor Adaptable Universal */
+.cbsc-container-fluid {
+  width: 100%;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(12px, 3vw, 28px);
+  padding-right: clamp(12px, 3vw, 28px);
+  box-sizing: border-box;
+}
+
+/* Contenedor de Tablas Responsivas con scroll horizontal suave e indicador */
+.cbsc-table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-md);
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cbsc-gold) var(--border);
+}
+.cbsc-table-responsive::-webkit-scrollbar {
+  height: 6px;
+}
+.cbsc-table-responsive::-webkit-scrollbar-track {
+  background: var(--border);
+  border-radius: 4px;
+}
+.cbsc-table-responsive::-webkit-scrollbar-thumb {
+  background: var(--cbsc-gold);
+  border-radius: 4px;
+}
+
+/* Ajustes para pantallas móviles (smartphones < 768px) */
+@media (max-width: 768px) {
+  /* Ergonomía táctil: Mínimo 44px de altura recomendada por WCAG 2.2 y Apple HIG */
+  button,
+  .btn,
+  .cbsc-btn,
+  .form-input,
+  select,
+  .cbsc-interactive-item {
+    min-height: 44px;
+    font-size: 0.95rem;
+  }
+
+  /* Modales en dispositivos móviles: Ocupan casi todo el viewport sin desbordarse */
+  .modal-box,
+  .cbsc-modal-box {
+    width: 95% !important;
+    max-width: 95% !important;
+    max-height: 88vh !important;
+    margin: 6vh auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: var(--radius-md) !important;
+  }
+
+  .modal-box-body,
+  .cbsc-modal-body {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 14px !important;
+  }
+
+  .modal-box-footer,
+  .cbsc-modal-footer {
+    flex-shrink: 0 !important;
+    padding: 12px 14px !important;
+    background: var(--bg) !important;
+    border-top: 1px solid var(--border) !important;
+    position: sticky !important;
+    bottom: 0 !important;
+  }
+
+  /* Apilamiento vertical automático en layouts móviles */
+  .cbsc-mobile-stack {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+  }
+
+  .cbsc-mobile-full {
+    width: 100% !important;
+  }
+
+  .cbsc-hide-mobile {
+    display: none !important;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * 6. ESTILOS DE IMPRESIÓN LIMPIA (@media print)
+ * Para emisión física o PDF de actas, informes, fichas médicas y expedientes.
+ * -------------------------------------------------------------------------- */
+@media print {
+  /* Ocultar elementos irrelevantes para papel */
+  .cbsc-btn-help,
+  .cbsc-app-launcher,
+  #cbsc-copilot-container,
+  #modal-selector-cuenta-backdrop,
+  #modal-tutorial-backdrop,
+  .btn-imprimir,
+  .no-print,
+  button,
+  header nav,
+  .sidebar {
+    display: none !important;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 11pt !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .card, .panel, .cbsc-container-fluid {
+    box-shadow: none !important;
+    border: 1px solid #CCCCCC !important;
+    page-break-inside: avoid;
+  }
+
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+
+  th, td {
+    border: 1px solid #CCCCCC !important;
+    padding: 6px 8px !important;
+    color: #000000 !important;
+  }
+}
+</style>

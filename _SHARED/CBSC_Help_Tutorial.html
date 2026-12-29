@@ -1,0 +1,405 @@
+<!-- ============================================================================
+     CBSC HELP & TUTORIAL COMPONENT — MODAL UNIVERSAL INSTITUCIONAL 2026
+     Declaración de Uso Oficial, Tutoriales Guiados Paso a Paso y Ayudas Contextuales
+     Colegio Británico Santa Cruz
+     ============================================================================ -->
+<div id="cbsc-help-modal-overlay" class="cbsc-modal-backdrop" onclick="cerrarTutorialCBSCSiBackdrop(event)" style="z-index: 1200 !important;">
+  <div class="cbsc-modal-box" style="max-width: 720px; width: 95%; max-height: 90vh; display: flex; flex-direction: column; z-index: 1210 !important;" role="dialog" aria-modal="true" aria-labelledby="cbsc-help-title">
+    
+    <!-- Encabezado del Modal -->
+    <div style="background: linear-gradient(135deg, #0A2540 0%, #16385C 100%); color: #FFFFFF; padding: 16px 20px; border-bottom: 2px solid #D4AF37; display: flex; justify-content: space-between; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="background: rgba(212,175,55,0.2); border: 1px solid #D4AF37; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #D4AF37;">
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <div>
+          <h3 id="cbsc-help-title" style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #FFFFFF; letter-spacing: 0.3px;">
+            Guía de Uso y Marco Institucional
+          </h3>
+          <p id="cbsc-help-subtitle" style="margin: 2px 0 0 0; font-size: 0.76rem; color: #93C5FD;">
+            Colegio Británico Santa Cruz &middot; Ciclo Lectivo 2026
+          </p>
+        </div>
+      </div>
+      <button type="button" onclick="cerrarModalTutorialCBSC()" aria-label="Cerrar modal" style="background: none; border: none; color: #CBD5E1; font-size: 1.4rem; cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: color 0.15s, background 0.15s;" onmouseover="this.style.color='#FFFFFF'; this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.color='#CBD5E1'; this.style.background='none'">
+        &times;
+      </button>
+    </div>
+
+    <!-- Pestañas de Navegación del Modal -->
+    <div style="display: flex; background: #F1F5F9; border-bottom: 1px solid #E2E8F0; padding: 0 12px; gap: 4px; overflow-x: auto;">
+      <button type="button" class="cbsc-help-tab active" onclick="cambiarTabTutorialCBSC('declaracion', this)">
+        <i class="fa-solid fa-scale-balanced"></i> Declaración de Uso
+      </button>
+      <button type="button" class="cbsc-help-tab" onclick="cambiarTabTutorialCBSC('tutorial', this)">
+        <i class="fa-solid fa-list-check"></i> Tutorial Paso a Paso
+      </button>
+      <button type="button" class="cbsc-help-tab" onclick="cambiarTabTutorialCBSC('tips', this)">
+        <i class="fa-solid fa-lightbulb"></i> Buenas Prácticas
+      </button>
+      <button type="button" class="cbsc-help-tab" onclick="cambiarTabTutorialCBSC('soporte', this)">
+        <i class="fa-solid fa-headset"></i> Soporte y Mesa de Ayuda
+      </button>
+      <button type="button" class="cbsc-help-tab" onclick="cambiarTabTutorialCBSC('cuenta', this)" style="color: #1E3A8A; font-weight: 700;">
+        <i class="fa-solid fa-arrows-rotate"></i> Cambiar Cuenta Google
+      </button>
+    </div>
+
+    <!-- Cuerpo con Scroll -->
+    <div style="padding: 20px; overflow-y: auto; flex: 1; font-size: 0.88rem; line-height: 1.55; color: #334155;">
+      
+      <!-- PESTAÑA 1: DECLARACIÓN DE USO INSTITUCIONAL -->
+      <div id="cbsc-tab-declaracion" class="cbsc-tab-content active">
+        <div style="background: #EFF6FF; border-left: 4px solid #3B82F6; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+          <h4 style="margin: 0 0 4px 0; color: #1E40AF; font-size: 0.95rem; font-weight: 700;">
+            🏛️ Declaración Oficial de Uso y Custodia de Datos
+          </h4>
+          <p style="margin: 0; font-size: 0.82rem; color: #1E3A8A;">
+            Este sistema es una herramienta oficial de gestión escolar del Colegio Británico Santa Cruz (CBSC). Su uso está estrictamente regulado por las políticas pedagógicas e informáticas de la institución.
+          </p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; gap: 12px; align-items: flex-start;">
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #0A2540; font-size: 1rem; flex-shrink: 0;">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+              <strong style="color: #0F172A; display: block; margin-bottom: 2px;">1. Cuidado de la Niñez y Privacidad (Ley 548)</strong>
+              <p style="margin: 0; font-size: 0.82rem; color: #64748B;">
+                Toda la información académica, formativa, de bienestar y asistencia de nuestros estudiantes está resguardada conforme a la Ley 548 (Código Niña, Niño y Adolescente) y el Reglamento CBSC. El resguardo y cuidado de estos datos es un compromiso ético compartido por toda nuestra comunidad educativa.
+              </p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px; align-items: flex-start;">
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #0A2540; font-size: 1rem; flex-shrink: 0;">
+              <i class="fa-solid fa-fingerprint"></i>
+            </div>
+            <div>
+              <strong style="color: #0F172A; display: block; margin-bottom: 2px;">2. Trazabilidad y Seguridad de Acciones</strong>
+              <p style="margin: 0; font-size: 0.82rem; color: #64748B;">
+                Cada registro, pase de aula, reporte o novedad se asocia de forma segura con la cuenta institucional de quien lo emite y la hora oficial de Bolivia (UTC-4), garantizando transparencia y respaldo en tu labor diaria.
+              </p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px; align-items: flex-start;">
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #0A2540; font-size: 1rem; flex-shrink: 0;">
+              <i class="fa-solid fa-handshake-angle"></i>
+            </div>
+            <div>
+              <strong style="color: #0F172A; display: block; margin-bottom: 2px;">3. Enfoque Formativo y Restaurativo</strong>
+              <p style="margin: 0; font-size: 0.82rem; color: #64748B;">
+                Los registros del ecosistema tienen carácter preventivo, pedagógico y de acompañamiento continuo hacia las familias, priorizando el bienestar socioemocional y la excelencia académica de nuestros estudiantes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 2: TUTORIAL PASO A PASO (DINÁMICO SEGÚN LA APLICACIÓN) -->
+      <div id="cbsc-tab-tutorial" class="cbsc-tab-content" style="display: none;">
+        <div id="cbsc-tutorial-dynamic-body">
+          <!-- El contenido específico se inyecta o se muestra según la app -->
+          <div style="margin-bottom: 14px;">
+            <h4 style="margin: 0 0 6px 0; color: #0A2540; font-size: 0.95rem;">
+              Guía de Operación Rápida
+            </h4>
+            <p style="margin: 0 0 16px 0; font-size: 0.82rem; color: #64748B;">
+              Siga esta secuencia estandarizada para garantizar que sus registros se guarden y sincronicen sin incidencias:
+            </p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="cbsc-step-card" style="margin-bottom: 0;">
+              <div class="cbsc-step-header">
+                <span class="cbsc-step-badge">1</span>
+                <span>Filtro Jerárquico: Turno &rarr; Nivel &rarr; Curso</span>
+              </div>
+              <p style="margin: 0; font-size: 0.82rem; color: #475569;">
+                Seleccione primero el <strong>Turno</strong> (Mañana o Tarde), luego el <strong>Nivel</strong> (Inicial, Primaria, Secundaria) y finalmente el <strong>Curso</strong>. Esto filtrará automáticamente la nómina oficial canónica de 28 a 35 estudiantes.
+              </p>
+            </div>
+
+            <div class="cbsc-step-card" style="margin-bottom: 0;">
+              <div class="cbsc-step-header">
+                <span class="cbsc-step-badge">2</span>
+                <span>Selección del Estudiante o Registro por Lote</span>
+              </div>
+              <p style="margin: 0; font-size: 0.82rem; color: #475569;">
+                Escriba las primeras letras del apellido o nombre del estudiante en el buscador para seleccionarlo directamente. Las alertas de condición neurodivergente (DUA/NEE) se desplegarán automáticamente para su consideración didáctica.
+              </p>
+            </div>
+
+            <div class="cbsc-step-card" style="margin-bottom: 0;">
+              <div class="cbsc-step-header">
+                <span class="cbsc-step-badge">3</span>
+                <span>Detalle, Tipificación y Protocolo</span>
+              </div>
+              <p style="margin: 0; font-size: 0.82rem; color: #475569;">
+                Complete los campos requeridos marcados con asterisco (*). Verifique las sugerencias en los iconos informativos <span class="cbsc-info-icon">i</span> antes de registrar.
+              </p>
+            </div>
+
+            <div class="cbsc-step-card" style="margin-bottom: 0;">
+              <div class="cbsc-step-header">
+                <span class="cbsc-step-badge">4</span>
+                <span>Confirmación y Notificación en Tiempo Real</span>
+              </div>
+              <p style="margin: 0; font-size: 0.82rem; color: #475569;">
+                Haga clic en el botón de acción principal. Una notificación flotante (Toast) en la esquina inferior derecha confirmará el guardado seguro en la nube.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 3: BUENAS PRÁCTICAS OPERATIVAS -->
+      <div id="cbsc-tab-tips" class="cbsc-tab-content" style="display: none;">
+        <h4 style="margin: 0 0 12px 0; color: #0A2540; font-size: 0.95rem;">
+          💡 Recomendaciones para una Experiencia Óptima
+        </h4>
+        <div style="display: grid; grid-template-columns: 1fr; gap: 12px;">
+          <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 14px;">
+            <strong style="color: #0A2540; font-size: 0.85rem;"><i class="fa-solid fa-clock" style="color: #D4AF37;"></i> Horarios y Cierres Diarios</strong>
+            <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: #64748B;">
+              Registre los pases, salidas o faltas en el momento exacto en que ocurren. Los temporizadores automáticos de 7 minutos en pasillo y los avisos de portería operan en tiempo real.
+            </p>
+          </div>
+          <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 14px;">
+            <strong style="color: #0A2540; font-size: 0.85rem;"><i class="fa-solid fa-network-wired" style="color: #10B981;"></i> Lanzador Waffle entre Aplicaciones</strong>
+            <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: #64748B;">
+              Utilice el botón waffle de 9 puntos en la esquina superior para saltar entre Portería, Pasillo, Enfermería, Hub o Classroom sin tener que volver a iniciar sesión o abrir pestañas adicionales.
+            </p>
+          </div>
+          <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 14px;">
+            <strong style="color: #0A2540; font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation" style="color: #F59E0B;"></i> Notificaciones y Alertas Siempre Visibles</strong>
+            <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: #64748B;">
+              Las alertas y confirmaciones del sistema están programadas para flotar siempre sobre cualquier modal o ventana activa. Si una alerta indica error de conexión, reintente en 5 segundos.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 4: SOPORTE Y CONTACTO -->
+      <div id="cbsc-tab-soporte" class="cbsc-tab-content" style="display: none;">
+        <div style="text-align: center; padding: 12px 0 16px 0;">
+          <div style="background: #0A2540; color: #D4AF37; width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 8px;">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <h4 style="margin: 0; color: #0A2540; font-size: 1rem;">Mesa de Ayuda e Innovación Educativa</h4>
+          <p style="margin: 4px 0 0 0; font-size: 0.82rem; color: #64748B;">Colegio Británico Santa Cruz &middot; Soporte Técnico Oficial</p>
+        </div>
+
+        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px; font-size: 0.82rem;">
+          <p style="margin: 0 0 8px 0;"><strong>Atención de Incidencias:</strong> Lunes a Viernes de 07:30 a 16:30 (Hora SCZ)</p>
+          <p style="margin: 0 0 8px 0;"><strong>Correo de Soporte:</strong> <a href="mailto:admin@tu-colegio.edu.bo" style="color: #2563EB; font-weight: 600;">admin@tu-colegio.edu.bo</a></p>
+          <p style="margin: 0;"><strong>Administradores del Sistema:</strong> Luis Alfredo Andia Valverde &middot; Directivo Demo 1</p>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 5: GESTOR MULTI-CUENTA GOOGLE -->
+      <div id="cbsc-tab-cuenta" class="cbsc-tab-content" style="display: none;">
+        <div style="background: #EFF6FF; border-left: 4px solid #2563EB; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px;">
+          <h4 style="margin: 0 0 6px 0; color: #1E3A8A; font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-user-gear"></i> Sesión Multi-Cuenta y Correo Institucional
+          </h4>
+          <p style="margin: 0; font-size: 0.85rem; color: #1E40AF; line-height: 1.5;">
+            Si tu navegador tiene abiertas varias cuentas de Google (por ejemplo, tu cuenta personal @gmail.com y tu correo del colegio @colegiobritanico.edu.bo), puedes seleccionar qué cuenta utilizar sin cerrar tu navegador.
+          </p>
+        </div>
+
+        <div style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 16px; margin-bottom: 18px;">
+          <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: #64748B; margin-bottom: 6px;">
+            Cuenta Google detectada en este explorador:
+          </div>
+          <span id="cbsc-help-tab-detected-email" style="font-family: monospace; font-size: 0.95rem; font-weight: 700; background: #EAF2FC; color: #0A2540; border: 1px solid #1558A2; padding: 6px 12px; border-radius: 8px; display: inline-block;">
+            Cargando cuenta...
+          </span>
+        </div>
+
+        <div style="background: #FFFFFF; border: 1.5px solid #BFDBFE; border-radius: 14px; padding: 18px; margin-bottom: 16px;">
+          <p style="font-weight: 700; color: #1E3A8A; font-size: 0.92rem; margin: 0 0 12px 0;">
+            <i class="fa-solid fa-circle-question" style="color: #2563EB;"></i> ¿Entraste con tu cuenta personal? Selecciona tu cuenta institucional para continuar:
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button type="button" onclick="cbscElegirOtraCuentaGoogle()" style="width: 100%; padding: 12px 16px; border-radius: 10px; background: linear-gradient(135deg, #0A2540 0%, #1558A2 100%); color: white; border: none; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(10,37,64,0.2);">
+              <i class="fa-solid fa-arrows-rotate"></i> Ingresar con otra cuenta (Selector Google)
+            </button>
+            <button type="button" onclick="cbscCerrarSesionGoogle()" style="width: 100%; padding: 12px 16px; border-radius: 10px; background: #FFFFFF; color: #0A2540; border: 1.5px solid #CBD5E1; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+              <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión de Google y volver a entrar
+            </button>
+          </div>
+          <p style="font-size: 0.78rem; color: #64748B; margin: 10px 0 0 0; line-height: 1.45;">
+            La primera opción abre el selector de cuentas de Google en una pestaña nueva. La segunda cierra todas las sesiones del navegador (úsala solo si la anterior no funciona).
+          </p>
+        </div>
+
+        <button type="button" onclick="window.location.reload()" style="width: 100%; padding: 10px 14px; border-radius: 10px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <i class="fa-solid fa-rotate"></i> Reintentar / Recargar con esta cuenta
+        </button>
+
+        <div style="background: #FEF9C3; border: 1px solid #FDE047; border-radius: 10px; padding: 10px 14px; margin-top: 14px; font-size: 0.78rem; color: #854D0E; line-height: 1.45;">
+          💡 <strong>Recomendación para evitar mezclar cuentas:</strong> Puedes crear un perfil exclusivo en Google Chrome para tu cuenta institucional del colegio, o abrir esta aplicación en una ventana de incógnito.
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie del Modal -->
+    <div style="background: #F8FAFC; border-top: 1px solid #E2E8F0; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;">
+      <span style="font-size: 0.75rem; color: #94A3B8;">
+        <i class="fa-solid fa-circle-check" style="color: #10B981;"></i> Sistema Estandarizado CBSC 2026
+      </span>
+      <button type="button" onclick="cerrarModalTutorialCBSC()" style="background: #0A2540; color: #FFFFFF; border: none; padding: 7px 18px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background='#16385C'" onmouseout="this.style.background='#0A2540'">
+        Entendido
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<style>
+/* Estilos específicos de las pestañas del modal de ayuda */
+.cbsc-help-tab {
+  background: none;
+  border: none;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #64748B;
+  cursor: pointer;
+  border-bottom: 2.5px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.cbsc-help-tab:hover {
+  color: #0A2540;
+}
+
+.cbsc-help-tab.active {
+  color: #0A2540;
+  border-bottom-color: #D4AF37;
+  font-weight: 700;
+  background: #FFFFFF;
+}
+
+[data-theme="dark"] .cbsc-help-tab.active {
+  color: #D4AF37;
+  background: #0D1E32;
+}
+</style>
+
+<script>
+/**
+ * Obtiene la URL canónica de la aplicación actual.
+ */
+function cbscObtenerAppUrl() {
+  try {
+    if (typeof CBSC_SCRIPT_URL !== 'undefined' && CBSC_SCRIPT_URL && CBSC_SCRIPT_URL.indexOf('http') === 0) {
+      return CBSC_SCRIPT_URL;
+    }
+    if (window.location && window.location.href && window.location.href.indexOf('http') === 0) {
+      return window.location.href.split('#')[0];
+    }
+  } catch(e) {}
+  return 'https://script.google.com';
+}
+
+function cbscElegirOtraCuentaGoogle() {
+  var url = cbscObtenerAppUrl();
+  window.open('https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(url), '_blank');
+}
+
+function cbscCerrarSesionGoogle() {
+  if (!confirm('Se cerrará la sesión de todas las cuentas de Google en este navegador. ¿Deseas continuar?')) return;
+  var url = cbscObtenerAppUrl();
+  window.location.href = 'https://accounts.google.com/Logout?continue=' + encodeURIComponent(url);
+}
+
+/**
+ * Abre el modal universal de tutorial y declaración de uso.
+ * @param {string} tab Nombre de pestaña inicial ('declaracion', 'tutorial', 'tips', 'soporte', 'cuenta')
+ */
+function abrirModalTutorialCBSC(tab) {
+  var overlay = document.getElementById('cbsc-help-modal-overlay');
+  if (!overlay) return;
+  document.body.classList.add('cbsc-modal-open');
+  overlay.classList.add('active');
+
+  // Detectar correo activo en la interfaz
+  try {
+    var emailBox = document.getElementById('cbsc-help-tab-detected-email');
+    if (emailBox) {
+      var email = (typeof USER_EMAIL !== 'undefined' && USER_EMAIL) ||
+                  (typeof CURRENT_USER !== 'undefined' && CURRENT_USER.email) ||
+                  (typeof USUARIO !== 'undefined' && USUARIO.email) || '';
+      if (!email) {
+        var el = document.querySelector('#header-admin-email, #lblUserEmail, #user-email-display, #greetingMsg');
+        if (el && el.textContent && el.textContent.indexOf('@') !== -1) {
+          email = el.textContent.trim();
+        }
+      }
+      emailBox.textContent = (email && email.indexOf('@') !== -1) ? email : 'No se detectó cuenta de Google institucional activa';
+    }
+  } catch(e) {}
+
+  if (tab) {
+    var tabs = overlay.querySelectorAll('.cbsc-help-tab');
+    tabs.forEach(function(b) {
+      if (b.getAttribute('onclick') && b.getAttribute('onclick').indexOf(tab) !== -1) {
+        cambiarTabTutorialCBSC(tab, b);
+      }
+    });
+  }
+}
+
+/**
+ * Cierra el modal universal de ayuda y restablece el scroll.
+ */
+function cerrarModalTutorialCBSC() {
+  var overlay = document.getElementById('cbsc-help-modal-overlay');
+  if (overlay) overlay.classList.remove('active');
+  // Solo remover si no hay otro modal abierto
+  var otrosModales = document.querySelectorAll('.modal-backdrop.active, .modal-overlay.active, .admin-modal-overlay.active');
+  if (otrosModales.length <= 1) {
+    document.body.classList.remove('cbsc-modal-open');
+  }
+}
+
+function cerrarTutorialCBSCSiBackdrop(event) {
+  if (event.target.id === 'cbsc-help-modal-overlay') {
+    cerrarModalTutorialCBSC();
+  }
+}
+
+function cambiarTabTutorialCBSC(tabId, btn) {
+  var overlay = document.getElementById('cbsc-help-modal-overlay');
+  if (!overlay) return;
+  overlay.querySelectorAll('.cbsc-tab-content').forEach(function(c) { c.style.display = 'none'; c.classList.remove('active'); });
+  overlay.querySelectorAll('.cbsc-help-tab').forEach(function(t) { t.classList.remove('active'); });
+  var target = document.getElementById('cbsc-tab-' + tabId);
+  if (target) { target.style.display = 'block'; target.classList.add('active'); }
+  if (btn) btn.classList.add('active');
+}
+
+// Cierre mediante tecla Escape para accesibilidad
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    var overlay = document.getElementById('cbsc-help-modal-overlay');
+    if (overlay && overlay.classList.contains('active')) {
+      cerrarModalTutorialCBSC();
+    }
+  }
+});
+
+// Alias universales institucionales para compatibilidad en todo el ecosistema
+window.abrirModalTutorialCBSC = abrirModalTutorialCBSC;
+window.abrirModalTutorial = abrirModalTutorialCBSC;
+window.abrirTutorialCBSC = abrirModalTutorialCBSC;
+window.cerrarModalTutorialCBSC = cerrarModalTutorialCBSC;
+</script>

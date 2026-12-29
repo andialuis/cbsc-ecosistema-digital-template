@@ -1,0 +1,1168 @@
+<!-- ==============================================================
+     CBSC COPILOT UNIVERSAL v2.0 (COMPONENTE MAESTRO EXCLUSIVO ESCRITORIO)
+     Colegio Británico Santa Cruz · Santa Cruz de la Sierra, Bolivia (UTC-4)
+     ============================================================== -->
+<style>
+/* ==============================================================
+   DISEÑO RESPONSIVO TÁCTIL: BOTTOM SHEET EN TABLETS Y MÓVILES (<= 1024px)
+   ============================================================== */
+@media (max-width: 1024px) {
+  #cbsc-copilot-widget {
+    position: fixed;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    right: 1rem;
+    z-index: 99999;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .cbsc-copilot-launcher-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    color: #0A2540;
+    font-size: 1.35rem;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.45), 0 2px 6px rgba(10, 37, 64, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .cbsc-copilot-launcher-btn:active {
+    transform: scale(0.94);
+  }
+
+  .cbsc-copilot-badge-live {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    background: #EF4444;
+    color: white;
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 0.12rem 0.38rem;
+    border-radius: 9999px;
+    border: 2px solid white;
+    letter-spacing: 0.5px;
+    animation: cbscPulseBadge 2s infinite ease-in-out;
+  }
+
+  /* Ventana Móvil: Bottom Sheet Táctil Deslizable */
+  .cbsc-copilot-window {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 84vh;
+    max-height: calc(100dvh - 24px);
+    background: #FFFFFF;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -12px 40px rgba(10, 37, 64, 0.32);
+    border: 1px solid rgba(212, 175, 55, 0.38);
+    border-bottom: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(105%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    z-index: 100000;
+  }
+
+  .cbsc-copilot-window.active {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .cbsc-copilot-drag-handle {
+    display: block;
+    width: 44px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 9999px;
+    margin: 6px auto 3px auto;
+    cursor: grab;
+    flex-shrink: 0;
+  }
+
+  .cbsc-copilot-btn-tool#cbsc-copilot-btn-dock {
+    display: none !important;
+  }
+
+  /* Chips con scroll horizontal en móviles para toque ergonómico */
+  .cbsc-copilot-chips-container {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.45rem;
+    padding: 0.35rem 0.2rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .cbsc-copilot-chips-container::-webkit-scrollbar {
+    display: none;
+  }
+  .cbsc-copilot-chip-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+/* ==============================================================
+   ESTILOS EXCLUSIVOS PARA ESCRITORIO (>= 1025px)
+   ============================================================== */
+@media (min-width: 1025px) {
+  .cbsc-copilot-drag-handle {
+    display: none !important;
+  }
+
+  #cbsc-copilot-widget {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 99999;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  /* Botón Lanzador Flotante */
+  .cbsc-copilot-launcher-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    color: #0A2540;
+    font-size: 1.45rem;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.45), 0 2px 6px rgba(10, 37, 64, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease;
+    user-select: none;
+  }
+
+  .cbsc-copilot-launcher-btn:hover {
+    transform: scale(1.08) rotate(4deg);
+    box-shadow: 0 12px 28px rgba(212, 175, 55, 0.6), 0 4px 10px rgba(10, 37, 64, 0.25);
+  }
+
+  .cbsc-copilot-badge-live {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    background: #EF4444;
+    color: white;
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 0.15rem 0.4rem;
+    border-radius: 9999px;
+    border: 2px solid white;
+    letter-spacing: 0.5px;
+    animation: cbscPulseBadge 2s infinite ease-in-out;
+  }
+
+  @keyframes cbscPulseBadge {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+
+  /* Ventana Flotante del Asistente */
+  .cbsc-copilot-window {
+    position: absolute;
+    bottom: 72px;
+    right: 0;
+    width: 395px;
+    height: 560px;
+    max-height: calc(100vh - 100px);
+    background: #FFFFFF;
+    border-radius: 16px;
+    box-shadow: 0 20px 48px rgba(10, 37, 64, 0.22), 0 4px 12px rgba(10, 37, 64, 0.08);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform-origin: bottom right;
+    transform: scale(0.92) translateY(16px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, width 0.25s ease, height 0.25s ease;
+  }
+
+  .cbsc-copilot-window.active {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Modo Acoplado / Expandido en Monitores Anchos */
+  .cbsc-copilot-window.docked {
+    width: 470px;
+    height: calc(100vh - 85px);
+    bottom: 10px;
+    right: 0;
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(10, 37, 64, 0.3);
+  }
+
+  /* Cabecera de la Ventana */
+  .cbsc-copilot-header {
+    background: linear-gradient(135deg, #071A2E 0%, #0A2540 60%, #163B66 100%);
+    color: white;
+    padding: 0.85rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #D4AF37;
+    user-select: none;
+  }
+
+  .cbsc-copilot-avatar-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0A2540;
+    font-size: 1.1rem;
+    box-shadow: 0 2px 8px rgba(212, 175, 55, 0.4);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .cbsc-copilot-online-dot {
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10B981;
+    border: 2px solid #0A2540;
+  }
+
+  .cbsc-copilot-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow: hidden;
+  }
+
+  .cbsc-copilot-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .cbsc-copilot-name {
+    font-weight: 700;
+    font-size: 0.94rem;
+    letter-spacing: -0.2px;
+    color: #FFFFFF;
+  }
+
+  .cbsc-copilot-tag-tz {
+    font-size: 0.58rem;
+    font-weight: 700;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    background: #D4AF37;
+    color: #0A2540;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .cbsc-copilot-subtitle {
+    font-size: 0.72rem;
+    color: #94A3B8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cbsc-copilot-win-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .cbsc-copilot-btn-tool {
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .cbsc-copilot-btn-tool:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #FFFFFF;
+  }
+
+  /* Cuerpo del Chat */
+  .cbsc-copilot-body {
+    flex: 1;
+    padding: 1rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    background: #F8FAFC;
+    scroll-behavior: smooth;
+  }
+
+  .cbsc-copilot-msg {
+    display: flex;
+    flex-direction: column;
+    max-width: 86%;
+    animation: cbscFadeInMsg 0.22s ease forwards;
+  }
+
+  @keyframes cbscFadeInMsg {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .cbsc-copilot-msg.bot { align-self: flex-start; }
+  .cbsc-copilot-msg.user { align-self: flex-end; }
+
+  .cbsc-copilot-bubble {
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    word-break: break-word;
+    position: relative;
+  }
+
+  .cbsc-copilot-msg.bot .cbsc-copilot-bubble {
+    background: #FFFFFF;
+    color: #1E293B;
+    border: 1px solid #E2E8F0;
+    border-top-left-radius: 2px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  }
+
+  .cbsc-copilot-msg.user .cbsc-copilot-bubble {
+    background: #0A2540;
+    color: #FFFFFF;
+    border-top-right-radius: 2px;
+    box-shadow: 0 2px 6px rgba(10, 37, 64, 0.18);
+  }
+
+  .cbsc-copilot-bubble p { margin: 0 0 0.4rem 0; }
+  .cbsc-copilot-bubble p:last-child { margin-bottom: 0; }
+  .cbsc-copilot-bubble ul, .cbsc-copilot-bubble ol { margin: 0.35rem 0 0.4rem 1.15rem; padding: 0; }
+  .cbsc-copilot-bubble li { margin-bottom: 0.2rem; }
+  .cbsc-copilot-bubble strong { font-weight: 700; color: inherit; }
+
+  .cbsc-copilot-msg-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 3px;
+    padding: 0 4px;
+    font-size: 0.67rem;
+    color: #64748B;
+  }
+
+  .cbsc-copilot-msg.user .cbsc-copilot-msg-meta {
+    justify-content: flex-end;
+  }
+
+  .cbsc-copilot-source-tag {
+    color: #0284C7;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .cbsc-copilot-btn-copy {
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    cursor: pointer;
+    font-size: 0.7rem;
+    padding: 0 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    transition: color 0.15s;
+  }
+
+  .cbsc-copilot-btn-copy:hover { color: #0A2540; }
+
+  /* Indicador de Escritura */
+  .cbsc-copilot-typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0.55rem 0.85rem;
+    background: #FFFFFF;
+    border-radius: 12px;
+    border: 1px solid #E2E8F0;
+    align-self: flex-start;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  .cbsc-copilot-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #D4AF37;
+    animation: cbscTypingBounce 1.2s infinite ease-in-out;
+  }
+
+  .cbsc-copilot-dot:nth-child(2) { animation-delay: 0.2s; }
+  .cbsc-copilot-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes cbscTypingBounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-4px); }
+  }
+
+  /* Chips Contextuales Dinámicos */
+  .cbsc-copilot-chips-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+  }
+
+  .cbsc-copilot-chip-btn {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #0A2540;
+    padding: 0.32rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  .cbsc-copilot-chip-btn:hover {
+    background: #0A2540;
+    color: #FFFFFF;
+    border-color: #0A2540;
+    transform: translateY(-1px);
+  }
+
+  /* Footer y Entrada */
+  .cbsc-copilot-footer {
+    padding: 0.75rem;
+    background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .cbsc-copilot-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+  }
+
+  .cbsc-copilot-input {
+    flex: 1;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 20px;
+    font-size: 0.84rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: #F8FAFC;
+    color: #1E293B;
+  }
+
+  .cbsc-copilot-input:focus {
+    border-color: #0A2540;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(10, 37, 64, 0.1);
+  }
+
+  /* Botón de Voz / Micrófono */
+  .cbsc-copilot-btn-mic {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #64748B;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+    transition: all 0.18s ease;
+    flex-shrink: 0;
+  }
+
+  .cbsc-copilot-btn-mic:hover {
+    background: #E2E8F0;
+    color: #0A2540;
+  }
+
+  .cbsc-copilot-btn-mic.listening {
+    background: #EF4444;
+    color: #FFFFFF;
+    border-color: #EF4444;
+    animation: cbscPulseMic 1.2s infinite ease-in-out;
+  }
+
+  @keyframes cbscPulseMic {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+    50% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.2); }
+  }
+
+  /* Botón de Envío */
+  .cbsc-copilot-btn-send {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #0A2540;
+    color: #FFFFFF;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+    transition: background 0.18s, transform 0.15s;
+    flex-shrink: 0;
+  }
+
+  .cbsc-copilot-btn-send:hover {
+    background: #163B66;
+    transform: scale(1.05);
+  }
+
+  .cbsc-copilot-footer-hints {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: #94A3B8;
+    padding: 0 0.35rem;
+  }
+
+  .cbsc-copilot-footer-hints kbd {
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    border-radius: 3px;
+    padding: 1px 4px;
+    font-family: inherit;
+    font-size: 0.64rem;
+    color: #475569;
+  }
+
+  /* Soporte de Modo Oscuro */
+  [data-theme="dark"] .cbsc-copilot-window {
+    background: #0B1E33;
+    border-color: rgba(212, 175, 55, 0.3);
+    color: #F8FAFC;
+  }
+  [data-theme="dark"] .cbsc-copilot-body { background: #07121E; }
+  [data-theme="dark"] .cbsc-copilot-footer { background: #0B1E33; border-color: #1E3A5F; }
+  [data-theme="dark"] .cbsc-copilot-input { background: #0E243D; border-color: #1E3A5F; color: #F8FAFC; }
+  [data-theme="dark"] .cbsc-copilot-msg.bot .cbsc-copilot-bubble { background: #0E243D; border-color: #1E3A5F; color: #F8FAFC; }
+  [data-theme="dark"] .cbsc-copilot-chip-btn { background: #0E243D; border-color: #1E3A5F; color: #CBD5E1; }
+  [data-theme="dark"] .cbsc-copilot-chip-btn:hover { background: #D4AF37; color: #071A2E; border-color: #D4AF37; }
+  [data-theme="dark"] .cbsc-copilot-typing { background: #0E243D; border-color: #1E3A5F; }
+  [data-theme="dark"] .cbsc-copilot-btn-mic { background: #0E243D; border-color: #1E3A5F; color: #94A3B8; }
+}
+</style>
+
+<!-- ==============================================================
+     ESTRUCTURA DEL WIDGET (SOLO RENDERIZABLE EN ESCRITORIO >= 1025px)
+     ============================================================== -->
+<div id="cbsc-copilot-widget" class="cbsc-copilot-widget-container">
+  <!-- Botón Lanzador Flotante -->
+  <button id="cbsc-copilot-launcher-btn" class="cbsc-copilot-launcher-btn" title="Abrir CBSC Copilot (Ctrl + Espacio)">
+    <i class="fa-solid fa-wand-magic-sparkles"></i>
+    <span class="cbsc-copilot-badge-live">IA</span>
+  </button>
+
+  <!-- Ventana Flotante del Asistente (Bottom Sheet en Móviles) -->
+  <div id="cbsc-copilot-window" class="cbsc-copilot-window" role="dialog" aria-label="Asistente Institucional CBSC Copilot">
+    <div class="cbsc-copilot-drag-handle" id="cbsc-copilot-drag-handle" title="Desliza para cerrar"></div>
+    <!-- Cabecera -->
+    <div class="cbsc-copilot-header">
+      <div style="display: flex; align-items: center; gap: 0.65rem; overflow: hidden;">
+        <div class="cbsc-copilot-avatar-box">
+          <i class="fa-solid fa-robot"></i>
+          <span class="cbsc-copilot-online-dot"></span>
+        </div>
+        <div class="cbsc-copilot-title-group">
+          <div class="cbsc-copilot-title-row">
+            <span class="cbsc-copilot-name">CBSC Copilot</span>
+            <span class="cbsc-copilot-tag-tz">UTC-4</span>
+          </div>
+          <div id="cbsc-copilot-subtitulo" class="cbsc-copilot-subtitle">Asistente Institucional Activo</div>
+        </div>
+      </div>
+      <div class="cbsc-copilot-win-actions">
+        <button id="cbsc-copilot-btn-clean" class="cbsc-copilot-btn-tool" title="Reiniciar conversación"><i class="fa-solid fa-eraser"></i></button>
+        <button id="cbsc-copilot-btn-dock" class="cbsc-copilot-btn-tool" title="Alternar panel acoplado / flotante"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+        <button id="cbsc-copilot-btn-close" class="cbsc-copilot-btn-tool" title="Minimizar (Esc)"><i class="fa-solid fa-minus"></i></button>
+      </div>
+    </div>
+
+    <!-- Cuerpo de Mensajes -->
+    <div id="cbsc-copilot-body" class="cbsc-copilot-body">
+      <!-- Se inyecta dinámicamente según la app anfitriona -->
+    </div>
+
+    <!-- Pie del Chat / Entrada -->
+    <div class="cbsc-copilot-footer">
+      <form id="cbsc-copilot-form" onsubmit="return false;" style="margin: 0; width: 100%;">
+        <div class="cbsc-copilot-input-row">
+          <input type="text" id="cbsc-copilot-input" class="cbsc-copilot-input" placeholder="Pregunta sobre esta app o el colegio..." autocomplete="off">
+          <button type="button" id="cbsc-copilot-btn-voice" class="cbsc-copilot-btn-mic" title="Dictar por voz (micrófono)">
+            <i class="fa-solid fa-microphone"></i>
+          </button>
+          <button type="submit" id="cbsc-copilot-btn-send" class="cbsc-copilot-btn-send" title="Enviar mensaje">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </form>
+      <div class="cbsc-copilot-footer-hints">
+        <span>Atajo: <kbd>Ctrl</kbd> + <kbd>Espacio</kbd></span>
+        <span id="cbsc-copilot-speech-status" style="display: none; color: #EF4444; font-weight: 600;"><i class="fa-solid fa-circle-dot"></i> Escuchando...</span>
+        <span>Colegio Británico Santa Cruz</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================================================
+     LÓGICA CLIENTE CBSC COPILOT UNIVERSAL v2.0
+     ============================================================== -->
+<script>
+(function() {
+  // Verificación de guardrail para no instanciar doblemente
+  if (window.__CBSC_COPILOT_INITIALIZED__) return;
+  window.__CBSC_COPILOT_INITIALIZED__ = true;
+
+  var COPILOT_HISTORY = [];
+  var SPEECH_RECOGNITION = null;
+  var IS_LISTENING = false;
+
+  // Detección automática de la app anfitriona en el ecosistema CBSC
+  function detectarContextoEcosistema() {
+    var titulo = (document.title || "").toLowerCase();
+    var pathname = (window.location.pathname || "").toLowerCase();
+    var href = (window.location.href || "").toLowerCase();
+    var innerTextSample = (document.body ? document.body.innerText.substring(0, 1500) : "").toLowerCase();
+
+    var app = {
+      appId: "HUB",
+      appNombre: "Hub Central CBSC",
+      moduloBadge: "Ecosistema 19 Apps",
+      introHtml: "¡Hola! Soy <strong>CBSC Copilot</strong>, asistente institucional del Colegio Británico Santa Cruz. Conozco las 19 aplicaciones y procesos del colegio. ¿En qué te puedo orientar hoy?",
+      chips: [
+        { q: "¿Cuáles son las 19 aplicaciones del ecosistema CBSC?", l: "🌐 19 Apps CBSC" },
+        { q: "¿Cómo se gestionan las asistencias y los pases de pasillo?", l: "🚶 Asistencias y Pases" },
+        { q: "¿Dónde registro un acuerdo de convivencia o entrego un PDC?", l: "📁 Convivencia y Documentos" },
+        { q: "¿Cómo opera el escaneo de carnet con IA en portería?", l: "📷 Portería IA" }
+      ]
+    };
+
+    if (titulo.indexOf("convivencia") !== -1 || titulo.indexOf("falta") !== -1 || href.indexOf("convivencia") !== -1 || innerTextSample.indexOf("disciplinario") !== -1) {
+      app.appId = "CONVIVENCIA";
+      app.appNombre = "Convivencia y Acompañamiento Formativo";
+      app.moduloBadge = "Convivencia y Ley 548";
+      app.introHtml = "¡Hola! Estás en el <strong>Sistema de Convivencia y Acompañamiento Formativo CBSC</strong>. Conozco las pautas del Reglamento 2026, la resolución pacífica de conflictos y las medidas pedagógicas restaurativas.";
+      app.chips = [
+        { q: "¿Cómo clasifica el CBSC las faltas leves, graves, muy graves y gravísimas?", l: "⚖️ Clasificación 2026" },
+        { q: "¿Cuál es el protocolo de acompañamiento formativo y restauración de convivencia?", l: "📋 Protocolo Formativo" },
+        { q: "¿Cómo se coordina una reunión colaborativa con la familia?", l: "👨‍👩‍👧 Citar Familia" },
+        { q: "¿Dónde consulto el expediente y acuerdos formativos del estudiante?", l: "📂 Expediente Estudiantil" }
+      ];
+    } else if (titulo.indexOf("documento") !== -1 || titulo.indexOf("pdc") !== -1 || href.indexOf("documento") !== -1 || innerTextSample.indexOf("entrega de documentos") !== -1) {
+      app.appId = "DOCUMENTOS";
+      app.appNombre = "Entrega de Documentos Docentes ISO";
+      app.moduloBadge = "Gestión Documental ISO 9001";
+      app.introHtml = "¡Hola! Estás en el <strong>Sistema de Entrega de Documentos Docentes ISO</strong>. Te asisto con la entrega de PDC, informes, exámenes, diagnósticos y actas con trazabilidad institucional.";
+      app.chips = [
+        { q: "¿Cuáles son los requisitos de entrega y fechas límite del PDC?", l: "📅 Cronograma PDC" },
+        { q: "¿Cómo adjunto la fotografía del recibo en físico si no tengo escáner?", l: "📸 Foto Recibo Cámara" },
+        { q: "¿Qué estructura debe tener el informe pedagógico bimestral?", l: "📄 Estructura Informe" },
+        { q: "¿Cómo verifico si mi documento fue recibido y foliado con éxito?", l: "🧾 Ver Folio y Recibo" }
+      ];
+    } else if (titulo.indexOf("circular") !== -1 || titulo.indexOf("comunicaci") !== -1 || href.indexOf("circular") !== -1) {
+      app.appId = "CIRCULARES";
+      app.appNombre = "Circulares y Comunicaciones ISO";
+      app.moduloBadge = "Secretaría y Dirección";
+      app.introHtml = "¡Hola! Estás en el <strong>Sistema de Circulares y Comunicaciones Internas ISO</strong>. Te ayudo a revisar comunicados oficiales por nivel y confirmar lecturas obligatorias.";
+      app.chips = [
+        { q: "¿Cómo confirmo de forma obligatoria la lectura de una circular?", l: "✅ Confirmar Lectura" },
+        { q: "¿Qué diferencia existe entre prioridad Alta, Urgente y Normal?", l: "🚨 Prioridades Oficiales" },
+        { q: "¿Quiénes tienen autorización para publicar una circular o memorándum?", l: "✍️ Emisión Oficial" },
+        { q: "¿Dónde puedo descargar los adjuntos oficiales en Google Drive?", l: "📁 Descargar Adjuntos" }
+      ];
+    } else if (titulo.indexOf("pasillo") !== -1 || titulo.indexOf("pase") !== -1 || href.indexOf("pasillo") !== -1) {
+      app.appId = "PASILLO";
+      app.appNombre = "Pase de Pasillo Digital";
+      app.moduloBadge = "Cuidado del Tiempo Pedagógico";
+      app.introHtml = "¡Hola! Estás en el <strong>Pase de Pasillo Digital CBSC</strong>. Cuido la permanencia en aula, la concentración pedagógica y la circulación responsable.";
+      app.chips = [
+        { q: "¿Cuál es el tiempo máximo de permanencia en pasillo y aforo permitido?", l: "⏱️ Tiempo (7 min) y Aforo" },
+        { q: "¿Qué protocolo se activa si un estudiante excede el tiempo estimado de circulación?", l: "⏳ Alerta de Tiempo" },
+        { q: "¿Cuáles son los destinos autorizados para emitir un pase digital?", l: "🚪 Destinos Autorizados" },
+        { q: "¿Cómo se registra el retorno del estudiante al aula?", l: "🔄 Marcar Retorno" }
+      ];
+    } else if (titulo.indexOf("enfermer") !== -1 || titulo.indexOf("salud") !== -1 || titulo.indexOf("care") !== -1 || href.indexOf("enfermeria") !== -1) {
+      app.appId = "ENFERMERIA";
+      app.appNombre = "Enfermería CBSC Care";
+      app.moduloBadge = "Salud y Primeros Auxilios";
+      app.introHtml = "¡Hola! Estás en <strong>CBSC Care - Sistema de Enfermería y Salud Escolar</strong>. Te asisto con fichas clínicas, registro de atenciones, alergias severas y alertas de urgencia.";
+      app.chips = [
+        { q: "¿Cómo consulto los antecedentes médicos y alergias críticas de un estudiante?", l: "⚠️ Alergias Críticas" },
+        { q: "¿Cuál es el protocolo de urgencia para derivar a un centro médico?", l: "🚨 Protocolo Urgencias" },
+        { q: "¿Cómo registro la administración de medicamentos autorizados?", l: "💊 Registro Medicación" },
+        { q: "¿Cuándo se envía automáticamente una alerta por correo a los padres?", l: "📲 Alerta a Familias" }
+      ];
+    } else if (titulo.indexOf("porter") !== -1 || titulo.indexOf("ingreso") !== -1 || href.indexOf("porteria") !== -1) {
+      app.appId = "PORTERIA";
+      app.appNombre = "Control de Ingreso y Portería";
+      app.moduloBadge = "Seguridad del Campus e IA Vision";
+      app.introHtml = "¡Hola! Estás en el <strong>Control de Ingreso y Visitas en Portería</strong>. Te asisto con el escáner inteligente de carnet de identidad con IA, gafetes y control de vehículos.";
+      app.chips = [
+        { q: "¿Cómo opera el escaneo de Carnet de Identidad con IA Vision en portería?", l: "📷 Escaneo C.I. con IA" },
+        { q: "¿Qué hacer si la cámara no enfoca bien el carnet físico?", l: "💡 Tips de Escaneo" },
+        { q: "¿Cuál es el tiempo máximo de visita antes de marcar alerta?", l: "⏱️ Límite de Permanencia" },
+        { q: "¿Cómo registro la salida y devolución de gafete del visitante?", l: "🏷️ Salida y Gafete" }
+      ];
+    } else if (titulo.indexOf("super admin") !== -1 || titulo.indexOf("administrador") !== -1 || href.indexOf("admin") !== -1) {
+      app.appId = "ADMIN";
+      app.appNombre = "Consola Super Admin CBSC";
+      app.moduloBadge = "Gobierno y Configuración de Apps";
+      app.introHtml = "¡Hola! Estás en la <strong>Consola Super Administrador CBSC</strong>. Tienes gobierno total de URLs de despliegue, configuración de apps, roles RBAC y sincronización en la Nube.";
+      app.chips = [
+        { q: "¿Cómo configuro las opciones de las 6 aplicaciones operativas del colegio?", l: "⚙️ Configuración de Apps" },
+        { q: "¿Cómo actualizar las URLs de despliegue WebApp y sus roles de acceso?", l: "🔗 URLs y Roles RBAC" },
+        { q: "¿Cómo se sincronizan los parámetros hacia la hoja maestra en la nube?", l: "☁️ Sincronizar Padrón" },
+        { q: "¿Dónde consulto los registros de auditoría y diagnóstico de seguridad?", l: "🛡️ Auditoría CBSC" }
+      ];
+    }
+
+    return app;
+  }
+
+  // Inicialización del Widget (Universal para Escritorio y Móvil)
+  function initCBSCCopilot() {
+    var appCtx = detectarContextoEcosistema();
+
+    // Actualizar subtítulo en la cabecera
+    var subEl = document.getElementById("cbsc-copilot-subtitulo");
+    if (subEl) subEl.innerText = appCtx.appNombre;
+
+    // Renderizar mensaje inicial de bienvenida
+    renderizarMensajeInicial(appCtx);
+
+    // Eventos UI
+    var launcherBtn = document.getElementById("cbsc-copilot-launcher-btn");
+    if (launcherBtn) launcherBtn.addEventListener("click", toggleCopilotVentana);
+
+    var closeBtn = document.getElementById("cbsc-copilot-btn-close");
+    if (closeBtn) closeBtn.addEventListener("click", toggleCopilotVentana);
+
+    var dockBtn = document.getElementById("cbsc-copilot-btn-dock");
+    if (dockBtn) dockBtn.addEventListener("click", toggleDockVentana);
+
+    var cleanBtn = document.getElementById("cbsc-copilot-btn-clean");
+    if (cleanBtn) cleanBtn.addEventListener("click", function() {
+      limpiarConversacion(appCtx);
+    });
+
+    var form = document.getElementById("cbsc-copilot-form");
+    if (form) {
+      form.addEventListener("submit", function(e) {
+        e.preventDefault();
+        var inp = document.getElementById("cbsc-copilot-input");
+        if (inp && inp.value.trim()) {
+          var txt = inp.value.trim();
+          inp.value = "";
+          enviarConsultaCopilot(txt, appCtx);
+        }
+      });
+    }
+
+    // Soporte táctil: Swipe Down en la cabecera / drag handle para cerrar Bottom Sheet
+    var dragHandle = document.getElementById("cbsc-copilot-drag-handle");
+    var winEl = document.getElementById("cbsc-copilot-window");
+    var touchStartY = 0;
+    var touchDeltaY = 0;
+
+    function handleTouchStart(e) {
+      touchStartY = e.touches[0].clientY;
+      touchDeltaY = 0;
+    }
+
+    function handleTouchMove(e) {
+      var currentY = e.touches[0].clientY;
+      touchDeltaY = currentY - touchStartY;
+      if (touchDeltaY > 0 && winEl && window.innerWidth <= 1024) {
+        winEl.style.transform = "translateY(" + touchDeltaY + "px)";
+      }
+    }
+
+    function handleTouchEnd() {
+      if (!winEl || window.innerWidth > 1024) return;
+      if (touchDeltaY > 80) {
+        winEl.classList.remove("active");
+      }
+      winEl.style.transform = "";
+      touchStartY = 0;
+      touchDeltaY = 0;
+    }
+
+    if (dragHandle) {
+      dragHandle.addEventListener("touchstart", handleTouchStart, { passive: true });
+      dragHandle.addEventListener("touchmove", handleTouchMove, { passive: true });
+      dragHandle.addEventListener("touchend", handleTouchEnd);
+    }
+
+    var winHeader = document.querySelector(".cbsc-copilot-header");
+    if (winHeader) {
+      winHeader.addEventListener("touchstart", handleTouchStart, { passive: true });
+      winHeader.addEventListener("touchmove", handleTouchMove, { passive: true });
+      winHeader.addEventListener("touchend", handleTouchEnd);
+    }
+
+    // Inicializar Dictado por Voz (Speech-to-Text)
+    initSpeechRecognition(appCtx);
+
+    // Atajo global de teclado: Ctrl + Espacio o Alt + C
+    document.addEventListener("keydown", function(e) {
+      if ((e.ctrlKey && e.code === "Space") || (e.altKey && (e.key === "c" || e.key === "C"))) {
+        e.preventDefault();
+        toggleCopilotVentana();
+      } else if (e.key === "Escape") {
+        var win = document.getElementById("cbsc-copilot-window");
+        if (win && win.classList.contains("active")) {
+          win.classList.remove("active");
+        }
+      }
+    });
+
+    // Listener para redimensionamiento de ventana (adaptación responsiva)
+    window.addEventListener("resize", function() {
+      var win = document.getElementById("cbsc-copilot-window");
+      if (win && window.innerWidth <= 1024 && win.classList.contains("docked")) {
+        win.classList.remove("docked");
+      }
+    });
+  }
+
+  function toggleCopilotVentana() {
+    var win = document.getElementById("cbsc-copilot-window");
+    if (!win) return;
+    win.classList.toggle("active");
+    if (win.classList.contains("active")) {
+      setTimeout(function() {
+        var inp = document.getElementById("cbsc-copilot-input");
+        if (inp) inp.focus();
+      }, 100);
+    }
+  }
+
+  function toggleDockVentana() {
+    var win = document.getElementById("cbsc-copilot-window");
+    if (!win) return;
+    win.classList.toggle("docked");
+    var btn = document.getElementById("cbsc-copilot-btn-dock");
+    if (btn) {
+      var icon = btn.querySelector("i");
+      if (icon) {
+        if (win.classList.contains("docked")) {
+          icon.className = "fa-solid fa-compress";
+          btn.title = "Restaurar a ventana flotante";
+        } else {
+          icon.className = "fa-solid fa-up-right-and-down-left-from-center";
+          btn.title = "Acoplar panel lateral";
+        }
+      }
+    }
+  }
+
+  function renderizarMensajeInicial(appCtx) {
+    var body = document.getElementById("cbsc-copilot-body");
+    if (!body) return;
+
+    var hora = new Date().toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false });
+    var html = 
+      '<div class="cbsc-copilot-msg bot">' +
+        '<div class="cbsc-copilot-bubble">' +
+          appCtx.introHtml +
+        '</div>' +
+        '<div class="cbsc-copilot-msg-meta">' +
+          '<span class="cbsc-copilot-source-tag"><i class="fa-solid fa-school"></i> ' + appCtx.moduloBadge + '</span>' +
+          '<span>' + hora + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cbsc-copilot-chips-container" id="cbsc-copilot-chips-box"></div>';
+
+    body.innerHTML = html;
+
+    var chipsBox = document.getElementById("cbsc-copilot-chips-box");
+    if (chipsBox && appCtx.chips) {
+      appCtx.chips.forEach(function(c) {
+        var btn = document.createElement("button");
+        btn.className = "cbsc-copilot-chip-btn";
+        btn.innerText = c.l;
+        btn.addEventListener("click", function() {
+          enviarConsultaCopilot(c.q, appCtx);
+        });
+        chipsBox.appendChild(btn);
+      });
+    }
+  }
+
+  function limpiarConversacion(appCtx) {
+    COPILOT_HISTORY = [];
+    renderizarMensajeInicial(appCtx);
+  }
+
+  function initSpeechRecognition(appCtx) {
+    var btnVoice = document.getElementById("cbsc-copilot-btn-voice");
+    var statusLabel = document.getElementById("cbsc-copilot-speech-status");
+    if (!btnVoice) return;
+
+    var SpeechRecognitionConstructor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognitionConstructor) {
+      btnVoice.style.display = "none";
+      return;
+    }
+
+    try {
+      SPEECH_RECOGNITION = new SpeechRecognitionConstructor();
+      SPEECH_RECOGNITION.lang = "es-BO";
+      SPEECH_RECOGNITION.continuous = false;
+      SPEECH_RECOGNITION.interimResults = false;
+
+      SPEECH_RECOGNITION.onstart = function() {
+        IS_LISTENING = true;
+        btnVoice.classList.add("listening");
+        if (statusLabel) statusLabel.style.display = "inline-flex";
+      };
+
+      SPEECH_RECOGNITION.onresult = function(event) {
+        var transcript = event.results[0][0].transcript;
+        var inp = document.getElementById("cbsc-copilot-input");
+        if (inp && transcript) {
+          inp.value = transcript;
+          setTimeout(function() {
+            enviarConsultaCopilot(transcript, appCtx);
+            inp.value = "";
+          }, 300);
+        }
+      };
+
+      SPEECH_RECOGNITION.onerror = function() {
+        pararVoz();
+      };
+
+      SPEECH_RECOGNITION.onend = function() {
+        pararVoz();
+      };
+
+      btnVoice.addEventListener("click", function() {
+        if (IS_LISTENING) {
+          SPEECH_RECOGNITION.stop();
+          pararVoz();
+        } else {
+          try {
+            SPEECH_RECOGNITION.start();
+          } catch(e) {
+            pararVoz();
+          }
+        }
+      });
+    } catch(err) {
+      btnVoice.style.display = "none";
+    }
+
+    function pararVoz() {
+      IS_LISTENING = false;
+      if (btnVoice) btnVoice.classList.remove("listening");
+      if (statusLabel) statusLabel.style.display = "none";
+    }
+  }
+
+  function enviarConsultaCopilot(texto, appCtx) {
+    if (!texto || !texto.trim()) return;
+
+    agregarBurbuja("user", texto);
+    COPILOT_HISTORY.push({ remitente: "user", texto: texto });
+    mostrarTyping(true);
+
+    var contextoPayload = {
+      appId: appCtx.appId,
+      appNombre: appCtx.appNombre,
+      vista: document.querySelector(".tab-btn.active") ? document.querySelector(".tab-btn.active").innerText : "Principal",
+      rol: (document.getElementById("current-user-role") ? document.getElementById("current-user-role").value : "Docente/Personal")
+    };
+
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      // Intenta llamar a enviarMensajeCopilotUniversal, con fallback a enviarMensajeChatbot
+      var runner = google.script.run
+        .withSuccessHandler(function(resp) {
+          mostrarTyping(false);
+          if (resp && resp.exito) {
+            agregarBurbuja("bot", resp.respuesta, resp.fuente || "Gemini 2.5 Flash");
+            COPILOT_HISTORY.push({ remitente: "bot", texto: resp.respuesta });
+          } else {
+            agregarBurbuja("bot", "Aviso institucional: " + (resp ? resp.error : "Sin respuesta"), "Error");
+          }
+        })
+        .withFailureHandler(function(err) {
+          mostrarTyping(false);
+          // Si la función específica no existiera en una app previa, fallback suave a base institucional
+          agregarBurbuja("bot", "Estimado usuario, estamos optimizando la conexión. Base local: El " + appCtx.appNombre + " rige bajo las normativas 2026 del CBSC.", "Base Institucional CBSC");
+        });
+
+      if (typeof google.script.run.enviarMensajeCopilotUniversal === "function") {
+        runner.enviarMensajeCopilotUniversal(texto, contextoPayload, COPILOT_HISTORY);
+      } else if (typeof google.script.run.enviarMensajeChatbot === "function") {
+        runner.enviarMensajeChatbot(texto, COPILOT_HISTORY);
+      } else {
+        mostrarTyping(false);
+        agregarBurbuja("bot", "Conectado en modo local a " + appCtx.appNombre + ". Todo listo para operar en escritorio.", "Modo Autónomo CBSC");
+      }
+    } else {
+      // Modo Mock Local para desarrollo en navegador
+      setTimeout(function() {
+        mostrarTyping(false);
+        var respSim = "Hola. Soy **CBSC Copilot** en modo local para **" + appCtx.appNombre + "**. " +
+          "En el servidor Apps Script me comunico con **Gemini 2.5 Flash** y la base de conocimiento institucional de Santa Cruz de la Sierra (UTC-4).";
+        if (texto.toLowerCase().indexOf("falta") !== -1) respSim = "Las faltas disciplinarias se tipifican en Leves, Graves, Muy Graves y Gravísimas según el Reglamento CBSC 2026.";
+        if (texto.toLowerCase().indexOf("pdc") !== -1 || texto.toLowerCase().indexOf("documento") !== -1) respSim = "La entrega de documentos docentes cuenta con trazabilidad ISO 9001, foliado digital y validación de recibo.";
+        if (texto.toLowerCase().indexOf("pase") !== -1 || texto.toLowerCase().indexOf("pasillo") !== -1) respSim = "El Pase de Pasillo Digital mantiene un límite de 7 minutos con alerta preventiva de aforo por curso.";
+        agregarBurbuja("bot", respSim, "Simulación Local CBSC");
+      }, 500);
+    }
+  }
+
+  function agregarBurbuja(remitente, texto, fuente) {
+    var body = document.getElementById("cbsc-copilot-body");
+    if (!body) return;
+
+    var msgDiv = document.createElement("div");
+    msgDiv.className = "cbsc-copilot-msg " + (remitente === "user" ? "user" : "bot");
+
+    var hora = new Date().toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false });
+    var htmlFormatted = formatMarkdownSafe(texto);
+
+    var metaHtml = "";
+    if (remitente === "bot") {
+      var fuenteText = fuente || "Gemini 2.5 Flash";
+      metaHtml = 
+        '<div class="cbsc-copilot-msg-meta">' +
+          '<span class="cbsc-copilot-source-tag"><i class="fa-solid fa-sparkles"></i> ' + fuenteText + '</span>' +
+          '<div style="display: flex; align-items: center; gap: 0.5rem;">' +
+            '<button class="cbsc-copilot-btn-copy" title="Copiar texto"><i class="fa-solid fa-copy"></i> Copiar</button>' +
+            '<span>' + hora + '</span>' +
+          '</div>' +
+        '</div>';
+    } else {
+      metaHtml = '<div class="cbsc-copilot-msg-meta"><span>' + hora + '</span></div>';
+    }
+
+    msgDiv.innerHTML = '<div class="cbsc-copilot-bubble">' + htmlFormatted + '</div>' + metaHtml;
+
+    if (remitente === "bot") {
+      var copyBtn = msgDiv.querySelector(".cbsc-copilot-btn-copy");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function() {
+          navigator.clipboard.writeText(texto).then(function() {
+            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copiado';
+            setTimeout(function() {
+              copyBtn.innerHTML = '<i class="fa-solid fa-copy"></i> Copiar';
+            }, 1800);
+          });
+        });
+      }
+    }
+
+    body.appendChild(msgDiv);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function mostrarTyping(mostrar) {
+    var body = document.getElementById("cbsc-copilot-body");
+    if (!body) return;
+
+    var exist = document.getElementById("cbsc-copilot-typing-box");
+    if (mostrar) {
+      if (exist) return;
+      var el = document.createElement("div");
+      el.id = "cbsc-copilot-typing-box";
+      el.className = "cbsc-copilot-typing";
+      el.innerHTML = '<div class="cbsc-copilot-dot"></div><div class="cbsc-copilot-dot"></div><div class="cbsc-copilot-dot"></div>';
+      body.appendChild(el);
+      body.scrollTop = body.scrollHeight;
+    } else {
+      if (exist) exist.remove();
+    }
+  }
+
+  // Parseador seguro y ligero de Markdown institucional con soporte de Action Cards y enlaces
+  function formatMarkdownSafe(str) {
+    if (!str) return "";
+    var s = str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    // Negritas **texto**
+    s = s.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    // Cursivas *texto*
+    s = s.replace(/\*(.*?)\*/g, "<em>$1</em>");
+    // Código en línea `codigo`
+    s = s.replace(/`([^`]+)`/g, "<code style='background:rgba(10,37,64,0.08);color:#0A2540;padding:2px 5px;border-radius:4px;font-size:0.86em;font-family:monospace;'>$1</code>");
+    // Enlaces Markdown [texto](url)
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "<a href='$2' target='_blank' rel='noopener noreferrer' style='color:#0284C7;text-decoration:underline;font-weight:600;'>$1 <i class='fa-solid fa-arrow-up-right-from-square' style='font-size:0.7em;'></i></a>");
+    // Botones de acción rápida: [accion:Texto] o [btn:Texto]
+    s = s.replace(/\[(?:btn|accion|ir):([^\]]+)\]/g, "<span class='cbsc-action-card' style='display:inline-flex;align-items:center;gap:4px;background:#0A2540;color:#D4AF37;padding:3px 8px;border-radius:6px;font-size:0.75rem;font-weight:700;margin:2px 0;'><i class='fa-solid fa-bolt' style='color:#D4AF37;font-size:0.7rem;'></i> $1</span>");
+    // Viñetas: • o - 
+    s = s.replace(/(?:^|\n)[-•]\s+(.*)/g, "<br>&bull; $1");
+    // Saltos de línea
+    s = s.replace(/\n/g, "<br>");
+    return s;
+  }
+
+  // Arranque seguro cuando el DOM esté listo
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initCBSCCopilot);
+  } else {
+    initCBSCCopilot();
+  }
+})();
+</script>

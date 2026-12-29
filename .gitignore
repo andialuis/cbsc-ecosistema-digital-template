@@ -1,0 +1,53 @@
+# Credenciales y configuración local de Google Apps Script
+.clasp.json
+.clasprc.json
+.env
+credentials*.json
+client_secret*.json
+oauth2.keys.json
+
+# Documentos, binarios y exportaciones con posibles datos reales
+*.pdf
+*.docx
+*.doc
+*.xlsx
+*.xls
+*.csv
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+*.mp4
+*.zip
+
+# Dependencias y temporales
+node_modules/
+npm-debug.log*
+*.bak
+*.tmp
+*.log
+scratch/
+tests_data/
+
+# Copias generadas por sync-shared (mantener solo _SHARED/ versionado)
+/*/CBSC_Copilot_Universal.html
+/*/CBSC_Copilot_Servicio.js
+/*/CBSC_School_Intelligence.js
+/*/CBSC_Utils.js
+/*/CBSC_Design_Tokens.html
+/*/CBSC_App_Launcher.html
+/*/CBSC_Help_Tutorial.html
+/*/CBSC_Account_Modal.html
+/*/CBSC_Acceso_Denegado.html
+/*/CBSC_Head_Meta.html
+/*/CBSC_PWA_Install.html
+/*/CBSC_Padron_Client.html
+!_SHARED/
+!_SHARED/*
+
+# Sistema operativo
+Thumbs.db
+Desktop.ini
+.DS_Store

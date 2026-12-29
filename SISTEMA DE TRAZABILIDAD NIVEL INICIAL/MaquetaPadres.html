@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Informe de Rendimiento Holístico - Padres de Familia</title>
+    <style>
+        @page { 
+            size: letter portrait; 
+            margin: 10mm 12mm;
+        }
+        
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; 
+            color: #1e293b; 
+            line-height: 1.35; 
+            font-size: 8.5pt;
+        }
+        
+        .qual-box p, .conducta-obs p { margin: 0; }
+        
+        /* ======================================================================== */
+        /* ENCABEZADO INSTITUCIONAL                                                  */
+        /* ======================================================================== */
+        .header { 
+            text-align: center; 
+            border-bottom: 2.5px solid #0f172a; 
+            padding-bottom: 8px; 
+            margin-bottom: 10px; 
+        }
+        
+        .school-logo { height: 44px; margin-bottom: 4px; }
+        
+        .school-name { 
+            color: #0f172a; 
+            font-size: 13pt; 
+            font-weight: 900; 
+            margin: 0; 
+            text-transform: uppercase; 
+            letter-spacing: 1.5px; 
+        }
+        
+        .report-title { 
+            font-size: 10.5pt; 
+            margin: 3px 0 5px 0; 
+            font-weight: 800; 
+            color: #2563eb;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        .report-meta {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .meta-chip {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 7.5pt;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        
+        .meta-tri { background: #d1fae5; color: #047857; border: 1px solid #6ee7b7; }
+        .meta-gest { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+        .meta-padres { background: #fef3c7; color: #92400e; border: 1px solid #fde047; }
+        
+        /* ======================================================================== */
+        /* DATOS DEL ESTUDIANTE                                                      */
+        /* ======================================================================== */
+        .student-info { 
+            background: #f8fafc; 
+            padding: 8px 14px; 
+            border-radius: 6px; 
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #2563eb; 
+            margin-bottom: 10px; 
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 4px 14px;
+        }
+        
+        .student-info p { margin: 0; font-size: 8.5pt; }
+        .student-info strong { 
+            color: #64748b; 
+            display: inline-block; 
+            min-width: 65px;
+            font-size: 7.5pt;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .student-info .name { font-weight: 800; color: #0f172a; font-size: 9pt; }
+        
+        /* ======================================================================== */
+        /* SECCIONES Y CONTENEDORES                                                  */
+        /* ======================================================================== */
+        .section { margin-bottom: 9px; page-break-inside: avoid; }
+        
+        .section-title { 
+            font-size: 8.5pt; 
+            font-weight: 800; 
+            color: #0f172a; 
+            border-bottom: 1.5px solid #e2e8f0; 
+            padding-bottom: 3px; 
+            margin-bottom: 6px; 
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .section-num {
+            background: #0f172a;
+            color: #ffffff;
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 7pt;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+        
+        /* ---- ASISTENCIA ---- */
+        .att-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
+        
+        .att-stat { 
+            background: #f8fafc; 
+            border: 1px solid #e2e8f0; 
+            border-top: 3px solid #cbd5e1;
+            border-radius: 6px; 
+            padding: 6px 4px; 
+            text-align: center; 
+        }
+        
+        .att-stat .v { font-size: 13pt; font-weight: 900; display: block; line-height: 1.1; margin-bottom: 2px; }
+        .att-stat .l { font-size: 6.5pt; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px; font-weight: 800; }
+        
+        .att-real { border-top-color: #0d9488; }    .att-real .v { color: #0d9488; }
+        .att-pct { border-top-color: #10b981; }     .att-pct .v { color: #10b981; }
+        .att-faltas { border-top-color: #e11d48; }  .att-faltas .v { color: #e11d48; }
+        .att-retrasos { border-top-color: #f59e0b; } .att-retrasos .v { color: #f59e0b; }
+        .att-licencias { border-top-color: #8b5cf6; } .att-licencias .v { color: #8b5cf6; }
+        
+        /* ---- CONDUCTA ---- */
+        .conducta-box {
+            background: #f0fdf4; 
+            border: 1px solid #bbf7d0; 
+            border-radius: 6px;
+            padding: 8px 12px; 
+            display: grid;
+            grid-template-columns: 70px 1fr;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .conducta-medal {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #10b981;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+        
+        .conducta-medal .value { font-size: 16pt; font-weight: 900; color: #166534; line-height: 1; }
+        .conducta-medal .over { font-size: 6pt; color: #64748b; font-weight: 700; }
+        .conducta-obs { font-size: 8pt; color: #166534; text-align: justify; line-height: 1.3; }
+        
+        /* ---- GRÁFICO RADAR SVG ---- */
+        .chart-container {
+            max-width: 250px;
+            margin: 0 auto 6px auto;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 4px;
+            border: 1px solid #e2e8f0;
+            page-break-inside: avoid;
+        }
+        .chart-container svg { width: 100%; height: auto; display: block; }
+        
+        /* ---- INDICADORES DE LOGRO ---- */
+        .ind-section { margin-bottom: 6px; page-break-inside: avoid; }
+        
+        .ind-section-title {
+            font-size: 7.5pt;
+            font-weight: 800;
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .ind-list {
+            columns: 2;
+            column-gap: 14px;
+            column-rule: 1px solid #f1f5f9;
+        }
+        
+        .ind-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 3px 0;
+            border-bottom: 1px dotted #e2e8f0;
+            break-inside: avoid;
+        }
+        .ind-item:last-child { border-bottom: none; }
+        
+        .ind-text { font-size: 7.5pt; line-height: 1.25; color: #334155; flex: 1; }
+        
+        .nota-badge {
+            font-size: 6.5pt;
+            font-weight: 800;
+            padding: 1.5px 7px;
+            border-radius: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .nota-DP { color: #1e40af; background: #dbeafe; }
+        .nota-DO { color: #047857; background: #d1fae5; }
+        .nota-DA { color: #b45309; background: #fef3c7; }
+        .nota-ED { color: #be123c; background: #fee2e2; }
+        
+        .legend-levels {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 6px 0 10px 0;
+            font-size: 7pt;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item { display: flex; align-items: center; gap: 4px; font-weight: 600; color: #475569; }
+        .legend-box { width: 9px; height: 9px; border-radius: 2px; }
+        
+        /* ---- EVALUACIÓN CUALITATIVA ---- */
+        .qual-box { 
+            background: #ffffff; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 6px; 
+            padding: 6px 10px; 
+            margin-bottom: 6px; 
+        }
+        
+        .qual-box h4 { 
+            margin: 0 0 3px 0; 
+            font-size: 7.5pt; 
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .qual-box div { margin: 0; font-size: 8pt; text-align: justify; line-height: 1.3; }
+        
+        .qual-general { border-left: 3.5px solid #2563eb; }   .qual-general h4 { color: #1e40af; }
+        .qual-cosmos { border-left: 3.5px solid #7c3aed; }    .qual-cosmos h4 { color: #6d28d9; }
+        .qual-ciencia { border-left: 3.5px solid #d97706; }   .qual-ciencia h4 { color: #b45309; }
+        .qual-comunidad { border-left: 3.5px solid #db2777; } .qual-comunidad h4 { color: #be185d; }
+        .qual-tierra { border-left: 3.5px solid #059669; }    .qual-tierra h4 { color: #047857; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        
+        /* ---- FIRMAS ---- */
+        .signatures { 
+            display: flex; 
+            justify-content: space-around; 
+            margin-top: 18px; 
+            page-break-inside: avoid; 
+        }
+        
+        .signature-block { text-align: center; width: 42%; }
+        
+        .signature-space {
+            height: 48px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+        
+        .signature-line { border-top: 1.5px solid #0f172a; width: 85%; margin: 0 auto 4px auto; }
+        .signature-title { font-weight: 800; font-size: 7.5pt; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; }
+        .signature-name { font-size: 7.5pt; color: #475569; margin-top: 1px; font-weight: 600; }
+        
+        .footer { 
+            margin-top: 12px; 
+            text-align: center; 
+            font-size: 7pt; 
+            color: #64748b; 
+            border-top: 1px solid #e2e8f0; 
+            padding-top: 6px; 
+            page-break-inside: avoid; 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ENCABEZADO -->
+    <div class="header">
+        <img src="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png" alt="Logo Colegio Británico" class="school-logo">
+        <p class="school-name">Colegio Británico Santa Cruz</p>
+        <div class="report-title">Informe de Rendimiento Holístico</div>
+        <div class="report-meta">
+            <span class="meta-chip meta-tri"><?= (String(datos.tri) === '2' || datos.trimestre === '2DO TRIMESTRE') ? '2DO' : ((String(datos.tri) === '3' || datos.trimestre === '3ER TRIMESTRE') ? '3ER' : '1ER') ?> TRIMESTRE</span>
+            <span class="meta-chip meta-gest">GESTIÓN <?= datos.gestion || '2026' ?></span>
+            <span class="meta-chip meta-padres">👨‍👩‍👧 INFORME FAMILIAR</span>
+        </div>
+    </div>
+
+    <!-- DATOS DEL ESTUDIANTE -->
+    <div class="student-info">
+        <p><strong>Estudiante:</strong> <span class="name"><?= datos.nombre || 'N/A' ?></span></p>
+        <p><strong>Código SIS:</strong> <?= datos.cod || 'N/A' ?></p>
+        <p><strong>Curso:</strong> <?= datos.curso || 'N/A' ?></p>
+        <p><strong>Maestra:</strong> <?= datos.maestra || 'No asignada' ?></p>
+    </div>
+
+    <!-- 1. ASISTENCIA -->
+    <div class="section">
+        <div class="section-title"><span class="section-num">1</span> Registro de Asistencia</div>
+        <div class="att-grid">
+            <div class="att-stat att-real"><span class="v"><?= datos.asistenciaReal || datos.asistenciaPctSinLicencia || datos.asistenciaPct || '0%' ?></span><span class="l">Asis. Real</span></div>
+            <div class="att-stat att-pct"><span class="v"><?= datos.asistenciaAdmin || datos.asistenciaPctConLicencia || datos.asistenciaPct || '0%' ?></span><span class="l">Asis. Admin</span></div>
+            <div class="att-stat att-faltas"><span class="v"><?= datos.asistenciaFaltas || 0 ?></span><span class="l">Faltas</span></div>
+            <div class="att-stat att-retrasos"><span class="v"><?= datos.asistenciaRetrasos || 0 ?></span><span class="l">Retrasos</span></div>
+            <div class="att-stat att-licencias"><span class="v"><?= datos.asistenciaLicencias || 0 ?></span><span class="l">Licencias</span></div>
+        </div>
+    </div>
+
+    <!-- 2. CONDUCTA -->
+    <div class="section">
+        <div class="section-title"><span class="section-num">2</span> Valoración Formativa de Conducta</div>
+        <div class="conducta-box">
+            <div class="conducta-medal">
+                <span class="value"><?= datos.conductaNum || '-' ?></span>
+                <span class="over">/ 100</span>
+            </div>
+            <div class="conducta-obs"><?!= datos.conductaLit || 'Sin observaciones registradas.' ?></div>
+        </div>
+    </div>
+
+    <!-- 3. COMPETENCIAS E INDICADORES DE LOGRO -->
+    <? 
+    var comps = (datos.competencies && Array.isArray(datos.competencies)) ? datos.competencies : [];
+    var ordenadas = comps.slice().sort(function(a, b) { return (a.campo || '').localeCompare(b.campo || ''); });
+    var N = ordenadas.length;
+    var svgContent = '';
+    
+    if (N > 0) {
+      var cx = 150, cy = 130, R = 85;
+      for (var lvl = 1; lvl <= 4; lvl++) {
+        var rGrid = R * lvl / 4;
+        var pts = [];
+        for (var k = 0; k < N; k++) {
+          var angG = 360 / N * k;
+          var radG = (angG - 90) * Math.PI / 180;
+          pts.push((cx + rGrid * Math.cos(radG)).toFixed(1) + ',' + (cy + rGrid * Math.sin(radG)).toFixed(1));
+        }
+        var strokeGrid = (lvl === 4) ? '#cbd5e1' : '#e2e8f0';
+        svgContent += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="' + strokeGrid + '" stroke-width="0.8"/>';
+      }
+      
+      var contadores = {};
+      var dataPts = [];
+      for (var i = 0; i < N; i++) {
+        var it = ordenadas[i];
+        var ang = 360 / N * i;
+        var rad = (ang - 90) * Math.PI / 180;
+        var xEnd = cx + R * Math.cos(rad);
+        var yEnd = cy + R * Math.sin(rad);
+        svgContent += '<line x1="' + cx + '" y1="' + cy + '" x2="' + xEnd.toFixed(1) + '" y2="' + yEnd.toFixed(1) + '" stroke="#cbd5e1" stroke-width="0.8"/>';
+        
+        var abr = abreviarCampo(it.campo);
+        if (!contadores[abr]) contadores[abr] = 0;
+        contadores[abr]++;
+        var codigo = abr + contadores[abr];
+        it.codigo = codigo;
+        var colorLbl = obtenerColorCampo(it.campo);
+        
+        var xLab = cx + (R + 13) * Math.cos(rad);
+        var yLab = cy + (R + 13) * Math.sin(rad);
+        svgContent += '<text x="' + xLab.toFixed(1) + '" y="' + (yLab + 2).toFixed(1) + '" font-size="5.5" font-weight="800" fill="' + colorLbl + '" text-anchor="middle">' + codigo + '</text>';
+        
+        var val = it.nota === 'DP' ? 4 : it.nota === 'DO' ? 3 : it.nota === 'DA' ? 2 : it.nota === 'ED' ? 1 : 0;
+        var rVal = R * val / 4;
+        dataPts.push({ x: cx + rVal * Math.cos(rad), y: cy + rVal * Math.sin(rad), color: colorLbl });
+      }
+      
+      var polyPts = [];
+      for (var p = 0; p < dataPts.length; p++) polyPts.push(dataPts[p].x.toFixed(1) + ',' + dataPts[p].y.toFixed(1));
+      svgContent += '<polygon points="' + polyPts.join(' ') + '" fill="rgba(37,99,235,0.18)" stroke="#2563eb" stroke-width="1.6"/>';
+      
+      for (var q = 0; q < dataPts.length; q++) {
+        svgContent += '<circle cx="' + dataPts[q].x.toFixed(1) + '" cy="' + dataPts[q].y.toFixed(1) + '" r="2.8" fill="' + dataPts[q].color + '" stroke="#ffffff" stroke-width="0.9"/>';
+      }
+    }
+    
+    var grupos = [];
+    var mapa = {};
+    for (var g = 0; g < ordenadas.length; g++) {
+      var cmp = ordenadas[g];
+      var key = cmp.campo || 'General';
+      if (!mapa[key]) { mapa[key] = { campo: key, items: [] }; grupos.push(mapa[key]); }
+      mapa[key].items.push(cmp);
+    }
+    ?>
+
+    <div class="section">
+        <div class="section-title"><span class="section-num">3</span> Desarrollo de Competencias</div>
+        
+        <? if (N > 0) { ?>
+        <div class="chart-container">
+            <svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg"><?!= svgContent ?></svg>
+        </div>
+        <? } ?>
+        
+        <div class="legend-levels">
+            <div class="legend-item"><div class="legend-box" style="background: #dbeafe;"></div><span><strong>DP</strong> Desarrollo Pleno</span></div>
+            <div class="legend-item"><div class="legend-box" style="background: #d1fae5;"></div><span><strong>DO</strong> Desarrollo Óptimo</span></div>
+            <div class="legend-item"><div class="legend-box" style="background: #fef3c7;"></div><span><strong>DA</strong> Desarrollo Aceptable</span></div>
+            <div class="legend-item"><div class="legend-box" style="background: #fee2e2;"></div><span><strong>ED</strong> En Desarrollo</span></div>
+        </div>
+        
+        <? for (var gi = 0; gi < grupos.length; gi++) { 
+             var grp = grupos[gi];
+             var colorGrp = obtenerColorCampo(grp.campo);
+        ?>
+        <div class="ind-section">
+            <div class="ind-section-title" style="background: <?= colorGrp ?>;"><?= grp.campo ?></div>
+            <div class="ind-list">
+                <? for (var ii = 0; ii < grp.items.length; ii++) { 
+                     var ind = grp.items[ii];
+                     var nc = "nota-" + (ind.nota || "ED");
+                     var codLabel = ind.codigo || (ii + 1);
+                ?>
+                <div class="ind-item">
+                    <span class="ind-text"><strong style="color: <?= colorGrp ?>;">[<?= codLabel ?>]</strong> <?= ind.texto || 'Sin indicador registrado' ?></span>
+                    <span class="nota-badge <?= nc ?>"><?= ind.nota || '-' ?></span>
+                </div>
+                <? } ?>
+            </div>
+        </div>
+        <? } ?>
+    </div>
+
+    <!-- 4. EVALUACIÓN CUALITATIVA -->
+    <div class="section">
+        <div class="section-title"><span class="section-num">4</span> Evaluación Cualitativa de Aprendizajes</div>
+        
+        <? if (datos.criterio) { ?>
+        <div class="qual-box qual-general">
+            <h4>Criterio General (Fortalezas y Aspectos a Fortalecer)</h4>
+            <div><?!= datos.criterio ?></div>
+        </div>
+        <? } ?>
+
+        <div class="grid-2">
+            <? if (datos.cosmos) { ?>
+            <div class="qual-box qual-cosmos"><h4>Cosmos y Pensamiento</h4><div><?!= datos.cosmos ?></div></div>
+            <? } ?>
+            <? if (datos.ciencia) { ?>
+            <div class="qual-box qual-ciencia"><h4>Ciencia, Tecnología y Producción</h4><div><?!= datos.ciencia ?></div></div>
+            <? } ?>
+            <? if (datos.comunidad) { ?>
+            <div class="qual-box qual-comunidad"><h4>Comunidad y Sociedad</h4><div><?!= datos.comunidad ?></div></div>
+            <? } ?>
+            <? if (datos.tierra) { ?>
+            <div class="qual-box qual-tierra"><h4>Vida, Tierra y Territorio</h4><div><?!= datos.tierra ?></div></div>
+            <? } ?>
+        </div>
+    </div>
+
+    <!-- FIRMAS OFICIALES -->
+    <div class="signatures">
+        <div class="signature-block">
+            <div class="signature-space"></div>
+            <div class="signature-line"></div>
+            <span class="signature-title">Maestra de Aula</span>
+            <div class="signature-name"><?= datos.maestra || 'N/A' ?></div>
+        </div>
+        <div class="signature-block">
+            <div class="signature-space"></div>
+            <div class="signature-line"></div>
+            <span class="signature-title">Dirección de Nivel Inicial</span>
+            <div class="signature-name"><?= datos.directora || 'N/A' ?></div>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <div class="footer">
+        Colegio Británico Santa Cruz · Documento Oficial para Padres de Familia · Código: <?= datos.docCodigo || 'N/A' ?> · Emitido el <?= datos.docFechaEmision || '' ?>
+    </div>
+
+</body>
+</html>

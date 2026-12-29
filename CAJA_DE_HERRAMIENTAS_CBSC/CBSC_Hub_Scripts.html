@@ -1,0 +1,2107 @@
+<script>
+  /**
+   * ===================================================================
+   * 🏛️ COLEGIO BRITÁNICO SANTA CRUZ (CBSC)
+   * SEDE INSTITUCIONAL: Santa Cruz de la Sierra, Bolivia
+   * ZONA HORARIA: America/La_Paz (UTC-4)
+   * CONTROLADOR FRONTEND INTEGRADO DEL HUB DE GESTIÓN EDUCATIVA
+   * Archivo: CBSC_Hub_Scripts.html
+   * ===================================================================
+   * Gestiona el estado de la aplicación en el navegador:
+   * - Autenticación y roles del usuario activo.
+   * - Filtrado y búsqueda instantánea de las 15 herramientas.
+   * - Menú tipo Waffle (9-dots) flotante.
+   * - Visor embebido in-app con soporte iframe y modo pantalla completa.
+   * - Panel administrativo modal con gestión de URLs, toggles y sede.
+   * - Reloj en vivo sincronizado con Santa Cruz de la Sierra (UTC-4).
+   */
+
+  // Estado reactivo global de la aplicación cliente
+  var APP_STATE = {
+    institucion: {},
+    categorias: [],
+    herramientas: [],
+    categoriaActiva: "todas",
+    terminoBusqueda: "",
+    rolesDisponibles: [],
+    rolesDisponiblesParaUsuario: [],
+    rolActivo: "SUPER_ADMIN",
+    esSimulado: false,
+    esSuperadminReal: false,
+    usuario: { email: "", nombre: "", cargo: "", roles: [], rolActivo: "SUPER_ADMIN", esAdmin: false },
+    favoritos: null,
+    toggles: {},
+    ajustes: {},
+    logs: []
+  };
+
+  // Mapeo unificado de iconos FontAwesome institucionales
+  var ICON_MAP = {
+    "users": "fa-users",
+    "mobile-screen-button": "fa-mobile-screen-button",
+    "sun": "fa-sun",
+    "cloud-sun": "fa-cloud-sun",
+    "clock": "fa-clock",
+    "moon": "fa-moon",
+    "ticket": "fa-ticket",
+    "shapes": "fa-shapes",
+    "chart-line": "fa-chart-line",
+    "handshake": "fa-handshake",
+    "heart-pulse": "fa-heart-pulse",
+    "address-card": "fa-address-card",
+    "shield-halved": "fa-shield-halved",
+    "laptop-code": "fa-laptop-code",
+    "grid": "fa-table-cells-large",
+    "table-cells-large": "fa-table-cells-large",
+    "calendar-check": "fa-calendar-check",
+    "file-signature": "fa-file-signature",
+    "shield-heart": "fa-shield-heart",
+    "chart-simple": "fa-chart-simple",
+    "school": "fa-school",
+    "shield": "fa-shield",
+    "crown": "fa-crown",
+    "gavel": "fa-gavel",
+    "file-circle-check": "fa-file-circle-check",
+    "scroll": "fa-scroll",
+    "table": "fa-table",
+    "photo-film": "fa-photo-film",
+    "folder-tree": "fa-folder-tree"
+  };
+
+  /**
+   * ==============================================================
+   * 🌟 GESTIÓN DE ACCESIBILIDAD, MODO OSCURO Y TAMAÑO DE TEXTO (TOGGLES ON/OFF)
+   * ==============================================================
+   */
+  var PREFERENCIAS_UI = {
+    tema: "light",
+    tamanoTexto: "normal"
+  };
+
+  function inicializarPreferenciasAccesibilidad() {
+    try {
+      var savedTheme = localStorage.getItem("cbsc_theme") || "light";
+      var savedSize = localStorage.getItem("cbsc_text_size") || "normal";
+      aplicarTema(savedTheme, false);
+      aplicarTamanoTexto(savedSize, false);
+    } catch(e) {
+      console.warn("No se pudo leer localStorage:", e);
+    }
+  }
+
+  function aplicarTema(nuevoTema, conToast) {
+    PREFERENCIAS_UI.tema = nuevoTema;
+    if (nuevoTema === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+
+    try {
+      localStorage.setItem("cbsc_theme", nuevoTema);
+    } catch(e) {}
+
+    var iconEl = document.getElementById("theme-icon");
+    var btnTheme = document.getElementById("btn-toggle-theme");
+    if (iconEl) {
+      if (nuevoTema === "dark") {
+        iconEl.className = "fa-solid fa-sun";
+        if (btnTheme) {
+          btnTheme.classList.add("active");
+          btnTheme.title = "Modo Claro (ON/OFF)";
+        }
+      } else {
+        iconEl.className = "fa-solid fa-moon";
+        if (btnTheme) {
+          btnTheme.classList.remove("active");
+          btnTheme.title = "Modo Oscuro (ON/OFF)";
+        }
+      }
+    }
+
+    if (conToast) {
+      if (nuevoTema === "dark") {
+        mostrarToast("Modo Oscuro activado (ON)", "info");
+      } else {
+        mostrarToast("Modo Claro institucional activado (OFF)", "info");
+      }
+    }
+  }
+
+  function alternarTema() {
+    var siguiente = (PREFERENCIAS_UI.tema === "dark") ? "light" : "dark";
+    aplicarTema(siguiente, true);
+  }
+
+  function aplicarTamanoTexto(nuevoTamano, conToast) {
+    PREFERENCIAS_UI.tamanoTexto = nuevoTamano;
+    if (nuevoTamano === "large") {
+      document.documentElement.setAttribute("data-text-size", "large");
+    } else {
+      document.documentElement.removeAttribute("data-text-size");
+    }
+
+    try {
+      localStorage.setItem("cbsc_text_size", nuevoTamano);
+    } catch(e) {}
+
+    var btnFont = document.getElementById("btn-toggle-font-size");
+    if (btnFont) {
+      if (nuevoTamano === "large") {
+        btnFont.classList.add("active");
+        btnFont.title = "Texto Grande: Activo (ON)";
+      } else {
+        btnFont.classList.remove("active");
+        btnFont.title = "Aumentar Tamaño de Texto (OFF)";
+      }
+    }
+
+    if (conToast) {
+      if (nuevoTamano === "large") {
+        mostrarToast("Texto Grande (A+) activado (ON)", "info");
+      } else {
+        mostrarToast("Texto en tamaño normal restablecido (OFF)", "info");
+      }
+    }
+  }
+
+  function alternarTamanoTexto() {
+    var siguiente = (PREFERENCIAS_UI.tamanoTexto === "large") ? "normal" : "large";
+    aplicarTamanoTexto(siguiente, true);
+  }
+
+  // Ejecución anticipada en carga
+  inicializarPreferenciasAccesibilidad();
+
+  /**
+   * Inicialización del documento al terminar de cargar el DOM
+   */
+  document.addEventListener("DOMContentLoaded", function() {
+    inicializarPreferenciasAccesibilidad();
+    inicializarEventos();
+    iniciarRelojSantaCruz();
+    cargarDatosDesdeServidor();
+  });
+
+  /**
+   * Mantiene el reloj oficial de Santa Cruz de la Sierra (UTC-4) actualizado en vivo cada segundo.
+   */
+  function iniciarRelojSantaCruz() {
+    function actualizarHora() {
+      try {
+        var ahora = new Date();
+        var horaStr = ahora.toLocaleTimeString("es-BO", {
+          timeZone: "America/La_Paz",
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+        var clockEl = document.getElementById("live-clock-bolivia");
+        if (clockEl) {
+          clockEl.textContent = horaStr + " (UTC-4)";
+        }
+      } catch (e) {
+        // En navegadores antiguos usar hora estándar
+        var now = new Date();
+        var clockEl = document.getElementById("live-clock-bolivia");
+        if (clockEl) clockEl.textContent = now.toTimeString().substring(0, 8) + " (UTC-4)";
+      }
+    }
+    actualizarHora();
+    setInterval(actualizarHora, 1000);
+  }
+
+  /**
+   * Solicita el payload completo de datos al servidor Google Apps Script (CBSC_Hub_Codigo.js).
+   */
+  /**
+   * Concatena el rol activo institucional (?activeRole=...&rol=...) a las URLs de Apps Script,
+   * preservando parámetros existentes y evitando alterar enlaces directos a Google Sheets.
+   */
+  function construirUrlConRol(baseUrl, rolActivo) {
+    if (!baseUrl || typeof baseUrl !== "string" || baseUrl.indexOf("javascript:") === 0 || !rolActivo) {
+      return baseUrl || "#";
+    }
+    // Evitar alterar hojas de cálculo de Google Sheets para no romper #gid
+    if (baseUrl.indexOf("docs.google.com/spreadsheets") !== -1) {
+      return baseUrl;
+    }
+
+    try {
+      var partes = baseUrl.split("#");
+      var baseSinHash = partes[0];
+      var hash = partes.length > 1 ? "#" + partes.slice(1).join("#") : "";
+
+      // Preservar contexto de dominio Workspace si la sesión actual corre bajo @colegiobritanico.edu.bo
+      var estaEnDominio = typeof window !== "undefined" && window.location && window.location.href.indexOf("colegiobritanico.edu.bo") !== -1;
+      if (estaEnDominio && baseSinHash.indexOf("script.google.com/macros/s/") !== -1 && baseSinHash.indexOf("/a/") === -1) {
+        baseSinHash = baseSinHash.replace("script.google.com/macros/s/", "script.google.com/a/colegiobritanico.edu.bo/macros/s/");
+      }
+
+      // Limpiar parámetros previos si existieran
+      var urlLimpia = baseSinHash
+        .replace(/([?&])activeRole=[^&]*(&|$)/gi, "$1")
+        .replace(/([?&])rol=[^&]*(&|$)/gi, "$1")
+        .replace(/&&+/g, "&")
+        .replace(/[?&]$/, "");
+
+      var separador = urlLimpia.indexOf("?") === -1 ? "?" : "&";
+      var urlFinal = urlLimpia + separador + "activeRole=" + encodeURIComponent(rolActivo) + "&rol=" + encodeURIComponent(rolActivo) + hash;
+      return urlFinal;
+    } catch(e) {
+      return baseUrl;
+    }
+  }
+
+  /**
+   * Concatena un subparámetro de ruta (ej. ?page=portal) a la URL activa preservando el rol y parámetros.
+   */
+  function construirSubUrl(baseUrl, subParam, rolActivo) {
+    if (!baseUrl || typeof baseUrl !== "string") return baseUrl || "#";
+    if (!subParam) return construirUrlConRol(baseUrl, rolActivo);
+    
+    try {
+      var urlBase = baseUrl;
+      var partes = urlBase.split("#");
+      var baseSinHash = partes[0];
+      var hash = partes.length > 1 ? "#" + partes.slice(1).join("#") : "";
+
+      var paramLimpio = subParam.replace(/^[?&]/, "");
+      var separador = baseSinHash.indexOf("?") === -1 ? "?" : "&";
+      var conSub = baseSinHash + separador + paramLimpio + hash;
+      return construirUrlConRol(conSub, rolActivo);
+    } catch(e) {
+      return baseUrl;
+    }
+  }
+
+  /**
+   * Solicita el payload completo de datos al servidor Google Apps Script (CBSC_Hub_Codigo.js).
+   */
+  function cargarDatosDesdeServidor(emailForzado, rolForzado) {
+    var emailGuardado = emailForzado || "";
+    if (!emailGuardado) {
+      try {
+        emailGuardado = localStorage.getItem("cbsc_active_user") || "";
+      } catch (eStorage) {}
+    }
+    var rolGuardado = rolForzado || "";
+    if (!rolGuardado) {
+      try {
+        rolGuardado = localStorage.getItem("cbsc_active_role") || "";
+      } catch (eRole) {}
+    }
+
+    // Purgar inmediatamente si el navegador guardó el mock 'docente@' de sesiones anteriores
+    if (emailGuardado && (emailGuardado.indexOf("docente@") !== -1 || emailGuardado === "docente")) {
+      try {
+        localStorage.removeItem("cbsc_active_user");
+        localStorage.removeItem("cbsc_active_role");
+      } catch (eClean) {}
+      emailGuardado = "";
+      rolGuardado = "";
+    }
+
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(resp) {
+          if (resp && resp.exito) {
+            APP_STATE.institucion = resp.institucion || {};
+            APP_STATE.categorias = resp.categorias || [];
+            APP_STATE.herramientas = resp.herramientas || [];
+            APP_STATE.rolesDisponibles = resp.rolesDisponibles || [];
+            APP_STATE.rolesDisponiblesParaUsuario = resp.rolesDisponiblesParaUsuario || [];
+            APP_STATE.rolActivo = resp.rolActivo || "SUPER_ADMIN";
+            APP_STATE.esSimulado = !!resp.esSimulado;
+            APP_STATE.esSuperadminReal = !!resp.esSuperadminReal;
+            APP_STATE.usuariosDisponibles = resp.usuariosDisponibles || [];
+            APP_STATE.usuario = resp.usuario || {};
+            APP_STATE.toggles = resp.toggles || {};
+            APP_STATE.ajustes = resp.ajustes || {};
+            APP_STATE.logs = resp.logs || [];
+
+            if (APP_STATE.usuario && APP_STATE.usuario.email) {
+              try { localStorage.setItem("cbsc_active_user", APP_STATE.usuario.email); } catch(eStore) {}
+            }
+            if (APP_STATE.rolActivo) {
+              try { localStorage.setItem("cbsc_active_role", APP_STATE.rolActivo); } catch(eStore) {}
+            }
+
+            // Sincronizar favoritos entre la nube (Google Apps Script) y el almacenamiento local del dispositivo (PC / Móvil)
+            sincronizarFavoritosAlCargar(resp.favoritos);
+
+            actualizarInterfazUsuario();
+            renderizarSelectorRolActivo();
+            renderizarCategorias();
+            renderizarHerramientas();
+            renderizarWaffleGrid();
+            actualizarContadores();
+            cargarValoresAjustes();
+            poblarSelectorPerfiles();
+
+            document.getElementById("loading-state").style.display = "none";
+            document.getElementById("apps-grid-container").style.display = "grid";
+          } else {
+            mostrarToast("Error al cargar ecosistema: " + (resp.error || "Desconocido"), "error");
+          }
+        })
+        .withFailureHandler(function(err) {
+          mostrarToast("Error de conexión con Apps Script: " + err, "error");
+        })
+        .obtenerDatosIniciales(emailGuardado, rolGuardado);
+    } else {
+      cargarDatosMock();
+    }
+  }
+
+  /**
+   * Carga los valores de configuración institucional en los campos del modal.
+   */
+  function cargarValoresAjustes() {
+    var aj = APP_STATE.ajustes || {};
+    var elInst = document.getElementById("ajuste-institucion");
+    var elCiudad = document.getElementById("ajuste-ciudad");
+    var elCiclo = document.getElementById("ajuste-ciclo");
+    var elPadron = document.getElementById("ajuste-padron-url");
+
+    if (elInst && aj.institucion) elInst.value = aj.institucion;
+    if (elCiudad && aj.ciudadSede) elCiudad.value = aj.ciudadSede;
+    if (elCiclo && aj.cicloLectivo) elCiclo.value = aj.cicloLectivo;
+    if (elPadron && aj.padronMasterUrl) elPadron.value = aj.padronMasterUrl;
+
+    var elGemini = document.getElementById("ajuste-gemini-key");
+    if (elGemini) {
+      if (aj.geminiApiKey) {
+        elGemini.value = aj.geminiApiKey;
+      } else if (aj.geminiApiKeyMascara) {
+        elGemini.placeholder = "Configurada: " + aj.geminiApiKeyMascara;
+      }
+    }
+  }
+
+  /**
+   * Configura la barra superior con el perfil, avatar y permisos del usuario activo.
+   */
+  function actualizarInterfazUsuario() {
+    var email = APP_STATE.usuario.email || "personal.05@tu-colegio.edu.bo";
+    var nombre = APP_STATE.usuario.nombre || (APP_STATE.esSuperadminReal ? "Directivo Demo 1" : "Usuario Institucional");
+    var roles = APP_STATE.usuario.roles || [];
+    var esAdmin = !!APP_STATE.esSuperadminReal;
+
+    var rolInfoActivo = APP_STATE.rolesDisponibles.find(function(r) { return r.id === APP_STATE.rolActivo; });
+    var nombreRolActivo = rolInfoActivo ? rolInfoActivo.nombre : (APP_STATE.rolActivo || (APP_STATE.esSuperadminReal ? "Super Administrador" : "Usuario"));
+
+    document.getElementById("user-email-display").textContent = nombre;
+    document.getElementById("user-role-display").textContent = nombreRolActivo + (APP_STATE.esSimulado ? " (Simulado)" : "");
+    document.getElementById("user-avatar-letter").textContent = (nombre.charAt(0) || "U").toUpperCase();
+
+    // Habilitar pestañas y botones para Super Administradores
+    var btnAdmin = document.getElementById("btn-admin-console");
+    var tabModalUsers = document.getElementById("btn-modal-tab-usuarios");
+    var tabModalAjustes = document.getElementById("btn-modal-tab-ajustes");
+    var tabModalLogs = document.getElementById("btn-modal-tab-logs");
+
+    if (esAdmin) {
+      if (btnAdmin) btnAdmin.style.display = "inline-flex";
+      if (tabModalUsers) tabModalUsers.style.display = "inline-flex";
+      if (tabModalAjustes) tabModalAjustes.style.display = "inline-flex";
+      if (tabModalLogs) tabModalLogs.style.display = "inline-flex";
+    } else {
+      if (btnAdmin) btnAdmin.style.display = "none";
+      if (tabModalUsers) tabModalUsers.style.display = "none";
+      if (tabModalAjustes) tabModalAjustes.style.display = "none";
+      if (tabModalLogs) tabModalLogs.style.display = "none";
+    }
+  }
+
+  /**
+   * Renderiza las opciones del selector de rol activo en la cabecera.
+   * Si es Super Admin, ofrece los 11 roles estándar institucionales.
+   * Si es usuario regular, ofrece los roles que tiene asignados.
+   */
+  function renderizarSelectorRolActivo() {
+    var select = document.getElementById("hub-active-role-select");
+    var simBadge = document.getElementById("role-sim-indicator");
+    var banner = document.getElementById("simulation-alert-banner");
+    var simRoleName = document.getElementById("sim-role-name");
+    if (!select) return;
+
+    select.innerHTML = "";
+    var rolesParaSeleccionar = APP_STATE.rolesDisponiblesParaUsuario || [];
+    if (rolesParaSeleccionar.length === 0) {
+      rolesParaSeleccionar = APP_STATE.usuario.roles || ["DOCENTE_SECUNDARIA_TM"];
+    }
+
+    rolesParaSeleccionar.forEach(function(rolId) {
+      var rolInfo = APP_STATE.rolesDisponibles.find(function(r) { return r.id === rolId; }) || {
+        id: rolId,
+        nombre: formatearNombreRol(rolId),
+        color: "#D4AF37"
+      };
+
+      var opt = document.createElement("option");
+      opt.value = rolId;
+      var prefijo = (APP_STATE.esSuperadminReal && rolId === "SUPER_ADMIN") ? "👑 " : "👤 ";
+      opt.textContent = prefijo + rolInfo.nombre;
+      if (rolId === APP_STATE.rolActivo) {
+        opt.selected = true;
+      }
+      select.appendChild(opt);
+    });
+
+    // Actualizar indicador de simulación
+    var enSimulacion = !!(APP_STATE.esSuperadminReal && APP_STATE.rolActivo !== "SUPER_ADMIN");
+    APP_STATE.esSimulado = enSimulacion;
+
+    if (simBadge) {
+      simBadge.style.display = enSimulacion ? "inline-flex" : "none";
+    }
+
+    if (banner) {
+      banner.style.display = enSimulacion ? "block" : "none";
+      if (simRoleName) {
+        var rolActualObj = APP_STATE.rolesDisponibles.find(function(r) { return r.id === APP_STATE.rolActivo; });
+        simRoleName.textContent = rolActualObj ? rolActualObj.nombre : APP_STATE.rolActivo;
+      }
+    }
+  }
+
+  function formatearNombreRol(rolId) {
+    if (!rolId) return "Rol Institucional";
+    return rolId.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, function(l) { return l.toUpperCase(); });
+  }
+
+  function rolCoincideConPermisoCliente(rolRequerido, rolUsuario) {
+    if (!rolRequerido || rolRequerido === "TODOS" || rolUsuario === "SUPER_ADMIN") return true;
+    if (rolRequerido === rolUsuario) return true;
+    if ((rolRequerido === "DIRECTIVO" || rolRequerido === "DIRECTIVOS") &&
+        (rolUsuario === "DIRECTIVO" || rolUsuario === "DIRECTIVOS" || rolUsuario === "SUPER_ADMIN")) return true;
+    if ((rolRequerido === "DOCENTE" || rolRequerido === "DOCENTES") &&
+        (rolUsuario.indexOf("DOCENTE_") === 0 || rolUsuario === "DOCENTES" || rolUsuario === "DOCENTE")) return true;
+    if ((rolRequerido === "PSICOLOGIA" || rolRequerido === "GABINETE_PSICOLOGIA") &&
+        (rolUsuario === "PSICOLOGIA" || rolUsuario === "GABINETE_PSICOLOGIA")) return true;
+    if ((rolRequerido === "SEGURIDAD_PORTERIA" || rolRequerido === "PORTERIA") &&
+        (rolUsuario === "SEGURIDAD_PORTERIA" || rolUsuario === "PORTERIA")) return true;
+    if ((rolRequerido === "ADMINISTRATIVOS" || rolRequerido === "ADMIN" || rolRequerido === "SECRETARIA") &&
+        (rolUsuario === "SECRETARIA" || rolUsuario === "ADMINISTRATIVOS" || rolUsuario === "DIRECTIVO" || rolUsuario === "SUPER_ADMIN")) return true;
+    return false;
+  }
+
+  /**
+   * Conmuta el rol activo institucional en tiempo real sin recarga completa.
+   * Recalcula la matriz de accesos y re-renderiza tarjetas de herramientas.
+   */
+  function conmutarRolActivo(nuevoRol) {
+    if (!nuevoRol) return;
+    APP_STATE.rolActivo = nuevoRol;
+    var enSimulacion = !!(APP_STATE.esSuperadminReal && nuevoRol !== "SUPER_ADMIN");
+    APP_STATE.esSimulado = enSimulacion;
+
+    try {
+      localStorage.setItem("cbsc_active_role", nuevoRol);
+    } catch(e) {}
+
+    // Recalcular autorizaciones en cliente
+    APP_STATE.herramientas.forEach(function(tool) {
+      var t = APP_STATE.toggles[tool.id] || { activa: true, rolesPermitidos: ["TODOS"] };
+      var rolesPermitidos = t.rolesPermitidos || tool.roles || ["TODOS"];
+      if (nuevoRol === "SUPER_ADMIN") {
+        tool.autorizado = true;
+      } else {
+        var rolMatch = rolesPermitidos.indexOf("TODOS") !== -1 || rolesPermitidos.some(function(r) {
+          return rolCoincideConPermisoCliente(r, nuevoRol);
+        });
+        tool.autorizado = rolMatch && (tool.activa !== false);
+      }
+    });
+
+    // Re-renderizar componentes reactivos
+    renderizarCategorias();
+    renderizarHerramientas();
+    renderizarWaffleGrid();
+    actualizarContadores();
+    actualizarInterfazUsuario();
+    renderizarSelectorRolActivo();
+
+    var rolInfo = APP_STATE.rolesDisponibles.find(function(r) { return r.id === nuevoRol; });
+    var nombreRol = rolInfo ? rolInfo.nombre : nuevoRol;
+
+    if (enSimulacion) {
+      mostrarToast("🎭 Modo Simulación Activo: " + nombreRol, "warning");
+    } else {
+      mostrarToast("Rol institucional activo: " + nombreRol, "success");
+    }
+
+    // Persistir en servidor (UserProperties y log de auditoría)
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(resp) {
+          if (resp && resp.exito) {
+            if (resp.herramientasActualizadas) {
+              APP_STATE.herramientas = resp.herramientasActualizadas;
+              renderizarCategorias();
+              renderizarHerramientas();
+              renderizarWaffleGrid();
+            }
+          }
+        })
+        .withFailureHandler(function(err) {
+          console.warn("No se pudo persistir rol en servidor:", err);
+        })
+        .cambiarRolActivoHub(nuevoRol, APP_STATE.usuario.email);
+    }
+  }
+
+  // ==============================================================
+  // ⭐ SISTEMA DE APLICACIONES FAVORITAS DEL USUARIO (CLOUD + LOCALSTORAGE)
+  // ==============================================================
+
+  /**
+   * Lee directamente los favoritos almacenados en localStorage del navegador actual.
+   * @return {Array<string>}
+   */
+  function leerFavoritosLocalStorage() {
+    try {
+      var raw = localStorage.getItem("cbsc_hub_favoritos");
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /**
+   * Guarda la lista de favoritos tanto en memoria reactiva (APP_STATE y caché global)
+   * como en localStorage, garantizando funcionamiento incluso en navegadores móviles
+   * que bloquean localStorage en iframes cross-origin.
+   * @param {Array<string>} lista
+   * @return {Array<string>} Lista limpia sin duplicados.
+   */
+  function guardarFavoritosLocalmente(lista) {
+    var limpios = [];
+    if (Array.isArray(lista)) {
+      lista.forEach(function(id) {
+        var s = String(id || "").trim();
+        if (s && limpios.indexOf(s) === -1) {
+          limpios.push(s);
+        }
+      });
+    }
+    APP_STATE.favoritos = limpios;
+    window._cbscFavoritosCache = limpios.slice();
+    try {
+      localStorage.setItem("cbsc_hub_favoritos", JSON.stringify(limpios));
+    } catch (e) {}
+    return limpios;
+  }
+
+  /**
+   * Obtiene la lista de IDs de aplicaciones marcadas como favoritas,
+   * priorizando el estado sincronizado en memoria (APP_STATE.favoritos) y cayendo a localStorage.
+   * @return {Array<string>} Lista de IDs de herramientas favoritas.
+   */
+  function obtenerFavoritosUsuario() {
+    if (Array.isArray(APP_STATE.favoritos)) {
+      return APP_STATE.favoritos.slice();
+    }
+    if (Array.isArray(window._cbscFavoritosCache)) {
+      return window._cbscFavoritosCache.slice();
+    }
+    var locales = leerFavoritosLocalStorage();
+    APP_STATE.favoritos = locales;
+    window._cbscFavoritosCache = locales.slice();
+    return locales.slice();
+  }
+
+  /**
+   * Sincroniza los favoritos al iniciar el Hub entre el servidor (Google Apps Script) y el navegador local.
+   * - Si el usuario ya tenía favoritos marcados en su PC (localStorage) y aún no estaban en la nube,
+   *   los fusiona y los sube automáticamente al servidor para que aparezcan en su móvil.
+   * - Si abre en el móvil, descarga los favoritos desde el servidor y los aplica en memoria y localStorage.
+   * @param {Array<string>|null} favoritosServidor
+   */
+  function sincronizarFavoritosAlCargar(favoritosServidor) {
+    var localFavs = leerFavoritosLocalStorage();
+    var yaSincronizadoV1 = false;
+    try {
+      yaSincronizadoV1 = localStorage.getItem("cbsc_hub_favs_cloud_v1") === "1";
+    } catch (e) {}
+
+    if (favoritosServidor === null || typeof favoritosServidor === "undefined") {
+      // Primera vez que se usa sincronización en la nube para este usuario
+      var iniciales = guardarFavoritosLocalmente(localFavs);
+      try { localStorage.setItem("cbsc_hub_favs_cloud_v1", "1"); } catch (e) {}
+      if (iniciales.length > 0) {
+        sincronizarFavoritosConServidor(iniciales, true);
+      }
+    } else if (Array.isArray(favoritosServidor)) {
+      if (!yaSincronizadoV1 && localFavs.length > 0) {
+        // Este navegador (ej. la computadora del usuario) tenía favoritos previos en localStorage:
+        // los unimos con los del servidor para no perder ningún favorito marcado antes de la actualización
+        var combinados = favoritosServidor.slice();
+        var huboNuevosLocales = false;
+        localFavs.forEach(function(id) {
+          var s = String(id || "").trim();
+          if (s && combinados.indexOf(s) === -1) {
+            combinados.push(s);
+            huboNuevosLocales = true;
+          }
+        });
+        var guardados = guardarFavoritosLocalmente(combinados);
+        try { localStorage.setItem("cbsc_hub_favs_cloud_v1", "1"); } catch (e) {}
+        if (huboNuevosLocales || guardados.length !== favoritosServidor.length) {
+          sincronizarFavoritosConServidor(guardados, true);
+        }
+      } else {
+        // La nube es la fuente de verdad (ej. al abrir en versión móvil o en un dispositivo ya sincronizado)
+        guardarFavoritosLocalmente(favoritosServidor);
+        try { localStorage.setItem("cbsc_hub_favs_cloud_v1", "1"); } catch (e) {}
+      }
+    }
+  }
+
+  /**
+   * Envía la lista actualizada de favoritos al backend de Google Apps Script
+   * para que quede persistida en la nube y disponible en todos los dispositivos (PC y Móvil).
+   * @param {Array<string>} listaFavoritos
+   * @param {boolean} silencioso
+   */
+  function sincronizarFavoritosConServidor(listaFavoritos, silencioso) {
+    if (typeof google === "undefined" || !google.script || !google.script.run) return;
+    var emailActual = (APP_STATE.usuario && APP_STATE.usuario.email) ? APP_STATE.usuario.email : "";
+    google.script.run
+      .withSuccessHandler(function(resp) {
+        if (resp && resp.exito && Array.isArray(resp.favoritos)) {
+          guardarFavoritosLocalmente(resp.favoritos);
+          try { localStorage.setItem("cbsc_hub_favs_cloud_v1", "1"); } catch (e) {}
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (!silencioso) {
+          console.warn("No se pudo sincronizar favoritos en la nube:", err);
+        }
+      })
+      .guardarFavoritosUsuarioHub(listaFavoritos, emailActual);
+  }
+
+  /**
+   * Consulta al servidor si hubo cambios de favoritos desde otro dispositivo (ej. marcó en PC y vuelve al móvil)
+   * y actualiza la vista automáticamente sin recargar toda la página.
+   */
+  function refrescarFavoritosDesdeServidor() {
+    if (typeof google === "undefined" || !google.script || !google.script.run) return;
+    var emailActual = (APP_STATE.usuario && APP_STATE.usuario.email) ? APP_STATE.usuario.email : "";
+    google.script.run
+      .withSuccessHandler(function(resp) {
+        if (resp && resp.exito && Array.isArray(resp.favoritos)) {
+          var actuales = obtenerFavoritosUsuario();
+          var jsonActual = JSON.stringify(actuales.slice().sort());
+          var jsonNuevo = JSON.stringify(resp.favoritos.slice().sort());
+          if (jsonActual !== jsonNuevo) {
+            guardarFavoritosLocalmente(resp.favoritos);
+            renderizarCategorias();
+            renderizarHerramientas();
+            renderizarWaffleGrid();
+          }
+        }
+      })
+      .withFailureHandler(function(err) {
+        console.warn("No se pudo refrescar favoritos desde el servidor:", err);
+      })
+      .obtenerFavoritosUsuarioHub(emailActual);
+  }
+
+  /**
+   * Determina si una herramienta está en la lista de favoritos.
+   * @param {string} toolId ID único de la herramienta.
+   * @return {boolean}
+   */
+  function esFavorito(toolId) {
+    var favs = obtenerFavoritosUsuario();
+    return favs.indexOf(toolId) !== -1;
+  }
+
+  /**
+   * Alterna el estado de favorito de una herramienta, lo sincroniza en la nube (PC + Móvil)
+   * y re-ordena la vista instantáneamente.
+   * Las aplicaciones favoritas suben automáticamente a la cima del catálogo.
+   * @param {string} toolId ID único de la aplicación.
+   * @param {Event} event Evento del DOM para evitar propagación al contenedor.
+   */
+  function toggleFavorito(toolId, event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    try {
+      var favs = obtenerFavoritosUsuario();
+      var idx = favs.indexOf(toolId);
+      var agregado = false;
+
+      if (idx === -1) {
+        favs.push(toolId);
+        agregado = true;
+      } else {
+        favs.splice(idx, 1);
+        agregado = false;
+      }
+
+      var limpios = guardarFavoritosLocalmente(favs);
+      sincronizarFavoritosConServidor(limpios, false);
+
+      var tool = (APP_STATE.herramientas || []).find(function(t) { return t.id === toolId; });
+      var toolNombre = tool ? tool.nombre : "Aplicación";
+
+      if (agregado) {
+        mostrarToast("⭐ \"" + toolNombre + "\" guardada en Favoritos (sincronizada en PC y Móvil)", "success");
+      } else {
+        mostrarToast("Se retiró \"" + toolNombre + "\" de Favoritos", "info");
+      }
+
+      renderizarCategorias();
+      renderizarHerramientas();
+      renderizarWaffleGrid();
+    } catch (e) {
+      console.warn("Error al alternar favorito:", e);
+    }
+  }
+
+  /**
+   * Renderiza dinámicamente las pestañas de categorías en la barra de navegación secundaria.
+   * Incluye la pestaña interactiva de 'Favoritos' con contador en tiempo real.
+   */
+  function renderizarCategorias() {
+    var container = document.getElementById("category-tabs-container");
+    if (!container) return;
+    container.innerHTML = "";
+
+    var catActiva = APP_STATE.categoriaActiva || "todas";
+
+    // Pestaña 1: Todas las aplicaciones
+    var todasBtn = document.createElement("button");
+    todasBtn.className = "category-tab-btn" + (catActiva === "todas" ? " active" : "");
+    todasBtn.setAttribute("data-category", "todas");
+    todasBtn.innerHTML = '<i class="fa-solid fa-table-cells-large"></i> Todas las Apps';
+    todasBtn.addEventListener("click", function() { seleccionarCategoria("todas"); });
+    container.appendChild(todasBtn);
+
+    // Pestaña 2: Pestaña especial de Favoritos con contador en tiempo real
+    var favs = obtenerFavoritosUsuario();
+    var favsBtn = document.createElement("button");
+    favsBtn.className = "category-tab-btn" + (catActiva === "favoritos" ? " active" : "");
+    favsBtn.setAttribute("data-category", "favoritos");
+    favsBtn.innerHTML = '<i class="fa-solid fa-star" style="color: #F59E0B;"></i> Favoritos (' + favs.length + ')';
+    favsBtn.addEventListener("click", function() { seleccionarCategoria("favoritos"); });
+    container.appendChild(favsBtn);
+
+    // Pestañas por categoría temática
+    APP_STATE.categorias.forEach(function(cat) {
+      if (cat.id === "todas" || cat.id === "favoritos") return;
+      var btn = document.createElement("button");
+      btn.className = "category-tab-btn" + (catActiva === cat.id ? " active" : "");
+      btn.setAttribute("data-category", cat.id);
+      var iconClass = ICON_MAP[cat.icono] || "fa-folder";
+      btn.innerHTML = '<i class="fa-solid ' + iconClass + '"></i> ' + cat.nombre;
+      btn.addEventListener("click", function() { seleccionarCategoria(cat.id); });
+      container.appendChild(btn);
+    });
+  }
+
+  /**
+   * Filtra las herramientas mostradas según la categoría seleccionada y sincroniza los chips rápidos.
+   */
+  function seleccionarCategoria(catId) {
+    APP_STATE.categoriaActiva = catId;
+    document.querySelectorAll(".category-tab-btn").forEach(function(btn) {
+      if (btn.getAttribute("data-category") === catId) btn.classList.add("active");
+      else btn.classList.remove("active");
+    });
+    document.querySelectorAll("[data-filter-chip]").forEach(function(chip) {
+      if (chip.getAttribute("data-filter-chip") === catId) chip.classList.add("active");
+      else chip.classList.remove("active");
+    });
+    renderizarHerramientas();
+  }
+
+  /**
+   * Renderiza el catálogo de tarjetas en el grid central, aplicando ordenamiento estricto:
+   * 1. Aplicaciones favoritas primero (suben arriba como primeras)
+   * 2. Aplicaciones a las que el usuario tiene acceso (tool.autorizado !== false van primero)
+   * 3. Orden alfabético ascendente en español (a.nombre vs b.nombre)
+   */
+  function renderizarHerramientas() {
+    var container = document.getElementById("apps-grid-container");
+    var emptyState = document.getElementById("empty-state");
+    if (!container || !emptyState) return;
+    container.innerHTML = "";
+
+    var favoritos = obtenerFavoritosUsuario();
+    var setFav = {};
+    favoritos.forEach(function(id) { setFav[id] = true; });
+
+    // Filtrar herramientas por categoría activa y término de búsqueda
+    var filtradas = (APP_STATE.herramientas || []).filter(function(tool) {
+      var coincideCat = false;
+      if (APP_STATE.categoriaActiva === "todas") {
+        coincideCat = true;
+      } else if (APP_STATE.categoriaActiva === "favoritos") {
+        coincideCat = !!setFav[tool.id];
+      } else {
+        coincideCat = tool.categoria === APP_STATE.categoriaActiva;
+      }
+
+      var query = (APP_STATE.terminoBusqueda || "").toLowerCase().trim();
+      var coincideTexto = !query || 
+        (tool.nombre && tool.nombre.toLowerCase().indexOf(query) !== -1) ||
+        (tool.descripcion && tool.descripcion.toLowerCase().indexOf(query) !== -1) ||
+        (tool.categoriaNombre && tool.categoriaNombre.toLowerCase().indexOf(query) !== -1) ||
+        (tool.etiquetas && tool.etiquetas.some(function(t) { return t.toLowerCase().indexOf(query) !== -1; }));
+
+      return coincideCat && coincideTexto;
+    });
+
+    if (filtradas.length === 0) {
+      container.style.display = "none";
+      emptyState.style.display = "block";
+      return;
+    }
+
+    container.style.display = "grid";
+    emptyState.style.display = "none";
+
+    // ==============================================================
+    // ORDENAMIENTO REQUERIDO POR ESPECIFICACIÓN:
+    // 1. Favoritos primero (suben arriba como primeras)
+    // 2. Apps con acceso primero (tool.autorizado !== false)
+    // 3. Orden alfabético ascendente por nombre institucional en español
+    // ==============================================================
+    filtradas.sort(function(a, b) {
+      var favA = setFav[a.id] ? 1 : 0;
+      var favB = setFav[b.id] ? 1 : 0;
+      if (favA !== favB) return favB - favA; // Favoritos primero
+
+      var autA = a.autorizado !== false ? 1 : 0;
+      var autB = b.autorizado !== false ? 1 : 0;
+      if (autA !== autB) return autB - autA; // Con acceso primero
+
+      var nomA = (a.nombre || "").trim();
+      var nomB = (b.nombre || "").trim();
+      return nomA.localeCompare(nomB, "es", { sensitivity: "base" }); // Orden alfabético
+    });
+
+    filtradas.forEach(function(tool) {
+      var esFav = !!setFav[tool.id];
+      var card = crearTarjetaHerramienta(tool, esFav);
+      container.appendChild(card);
+    });
+  }
+
+  /**
+   * Genera el elemento DOM correspondiente a la tarjeta interactiva accesible de una herramienta.
+   * Diseñado con alta legibilidad, botón estrella de favorito y módulos directos completos.
+   */
+  function crearTarjetaHerramienta(tool, esFav) {
+    var card = document.createElement("div");
+    card.className = "app-card" + (esFav ? " is-favorite" : "");
+    card.setAttribute("data-tool-id", tool.id);
+
+    var urlConRol = construirUrlConRol(tool.urlActiva, APP_STATE.rolActivo);
+    var tieneUrl = !!(tool.urlActiva && tool.urlActiva.trim());
+    var estaActiva = tool.activa !== false;
+    var estaAutorizado = tool.autorizado !== false;
+    var iconClass = ICON_MAP[tool.icono] || "fa-cubes";
+    var badgeColor = tool.badgeColor || "#0070F3";
+
+    var html = "";
+    
+    // Franja de advertencia si la app está en mantenimiento
+    if (!estaActiva) {
+      html += '<div style="background: rgba(245, 158, 11, 0.15); color: #B45309; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 0.78rem; font-weight: 700; padding: 0.35rem 0.65rem; text-align: center; border-radius: var(--radius-sm); margin-bottom: 0.85rem;"><i class="fa-solid fa-wrench"></i> Herramienta en Mantenimiento Temporal</div>';
+    }
+
+    // Cabecera superior: Botón Estrella Favorito + Categoría + Estado amigable
+    html += '<div class="card-top-header">';
+    html += '  <div class="card-header-left">';
+    html += '    <button type="button" class="btn-fav-star ' + (esFav ? "active" : "") + '" onclick="toggleFavorito(\'' + tool.id + '\', event)" title="' + (esFav ? "Quitar de favoritos" : "Marcar como favorita (sube arriba)") + '" aria-label="' + (esFav ? "Quitar de favoritos" : "Marcar como favorita") + '">';
+    html += '      <i class="fa-' + (esFav ? "solid" : "regular") + ' fa-star"></i>';
+    html += '    </button>';
+    html += '    <span class="card-category-tag" style="color: ' + badgeColor + ';"><i class="fa-solid fa-tag" style="margin-right: 3px;"></i> ' + (tool.categoriaNombre || "Institucional") + '</span>';
+    html += '  </div>';
+    html += '  <div class="card-header-badges">';
+    if (esFav) {
+      html += '    <span class="card-fav-badge" title="App fijada en la cima de tu catálogo"><i class="fa-solid fa-star"></i> Favorito</span>';
+    }
+    if (!estaAutorizado) {
+      html += '    <span class="card-status-badge" style="background: #64748B;"><i class="fa-solid fa-lock"></i> Requiere Permiso</span>';
+    } else if (tieneUrl && estaActiva) {
+      html += '    <span class="card-status-badge" style="background: #10B981;"><i class="fa-solid fa-circle-check"></i> Lista para Usar</span>';
+    } else if (!estaActiva) {
+      html += '    <span class="card-status-badge" style="background: #F59E0B;"><i class="fa-solid fa-pause"></i> En Pausa</span>';
+    } else {
+      html += '    <span class="card-status-badge" style="background: #3B82F6;"><i class="fa-solid fa-link-slash"></i> Por Configurar</span>';
+    }
+    html += '  </div>';
+    html += '</div>';
+
+    // Bloque central: Ícono grande + Título + Descripción legible
+    html += '<div class="card-body-group">';
+    html += '  <div class="card-icon-box" style="background: ' + badgeColor + ';">';
+    html += '    <i class="fa-solid ' + iconClass + '"></i>';
+    html += '  </div>';
+    html += '  <div class="card-text-group">';
+    html += '    <h3 class="card-title">' + tool.nombre + '</h3>';
+    html += '    <p class="card-desc">' + tool.descripcion + '</p>';
+    html += '  </div>';
+    html += '</div>';
+
+    // Accesos directos rápidos a submódulos de la herramienta (Módulos Directos Actualizados)
+    if (tool.subacciones && tool.subacciones.length > 0) {
+      html += '<div class="card-subactions-group">';
+      html += '  <div class="card-subactions-label"><i class="fa-solid fa-bolt" style="color: var(--cbsc-gold);"></i> Módulos directos:</div>';
+      html += '  <div class="card-subactions-list">';
+      tool.subacciones.forEach(function(sub) {
+        if (tieneUrl && estaActiva && estaAutorizado) {
+          var subUrl = construirSubUrl(tool.urlActiva, sub.parametro, APP_STATE.rolActivo);
+          html += '    <a href="' + subUrl + '" target="_blank" class="btn-subaction-pill" title="' + (sub.descripcion || sub.etiqueta) + '">';
+          html += '      <i class="fa-solid ' + (sub.icono || "fa-arrow-right") + '"></i> <span>' + sub.etiqueta + '</span>';
+          html += '    </a>';
+        } else {
+          html += '    <span class="btn-subaction-pill disabled" title="' + (!estaAutorizado ? "Requiere autorización: " : "En configuración: ") + (sub.descripcion || sub.etiqueta) + '">';
+          html += '      <i class="fa-solid ' + (sub.icono || "fa-arrow-right") + '"></i> <span>' + sub.etiqueta + '</span>';
+          html += '    </span>';
+        }
+      });
+      html += '  </div>';
+      html += '</div>';
+    }
+
+    // Acciones: Botón gigante principal + Botón de visor secundario + Ajustes si es admin
+    html += '<div class="card-actions-row">';
+    if (!estaAutorizado) {
+      html += '  <button class="btn-primary-action" disabled style="background: #94A3B8; cursor: not-allowed; opacity: 0.7;"><i class="fa-solid fa-lock"></i> Acceso Restringido</button>';
+    } else if (tieneUrl && estaActiva) {
+      html += '  <a href="' + urlConRol + '" target="_blank" class="btn-primary-action" title="Abrir ' + tool.nombre + ' en pantalla completa"><i class="fa-solid fa-arrow-up-right-from-square"></i> Entrar a la Aplicación</a>';
+      if (tool.permiteEmbebido !== false) {
+        html += '  <button class="btn-secondary-action btn-open-embed" data-tool-id="' + tool.id + '" title="Abrir en visor interactivo sin salir del Hub"><i class="fa-solid fa-window-maximize"></i> Visor</button>';
+      }
+    } else if (!estaActiva) {
+      html += '  <button class="btn-primary-action" disabled style="background: #D97706; cursor: not-allowed;"><i class="fa-solid fa-pause"></i> En Pausa Administrativa</button>';
+    } else {
+      html += '  <button class="btn-primary-action btn-config-url" data-tool-id="' + tool.id + '" style="background: #2563EB;"><i class="fa-solid fa-link"></i> Configurar Enlace</button>';
+    }
+
+    if (APP_STATE.usuario.esAdmin) {
+      html += '  <button class="btn-secondary-action btn-config-url btn-tool-settings" data-tool-id="' + tool.id + '" title="Editar URL o permisos de esta herramienta" style="padding: 0.75rem 0.85rem;"><i class="fa-solid fa-gear"></i></button>';
+    }
+    html += '</div>';
+
+    card.innerHTML = html;
+
+    // Vincular manejador para abrir visor in-app
+    var btnEmbed = card.querySelector(".btn-open-embed");
+    if (btnEmbed) {
+      btnEmbed.addEventListener("click", function(e) {
+        e.preventDefault();
+        abrirVisorEmbebido(tool);
+      });
+    }
+
+    // Vincular manejador para configurar la URL
+    var btnConfig = card.querySelectorAll(".btn-config-url");
+    btnConfig.forEach(function(btn) {
+      btn.addEventListener("click", function(e) {
+        e.preventDefault();
+        abrirModalConfiguracion(tool.id);
+      });
+    });
+
+    return card;
+  }
+
+  /**
+   * Renderiza el menú Waffle de 9 puntos para acceso ultrarrápido a todas las apps,
+   * priorizando las aplicaciones favoritas en la parte superior.
+   */
+  function renderizarWaffleGrid() {
+    var grid = document.getElementById("hub-waffle-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    var favoritos = obtenerFavoritosUsuario();
+    var setFav = {};
+    favoritos.forEach(function(id) { setFav[id] = true; });
+
+    var listaOrdenada = (APP_STATE.herramientas || []).slice().sort(function(a, b) {
+      var favA = setFav[a.id] ? 1 : 0;
+      var favB = setFav[b.id] ? 1 : 0;
+      if (favA !== favB) return favB - favA;
+      var nomA = (a.nombre || "").trim();
+      var nomB = (b.nombre || "").trim();
+      return nomA.localeCompare(nomB, "es", { sensitivity: "base" });
+    });
+
+    listaOrdenada.forEach(function(tool) {
+      var esFav = !!setFav[tool.id];
+      var item = document.createElement("a");
+      item.className = "waffle-item" + (esFav ? " is-favorite" : "");
+      var iconClass = ICON_MAP[tool.icono] || "fa-cubes";
+      var badgeColor = tool.badgeColor || "#0070F3";
+      var urlConRol = construirUrlConRol(tool.urlActiva, APP_STATE.rolActivo);
+
+      if (tool.urlActiva && tool.activa !== false && tool.autorizado !== false) {
+        item.href = urlConRol;
+        item.target = "_blank";
+      } else {
+        item.href = "#";
+        item.style.opacity = "0.5";
+      }
+
+      var starBadge = esFav
+        ? '<i class="fa-solid fa-star" style="color: #F59E0B; font-size: 0.65rem; margin-right: 3px;" title="Favorito"></i>'
+        : '';
+
+      item.innerHTML = 
+        '<div class="waffle-icon" style="background: ' + badgeColor + '15; color: ' + badgeColor + ';">' +
+          '<i class="fa-solid ' + iconClass + '"></i>' +
+        '</div>' +
+        '<span class="waffle-label">' + starBadge + tool.nombre + '</span>';
+
+      item.addEventListener("click", function(e) {
+        if (!tool.urlActiva || tool.activa === false || tool.autorizado === false) {
+          e.preventDefault();
+          mostrarToast("Herramienta no disponible o en mantenimiento.", "warning");
+        } else if (tool.modoApertura === "embed") {
+          e.preventDefault();
+          document.getElementById("hub-waffle-menu").classList.remove("active");
+          abrirVisorEmbebido(tool);
+        }
+      });
+
+      grid.appendChild(item);
+    });
+  }
+
+  /**
+   * Actualiza los contadores estadísticos en la barra superior.
+   */
+  function actualizarContadores() {
+    var total = APP_STATE.herramientas.length;
+    var operativas = APP_STATE.herramientas.filter(function(h) {
+      return !!(h.urlActiva && h.urlActiva.trim() && h.activa !== false);
+    }).length;
+
+    var elTotal = document.getElementById("total-apps-count");
+    var elReady = document.getElementById("ready-apps-count");
+    if (elTotal) elTotal.textContent = total;
+    if (elReady) elReady.textContent = operativas + " / " + total;
+
+    var elWaffleBadge = document.querySelector("#hub-waffle-menu .waffle-header span:last-child");
+    if (elWaffleBadge) elWaffleBadge.textContent = total + " Módulos";
+  }
+
+  /**
+   * Abre la herramienta seleccionada dentro del visor in-app integrado.
+   */
+  function abrirVisorEmbebido(tool) {
+    var overlay = document.getElementById("embed-viewer-overlay");
+    var iframe = document.getElementById("embed-iframe");
+    var loader = document.getElementById("embed-loader");
+    var title = document.getElementById("embed-tool-title");
+    var extLink = document.getElementById("embed-external-link");
+
+    var urlConRol = construirUrlConRol(tool.urlActiva, APP_STATE.rolActivo);
+
+    title.textContent = tool.nombre;
+    extLink.href = urlConRol;
+    loader.style.display = "block";
+    iframe.src = urlConRol;
+
+    iframe.onload = function() {
+      loader.style.display = "none";
+    };
+
+    overlay.classList.add("active");
+  }
+
+  /**
+   * Cierra el visor in-app y detiene la ejecución del iframe.
+   */
+  function cerrarVisorEmbebido() {
+    var overlay = document.getElementById("embed-viewer-overlay");
+    var iframe = document.getElementById("embed-iframe");
+    overlay.classList.remove("active");
+    iframe.src = "";
+  }
+
+  /**
+   * Abre el modal administrativo de configuración y gobernanza.
+   */
+  function abrirModalConfiguracion(enfocarId) {
+    var tabActivaId = "tab-modal-urls";
+    seleccionarTabModal(tabActivaId);
+
+    renderizarModalUrls();
+    renderizarModalToggles();
+    if (APP_STATE.usuario.esAdmin) {
+      renderizarModalUsuarios();
+      renderizarModalLogs();
+      cargarValoresAjustes();
+    }
+
+    document.getElementById("settings-modal-overlay").classList.add("active");
+
+    if (enfocarId) {
+      setTimeout(function() {
+        var input = document.querySelector('.config-url-input[data-tool-id="' + enfocarId + '"]');
+        if (input) {
+          input.focus();
+          input.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 250);
+    }
+  }
+
+  /**
+   * Cambia la pestaña activa dentro del modal de administración.
+   */
+  function seleccionarTabModal(targetId) {
+    document.querySelectorAll("[data-modal-tab]").forEach(function(b) {
+      if (b.getAttribute("data-modal-tab") === targetId) b.classList.add("active");
+      else b.classList.remove("active");
+    });
+
+    document.querySelectorAll(".modal-tab-content").forEach(function(p) {
+      if (p.id === targetId) p.style.display = "block";
+      else p.style.display = "none";
+    });
+  }
+
+  /**
+   * Renderiza la tabla de edición de URLs de aplicaciones.
+   */
+  function renderizarModalUrls() {
+    var container = document.getElementById("config-items-container");
+    container.innerHTML = "";
+
+    APP_STATE.herramientas.forEach(function(h) {
+      var row = document.createElement("div");
+      row.className = "config-item-row";
+      var iconClass = ICON_MAP[h.icono] || "fa-cubes";
+      var valorActual = h.urlActiva || "";
+
+      row.innerHTML = 
+        '<div class="config-item-header">' +
+          '<span><i class="fa-solid ' + iconClass + '" style="color:' + (h.badgeColor || "inherit") + '; margin-right: 0.5rem;"></i>' + h.nombre + '</span>' +
+          '<span style="font-size: 0.75rem; color: var(--cbsc-text-muted);">' + h.categoriaNombre + '</span>' +
+        '</div>' +
+        '<div class="config-input-group">' +
+          '<input type="url" class="config-url-input" data-tool-id="' + h.id + '" value="' + valorActual + '" placeholder="Pega aquí la URL de la Web App o Google Sheet...">' +
+          '<button class="btn-test-url" data-tool-id="' + h.id + '"><i class="fa-solid fa-arrow-up-right-from-square"></i> Probar</button>' +
+        '</div>';
+
+      container.appendChild(row);
+    });
+
+    // Vincular botones de prueba de URL
+    container.querySelectorAll(".btn-test-url").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var tid = this.getAttribute("data-tool-id");
+        var input = document.querySelector('.config-url-input[data-tool-id="' + tid + '"]');
+        if (input && input.value.trim()) {
+          window.open(input.value.trim(), "_blank");
+        } else {
+          mostrarToast("Introduce una URL para probar.", "warning");
+        }
+      });
+    });
+  }
+
+  /**
+   * Renderiza los switches de Feature Toggles en el modal.
+   */
+  function renderizarModalToggles() {
+    var container = document.getElementById("config-toggles-container");
+    container.innerHTML = "";
+
+    APP_STATE.herramientas.forEach(function(h) {
+      var row = document.createElement("div");
+      row.className = "config-item-row";
+      var activa = h.activa !== false;
+
+      row.innerHTML = 
+        '<div style="display: flex; justify-content: space-between; align-items: center;">' +
+          '<div>' +
+            '<strong>' + h.nombre + '</strong><br>' +
+            '<span style="font-size: 0.75rem; color: var(--cbsc-text-muted);">' + h.categoriaNombre + '</span>' +
+          '</div>' +
+          '<div style="display: flex; align-items: center; gap: 0.75rem;">' +
+            '<span style="font-size: 0.8rem; font-weight: 600; color:' + (activa ? "#10B981" : "#EF4444") + ';">' + (activa ? "ONLINE" : "PAUSADA") + '</span>' +
+            '<label class="toggle-switch">' +
+              '<input type="checkbox" class="cb-modal-toggle" data-tool-id="' + h.id + '" ' + (activa ? "checked" : "") + '>' +
+              '<span class="slider"></span>' +
+            '</label>' +
+          '</div>' +
+        '</div>';
+
+      container.appendChild(row);
+    });
+
+    container.querySelectorAll(".cb-modal-toggle").forEach(function(cb) {
+      cb.addEventListener("change", function() {
+        var id = this.getAttribute("data-tool-id");
+        var val = this.checked;
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(function(resp) {
+              if (resp && resp.exito) {
+                var tool = APP_STATE.herramientas.find(function(item) { return item.id === id; });
+                if (tool) tool.activa = val;
+                renderizarHerramientas();
+                actualizarContadores();
+                mostrarToast(val ? "Herramienta activada." : "Herramienta en mantenimiento.", "info");
+              } else {
+                cb.checked = !val;
+                mostrarToast("Error: " + (resp && resp.error ? resp.error : "No se pudo cambiar estado"), "error");
+              }
+            })
+            .withFailureHandler(function(err) {
+              cb.checked = !val;
+              mostrarToast("Error de conexión: " + (err && err.message ? err.message : err), "error");
+            })
+            .cambiarEstadoApp(id, val);
+        } else {
+          var tool = APP_STATE.herramientas.find(function(item) { return item.id === id; });
+          if (tool) tool.activa = val;
+          renderizarHerramientas();
+          mostrarToast("Modo mock: Toggle cambiado.", "info");
+        }
+      });
+    });
+  }
+
+  /**
+   * Renderiza el directorio de usuarios y sus perfiles institucionales.
+   */
+  function renderizarModalUsuarios() {
+    var container = document.getElementById("config-users-container");
+    container.innerHTML = "";
+
+    var usuarios = [
+      { email: "personal.05@tu-colegio.edu.bo", nombre: "Directivo Demo 1", cargo: "Super Administrador", roles: ["SUPER_ADMIN"] },
+      { email: "direccion@tu-colegio.edu.bo", nombre: "Dirección General", cargo: "Director General", roles: ["DIRECTIVO"] },
+      { email: "psicologia@tu-colegio.edu.bo", nombre: "Gabinete Psicológico", cargo: "Psicólogo Escolar", roles: ["GABINETE_PSICOLOGIA"] },
+      { email: "enfermeria@tu-colegio.edu.bo", nombre: "Enfermería CBSC", cargo: "Salud Escolar", roles: ["ENFERMERIA"] },
+      { email: "admisiones@tu-colegio.edu.bo", nombre: "Admisiones CBSC", cargo: "Admisiones 2027", roles: ["ADMISIONES", "SECRETARIA"] },
+      { email: "porteria@tu-colegio.edu.bo", nombre: "Control de Accesos", cargo: "Seguridad y Portería", roles: ["SEGURIDAD_PORTERIA"] }
+    ];
+
+    usuarios.forEach(function(u) {
+      var row = document.createElement("div");
+      row.className = "config-item-row";
+      row.innerHTML = 
+        '<div style="display: flex; justify-content: space-between; align-items: center;">' +
+          '<div>' +
+            '<strong>' + u.nombre + '</strong> &middot; <span style="color: var(--cbsc-muted); font-size: 0.8rem;">' + u.email + '</span><br>' +
+            '<div style="display: flex; gap: 0.35rem; margin-top: 0.35rem;">' +
+              u.roles.map(function(r) { return '<span class="card-tag" style="background:#E2E8F0; font-weight:600;">' + r + '</span>'; }).join("") +
+            '</div>' +
+          '</div>' +
+          '<div style="font-size: 0.75rem; color: #10B981; font-weight: 700;">ACTIVO</div>' +
+        '</div>';
+      container.appendChild(row);
+    });
+  }
+
+  /**
+   * Renderiza la tabla de auditoría con los registros históricos.
+   */
+  function renderizarModalLogs() {
+    var container = document.getElementById("config-logs-container");
+    container.innerHTML = "";
+
+    var logs = APP_STATE.logs || [];
+    if (logs.length === 0) {
+      container.innerHTML = '<p style="text-align: center; color: var(--cbsc-muted); padding: 2rem;">No hay registros de auditoría recientes.</p>';
+      return;
+    }
+
+    var html = '<table style="width: 100%; border-collapse: collapse; font-size: 0.78rem;">';
+    html += '<thead style="background: #F8FAFC; border-bottom: 2px solid var(--cbsc-border); text-align: left;">';
+    html += '  <tr><th style="padding: 0.5rem;">Fecha / Hora</th><th style="padding: 0.5rem;">Usuario</th><th style="padding: 0.5rem;">Acción</th><th style="padding: 0.5rem;">Detalles</th></tr>';
+    html += '</thead><tbody>';
+
+    logs.forEach(function(l) {
+      html += '<tr style="border-bottom: 1px solid var(--cbsc-border);">';
+      html += '  <td style="padding: 0.45rem; font-family: monospace; white-space: nowrap;">' + (l.fechaLegible || l.timestamp) + '</td>';
+      html += '  <td style="padding: 0.45rem; font-weight: 600;">' + l.usuario + '</td>';
+      html += '  <td style="padding: 0.45rem;"><span class="card-tag">' + l.accion + '</span></td>';
+      html += '  <td style="padding: 0.45rem; color: var(--cbsc-muted);">' + l.detalles + '</td>';
+      html += '</tr>';
+    });
+
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  /**
+   * Guarda de forma unificada las URLs y los parámetros de sede institucional en el servidor.
+   */
+  function guardarCambiosModal() {
+    var mapaUrls = {};
+    document.querySelectorAll(".config-url-input[data-tool-id]").forEach(function(input) {
+      var tid = input.getAttribute("data-tool-id");
+      mapaUrls[tid] = input.value.trim();
+    });
+
+    var nuevosAjustes = {
+      institucion: (document.getElementById("ajuste-institucion") || {}).value || "Colegio Británico Santa Cruz",
+      ciudadSede: (document.getElementById("ajuste-ciudad") || {}).value || "Santa Cruz de la Sierra, Bolivia",
+      departamento: "Santa Cruz",
+      zonaHoraria: "America/La_Paz",
+      zonaHorariaEtiqueta: "Hora Oficial de Bolivia (Sede Santa Cruz de la Sierra, UTC-4)",
+      cicloLectivo: (document.getElementById("ajuste-ciclo") || {}).value || "2026",
+      dominioInstitucional: "@colegiobritanico.edu.bo",
+      padronMasterUrl: (document.getElementById("ajuste-padron-url") || {}).value || "",
+      geminiApiKey: (document.getElementById("ajuste-gemini-key") || {}).value || "",
+      emailSoporte: "tecnologia@tu-colegio.edu.bo"
+    };
+
+    var btnSave = document.getElementById("btn-save-settings");
+    btnSave.disabled = true;
+    btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      // Guardar URLs de herramientas
+      google.script.run
+        .withSuccessHandler(function(resp) {
+          // Guardar ajustes institucionales de sede
+          google.script.run
+            .withSuccessHandler(function() {
+              btnSave.disabled = false;
+              btnSave.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios';
+
+              if (resp && resp.exito) {
+                APP_STATE.herramientas = resp.herramientasActualizadas || APP_STATE.herramientas;
+                APP_STATE.ajustes = nuevosAjustes;
+                renderizarHerramientas();
+                actualizarContadores();
+                document.getElementById("settings-modal-overlay").classList.remove("active");
+                mostrarToast("¡Configuración guardada para Santa Cruz de la Sierra!", "success");
+              } else {
+                mostrarToast("Error: " + (resp ? resp.error : "No se pudo guardar"), "error");
+              }
+            })
+            .withFailureHandler(function(err) {
+              btnSave.disabled = false;
+              btnSave.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios';
+              mostrarToast("Error al guardar ajustes globales: " + (err && err.message ? err.message : err), "error");
+            })
+            .guardarAjustesGlobales(nuevosAjustes);
+        })
+        .withFailureHandler(function(err) {
+          btnSave.disabled = false;
+          btnSave.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios';
+          mostrarToast("Error de comunicación: " + err, "error");
+        })
+        .guardarConfiguracionMasiva(mapaUrls);
+    } else {
+      // Guardado local de respaldo en modo mock
+      for (var k in mapaUrls) {
+        var t = APP_STATE.herramientas.find(function(item) { return item.id === k; });
+        if (t) t.urlActiva = mapaUrls[k];
+      }
+      renderizarHerramientas();
+      actualizarContadores();
+      btnSave.disabled = false;
+      btnSave.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios';
+      document.getElementById("settings-modal-overlay").classList.remove("active");
+      mostrarToast("¡Ajustes guardados localmente!", "success");
+    }
+  }
+
+  /**
+   * Prueba la conectividad en vivo con la hoja maestra del Padrón Central de Estudiantes.
+   */
+  function probarConexionPadron() {
+    var btn = document.getElementById("btn-test-padron");
+    if (!btn) return;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
+
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(resp) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-stethoscope"></i> Test Conexión';
+          if (resp && resp.exito) {
+            mostrarToast("Padrón conectado: " + resp.totalEstudiantes + " estudiantes activos en " + resp.nombreHoja, "success");
+          } else {
+            mostrarToast(resp.error || "No se pudo conectar al Padrón Maestro", "error");
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-stethoscope"></i> Test Conexión';
+          mostrarToast("Error: " + err, "error");
+        })
+        .verificarConexionPadron();
+    } else {
+      setTimeout(function() {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-stethoscope"></i> Test Conexión';
+        mostrarToast("Modo mock: Conexión con Padrón CBSC simulada con éxito.", "success");
+      }, 600);
+    }
+  }
+
+  /**
+   * Verifica la validez y respuesta de la API Key de Google Gemini.
+   */
+  function probarConexionGeminiKey() {
+    var btn = document.getElementById("btn-test-gemini-key");
+    var inputKey = document.getElementById("ajuste-gemini-key");
+    var clave = inputKey ? inputKey.value.trim() : "";
+    if (!btn) return;
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Probando...';
+
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(resp) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Test IA';
+          if (resp && resp.exito) {
+            mostrarToast("¡Gemini IA Conectado! Motor: " + resp.modelo + " activo con Function Calling.", "success");
+          } else {
+            mostrarToast(resp.error || "No se pudo conectar con Gemini API", "error");
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Test IA';
+          mostrarToast("Error al verificar clave: " + err, "error");
+        })
+        .probarGeminiApiKey(clave);
+    } else {
+      setTimeout(function() {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Test IA';
+        mostrarToast("Modo mock: Conexión Gemini simulada exitosamente.", "success");
+      }, 600);
+    }
+  }
+
+  /**
+   * Alterna la visibilidad de la API Key de Gemini en el input password.
+   */
+  function toggleVisibilidadGeminiKey() {
+    var input = document.getElementById("ajuste-gemini-key");
+    var icon = document.getElementById("icon-eye-key");
+    if (!input || !icon) return;
+    if (input.type === "password") {
+      input.type = "text";
+      icon.classList.remove("fa-eye");
+      icon.classList.add("fa-eye-slash");
+    } else {
+      input.type = "password";
+      icon.classList.remove("fa-eye-slash");
+      icon.classList.add("fa-eye");
+    }
+  }
+
+  /**
+   * Muestra un mensaje flotante tipo Toast en pantalla.
+   */
+  function mostrarToast(mensaje, tipo) {
+    var container = document.getElementById("toast-container");
+    var toast = document.createElement("div");
+    toast.className = "toast " + (tipo || "info");
+
+    var icon = "fa-circle-info";
+    if (tipo === "success") icon = "fa-circle-check";
+    if (tipo === "warning") icon = "fa-triangle-exclamation";
+    if (tipo === "error") icon = "fa-circle-xmark";
+
+    toast.innerHTML = '<i class="fa-solid ' + icon + '"></i><span>' + mensaje + '</span>';
+    container.appendChild(toast);
+
+    setTimeout(function() {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateX(100%)";
+      setTimeout(function() { toast.remove(); }, 300);
+    }, 4000);
+  }
+
+  // ==============================================================
+  // 👤 CAMBIADOR DE CUENTA INSTITUCIONAL (@colegiobritanico.edu.bo)
+  // ==============================================================
+
+  /**
+   * Abre el modal para cambiar de cuenta institucional o perfil escolar.
+   */
+  function abrirModalCambiarUsuario() {
+    var modal = document.getElementById("modal-switch-user-overlay");
+    if (!modal) return;
+
+    var emailActivo = APP_STATE.usuario.email || "personal.32@tu-colegio.edu.bo";
+    var nombreActivo = APP_STATE.usuario.nombre || emailActivo.split("@")[0];
+    var rolActivo = (APP_STATE.usuario.roles || []).join(", ") || "Docente";
+
+    var emailEl = document.getElementById("modal-current-email");
+    var roleEl = document.getElementById("modal-current-role");
+    var avatarEl = document.getElementById("modal-current-avatar");
+    var inputEmail = document.getElementById("input-custom-email");
+
+    if (emailEl) emailEl.textContent = emailActivo;
+    if (roleEl) roleEl.textContent = nombreActivo + " · " + rolActivo;
+    if (avatarEl) avatarEl.textContent = (nombreActivo.charAt(0) || "U").toUpperCase();
+    if (inputEmail) inputEmail.value = emailActivo;
+
+    poblarSelectorPerfiles();
+    modal.classList.add("active");
+  }
+
+  /**
+   * Cierra el modal de selección de cuenta institucional.
+   */
+  function cerrarModalCambiarUsuario() {
+    var modal = document.getElementById("modal-switch-user-overlay");
+    if (modal) modal.classList.remove("active");
+  }
+
+  /**
+   * Llena el selector desplegable con las cuentas registradas en el ecosistema escolar.
+   */
+  /**
+   * Llena el selector desplegable con las cuentas registradas en el ecosistema escolar.
+   */
+  function poblarSelectorPerfiles() {
+    var sel = document.getElementById("select-quick-profile");
+    if (!sel) return;
+
+    sel.innerHTML = '<option value="">-- Seleccionar de la nómina del colegio --</option>';
+    var lista = APP_STATE.usuariosDisponibles || [
+      { email: "personal.05@tu-colegio.edu.bo", nombre: "Directivo Demo 1", cargo: "Super Administrador Ecosistema", roles: ["SUPER_ADMIN"] },
+      { email: "personal.06@tu-colegio.edu.bo", nombre: "Luis Alfredo Andia Valverde", cargo: "Super Administrador Ecosistema", roles: ["SUPER_ADMIN"] },
+      { email: "direccion@tu-colegio.edu.bo", nombre: "Dirección General", cargo: "Director General", roles: ["DIRECTIVO"] },
+      { email: "psicologia@tu-colegio.edu.bo", nombre: "Gabinete Psicológico", cargo: "Psicólogo Escolar", roles: ["GABINETE_PSICOLOGIA"] },
+      { email: "enfermeria@tu-colegio.edu.bo", nombre: "Enfermería CBSC", cargo: "Salud Escolar", roles: ["ENFERMERIA"] },
+      { email: "admisiones@tu-colegio.edu.bo", nombre: "Admisiones CBSC", cargo: "Admisiones 2027", roles: ["ADMISIONES", "SECRETARIA"] },
+      { email: "docente.primaria@tu-colegio.edu.bo", nombre: "Prof. Multi-Nivel", cargo: "Docente Primaria y Secundaria", roles: ["DOCENTE_PRIMARIA_TM", "DOCENTE_SECUNDARIA_TM"] },
+      { email: "porteria@tu-colegio.edu.bo", nombre: "Control de Accesos", cargo: "Seguridad y Portería", roles: ["SEGURIDAD_PORTERIA"] },
+      { email: "docente@tu-colegio.edu.bo", nombre: "Docente Secundaria TM", cargo: "Profesor de Aula", roles: ["DOCENTE_SECUNDARIA_TM"] }
+    ];
+
+    lista.forEach(function(u) {
+      var opt = document.createElement("option");
+      opt.value = u.email;
+      opt.textContent = (u.nombre || u.email) + " (" + u.email + ") — " + (u.cargo || (u.roles || []).join(", "));
+      if (u.email.toLowerCase() === (APP_STATE.usuario.email || "").toLowerCase()) {
+        opt.selected = true;
+      }
+      sel.appendChild(opt);
+    });
+
+    actualizarRolesEnModalUsuario(sel.value || (APP_STATE.usuario.email || ""));
+  }
+
+  /**
+   * Actualiza el selector de rol dentro del modal de cambio de usuario.
+   */
+  function actualizarRolesEnModalUsuario(email) {
+    var selRole = document.getElementById("select-modal-user-role");
+    if (!selRole) return;
+    selRole.innerHTML = "";
+
+    var emailNorm = (email || "").toLowerCase().trim();
+    var usuario = (APP_STATE.usuariosDisponibles || []).find(function(u) {
+      return u.email.toLowerCase() === emailNorm;
+    });
+
+    var roles = usuario ? (usuario.roles || []) : [];
+    var esSuper = (roles.indexOf("SUPER_ADMIN") !== -1 || emailNorm.indexOf("ricardo") !== -1 || emailNorm.indexOf("romero") !== -1 || emailNorm.indexOf("rcrd") !== -1 || emailNorm.indexOf("admin.demo") !== -1 || emailNorm.indexOf("luis.andia") !== -1 || emailNorm.indexOf("andia") !== -1 || emailNorm.indexOf("superadmin") !== -1 || emailNorm === "admin@tu-colegio.edu.bo");
+
+    var rolesOpciones = [];
+    if (esSuper) {
+      rolesOpciones = (APP_STATE.rolesDisponibles || []).map(function(r) { return r.id; });
+    } else {
+      rolesOpciones = (roles && roles.length > 0) ? roles.slice() : ["DOCENTE_SECUNDARIA_TM"];
+    }
+
+    rolesOpciones.forEach(function(rId) {
+      var rObj = (APP_STATE.rolesDisponibles || []).find(function(item) { return item.id === rId; });
+      var opt = document.createElement("option");
+      opt.value = rId;
+      var prefijo = (esSuper && rId === "SUPER_ADMIN") ? "👑 " : "👤 ";
+      opt.textContent = prefijo + (rObj ? rObj.nombre : rId);
+      if (rId === APP_STATE.rolActivo) opt.selected = true;
+      selRole.appendChild(opt);
+    });
+  }
+
+  /**
+   * Aplica el cambio de usuario institucional activo y recarga los permisos.
+   */
+  function aplicarCambioUsuario() {
+    var inp = document.getElementById("input-custom-email");
+    var nuevoEmail = inp ? inp.value.trim().toLowerCase() : "";
+    var selRole = document.getElementById("select-modal-user-role");
+    var nuevoRol = selRole ? selRole.value : "";
+
+    if (!nuevoEmail || nuevoEmail.indexOf("@") === -1) {
+      mostrarToast("Por favor ingrese un correo institucional válido.", "error");
+      if (inp) inp.focus();
+      return;
+    }
+
+    try {
+      localStorage.setItem("cbsc_active_user", nuevoEmail);
+      if (nuevoRol) localStorage.setItem("cbsc_active_role", nuevoRol);
+    } catch(eStore) {}
+
+    cerrarModalCambiarUsuario();
+    mostrarToast("Cambiando al perfil institucional: " + nuevoEmail + "...", "info");
+
+    document.getElementById("loading-state").style.display = "flex";
+    document.getElementById("apps-grid-container").style.display = "none";
+
+    cargarDatosDesdeServidor(nuevoEmail, nuevoRol);
+  }
+
+  /**
+   * Vincula todos los escuchadores de eventos interactivos en la interfaz.
+   */
+  function inicializarEventos() {
+    // Selector de rol activo en la cabecera
+    var roleSelect = document.getElementById("hub-active-role-select");
+    if (roleSelect) {
+      roleSelect.addEventListener("change", function(e) {
+        conmutarRolActivo(e.target.value);
+      });
+    }
+
+    // Botón para salir del modo simulación y volver a Super Administrador
+    var btnResetSim = document.getElementById("btn-reset-simulation");
+    if (btnResetSim) {
+      btnResetSim.addEventListener("click", function() {
+        conmutarRolActivo("SUPER_ADMIN");
+      });
+    }
+
+    // Selector interactivo de cuenta institucional
+    var userBadge = document.getElementById("user-badge-container");
+    if (userBadge) {
+      userBadge.addEventListener("click", abrirModalCambiarUsuario);
+    }
+    var btnCloseSwitch = document.getElementById("btn-close-switch-user");
+    if (btnCloseSwitch) btnCloseSwitch.addEventListener("click", cerrarModalCambiarUsuario);
+    var btnCancelSwitch = document.getElementById("btn-cancel-switch-user");
+    if (btnCancelSwitch) btnCancelSwitch.addEventListener("click", cerrarModalCambiarUsuario);
+    var btnApplySwitch = document.getElementById("btn-apply-switch-user");
+    if (btnApplySwitch) btnApplySwitch.addEventListener("click", aplicarCambioUsuario);
+
+    var selQuickProf = document.getElementById("select-quick-profile");
+    if (selQuickProf) {
+      selQuickProf.addEventListener("change", function(e) {
+        if (e.target.value) {
+          var inp = document.getElementById("input-custom-email");
+          if (inp) inp.value = e.target.value;
+          actualizarRolesEnModalUsuario(e.target.value);
+        }
+      });
+    }
+
+    var inpCustomEmail = document.getElementById("input-custom-email");
+    if (inpCustomEmail) {
+      inpCustomEmail.addEventListener("input", function(e) {
+        actualizarRolesEnModalUsuario(e.target.value);
+      });
+      inpCustomEmail.addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          aplicarCambioUsuario();
+        }
+      });
+    }
+
+    // Controles de accesibilidad universal para docentes
+    var btnTheme = document.getElementById("btn-toggle-theme");
+    if (btnTheme) {
+      btnTheme.addEventListener("click", alternarTema);
+    }
+
+    var btnFontSize = document.getElementById("btn-toggle-font-size");
+    if (btnFontSize) {
+      btnFontSize.addEventListener("click", alternarTamanoTexto);
+    }
+
+    // Cuadro de búsqueda instantánea con botón de limpieza
+    var searchInput = document.getElementById("search-input");
+    var searchClearBtn = document.getElementById("btn-clear-search");
+    if (searchInput) {
+      searchInput.addEventListener("input", function(e) {
+        APP_STATE.terminoBusqueda = e.target.value;
+        if (searchClearBtn) {
+          searchClearBtn.style.display = e.target.value.trim().length > 0 ? "inline-flex" : "none";
+        }
+        renderizarHerramientas();
+      });
+    }
+
+    if (searchClearBtn) {
+      searchClearBtn.addEventListener("click", function() {
+        if (searchInput) {
+          searchInput.value = "";
+          searchClearBtn.style.display = "none";
+          APP_STATE.terminoBusqueda = "";
+          renderizarHerramientas();
+          searchInput.focus();
+        }
+      });
+    }
+
+    // Chips de acceso rápido para docentes y directivos
+    document.querySelectorAll("[data-filter-chip]").forEach(function(chip) {
+      chip.addEventListener("click", function() {
+        var catId = this.getAttribute("data-filter-chip");
+        seleccionarCategoria(catId);
+      });
+    });
+
+    // Atajo de teclado Ctrl+K para buscar y Escape para cerrar modales
+    document.addEventListener("keydown", function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+        e.preventDefault();
+        if (searchInput) {
+          searchInput.focus();
+          searchInput.select();
+        }
+      }
+      if (e.key === "Escape") {
+        cerrarVisorEmbebido();
+        document.getElementById("settings-modal-overlay").classList.remove("active");
+        document.getElementById("hub-waffle-menu").classList.remove("active");
+        cerrarModalCambiarUsuario();
+      }
+    });
+
+    // Menú Waffle
+    var btnWaffle = document.getElementById("btn-waffle-hub");
+    var menuWaffle = document.getElementById("hub-waffle-menu");
+    btnWaffle.addEventListener("click", function(e) {
+      e.stopPropagation();
+      menuWaffle.classList.toggle("active");
+    });
+    document.addEventListener("click", function(e) {
+      if (!menuWaffle.contains(e.target) && e.target !== btnWaffle) {
+        menuWaffle.classList.remove("active");
+      }
+    });
+
+    // Botones del visor in-app
+    document.getElementById("btn-embed-close").addEventListener("click", cerrarVisorEmbebido);
+    document.getElementById("btn-embed-reload").addEventListener("click", function() {
+      var iframe = document.getElementById("embed-iframe");
+      var loader = document.getElementById("embed-loader");
+      loader.style.display = "block";
+      iframe.src = iframe.src;
+    });
+
+    // Botones de ajustes y modal
+    document.getElementById("btn-open-settings").addEventListener("click", function() {
+      abrirModalConfiguracion();
+    });
+    document.getElementById("btn-close-settings-modal").addEventListener("click", function() {
+      document.getElementById("settings-modal-overlay").classList.remove("active");
+    });
+    document.getElementById("btn-cancel-settings").addEventListener("click", function() {
+      document.getElementById("settings-modal-overlay").classList.remove("active");
+    });
+    document.getElementById("btn-save-settings").addEventListener("click", guardarCambiosModal);
+
+    // Botón de test del Padrón Central
+    var btnPadron = document.getElementById("btn-test-padron");
+    if (btnPadron) btnPadron.addEventListener("click", probarConexionPadron);
+
+    // Botón de test y toggle de Google Gemini API Key
+    var btnGeminiTest = document.getElementById("btn-test-gemini-key");
+    if (btnGeminiTest) btnGeminiTest.addEventListener("click", probarConexionGeminiKey);
+    var btnToggleKey = document.getElementById("btn-toggle-key-visibility");
+    if (btnToggleKey) btnToggleKey.addEventListener("click", toggleVisibilidadGeminiKey);
+
+    // Pestañas dentro del modal
+    document.querySelectorAll("[data-modal-tab]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var tid = this.getAttribute("data-modal-tab");
+        seleccionarTabModal(tid);
+      });
+    });
+
+    // Botón directo a la Consola Super Admin
+    var btnAdminConsole = document.getElementById("btn-admin-console");
+    if (btnAdminConsole) {
+      btnAdminConsole.addEventListener("click", function() {
+        abrirModalConfiguracion();
+        seleccionarTabModal("tab-modal-ajustes");
+      });
+    }
+
+    // Exportar logs a CSV
+    var btnExport = document.getElementById("btn-export-logs-hub");
+    if (btnExport) {
+      btnExport.addEventListener("click", function() {
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(function(resp) {
+              if (resp && resp.exito) {
+                var blob = new Blob([resp.csvContent], { type: "text/csv;charset=utf-8;" });
+                var link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = "Auditoria_CBSC_SantaCruz_" + new Date().toISOString().slice(0,10) + ".csv";
+                link.click();
+                mostrarToast("Archivo CSV descargado.", "success");
+              }
+            })
+            .withFailureHandler(function(err) {
+              mostrarToast("Error al exportar CSV: " + err, "error");
+            })
+            .exportarLogsCSV();
+        } else {
+          mostrarToast("Modo mock: Exportación no disponible sin GAS.", "info");
+        }
+      });
+    }
+
+    // Sincronizar favoritos automáticamente al volver a la pestaña en móvil o PC
+    document.addEventListener("visibilitychange", function() {
+      if (document.visibilityState === "visible") {
+        refrescarFavoritosDesdeServidor();
+      }
+    });
+    window.addEventListener("focus", function() {
+      refrescarFavoritosDesdeServidor();
+    });
+
+    // ==========================================
+    // EVENTOS CBSC COPILOT CHATBOT (PORTAL HUB)
+    // ==========================================
+    var btnCopilotToggle = document.getElementById("btn-copilot-toggle");
+    if (btnCopilotToggle) btnCopilotToggle.addEventListener("click", toggleCopilotWindow);
+    var btnCopilotClose = document.getElementById("btn-copilot-close");
+    if (btnCopilotClose) btnCopilotClose.addEventListener("click", toggleCopilotWindow);
+    var btnCopilotLimpiar = document.getElementById("btn-copilot-limpiar");
+    if (btnCopilotLimpiar) btnCopilotLimpiar.addEventListener("click", limpiarChatbot);
+
+    var copilotForm = document.getElementById("copilot-form");
+    if (copilotForm) {
+      copilotForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+        var inp = document.getElementById("copilot-input");
+        if (inp && inp.value.trim()) {
+          var txt = inp.value.trim();
+          inp.value = "";
+          enviarMensajeAlChatbot(txt);
+        }
+      });
+    }
+
+    document.querySelectorAll(".quick-chip-btn").forEach(function(chip) {
+      chip.addEventListener("click", function() {
+        var query = this.getAttribute("data-query");
+        if (query) enviarMensajeAlChatbot(query);
+      });
+    });
+  }
+
+  // ==============================================================
+  // 💬 CONTROLADOR FRONTEND: CBSC COPILOT CHATBOT (HUB)
+  // ==============================================================
+  var HUB_CHATBOT_HISTORY = [];
+
+  /**
+   * Abre o minimiza la ventana del asistente inteligente en el Hub.
+   */
+  function toggleCopilotWindow() {
+    var win = document.getElementById("copilot-window");
+    if (win) {
+      win.classList.toggle("active");
+      if (win.classList.contains("active")) {
+        var inp = document.getElementById("copilot-input");
+        if (inp) inp.focus();
+      }
+    }
+  }
+
+  /**
+   * Envía mensaje al backend y procesa la respuesta institucional.
+   */
+  function enviarMensajeAlChatbot(texto) {
+    if (!texto || !texto.trim()) return;
+
+    agregarMensajeChat("user", texto);
+    HUB_CHATBOT_HISTORY.push({ remitente: "user", texto: texto });
+    mostrarTypingChatbot(true);
+
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(resp) {
+          mostrarTypingChatbot(false);
+          if (resp && resp.exito) {
+            agregarMensajeChat("bot", resp.respuesta, resp.fuente);
+            HUB_CHATBOT_HISTORY.push({ remitente: "bot", texto: resp.respuesta });
+          } else {
+            agregarMensajeChat("bot", "Ocurrió una eventualidad: " + (resp ? resp.error : "Sin respuesta"), "Error");
+          }
+        })
+        .withFailureHandler(function(err) {
+          mostrarTypingChatbot(false);
+          agregarMensajeChat("bot", "Error de conexión: " + err, "Error");
+        })
+        .enviarMensajeChatbot(texto, HUB_CHATBOT_HISTORY);
+    } else {
+      setTimeout(function() {
+        mostrarTypingChatbot(false);
+        var respSim = "Hola, estoy en modo local. En el servidor Apps Script me conecto con Google Gemini API y los datos institucionales del CBSC en Santa Cruz de la Sierra.";
+        if (texto.indexOf("pasillo") !== -1) respSim = "El módulo de Pase de Pasillo Digital permite a los docentes emitir pases y monitorear el tiempo de regreso al aula.";
+        if (texto.indexOf("visita") !== -1 || texto.indexOf("porteria") !== -1) respSim = "El Control de Ingreso en Portería registra a visitas y apoderados con hora de entrada y salida.";
+        agregarMensajeChat("bot", respSim, "Modo Mock Local");
+      }, 600);
+    }
+  }
+
+  /**
+   * Agrega visualmente una burbuja de mensaje.
+   */
+  function agregarMensajeChat(remitente, texto, fuente) {
+    var chatBody = document.getElementById("copilot-chat-body");
+    if (!chatBody) return;
+
+    var msgDiv = document.createElement("div");
+    msgDiv.className = "copilot-msg " + (remitente === "user" ? "copilot-msg-user" : "copilot-msg-bot");
+
+    var horaActual = new Date().toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false });
+    var fuenteHtml = (fuente && remitente === "bot")
+      ? '<span class="copilot-msg-source"><i class="fa-solid fa-sparkles"></i> ' + fuente + '</span>'
+      : '';
+
+    msgDiv.innerHTML = 
+      '<div class="copilot-msg-bubble">' + texto.replace(/\n/g, "<br>") + '</div>' +
+      fuenteHtml +
+      '<span class="copilot-msg-time">' + horaActual + '</span>';
+
+    chatBody.appendChild(msgDiv);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  /**
+   * Muestra u oculta la animación de 'escribiendo...'
+   */
+  function mostrarTypingChatbot(mostrar) {
+    var chatBody = document.getElementById("copilot-chat-body");
+    var typingExistente = document.getElementById("copilot-typing-indicator");
+
+    if (mostrar) {
+      if (typingExistente) return;
+      var el = document.createElement("div");
+      el.id = "copilot-typing-indicator";
+      el.className = "copilot-typing";
+      el.innerHTML = '<div class="copilot-typing-dot"></div><div class="copilot-typing-dot"></div><div class="copilot-typing-dot"></div>';
+      chatBody.appendChild(el);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    } else {
+      if (typingExistente) typingExistente.remove();
+    }
+  }
+
+  /**
+   * Reinicia la conversación del chatbot en el Hub.
+   */
+  function limpiarChatbot() {
+    HUB_CHATBOT_HISTORY = [];
+    var chatBody = document.getElementById("copilot-chat-body");
+    if (!chatBody) return;
+    chatBody.innerHTML = 
+      '<div class="copilot-msg copilot-msg-bot">' +
+        '<div class="copilot-msg-bubble">Conversación reiniciada. ¿En qué te puedo orientar sobre el Hub CBSC?</div>' +
+        '<span class="copilot-msg-time">Ahora</span>' +
+      '</div>' +
+      '<div class="copilot-quick-chips">' +
+        '<button class="quick-chip-btn" data-query="¿Cuántos alumnos hay en pasillo ahora?">🚶 Alumnos en pasillo</button>' +
+        '<button class="quick-chip-btn" data-query="¿Hay visitas activas en el colegio?">🏫 Visitas en portería</button>' +
+        '<button class="quick-chip-btn" data-query="¿Cómo funciona el Pase de Pasillo?">🎫 Pase de Pasillo</button>' +
+        '<button class="quick-chip-btn" data-query="¿Dónde accedo al Padrón central?">📊 Padrón Central</button>' +
+      '</div>';
+
+    chatBody.querySelectorAll(".quick-chip-btn").forEach(function(chip) {
+      chip.addEventListener("click", function() {
+        var query = this.getAttribute("data-query");
+        if (query) enviarMensajeAlChatbot(query);
+      });
+    });
+  }
+
+  /**
+   * Datos de respaldo utilizados en entorno local fuera de Google Apps Script
+   */
+  function cargarDatosMock() {
+    console.log("Iniciando en modo mock de desarrollo local...");
+    APP_STATE.institucion = {
+      nombre: "Colegio Británico Santa Cruz",
+      ciudad: "Santa Cruz de la Sierra, Bolivia",
+      ciclo: "2026"
+    };
+    APP_STATE.categorias = [
+      { id: "administracion", nombre: "Administración y Datos", icono: "users" },
+      { id: "asistencias", nombre: "Asistencias y Aula", icono: "mobile-screen-button" },
+      { id: "trazabilidad", nombre: "Trazabilidad y Acompañamiento", icono: "chart-line" },
+      { id: "campus", nombre: "Campus, Salud y Seguridad", icono: "heart-pulse" }
+    ];
+    APP_STATE.herramientas = [
+      { id: "consola_super_admin", nombre: "Consola Super Administrador", categoria: "administracion", categoriaNombre: "Administración", descripcion: "Control maestro de usuarios, roles RBAC y toggles.", icono: "crown", badgeColor: "#EF4444", urlActiva: "", modoApertura: "embed", activo: true, autorizado: true },
+      { id: "padron_estudiantes", nombre: "Padrón Central de Estudiantes", categoria: "administracion", categoriaNombre: "Administración", descripcion: "Base de datos maestra oficial de alumnos CBSC.", icono: "users", badgeColor: "#0A2540", urlActiva: "https://docs.google.com/spreadsheets/d/TU_GOOGLE_ID_AQUI/edit", modoApertura: "tab", activo: true, autorizado: true },
+      { id: "app_sociogramas", nombre: "App de Sociogramas y Convivencia", categoria: "trazabilidad", categoriaNombre: "Trazabilidad", descripcion: "Análisis sociométrico y clima de aula.", icono: "shapes", badgeColor: "#8B5CF6", urlActiva: "", modoApertura: "embed", activo: true, autorizado: true },
+      { id: "enfermeria_salud", nombre: "Enfermería Escolar CBSC Care", categoria: "campus", categoriaNombre: "Campus", descripcion: "Fichas clínicas y atenciones médicas.", icono: "heart-pulse", badgeColor: "#EC4899", urlActiva: "", modoApertura: "embed", activo: true, autorizado: true }
+    ];
+    APP_STATE.usuario = {
+      email: "personal.05@tu-colegio.edu.bo",
+      nombre: "Directivo Demo 1",
+      roles: ["SUPER_ADMIN"],
+      esAdmin: true
+    };
+    APP_STATE.ajustes = {
+      institucion: "Colegio Británico Santa Cruz",
+      ciudadSede: "Santa Cruz de la Sierra, Bolivia",
+      zonaHoraria: "America/La_Paz",
+      cicloLectivo: "2026"
+    };
+
+    APP_STATE.rolesDisponibles = [
+      { id: "SUPER_ADMIN", nombre: "Super Administrador", color: "#EF4444" },
+      { id: "DIRECTIVO", nombre: "Directorio y Coordinación", color: "#0A2540" },
+      { id: "DOCENTE_PRIMARIA_TM", nombre: "Docente Primaria TM", color: "#F59E0B" },
+      { id: "DOCENTE_PRIMARIA_TT", nombre: "Docente Primaria/Inicial TT", color: "#EA580C" },
+      { id: "DOCENTE_SECUNDARIA_TM", nombre: "Docente Secundaria TM", color: "#0284C7" },
+      { id: "DOCENTE_SECUNDARIA_TT", nombre: "Docente Secundaria TT", color: "#6366F1" },
+      { id: "GABINETE_PSICOLOGIA", nombre: "Gabinete Psicológico y Convivencia", color: "#0D9488" },
+      { id: "ENFERMERIA", nombre: "Enfermería y Salud", color: "#EC4899" },
+      { id: "SEGURIDAD_PORTERIA", nombre: "Portería y Seguridad", color: "#475569" },
+      { id: "SECRETARIA", nombre: "Secretaría Académica", color: "#3B82F6" },
+      { id: "ADMISIONES", nombre: "Equipo de Admisiones", color: "#D4AF37" }
+    ];
+    APP_STATE.rolesDisponiblesParaUsuario = APP_STATE.rolesDisponibles.map(function(r) { return r.id; });
+    APP_STATE.rolActivo = "SUPER_ADMIN";
+    APP_STATE.esSuperadminReal = true;
+
+    actualizarInterfazUsuario();
+    renderizarSelectorRolActivo();
+    renderizarCategorias();
+    renderizarHerramientas();
+    renderizarWaffleGrid();
+    actualizarContadores();
+    document.getElementById("loading-state").style.display = "none";
+    document.getElementById("apps-grid-container").style.display = "grid";
+  }
+</script>

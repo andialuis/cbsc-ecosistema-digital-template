@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lote de Informes Holísticos - Uso Interno</title>
+    <style>
+        @page { size: letter landscape; margin: 10mm 12mm; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; color: #1e293b; line-height: 1.35; font-size: 8.5pt; }
+        
+        .header { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; }
+        .school-name { color: #0f172a; font-size: 12pt; font-weight: 900; margin: 0; text-transform: uppercase; letter-spacing: 1px; }
+        .report-title { font-size: 10pt; margin: 2px 0; font-weight: 800; color: #2563eb; text-transform: uppercase; }
+        .trimestre { font-size: 8.5pt; color: #047857; font-weight: 800; text-transform: uppercase; }
+        
+        .info-table { width: 100%; margin-bottom: 8px; border-collapse: collapse; background-color: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 6px; overflow: hidden; }
+        .info-table td { padding: 4px 8px; font-size: 8.5pt; border-bottom: 1px solid #e2e8f0; }
+        .info-table tr:last-child td { border-bottom: none; }
+        .label { font-weight: 800; color: #0f172a; text-transform: uppercase; font-size: 7.5pt; margin-right: 4px; }
+        
+        .box { border: 1.5px solid #cbd5e1; border-radius: 6px; margin-bottom: 8px; overflow: hidden; page-break-inside: avoid; }
+        .box-header { text-align: left; font-weight: 800; font-size: 8pt; padding: 4px 8px; border-bottom: 1.5px solid #cbd5e1; background-color: #f1f5f9; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; }
+        .box-content { padding: 6px 10px; font-size: 8pt; text-align: justify; background: #ffffff; line-height: 1.3; }
+        
+        .comp-table { width: 100%; border-collapse: collapse; background: #ffffff; font-size: 8pt; }
+        .comp-table th { background: #f8fafc; padding: 4px 6px; font-size: 7pt; text-transform: uppercase; border-bottom: 1.5px solid #cbd5e1; color: #475569; text-align: left; font-weight: 800; }
+        .comp-table td { padding: 3.5px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+        .comp-table tr:nth-child(even) { background-color: #f8fafc; }
+        
+        .col-campo { width: 22%; font-size: 7.5pt; font-weight: 800; }
+        .col-dim { width: 8%; font-size: 7pt; text-align: center; font-weight: 700; color: #64748b; }
+        .col-ind { width: 60%; font-size: 8pt; color: #334155; }
+        .col-nota { width: 10%; text-align: center; font-weight: 900; font-size: 8.5pt; }
+        
+        .signature-table { width: 100%; margin-top: 18px; margin-bottom: 6px; border-collapse: collapse; page-break-inside: avoid; }
+        .signature-td { width: 50%; text-align: center; vertical-align: bottom; padding: 0 15px; }
+        .signature-line { border-top: 1.5px solid #0f172a; width: 60%; margin: 0 auto 3px auto; }
+        .signature-title { font-weight: 800; font-size: 7.5pt; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; }
+        .signature-name { font-size: 7.5pt; color: #64748b; margin-top: 1px; }
+        
+        .footer { margin-top: 10px; text-align: center; font-size: 7pt; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 4px; }
+        .page-break { page-break-after: always; height: 0; margin: 0; padding: 0; }
+    </style>
+</head>
+<body>
+    <? for (var i = 0; i < estudiantes.length; i++) { 
+         var est = estudiantes[i]; 
+         if (!est || !est.nombre) continue;
+    ?>
+    
+    <div class="header">
+        <p class="school-name">Colegio Británico Santa Cruz</p>
+        <h1 class="report-title">INFORME DE RENDIMIENTO HOLÍSTICO - GESTIÓN <?= gestion || '2026' ?></h1>
+        <p class="trimestre"><?= typeof trimestre !== 'undefined' ? trimestre : (typeof trimestreTexto !== 'undefined' ? trimestreTexto : '1ER TRIMESTRE') ?> · EXPEDIENTE INTERNO</p>
+    </div>
+
+    <table class="info-table">
+        <tr>
+            <td width="15%"><span class="label">Código:</span> <?= est.cod || 'N/A' ?></td>
+            <td width="35%"><span class="label">Estudiante:</span> <strong style="font-size: 9pt; text-transform: uppercase; color: #0f172a;"><?= est.nombre || 'N/A' ?></strong></td>
+            <td width="15%"><span class="label">Curso:</span> <?= est.curso || 'N/A' ?></td>
+            <td width="15%"><span class="label">Asistencia:</span> <strong style="color: #059669;"><?= est.asistenciaPct || '0%' ?></strong></td>
+            <td width="20%"><span class="label">Conducta:</span> <strong><?= est.conductaNum || '-' ?>/100</strong></td>
+        </tr>
+        <tr>
+            <td colspan="2"><span class="label">Maestra:</span> <?= est.maestra || 'No asignada' ?></td>
+            <td colspan="3"><span class="label">Condición:</span> <span><?= est.condicion || 'Sin registro neurodivergente' ?></span></td>
+        </tr>
+    </table>
+
+    <div class="box">
+        <div class="box-header">1. DESARROLLO DE COMPETENCIAS E INDICADORES</div>
+        <table class="comp-table">
+            <thead>
+                <tr>
+                    <th class="col-campo">Campo de Saberes</th>
+                    <th class="col-dim">Dim.</th>
+                    <th class="col-ind">Indicador de Logro</th>
+                    <th class="col-nota">Nivel</th>
+                </tr>
+            </thead>
+            <tbody>
+                <? 
+                var comps = est.competencies || [];
+                for(var j = 0; j < comps.length; j++) { 
+                    var c = comps[j];
+                    var colorNota = c.nota === 'DP' ? '#1e40af' : c.nota === 'DO' ? '#047857' : c.nota === 'DA' ? '#b45309' : '#be123c';
+                ?>
+                <tr>
+                    <td class="col-campo"><?= c.campo || 'N/A' ?></td>
+                    <td class="col-dim"><?= c.dimension || '-' ?></td>
+                    <td class="col-ind"><?= c.texto || 'Sin indicador' ?></td>
+                    <td class="col-nota" style="color: <?= colorNota ?>;"><?= c.nota || '-' ?></td>
+                </tr>
+                <? } ?>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="box">
+        <div class="box-header">2. EVALUACIÓN CUALITATIVA DE APRENDIZAJES</div>
+        <div class="box-content">
+            <strong>Criterio General:</strong> <?= est.criterio || 'Sin observaciones registradas' ?><br><br>
+            <strong>Cosmos y Pensamiento:</strong> <?= est.cosmos || '-' ?> · 
+            <strong>Ciencia y Tecnología:</strong> <?= est.ciencia || '-' ?> · 
+            <strong>Comunidad y Sociedad:</strong> <?= est.comunidad || '-' ?> · 
+            <strong>Vida y Territorio:</strong> <?= est.tierra || '-' ?>
+        </div>
+    </div>
+
+    <table class="signature-table">
+        <tr>
+            <td class="signature-td">
+                <div class="signature-line"></div>
+                <span class="signature-title">Dirección de Nivel Inicial</span>
+                <div class="signature-name"><?= directora || 'N/A' ?></div>
+            </td>
+            <td class="signature-td">
+                <div class="signature-line"></div>
+                <span class="signature-title">Maestra de Aula</span>
+                <div class="signature-name"><?= maestra || 'N/A' ?></div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        🔒 Confidencial · Colegio Británico Santa Cruz · Generado el <?= est.fecha || new Date().toLocaleDateString('es-ES') ?>
+    </div>
+
+    <? if (i < estudiantes.length - 1) { ?>
+        <div class="page-break"></div>
+    <? } ?>
+    
+    <? } ?>
+</body>
+</html>

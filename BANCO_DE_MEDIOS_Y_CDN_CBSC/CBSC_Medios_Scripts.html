@@ -1,0 +1,1053 @@
+<script>
+  /**
+   * ===================================================================
+   * 🏛️ COLEGIO BRITÁNICO SANTA CRUZ (CBSC)
+   * BANCO DE MEDIOS & CDN INSTITUCIONAL — CONTROLADOR FRONTEND
+   * Archivo: CBSC_Medios_Scripts.html
+   * ===================================================================
+   */
+
+  var MEDIOS_STATE = {
+    emailActivo: "",
+    sede: "Santa Cruz de la Sierra, Bolivia",
+    zonaHoraria: "America/La_Paz",
+    categorias: [],
+    driveInfo: null,
+    metricas: null,
+    activos: [],
+    filtroCategoria: "TODAS",
+    filtroTexto: "",
+    vista: "grid",
+    archivoSeleccionado: null,
+    scriptUrl: ""
+  };
+
+  document.addEventListener("DOMContentLoaded", function() {
+    inicializarPreferenciasUI();
+    inicializarRelojSantaCruz();
+    inicializarEventos();
+    cargarEstadoInicial();
+  });
+
+  /**
+   * Inicializa y sincroniza las preferencias de UI (Tema y Tamaño de Texto).
+   */
+  function inicializarPreferenciasUI() {
+    try {
+      var tema = localStorage.getItem("cbsc_theme");
+      if (!tema && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        tema = "dark";
+      }
+      if (tema) {
+        document.documentElement.setAttribute("data-theme", tema);
+      }
+      actualizarIconoTema(tema === "dark");
+
+      var tamano = localStorage.getItem("cbsc_text_size");
+      if (tamano) {
+        document.documentElement.setAttribute("data-text-size", tamano);
+      }
+      actualizarBotonTamanoTexto(tamano === "large");
+    } catch (e) {}
+  }
+
+  function alternarTema() {
+    var esOscuro = document.documentElement.getAttribute("data-theme") === "dark";
+    var nuevoTema = esOscuro ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", nuevoTema);
+    try {
+      localStorage.setItem("cbsc_theme", nuevoTema);
+    } catch (e) {}
+    actualizarIconoTema(!esOscuro);
+    mostrarToast("Modo " + (nuevoTema === "dark" ? "oscuro" : "claro") + " activado.", "info");
+  }
+
+  function actualizarIconoTema(esOscuro) {
+    var icon = document.getElementById("icon-theme");
+    if (icon) {
+      if (esOscuro) {
+        icon.className = "fa-solid fa-sun";
+        icon.style.color = "var(--cbsc-gold)";
+      } else {
+        icon.className = "fa-solid fa-moon";
+        icon.style.color = "";
+      }
+    }
+  }
+
+  function alternarTamanoTexto() {
+    var esGrande = document.documentElement.getAttribute("data-text-size") === "large";
+    var nuevoTamano = esGrande ? "normal" : "large";
+    document.documentElement.setAttribute("data-text-size", nuevoTamano);
+    try {
+      localStorage.setItem("cbsc_text_size", nuevoTamano);
+    } catch (e) {}
+    actualizarBotonTamanoTexto(!esGrande);
+    mostrarToast("Tamaño de texto: " + (nuevoTamano === "large" ? "Aumentado (A+)" : "Estándar"), "info");
+  }
+
+  function actualizarBotonTamanoTexto(esGrande) {
+    var lbl = document.getElementById("lbl-text-size");
+    var btn = document.getElementById("btn-text-size");
+    if (lbl) {
+      lbl.textContent = esGrande ? "A" : "A+";
+    }
+    if (btn) {
+      if (esGrande) {
+        btn.classList.add("active");
+        btn.style.borderColor = "var(--cbsc-gold)";
+        btn.style.color = "var(--cbsc-gold)";
+      } else {
+        btn.classList.remove("active");
+        btn.style.borderColor = "";
+        btn.style.color = "";
+      }
+    }
+  }
+
+  /**
+   * Mantiene el reloj oficial de Santa Cruz de la Sierra (UTC-4) actualizado.
+   */
+  function inicializarRelojSantaCruz() {
+    function tick() {
+      try {
+        var ahora = new Date();
+        var horaStr = ahora.toLocaleTimeString("es-BO", {
+          timeZone: "America/La_Paz",
+          hour12: false,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+        var el = document.getElementById("live-clock-medios");
+        if (el) el.textContent = horaStr + " (UTC-4)";
+      } catch (e) {}
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  /**
+   * Consulta el estado del Banco de Medios al servidor Apps Script.
+   */
+  function cargarEstadoInicial() {
+    var loadingEl = document.getElementById("medios-loading-indicator");
+    if (loadingEl) loadingEl.style.display = "block";
+
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(resp) {
+          if (loadingEl) loadingEl.style.display = "none";
+          if (resp && resp.exito) {
+            MEDIOS_STATE.emailActivo = resp.emailActivo || "admin@tu-colegio.edu.bo";
+            MEDIOS_STATE.categorias = resp.categorias || [];
+            MEDIOS_STATE.driveInfo = resp.driveInfo || null;
+            MEDIOS_STATE.metricas = resp.metricas || null;
+            MEDIOS_STATE.activos = resp.activos || [];
+            MEDIOS_STATE.scriptUrl = resp.scriptUrl || "";
+
+            document.getElementById("header-user-email").textContent = MEDIOS_STATE.emailActivo;
+            if (resp.driveInfo && resp.driveInfo.rootFolderUrl) {
+              var fLink = document.getElementById("link-abrir-carpeta-drive");
+              if (fLink) fLink.href = resp.driveInfo.rootFolderUrl;
+            }
+
+            actualizarMetricasUI(resp.metricas);
+            renderizarActivos();
+          } else {
+            mostrarToast("Error al cargar banco de medios: " + (resp ? resp.error : "Desconocido"), "error");
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (loadingEl) loadingEl.style.display = "none";
+          mostrarToast("Error de conexión: " + err, "error");
+        })
+        .obtenerEstadoBancoMedios();
+    } else {
+      if (loadingEl) loadingEl.style.display = "none";
+      cargarMockLocal();
+    }
+  }
+
+  /**
+   * Vincula todos los eventos de la interfaz gráfica de usuario.
+   */
+  function inicializarEventos() {
+    // Buscador en vivo
+    var inpSearch = document.getElementById("filtro-busqueda-texto");
+    if (inpSearch) {
+      inpSearch.addEventListener("input", function(e) {
+        MEDIOS_STATE.filtroTexto = e.target.value.toLowerCase().trim();
+        renderizarActivos();
+      });
+    }
+
+    // Filtros de categoría
+    document.querySelectorAll(".cat-pill-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        document.querySelectorAll(".cat-pill-btn").forEach(function(b) { b.classList.remove("active"); });
+        this.classList.add("active");
+        MEDIOS_STATE.filtroCategoria = this.getAttribute("data-cat");
+        renderizarActivos();
+      });
+    });
+
+    // Conmutadores de vista Grid vs Tabla
+    var btnGrid = document.getElementById("btn-vista-grid");
+    var btnTabla = document.getElementById("btn-vista-tabla");
+    if (btnGrid && btnTabla) {
+      btnGrid.addEventListener("click", function() {
+        MEDIOS_STATE.vista = "grid";
+        btnGrid.classList.add("active");
+        btnTabla.classList.remove("active");
+        document.getElementById("medios-cards-grid").style.display = "grid";
+        document.getElementById("medios-table-container").style.display = "none";
+      });
+      btnTabla.addEventListener("click", function() {
+        MEDIOS_STATE.vista = "tabla";
+        btnTabla.classList.add("active");
+        btnGrid.classList.remove("active");
+        document.getElementById("medios-cards-grid").style.display = "none";
+        document.getElementById("medios-table-container").style.display = "block";
+      });
+    }
+
+    // Modal de subida
+    var btnAbrirSubir = document.getElementById("btn-abrir-subir-modal");
+    if (btnAbrirSubir) btnAbrirSubir.addEventListener("click", abrirModalSubida);
+    var btnCerrarSubir = document.getElementById("btn-cerrar-subir-modal");
+    if (btnCerrarSubir) btnCerrarSubir.addEventListener("click", cerrarModalSubida);
+    var btnCancelarSubir = document.getElementById("btn-cancelar-subir-modal");
+    if (btnCancelarSubir) btnCancelarSubir.addEventListener("click", cerrarModalSubida);
+
+    var btnEjecutarSubir = document.getElementById("btn-ejecutar-subir-medio");
+    if (btnEjecutarSubir) btnEjecutarSubir.addEventListener("click", ejecutarSubirArchivo);
+
+    // Modal Snippets
+    var btnCerrarSnippets = document.getElementById("btn-cerrar-snippets-modal");
+    if (btnCerrarSnippets) btnCerrarSnippets.addEventListener("click", cerrarModalSnippets);
+    var btnCerrarSnippetsBtn = document.getElementById("btn-cerrar-snippets-btn");
+    if (btnCerrarSnippetsBtn) btnCerrarSnippetsBtn.addEventListener("click", cerrarModalSnippets);
+
+    // Botón de sincronizar con Drive
+    var btnSync = document.getElementById("btn-sincronizar-drive");
+    if (btnSync) {
+      btnSync.addEventListener("click", function() {
+        cargarEstadoInicial();
+        mostrarToast("Banco de medios sincronizado con Google Drive.", "success");
+      });
+    }
+
+    // Configurar Dropzone Drag & Drop
+    configurarDropzone();
+
+    // Accesibilidad y Tema
+    var btnTheme = document.getElementById("btn-toggle-theme");
+    if (btnTheme) btnTheme.addEventListener("click", alternarTema);
+    var btnTextSize = document.getElementById("btn-text-size");
+    if (btnTextSize) btnTextSize.addEventListener("click", alternarTamanoTexto);
+
+    // Auto-generación de Slug / Key al tipear el nombre y validación reactiva
+    var inpNombre = document.getElementById("subir-nombre");
+    var inpKey = document.getElementById("subir-key");
+    if (inpNombre && inpKey) {
+      inpNombre.addEventListener("input", function(e) {
+        if (!inpKey.dataset.manualEdit) {
+          inpKey.value = generarSlugFront(e.target.value);
+        }
+        if (e.target.value.trim().length >= 3) {
+          inpNombre.classList.remove("is-invalid");
+          inpNombre.classList.add("is-valid");
+        } else {
+          inpNombre.classList.remove("is-valid");
+          if (e.target.value.trim().length > 0) inpNombre.classList.add("is-invalid");
+        }
+      });
+      inpKey.addEventListener("input", function() {
+        inpKey.dataset.manualEdit = "true";
+        if (inpKey.value.trim().length >= 3) {
+          inpKey.classList.remove("is-invalid");
+          inpKey.classList.add("is-valid");
+        } else {
+          inpKey.classList.remove("is-valid");
+          if (inpKey.value.trim().length > 0) inpKey.classList.add("is-invalid");
+        }
+      });
+    }
+
+    // Quitar archivo seleccionado
+    var btnRemoverSel = document.getElementById("btn-remover-archivo-sel");
+    if (btnRemoverSel) {
+      btnRemoverSel.addEventListener("click", limpiarArchivoSeleccionado);
+    }
+  }
+
+  /**
+   * Configura la zona de arrastrar y soltar (Drag and Drop) de archivos.
+   */
+  function configurarDropzone() {
+    var dropzone = document.getElementById("dropzone-area");
+    var fileInput = document.getElementById("input-archivo-medio");
+    if (!dropzone || !fileInput) return;
+
+    dropzone.addEventListener("click", function() {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", function(e) {
+      if (e.target.files && e.target.files[0]) {
+        procesarArchivoSeleccionado(e.target.files[0]);
+      }
+    });
+
+    ["dragenter", "dragover"].forEach(function(eventName) {
+      dropzone.addEventListener(eventName, function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add("dragover");
+      }, false);
+    });
+
+    ["dragleave", "drop"].forEach(function(eventName) {
+      dropzone.addEventListener(eventName, function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove("dragover");
+      }, false);
+    });
+
+    dropzone.addEventListener("drop", function(e) {
+      var dt = e.dataTransfer;
+      var files = dt.files;
+      if (files && files[0]) {
+        procesarArchivoSeleccionado(files[0]);
+      }
+    }, false);
+  }
+
+  /**
+   * Procesa el archivo de imagen seleccionado y lee el Base64 con FileReader.
+   */
+  function procesarArchivoSeleccionado(file) {
+    if (!file) return;
+
+    if (!file.type.match(/^image\//)) {
+      mostrarToast("El archivo seleccionado debe ser una imagen válida.", "error");
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      mostrarToast("El archivo supera el límite de 10 MB.", "error");
+      return;
+    }
+
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var base64 = e.target.result;
+      MEDIOS_STATE.archivoSeleccionado = {
+        name: file.name,
+        type: file.type,
+        size: file.size,
+        base64: base64
+      };
+
+      // Mostrar preview
+      var dropzone = document.getElementById("dropzone-area");
+      var previewCont = document.getElementById("subir-preview-container");
+      var previewImg = document.getElementById("subir-preview-img");
+      var previewName = document.getElementById("subir-preview-filename");
+      var previewSize = document.getElementById("subir-preview-filesize");
+
+      if (dropzone) dropzone.style.display = "none";
+      if (previewCont) previewCont.style.display = "flex";
+      if (previewImg) previewImg.src = base64;
+      if (previewName) previewName.textContent = file.name;
+      if (previewSize) previewSize.textContent = (file.size / 1024).toFixed(1) + " KB (" + file.type + ")";
+
+      // Pre-rellenar nombre y slug si están vacíos
+      var inpNombre = document.getElementById("subir-nombre");
+      var inpKey = document.getElementById("subir-key");
+      if (inpNombre && !inpNombre.value) {
+        var baseName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+        inpNombre.value = baseName.replace(/[_-]/g, " ");
+        if (inpKey && !inpKey.value) {
+          inpKey.value = generarSlugFront(inpNombre.value);
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /**
+   * Limpia el archivo seleccionado en el formulario de subida.
+   */
+  function limpiarArchivoSeleccionado() {
+    MEDIOS_STATE.archivoSeleccionado = null;
+    var dropzone = document.getElementById("dropzone-area");
+    var previewCont = document.getElementById("subir-preview-container");
+    var fileInput = document.getElementById("input-archivo-medio");
+
+    if (dropzone) dropzone.style.display = "block";
+    if (previewCont) previewCont.style.display = "none";
+    if (fileInput) fileInput.value = "";
+  }
+
+  /**
+   * Ejecuta la subida del activo al servidor Google Apps Script.
+   */
+  function ejecutarSubirArchivo() {
+    if (!MEDIOS_STATE.archivoSeleccionado) {
+      mostrarToast("Debes seleccionar una imagen para subir.", "warning");
+      return;
+    }
+
+    var inpNombre = document.getElementById("subir-nombre");
+    var inpKey = document.getElementById("subir-key");
+    var selCat = document.getElementById("subir-categoria");
+    var selApp = document.getElementById("subir-app-asignada");
+    var inpUso = document.getElementById("subir-uso");
+    var chkPrincipal = document.getElementById("subir-es-principal");
+
+    var nombre = inpNombre ? inpNombre.value.trim() : "";
+    var key = inpKey ? inpKey.value.trim().toUpperCase() : "";
+    var categoria = selCat ? selCat.value : "LOGOS";
+    var appAsignada = selApp ? selApp.value : "";
+    var uso = inpUso ? inpUso.value.trim() : "";
+    var esPrincipal = chkPrincipal ? chkPrincipal.checked : false;
+
+    if (!nombre) {
+      mostrarToast("El nombre descriptivo es obligatorio.", "warning");
+      return;
+    }
+
+    if (!key) {
+      key = generarSlugFront(nombre);
+    }
+
+    var btn = document.getElementById("btn-ejecutar-subir-medio");
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Subiendo a Drive...';
+    }
+
+    var payload = {
+      nombre: nombre,
+      key: key,
+      categoria: categoria,
+      appAsignada: appAsignada,
+      usoRecomendado: uso,
+      esPrincipal: esPrincipal,
+      filename: MEDIOS_STATE.archivoSeleccionado.name,
+      mimeType: MEDIOS_STATE.archivoSeleccionado.type,
+      base64Data: MEDIOS_STATE.archivoSeleccionado.base64
+    };
+
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(resp) {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Subir a Google Drive</span>';
+          }
+          if (resp && resp.exito) {
+            cerrarModalSubida();
+            MEDIOS_STATE.activos = resp.catalogo || [];
+            MEDIOS_STATE.metricas = resp.metricas || null;
+            actualizarMetricasUI(resp.metricas);
+            renderizarActivos();
+            mostrarToast("Imagen '" + nombre + "' guardada en Google Drive con enlace CDN generado.", "success");
+          } else {
+            mostrarToast("Error al subir: " + (resp ? resp.error : "Desconocido"), "error");
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Subir a Google Drive</span>';
+          }
+          mostrarToast("Error de conexión: " + err, "error");
+        })
+        .subirActivoMultimedia(payload);
+    } else {
+      setTimeout(function() {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>Subir a Google Drive</span>';
+        }
+        var mockActivo = {
+          id: key,
+          key: key,
+          nombre: nombre,
+          categoria: categoria,
+          categoriaNombre: categoria,
+          filename: payload.filename,
+          tamanoBytes: MEDIOS_STATE.archivoSeleccionado.size,
+          tamanoFormateado: (MEDIOS_STATE.archivoSeleccionado.size / 1024).toFixed(1) + " KB",
+          dimensiones: "Original",
+          usoRecomendado: uso || "Uso general",
+          esPrincipal: esPrincipal,
+          appAsignada: appAsignada,
+          cdnUrl: MEDIOS_STATE.archivoSeleccionado.base64,
+          directUrl: MEDIOS_STATE.archivoSeleccionado.base64,
+          thumbnailUrl: MEDIOS_STATE.archivoSeleccionado.base64,
+          fechaCreacion: "Hoy",
+          creadoPor: "Admin"
+        };
+        MEDIOS_STATE.activos.unshift(mockActivo);
+        cerrarModalSubida();
+        renderizarActivos();
+        mostrarToast("Modo Mock: Imagen guardada localmente.", "success");
+      }, 500);
+    }
+  }
+
+  /**
+   * Actualiza los marcadores KPI en el encabezado.
+   */
+  function actualizarMetricasUI(metricas) {
+    if (!metricas) return;
+    var elTotal = document.getElementById("kpi-total-activos");
+    var elLogos = document.getElementById("kpi-logos-total");
+    var elApps = document.getElementById("kpi-apps-total");
+    var elPerfiles = document.getElementById("kpi-perfiles-total");
+    var elSellos = document.getElementById("kpi-sellos-total");
+    var elTamano = document.getElementById("kpi-tamano-total");
+
+    if (elTotal) elTotal.textContent = metricas.total || 0;
+    if (elLogos) elLogos.textContent = metricas.logos || 0;
+    if (elApps) elApps.textContent = metricas.apps || 0;
+    if (elPerfiles) elPerfiles.textContent = metricas.perfiles || 0;
+    if (elSellos) elSellos.textContent = metricas.sellos || 0;
+    if (elTamano) elTamano.textContent = (metricas.tamanoTotalFormateado || "0 KB") + " en Drive";
+
+    // Contadores en las píldoras de filtro
+    var cTodas = document.getElementById("count-cat-todas");
+    var cLogos = document.getElementById("count-cat-logos");
+    var cApps = document.getElementById("count-cat-apps");
+    var cPerfiles = document.getElementById("count-cat-perfiles");
+    var cSellos = document.getElementById("count-cat-sellos");
+    var cBanners = document.getElementById("count-cat-banners");
+
+    if (cTodas) cTodas.textContent = metricas.total || 0;
+    if (cLogos) cLogos.textContent = metricas.logos || 0;
+    if (cApps) cApps.textContent = metricas.apps || 0;
+    if (cPerfiles) cPerfiles.textContent = metricas.perfiles || 0;
+    if (cSellos) cSellos.textContent = metricas.sellos || 0;
+    if (cBanners) cBanners.textContent = metricas.banners || 0;
+  }
+
+  /**
+   * Renderiza el catálogo de imágenes en las vistas de mosaico y tabular.
+   */
+  function renderizarActivos() {
+    var activos = MEDIOS_STATE.activos || [];
+    var fCat = MEDIOS_STATE.filtroCategoria;
+    var fTxt = MEDIOS_STATE.filtroTexto;
+
+    var filtrados = activos.filter(function(a) {
+      if (fCat !== "TODAS" && (a.categoria || "").toUpperCase() !== fCat.toUpperCase()) {
+        return false;
+      }
+      if (fTxt) {
+        var str = ((a.nombre || "") + " " + (a.key || "") + " " + (a.usoRecomendado || "") + " " + (a.appAsignada || "")).toLowerCase();
+        if (str.indexOf(fTxt) === -1) return false;
+      }
+      return true;
+    });
+
+    var grid = document.getElementById("medios-cards-grid");
+    var tbody = document.getElementById("medios-table-tbody");
+    if (grid) grid.innerHTML = "";
+    if (tbody) tbody.innerHTML = "";
+
+    if (filtrados.length === 0) {
+      if (grid) {
+        grid.innerHTML = 
+          '<div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1.5rem; background: white; border: 1px dashed var(--cbsc-border); border-radius: var(--radius-lg);">' +
+            '<i class="fa-solid fa-images fa-3x" style="color: #CBD5E1; margin-bottom: 1rem;"></i>' +
+            '<h3 style="color: var(--cbsc-navy); margin-bottom: 0.4rem;">No se encontraron activos multimedia</h3>' +
+            '<p style="color: var(--cbsc-muted); font-size: 0.85rem; max-width: 480px; margin: 0 auto 1.25rem auto;">' +
+              'No hay imágenes que coincidan con la categoría o término de búsqueda. Puedes subir una nueva imagen o restablecer los filtros.' +
+            '</p>' +
+            '<button class="btn-primary" onclick="abrirModalSubida();"><i class="fa-solid fa-cloud-arrow-up"></i> Subir Imagen</button>' +
+          '</div>';
+      }
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--cbsc-muted); padding: 2.5rem;">No se encontraron activos coincidentes.</td></tr>';
+      }
+      return;
+    }
+
+    filtrados.forEach(function(a) {
+      // 1. Renderizar Tarjeta
+      if (grid) {
+        var card = document.createElement("div");
+        card.className = "asset-card";
+        card.innerHTML = renderizarHtmlTarjetaActivo(a);
+        grid.appendChild(card);
+      }
+
+      // 2. Renderizar Fila Tabular
+      if (tbody) {
+        var tr = document.createElement("tr");
+        tr.innerHTML = renderizarHtmlFilaActivo(a);
+        tbody.appendChild(tr);
+      }
+    });
+
+    // Vincular botones interactivos
+    vincularEventosCards();
+  }
+
+  /**
+   * Genera el HTML para una tarjeta de activo visual.
+   */
+  function renderizarHtmlTarjetaActivo(a) {
+    var imgSrc = a.cdnUrl || a.thumbnailUrl || a.directUrl;
+    var catColors = {
+      LOGOS: { bg: "#FEF3C7", text: "#92400E" },
+      APPS: { bg: "#E0F2FE", text: "#0369A1" },
+      PERFILES: { bg: "#DCFCE7", text: "#15803D" },
+      SELLOS: { bg: "#EDE9FE", text: "#6D28D9" },
+      BANNERS: { bg: "#FFEDD5", text: "#C2410C" }
+    };
+    var cStyle = catColors[a.categoria] || { bg: "#F1F5F9", text: "#475569" };
+
+    var principalTag = a.esPrincipal
+      ? '<span class="asset-principal-badge" title="Activo Principal en esta categoría"><i class="fa-solid fa-star"></i> Principal</span>'
+      : '';
+
+    var appBadge = a.appAsignada
+      ? '<div style="font-size: 0.72rem; color: #0284C7; font-weight: 600; margin-top: 0.2rem;"><i class="fa-solid fa-link"></i> App: ' + escapeHtml(a.appAsignada) + '</div>'
+      : '';
+
+    return '' +
+      '<div class="asset-preview-container">' +
+        '<span class="asset-category-badge" style="background: ' + cStyle.bg + '; color: ' + cStyle.text + ';">' + escapeHtml(a.categoria) + '</span>' +
+        principalTag +
+        '<img src="' + imgSrc + '" class="asset-preview-img" alt="' + escapeHtml(a.nombre) + '" loading="lazy" onerror="this.src=\'https://via.placeholder.com/300x150?text=Vista+No+Disponible\';">' +
+      '</div>' +
+      '<div class="asset-body">' +
+        '<h3 class="asset-name" title="' + escapeHtml(a.nombre) + '">' + escapeHtml(a.nombre) + '</h3>' +
+        '<div class="asset-key-tag" title="Clave canónica CDN: ' + escapeHtml(a.key) + '">' + escapeHtml(a.key) + '</div>' +
+        appBadge +
+        '<p class="asset-usage-desc">' + escapeHtml(a.usoRecomendado || "Uso general en el ecosistema escolar.") + '</p>' +
+        '<div class="asset-meta-row">' +
+          '<span><i class="fa-regular fa-file-image"></i> ' + (a.tamanoFormateado || "0 KB") + '</span>' +
+          '<span><i class="fa-solid fa-clock-rotate-left"></i> ' + (a.fechaCreacion || "Reciente") + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="asset-footer">' +
+        '<button class="btn-quick-copy btn-copiar-cdn-trigger" data-url="' + escapeHtml(a.cdnUrl || a.directUrl) + '" title="Copiar enlace directo CDN">' +
+          '<i class="fa-solid fa-link"></i> Copiar CDN' +
+        '</button>' +
+        '<div class="asset-actions">' +
+          '<button class="btn-action-icon btn-abrir-snippets-trigger" data-key="' + escapeHtml(a.key) + '" title="Ver Snippets de Código (HTML, CSS, Markdown)"><i class="fa-solid fa-code"></i></button>' +
+          (a.driveUrl ? '<a href="' + a.driveUrl + '" target="_blank" class="btn-action-icon" title="Ver en Google Drive"><i class="fa-brands fa-google-drive" style="color: #10B981;"></i></a>' : '') +
+          '<button class="btn-action-icon danger btn-eliminar-medio-trigger" data-key="' + escapeHtml(a.key) + '" data-name="' + escapeHtml(a.nombre) + '" title="Eliminar activo"><i class="fa-solid fa-trash"></i></button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /**
+   * Genera el HTML de la fila tabular para un activo visual.
+   */
+  function renderizarHtmlFilaActivo(a) {
+    var imgSrc = a.cdnUrl || a.thumbnailUrl || a.directUrl;
+    var principalTag = a.esPrincipal
+      ? '<span style="color: #D97706; font-size: 0.75rem; font-weight: 700;"><i class="fa-solid fa-star"></i> Sí</span>'
+      : '<span style="color: #94A3B8; font-size: 0.75rem;">No</span>';
+
+    return '' +
+      '<td style="text-align: center;">' +
+        '<img src="' + imgSrc + '" style="width: 44px; height: 44px; object-fit: contain; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 4px; padding: 2px;" alt="' + escapeHtml(a.nombre) + '" loading="lazy">' +
+      '</td>' +
+      '<td>' +
+        '<strong>' + escapeHtml(a.nombre) + '</strong><br>' +
+        '<span style="font-family: monospace; font-size: 0.72rem; color: var(--cbsc-muted);">' + escapeHtml(a.key) + '</span>' +
+      '</td>' +
+      '<td><span style="font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.5rem; background: #F1F5F9; border-radius: 4px;">' + escapeHtml(a.categoria) + '</span></td>' +
+      '<td style="font-size: 0.75rem; color: #475569;">' + (a.tamanoFormateado || "0 KB") + '</td>' +
+      '<td style="font-size: 0.75rem; color: #334155; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="' + escapeHtml(a.usoRecomendado || "") + '">' +
+        escapeHtml(a.usoRecomendado || "--") +
+      '</td>' +
+      '<td style="text-align: center;">' + principalTag + '</td>' +
+      '<td style="text-align: right;">' +
+        '<div style="display: flex; gap: 0.35rem; justify-content: flex-end;">' +
+          '<button class="btn-action-icon btn-copiar-cdn-trigger" data-url="' + escapeHtml(a.cdnUrl || a.directUrl) + '" title="Copiar URL CDN"><i class="fa-solid fa-link"></i></button>' +
+          '<button class="btn-action-icon btn-abrir-snippets-trigger" data-key="' + escapeHtml(a.key) + '" title="Ver Snippets"><i class="fa-solid fa-code"></i></button>' +
+          '<button class="btn-action-icon danger btn-eliminar-medio-trigger" data-key="' + escapeHtml(a.key) + '" data-name="' + escapeHtml(a.nombre) + '" title="Eliminar"><i class="fa-solid fa-trash"></i></button>' +
+        '</div>' +
+      '</td>';
+  }
+
+  /**
+   * Vincula los botones generados en cards y tabla.
+   */
+  function vincularEventosCards() {
+    // Copiar URL CDN rápida
+    document.querySelectorAll(".btn-copiar-cdn-trigger").forEach(function(btn) {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        var url = this.getAttribute("data-url");
+        copiarAlPortapapeles(url, "URL CDN copiada al portapapeles.");
+      });
+    });
+
+    // Abrir Snippets de integración
+    document.querySelectorAll(".btn-abrir-snippets-trigger").forEach(function(btn) {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        var key = this.getAttribute("data-key");
+        abrirModalSnippets(key);
+      });
+    });
+
+    // Eliminar activo
+    document.querySelectorAll(".btn-eliminar-medio-trigger").forEach(function(btn) {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        var key = this.getAttribute("data-key");
+        var name = this.getAttribute("data-name");
+        confirmarEliminarActivo(key, name);
+      });
+    });
+  }
+
+  /**
+   * Abre el modal para ver y copiar snippets de código en 5 formatos.
+   */
+  function abrirModalSnippets(key) {
+    var activo = (MEDIOS_STATE.activos || []).find(function(a) { return a.key.toUpperCase() === key.toUpperCase(); });
+    if (!activo) return;
+
+    var cdn = activo.cdnUrl || activo.directUrl;
+    var alt = activo.nombre || "Colegio Británico Santa Cruz";
+    var body = document.getElementById("snippets-modal-body");
+    if (!body) return;
+
+    var htmlTag = '<img src="' + cdn + '" alt="' + alt + '" loading="lazy">';
+    var cssRule = 'background-image: url("' + cdn + '");\nbackground-size: contain;\nbackground-repeat: no-repeat;';
+    var mdTag = '![' + alt + '](' + cdn + ')';
+    var apiEndpoint = MEDIOS_STATE.scriptUrl ? (MEDIOS_STATE.scriptUrl + '?action=getAsset&key=' + activo.key + '&raw=true') : cdn;
+
+    body.innerHTML = '' +
+      '<div style="display: flex; gap: 1rem; align-items: center; background: #F8FAFC; padding: 1rem; border-radius: 8px; border: 1px solid var(--cbsc-border);">' +
+        '<img src="' + cdn + '" style="width: 72px; height: 72px; object-fit: contain; background: white; border-radius: 6px; border: 1px solid #CBD5E1; padding: 4px;" alt="' + escapeHtml(alt) + '">' +
+        '<div>' +
+          '<h3 style="font-size: 1.05rem; color: var(--cbsc-navy); margin-bottom: 0.2rem;">' + escapeHtml(activo.nombre) + '</h3>' +
+          '<div style="font-family: monospace; font-size: 0.78rem; color: #475569;">Clave: <strong>' + escapeHtml(activo.key) + '</strong> &middot; ' + (activo.tamanoFormateado || "") + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="snippet-item">' +
+        '<div class="snippet-header">' +
+          '<span><i class="fa-solid fa-link"></i> URL Directa CDN de Alta Velocidad (Google Edge)</span>' +
+          '<button class="btn-quick-copy" onclick="copiarAlPortapapeles(\'' + escapeHtml(cdn) + '\', \'URL CDN copiada.\');"><i class="fa-solid fa-copy"></i> Copiar</button>' +
+        '</div>' +
+        '<div class="snippet-code">' + escapeHtml(cdn) + '</div>' +
+      '</div>' +
+
+      '<div class="snippet-item">' +
+        '<div class="snippet-header">' +
+          '<span><i class="fa-brands fa-html5" style="color: #E34F26;"></i> Etiqueta HTML &lt;img&gt;</span>' +
+          '<button class="btn-quick-copy" onclick="copiarAlPortapapeles(\'' + escapeHtml(htmlTag) + '\', \'Tag HTML copiado.\');"><i class="fa-solid fa-copy"></i> Copiar</button>' +
+        '</div>' +
+        '<div class="snippet-code">' + escapeHtml(htmlTag) + '</div>' +
+      '</div>' +
+
+      '<div class="snippet-item">' +
+        '<div class="snippet-header">' +
+          '<span><i class="fa-brands fa-css3-alt" style="color: #1572B6;"></i> Regla CSS (Fondo)</span>' +
+          '<button class="btn-quick-copy" onclick="copiarAlPortapapeles(\'' + escapeHtml(cssRule) + '\', \'Regla CSS copiada.\');"><i class="fa-solid fa-copy"></i> Copiar</button>' +
+        '</div>' +
+        '<div class="snippet-code">' + escapeHtml(cssRule) + '</div>' +
+      '</div>' +
+
+      '<div class="snippet-item">' +
+        '<div class="snippet-header">' +
+          '<span><i class="fa-brands fa-markdown" style="color: #38BDF8;"></i> Markdown (Documentos y READMEs)</span>' +
+          '<button class="btn-quick-copy" onclick="copiarAlPortapapeles(\'' + escapeHtml(mdTag) + '\', \'Markdown copiado.\');"><i class="fa-solid fa-copy"></i> Copiar</button>' +
+        '</div>' +
+        '<div class="snippet-code">' + escapeHtml(mdTag) + '</div>' +
+      '</div>' +
+
+      '<div class="snippet-item">' +
+        '<div class="snippet-header">' +
+          '<span><i class="fa-solid fa-network-wired" style="color: var(--cbsc-gold);"></i> Endpoint API Canónico (Siempre devuelve la versión activa)</span>' +
+          '<button class="btn-quick-copy" onclick="copiarAlPortapapeles(\'' + escapeHtml(apiEndpoint) + '\', \'Endpoint API copiado.\');"><i class="fa-solid fa-copy"></i> Copiar</button>' +
+        '</div>' +
+        '<div class="snippet-code">' + escapeHtml(apiEndpoint) + '</div>' +
+      '</div>';
+
+    document.getElementById("modal-snippets-medio-backdrop").classList.add("active");
+  }
+
+  function cerrarModalSnippets() {
+    var modal = document.getElementById("modal-snippets-medio-backdrop");
+    if (modal) modal.classList.remove("active");
+  }
+
+  function abrirModalSubida() {
+    limpiarArchivoSeleccionado();
+    var inpNombre = document.getElementById("subir-nombre");
+    var inpKey = document.getElementById("subir-key");
+    var inpUso = document.getElementById("subir-uso");
+    var chkPrincipal = document.getElementById("subir-es-principal");
+
+    if (inpNombre) inpNombre.value = "";
+    if (inpKey) { inpKey.value = ""; delete inpKey.dataset.manualEdit; }
+    if (inpUso) inpUso.value = "";
+    if (chkPrincipal) chkPrincipal.checked = false;
+
+    document.getElementById("modal-subir-medio-backdrop").classList.add("active");
+  }
+
+  function cerrarModalSubida() {
+    var modal = document.getElementById("modal-subir-medio-backdrop");
+    if (modal) modal.classList.remove("active");
+    limpiarArchivoSeleccionado();
+  }
+
+  /**
+   * Confirma y ejecuta la eliminación de un activo multimedia.
+   */
+  function confirmarEliminarActivo(key, nombre) {
+    if (!confirm("¿Está seguro de eliminar el activo '" + (nombre || key) + "'?\n\nLas aplicaciones que utilicen esta clave podrían dejar de mostrar la imagen si no se reemplaza.")) {
+      return;
+    }
+
+    var delDrive = confirm("¿Desea enviar también el archivo original a la papelera de Google Drive?");
+
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(resp) {
+          if (resp && resp.exito) {
+            MEDIOS_STATE.activos = resp.catalogo || [];
+            MEDIOS_STATE.metricas = resp.metricas || null;
+            actualizarMetricasUI(resp.metricas);
+            renderizarActivos();
+            mostrarToast("Activo eliminado con éxito.", "success");
+          } else {
+            mostrarToast("Error al eliminar: " + (resp ? resp.error : "Desconocido"), "error");
+          }
+        })
+        .withFailureHandler(function(err) {
+          mostrarToast("Error de conexión: " + err, "error");
+        })
+        .eliminarActivoMultimedia(key, delDrive);
+    } else {
+      var idx = MEDIOS_STATE.activos.findIndex(function(a) { return a.key === key; });
+      if (idx !== -1) {
+        MEDIOS_STATE.activos.splice(idx, 1);
+        renderizarActivos();
+        mostrarToast("Modo Mock: Activo eliminado.", "info");
+      }
+    }
+  }
+
+  /**
+   * Copia texto al portapapeles con confirmación visual.
+   */
+  function copiarAlPortapapeles(texto, msgToast) {
+    if (!texto) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function() {
+        mostrarToast(msgToast || "Copiado al portapapeles.", "success");
+      }).catch(function() {
+        fallbackCopiar(texto, msgToast);
+      });
+    } else {
+      fallbackCopiar(texto, msgToast);
+    }
+  }
+
+  function fallbackCopiar(texto, msgToast) {
+    var ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      mostrarToast(msgToast || "Copiado al portapapeles.", "success");
+    } catch (e) {
+      prompt("Copie manualmente el siguiente texto:", texto);
+    }
+    document.body.removeChild(ta);
+  }
+
+  /**
+   * Genera un slug identificador seguro en el cliente.
+   */
+  function generarSlugFront(texto) {
+    if (!texto) return "";
+    return texto
+      .toString()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .substring(0, 35);
+  }
+
+  /**
+   * Sanitiza cadenas para inyección HTML segura.
+   */
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return str.toString()
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  /**
+   * Muestra notificaciones flotantes temporales (Toast).
+   */
+  function mostrarToast(mensaje, tipo) {
+    var container = document.getElementById("toast-container");
+    if (!container) return;
+
+    var toast = document.createElement("div");
+    toast.className = "toast " + (tipo || "info");
+
+    var iconClass = "fa-circle-info";
+    if (tipo === "success") iconClass = "fa-circle-check";
+    if (tipo === "error") iconClass = "fa-triangle-exclamation";
+    if (tipo === "warning") iconClass = "fa-bell";
+
+    var horaActual = "";
+    try {
+      horaActual = new Date().toLocaleTimeString("es-BO", {
+        timeZone: "America/La_Paz",
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    } catch (e) {
+      horaActual = "";
+    }
+
+    var timeBadge = horaActual ? '<span style="font-size: 0.72rem; opacity: 0.75; margin-right: 0.35rem; font-variant-numeric: tabular-nums;">[' + horaActual + ']</span>' : '';
+
+    toast.innerHTML = '<i class="fa-solid ' + iconClass + '"></i><span>' + timeBadge + escapeHtml(mensaje) + '</span>';
+    container.appendChild(toast);
+
+    setTimeout(function() {
+      toast.style.opacity = "0";
+      toast.style.transition = "opacity 0.3s ease";
+      setTimeout(function() {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 300);
+    }, 3800);
+  }
+
+  /**
+   * Carga datos simulados para entornos de prueba offline fuera de Google Apps Script.
+   */
+  function cargarMockLocal() {
+    MEDIOS_STATE.emailActivo = "personal.23@tu-colegio.edu.bo";
+    MEDIOS_STATE.categorias = [
+      { id: "LOGOS", nombre: "Identidad & Logos" },
+      { id: "APPS", nombre: "Iconos de Apps" },
+      { id: "PERFILES", nombre: "Fotos de Perfil" },
+      { id: "SELLOS", nombre: "Sellos & Firmas" },
+      { id: "BANNERS", nombre: "Banners & Fondos" }
+    ];
+
+    MEDIOS_STATE.activos = [
+      {
+        id: "LOGO_OFICIAL_PRINCIPAL",
+        key: "LOGO_OFICIAL_PRINCIPAL",
+        nombre: "Logo Oficial CBSC (Escudo Heráldico)",
+        categoria: "LOGOS",
+        categoriaNombre: "Identidad & Logos",
+        tamanoFormateado: "44.1 KB",
+        dimensiones: "512 x 512 px",
+        usoRecomendado: "Encabezado de todas las aplicaciones web y documentos oficiales.",
+        esPrincipal: true,
+        cdnUrl: "https://via.placeholder.com/512x512/0A2540/D4AF37?text=CBSC+Escudo",
+        directUrl: "https://via.placeholder.com/512x512/0A2540/D4AF37?text=CBSC+Escudo",
+        fechaCreacion: "24/09/2026 08:00"
+      },
+      {
+        id: "LOGO_HORIZONTAL_BANNER",
+        key: "LOGO_HORIZONTAL_BANNER",
+        nombre: "Logo Horizontal CBSC con Tipografía",
+        categoria: "LOGOS",
+        categoriaNombre: "Identidad & Logos",
+        tamanoFormateado: "66.8 KB",
+        dimensiones: "1200 x 300 px",
+        usoRecomendado: "Banners web y encabezados de correos institucionales.",
+        esPrincipal: false,
+        cdnUrl: "https://via.placeholder.com/1200x300/0A2540/FFFFFF?text=Colegio+Britanico+Santa+Cruz",
+        directUrl: "https://via.placeholder.com/1200x300/0A2540/FFFFFF?text=Colegio+Britanico+Santa+Cruz",
+        fechaCreacion: "24/09/2026 08:00"
+      },
+      {
+        id: "ICONO_CONSOLA_SUPER_ADMIN",
+        key: "ICONO_CONSOLA_SUPER_ADMIN",
+        nombre: "Icono: Consola Super Administrador",
+        categoria: "APPS",
+        categoriaNombre: "Iconos de Apps",
+        tamanoFormateado: "23.9 KB",
+        dimensiones: "256 x 256 px",
+        usoRecomendado: "Lanzador Waffle y tarjetas del Hub.",
+        esPrincipal: true,
+        appAsignada: "consola_super_admin",
+        cdnUrl: "https://via.placeholder.com/256x256/DC2626/FFFFFF?text=ADMIN",
+        directUrl: "https://via.placeholder.com/256x256/DC2626/FFFFFF?text=ADMIN",
+        fechaCreacion: "24/09/2026 08:00"
+      },
+      {
+        id: "ICONO_PASE_PASILLO",
+        key: "ICONO_PASE_PASILLO",
+        nombre: "Icono: Pase de Pasillo Digital",
+        categoria: "APPS",
+        categoriaNombre: "Iconos de Apps",
+        tamanoFormateado: "23.2 KB",
+        dimensiones: "256 x 256 px",
+        usoRecomendado: "Lanzador Waffle y tarjetas del Hub.",
+        esPrincipal: false,
+        appAsignada: "pase_pasillo",
+        cdnUrl: "https://via.placeholder.com/256x256/10B981/FFFFFF?text=PASILLO",
+        directUrl: "https://via.placeholder.com/256x256/10B981/FFFFFF?text=PASILLO",
+        fechaCreacion: "24/09/2026 08:00"
+      },
+      {
+        id: "SELLO_OFICIAL_DIRECCION",
+        key: "SELLO_OFICIAL_DIRECCION",
+        nombre: "Sello Oficial Dirección General CBSC",
+        categoria: "SELLOS",
+        categoriaNombre: "Sellos & Firmas",
+        tamanoFormateado: "37.3 KB",
+        dimensiones: "350 x 350 px",
+        usoRecomendado: "Certificados de estudios, boletines oficiales y trámites legales.",
+        esPrincipal: true,
+        cdnUrl: "https://via.placeholder.com/350x350/8B5CF6/FFFFFF?text=SELLO+DIRECCION",
+        directUrl: "https://via.placeholder.com/350x350/8B5CF6/FFFFFF?text=SELLO+DIRECCION",
+        fechaCreacion: "24/09/2026 08:00"
+      }
+    ];
+
+    MEDIOS_STATE.metricas = {
+      total: 5,
+      logos: 2,
+      apps: 2,
+      perfiles: 0,
+      sellos: 1,
+      banners: 0,
+      tamanoTotalBytes: 195000,
+      tamanoTotalFormateado: "190.5 KB"
+    };
+
+    document.getElementById("header-user-email").textContent = MEDIOS_STATE.emailActivo;
+    actualizarMetricasUI(MEDIOS_STATE.metricas);
+    renderizarActivos();
+  }
+</script>

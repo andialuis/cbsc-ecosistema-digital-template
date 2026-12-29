@@ -1,0 +1,3282 @@
+<script>
+  var APP_STATE = {
+    cursos: [],
+    cursoSeleccionado: null,
+    metricasActuales: null,
+    borradorInforme: null,
+    etapaActual: 1,
+    observacionesEtapa1: '',
+    observacionesEtapa2: '',
+    observacionesHumanas: '',
+    estadoCurso: 'NORMAL', // NORMAL | RECHAZADO
+    etapaRechazo: null,
+    motivoRechazo: '',
+    aprobaciones: {
+      etapa1: false,
+      etapa2: false,
+      etapa3: false,
+      etapa4: false
+    },
+    vistaPrincipal: 'cursos', // 'cursos' | 'estudiantes'
+    directorioEstudiantes: [],
+    estudiantesFiltrados: [],
+    filtroEstudiante: {
+      texto: '',
+      chip: 'TODOS'
+    },
+    estudianteSeleccionado: null
+  };
+
+  // Inicialización al cargar la página
+  window.addEventListener('DOMContentLoaded', function() {
+    inicializarPreferenciasUI();
+    inicializarRelojSantaCruz();
+    cargarUsuarioActivoConvivencia();
+    cargarCursos();
+    try {
+      var vIni = "<?= typeof vistaInicial !== 'undefined' ? vistaInicial : '' ?>";
+      var eIni = "<?= typeof etapaInicial !== 'undefined' ? etapaInicial : '' ?>";
+      if (vIni === 'estudiantes' || vIni === 'estudiante') {
+        cambiarVistaPrincipal('estudiantes');
+      } else if (vIni === 'cursos') {
+        cambiarVistaPrincipal('cursos');
+      }
+      if (eIni) {
+        var numEtapa = parseInt(eIni, 10);
+        if (numEtapa >= 1 && numEtapa <= 4) {
+          cambiarTabEtapa(numEtapa);
+        }
+      }
+    } catch(eParam) {}
+  });
+
+  function cargarUsuarioActivoConvivencia() {
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(function(resp) {
+          if (resp && resp.success && resp.email) {
+            var lbl = document.getElementById('user-email-convivencia');
+            if (lbl) lbl.textContent = resp.email;
+          }
+        })
+        .withFailureHandler(function(err) {
+          console.warn("No se pudo obtener el usuario activo:", err);
+        })
+        .apiObtenerUsuarioActivo();
+    }
+  }
+
+  // ==========================================================================
+  // ESTÁNDAR CBSC BRITISH MODERN: TEMA, ACCESIBILIDAD Y RELOJ SANTA CRUZ
+  // ==========================================================================
+
+  function inicializarPreferenciasUI() {
+    try {
+      var savedTheme = localStorage.getItem('cbsc_convivencia_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      actualizarIconoTema(savedTheme);
+
+      var savedSize = localStorage.getItem('cbsc_convivencia_text_size') || 'normal';
+      document.documentElement.setAttribute('data-text-size', savedSize);
+      actualizarBotonTamanoTexto(savedSize);
+    } catch (e) {
+      console.warn('No se pudo acceder a localStorage para preferencias UI:', e);
+    }
+  }
+
+  function alternarTema() {
+    var actual = document.documentElement.getAttribute('data-theme') || 'light';
+    var nuevo = (actual === 'dark') ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nuevo);
+    try { localStorage.setItem('cbsc_convivencia_theme', nuevo); } catch (e) {}
+    actualizarIconoTema(nuevo);
+    mostrarToast('Modo ' + (nuevo === 'dark' ? 'Oscuro institucional' : 'Claro') + ' activado', 'info');
+  }
+
+  function actualizarIconoTema(tema) {
+    var icon = document.getElementById('iconThemeConvivencia') || document.getElementById('themeIcon');
+    if (icon) {
+      icon.className = (tema === 'dark') ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      icon.style.color = (tema === 'dark') ? '#F59E0B' : 'var(--cbsc-gold, #D4AF37)';
+    }
+  }
+
+  function alternarTamanoTexto() {
+    var actual = document.documentElement.getAttribute('data-text-size') || 'normal';
+    var nuevo = (actual === 'large') ? 'normal' : 'large';
+    document.documentElement.setAttribute('data-text-size', nuevo);
+    try { localStorage.setItem('cbsc_convivencia_text_size', nuevo); } catch (e) {}
+    actualizarBotonTamanoTexto(nuevo);
+    mostrarToast('Tamaño de texto: ' + (nuevo === 'large' ? 'Grande (Accesibilidad A+)' : 'Estándar'), 'info');
+  }
+
+  function actualizarBotonTamanoTexto(tamano) {
+    var lbl = document.getElementById('lblTextSizeConvivencia');
+    if (lbl) {
+      lbl.textContent = (tamano === 'large') ? 'A-' : 'A+';
+    }
+    var btn = document.getElementById('btnTextSizeConvivencia') || document.getElementById('textSizeBtn');
+    if (btn) {
+      btn.title = (tamano === 'large') ? 'Reducir tamaño de fuente' : 'Aumentar tamaño de fuente';
+    }
+  }
+
+  function inicializarRelojSantaCruz() {
+    function actualizar() {
+      var el = document.getElementById('liveClockConvivencia') || document.getElementById('relojSantaCruz');
+      if (!el) return;
+      var now = new Date();
+      var str = now.toLocaleTimeString('es-BO', {
+        timeZone: 'America/La_Paz',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      el.textContent = str + ' (UTC-4)';
+    }
+    actualizar();
+    setInterval(actualizar, 1000);
+  }
+
+  function obtenerHoraSantaCruz() {
+    var now = new Date();
+    return now.toLocaleTimeString('es-BO', {
+      timeZone: 'America/La_Paz',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+  }
+
+  function mostrarToast(mensaje, tipo, titulo) {
+    var container = document.getElementById('toastContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'toastContainer';
+      container.className = 'toast-container';
+      document.body.appendChild(container);
+    }
+    tipo = tipo || 'info';
+    var icono = 'fa-info-circle';
+    var tituloDefault = 'CBSC Convivencia';
+    if (tipo === 'success') {
+      icono = 'fa-check-circle';
+      tituloDefault = 'Operación Exitosa';
+    } else if (tipo === 'danger' || tipo === 'error') {
+      tipo = 'danger';
+      icono = 'fa-exclamation-circle';
+      tituloDefault = 'Atención Requerida';
+    } else if (tipo === 'warning') {
+      icono = 'fa-exclamation-triangle';
+      tituloDefault = 'Advertencia';
+    }
+    var hora = obtenerHoraSantaCruz();
+
+    var toast = document.createElement('div');
+    toast.className = 'toast toast-' + tipo;
+    toast.innerHTML = 
+      '<i class="fas ' + icono + ' toast-icon"></i>' +
+      '<div class="toast-body">' +
+        '<div class="toast-title">' + (titulo || tituloDefault) + ' <span class="toast-time">[' + hora + ']</span></div>' +
+        '<div class="toast-message">' + mensaje + '</div>' +
+      '</div>' +
+      '<button type="button" class="toast-close" onclick="this.parentElement.remove()" aria-label="Cerrar">&times;</button>';
+
+    container.appendChild(toast);
+
+    setTimeout(function() {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(20px)';
+      toast.style.transition = 'all 0.3s ease';
+      setTimeout(function() {
+        if (toast.parentElement) toast.remove();
+      }, 300);
+    }, 4500);
+  }
+
+  function mostrarAlerta(msg, tipo) {
+    mostrarToast(msg, tipo || 'info');
+  }
+
+  // ==========================================================================
+  // COMUNICACIÓN CON BACKEND (google.script.run)
+  // ==========================================================================
+
+  function cargarCursos() {
+    mostrarCargandoDashboard(true);
+    google.script.run
+      .withSuccessHandler(function(res) {
+        mostrarCargandoDashboard(false);
+        console.log("Respuesta recibida apiObtenerCursos:", res);
+        if (!res) {
+          mostrarAlerta('La respuesta del servidor fue nula. Revisa los permisos de la cuenta o recarga.', 'danger');
+          return;
+        }
+        if (res.success) {
+          APP_STATE.cursos = (res.data && res.data.cursos) ? res.data.cursos : [];
+          renderizarDashboard(res.data || { cursos: [] });
+        } else {
+          mostrarAlerta('Error al escanear cursos: ' + res.error, 'danger');
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarCargandoDashboard(false);
+        console.error("Error en google.script.run:", err);
+        mostrarAlerta('Error de conexión con Google Apps Script: ' + (err ? err.message : 'Error desconocido'), 'danger');
+      })
+      .apiObtenerCursos();
+  }
+
+  function renderizarDashboard(data) {
+    var cursos = data.cursos || [];
+    var contenedor = document.getElementById('cursosGrid');
+    contenedor.innerHTML = '';
+
+    var totalFormularios = 0;
+    var totalConRespuestas = 0;
+    var totalAlumnosEstimados = 0;
+
+    if (cursos.length === 0) {
+      contenedor.innerHTML = 
+        '<div style="grid-column: 1 / -1; background: white; padding: 2.5rem; text-align: center; border-radius: 12px; border: 1px dashed #CBD5E1;">' +
+          '<div style="font-size: 2.5rem; margin-bottom: 0.75rem;">📂</div>' +
+          '<h3 style="color: #0A2540; margin-bottom: 0.5rem;">No se detectaron formularios u hojas en la carpeta</h3>' +
+          '<p style="color: #64748B; font-size: 0.9rem; max-width: 550px; margin: 0 auto 1.5rem auto;">' +
+            'Verifica que la carpeta vinculada (' + (data.carpetaUrl ? '<a href="' + data.carpetaUrl + '" target="_blank">abrir en Drive ↗</a>' : '') + ') contenga los formularios o subcarpetas de cursos.' +
+          '</p>' +
+          '<button class="btn btn-primary" onclick="cargarCursos()">🔄 Reintentar Escaneo</button>' +
+        '</div>';
+      document.getElementById('statTotalCursos').innerText = '0';
+      document.getElementById('statConRespuestas').innerText = '0';
+      document.getElementById('statTotalRespuestas').innerText = '0';
+      return;
+    }
+
+    cursos.forEach(function(c) {
+      if (c.formulario) totalFormularios++;
+      if (c.hojaRespuestas && typeof c.numRespuestas === 'number' && c.numRespuestas > 0) {
+        totalConRespuestas++;
+        totalAlumnosEstimados += c.numRespuestas;
+      }
+
+      var card = document.createElement('div');
+      card.className = 'curso-card';
+
+      var badgeClass = 'badge-warning';
+      var badgeText = 'Sin Aplicar';
+      if (c.estado === 'CON_RESPUESTAS') {
+        badgeClass = 'badge-success';
+        badgeText = c.numRespuestas + ' Respuestas';
+      } else if (c.estado === 'ARCHIVO_EXCEL') {
+        badgeClass = 'badge-info';
+        badgeText = 'Archivo Excel';
+      } else if (c.estado === 'HOJA_VACIA') {
+        badgeClass = 'badge-warning';
+        badgeText = '0 Respuestas';
+      }
+
+      var hitl = c.hitl || { etapasCompletadas: {}, versiones: [] };
+      var e1 = !!(hitl.etapasCompletadas && hitl.etapasCompletadas[1]);
+      var e2 = !!(hitl.etapasCompletadas && hitl.etapasCompletadas[2]);
+      var e3 = !!(hitl.etapasCompletadas && hitl.etapasCompletadas[3]);
+      var e4 = !!(hitl.etapasCompletadas && hitl.etapasCompletadas[4]);
+
+      var s1Class = e1 ? 'step-node completed' : (c.numRespuestas > 0 ? 'step-node active' : 'step-node');
+      var s2Class = e2 ? 'step-node completed' : (e1 ? 'step-node active' : 'step-node');
+      var s3Class = e3 ? 'step-node completed' : (e2 ? 'step-node active' : 'step-node');
+      var s4Class = e4 ? 'step-node completed' : (e3 ? 'step-node active' : 'step-node');
+
+      var ultimoDocHtml = '';
+      if (hitl.ultimoDoc && (hitl.ultimoDoc.docUrl || hitl.ultimoDoc.url)) {
+        var docUrl = hitl.ultimoDoc.docUrl || hitl.ultimoDoc.url;
+        ultimoDocHtml = '<a href="' + docUrl + '" target="_blank" class="badge-version-pill" title="Abrir informe oficial v' + (hitl.ultimoDoc.version || 1) + ' en Google Docs">📄 Doc (v' + (hitl.ultimoDoc.version || 1) + ') ↗</a>';
+      }
+
+      var urlFormCard = c.urlResponder || (c.formulario && (c.formulario.urlResponder || ('https://docs.google.com/forms/d/' + c.formulario.id + '/viewform'))) || '';
+      var tutorNombre = (c.tutorCurso && String(c.tutorCurso).trim()) ? String(c.tutorCurso).trim() : (hitl && hitl.tutorCurso ? String(hitl.tutorCurso).trim() : '');
+      c.tutorCurso = tutorNombre;
+
+      card.innerHTML = 
+        '<div class="curso-card-header">' +
+          '<h4 class="curso-name">' + c.nombreLegible + '</h4>' +
+          '<span class="curso-badge ' + badgeClass + '">' + badgeText + '</span>' +
+        '</div>' +
+        '<div class="curso-meta">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.35rem;flex-wrap:wrap;padding-bottom:0.15rem;border-bottom:1px dashed #E2E8F0;margin-bottom:0.15rem;">' +
+            '<span>👨‍🏫 Tutor(a): ' + (tutorNombre
+              ? '<strong style="color:#0F172A;">' + tutorNombre + '</strong>'
+              : '<span style="color:#B45309;font-weight:700;background:#FEF3C7;border:1px solid #FDE68A;padding:1px 7px;border-radius:999px;font-size:0.74rem;cursor:pointer;" onclick="editarTutorCurso(\'' + c.curso + '\')" title="Haz clic para registrar al tutor de este curso">⚠️ Pendiente de registrar</span>'
+            ) + '</span>' +
+            '<button type="button" onclick="editarTutorCurso(\'' + c.curso + '\')" style="background:none;border:none;color:#64748B;cursor:pointer;font-size:0.75rem;padding:1px 4px;border-radius:4px;" title="' + (tutorNombre ? 'Editar nombre del tutor de curso' : 'Registrar nombre del tutor de curso') + '">✏️</button>' +
+          '</div>' +
+          '<div>📝 Formulario: ' + (c.formulario ? ('✅ Creado ' + (urlFormCard ? '<a href="' + urlFormCard + '" target="_blank" style="color:#0284C7;font-weight:700;text-decoration:none;margin-left:4px;" title="Abrir vista de respuesta del formulario">↗ Vista Alumno</a>' : '')) : (urlFormCard ? '✅ Vinculado <a href="' + urlFormCard + '" target="_blank" style="color:#0284C7;font-weight:700;text-decoration:none;margin-left:4px;">↗ Vista Alumno</a>' : '❌ No detectado')) + '</div>' +
+          '<div>📊 Hoja de Respuestas: ' + (c.hojaRespuestas ? '✅ Vinculada' : '⚠️ Pendiente') + '</div>' +
+        '</div>' +
+        '<div class="stepper-mini">' +
+          '<div class="' + s1Class + '"><div class="step-dot">' + (e1 ? '✓' : '1') + '</div><span>Ingesta</span></div>' +
+          '<div class="' + s2Class + '"><div class="step-dot">' + (e2 ? '✓' : '2') + '</div><span>ARS</span></div>' +
+          '<div class="' + s3Class + '"><div class="step-dot">' + (e3 ? '✓' : '3') + '</div><span>Gemini</span></div>' +
+          '<div class="' + s4Class + '"><div class="step-dot">' + (e4 ? '✓' : '4') + '</div><span>Docs/BD</span></div>' +
+        '</div>' +
+        '<div style="display: flex; gap: 0.45rem; justify-content: space-between; align-items: center; margin-top: 0.5rem; flex-wrap: wrap;">' +
+          '<div>' + ultimoDocHtml + '</div>' +
+          '<div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-left: auto;">' +
+            '<button class="btn btn-sm btn-share-cuestionario" onclick="abrirModalCompartirCuestionario(\'' + c.curso + '\')" title="Compartir cuestionario por WhatsApp, Correo al Grupo o Google Classroom">📤 Compartir</button>' +
+            (c.hojaRespuestas ? 
+              '<button class="btn btn-primary btn-sm" onclick="abrirPanelHITL(\'' + c.curso + '\')">Supervisar ⚙️</button>' : 
+              '<button class="btn btn-outline btn-sm" style="color: #64748b; border-color: #cbd5e1;" disabled>Esperando Hoja</button>'
+            ) +
+          '</div>' +
+        '</div>';
+
+      contenedor.appendChild(card);
+    });
+
+    document.getElementById('statTotalCursos').innerText = cursos.length;
+    document.getElementById('statConRespuestas').innerText = totalConRespuestas;
+    document.getElementById('statTotalRespuestas').innerText = totalAlumnosEstimados;
+  }
+
+  function editarTutorCurso(cursoId) {
+    var curso = (APP_STATE.cursos || []).find(function(c) { return c.curso === cursoId; });
+    if (!curso) return;
+
+    var actual = (curso.tutorCurso && String(curso.tutorCurso).trim()) ? String(curso.tutorCurso).trim() : '';
+    var entrada = prompt(
+      '👨‍🏫 Registrar / Actualizar Tutor(a) de Curso para ' + (curso.nombreLegible || cursoId) + ':\n\n' +
+      'Ingresa el nombre del docente tutor (ej. Prof. María Pérez).\n' +
+      '(Si lo dejas vacío, quedará como "Pendiente de registrar")',
+      actual
+    );
+    if (entrada === null) return; // Cancelado
+
+    var nuevoTutor = String(entrada || '').trim();
+    curso.tutorCurso = nuevoTutor;
+    if (!curso.hitl) curso.hitl = { etapasCompletadas: {}, versiones: [] };
+    curso.hitl.tutorCurso = nuevoTutor;
+
+    renderizarDashboard({ cursos: APP_STATE.cursos });
+
+    if (SHARE_STATE && SHARE_STATE.cursoObj && SHARE_STATE.cursoObj.curso === cursoId) {
+      SHARE_STATE.cursoObj.tutorCurso = nuevoTutor;
+      actualizarBadgeTutorModal_();
+      aplicarPlantillaWhatsapp();
+      inicializarTextosCorreoYClassroom_();
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success) {
+          mostrarToast(
+            nuevoTutor
+              ? ('Tutor(a) de ' + (curso.nombreLegible || cursoId) + ' registrado: ' + nuevoTutor)
+              : ('Tutor(a) de ' + (curso.nombreLegible || cursoId) + ' marcado como Pendiente de registrar.'),
+            'success',
+            'Tutor Actualizado'
+          );
+        } else {
+          mostrarToast('Error al guardar tutor: ' + (res && res.error ? res.error : 'Error desconocido'), 'danger');
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarToast('Error de red al guardar tutor: ' + (err ? err.message : 'Fallo de conexión'), 'danger');
+      })
+      .apiGuardarTutorCurso(cursoId, nuevoTutor);
+  }
+
+  function editarTutorCursoDesdeModal() {
+    if (!SHARE_STATE || !SHARE_STATE.cursoObj || !SHARE_STATE.cursoObj.curso) return;
+    editarTutorCurso(SHARE_STATE.cursoObj.curso);
+  }
+
+  // ==========================================================================
+  // PANEL Y FLUJO HUMAN-IN-THE-LOOP (HITL)
+  // ==========================================================================
+
+  function abrirPanelHITL(cursoId) {
+    var curso = APP_STATE.cursos.find(function(c) { return c.curso === cursoId; });
+    if (!curso) return;
+
+    APP_STATE.cursoSeleccionado = curso;
+    APP_STATE.metricasActuales = null;
+    APP_STATE.borradorInforme = null;
+
+    var hitl = curso.hitl || { etapasCompletadas: {}, observaciones: {}, versiones: [] };
+    APP_STATE.aprobaciones = {
+      etapa1: !!(hitl.etapasCompletadas && hitl.etapasCompletadas[1]),
+      etapa2: !!(hitl.etapasCompletadas && hitl.etapasCompletadas[2]),
+      etapa3: !!(hitl.etapasCompletadas && hitl.etapasCompletadas[3]),
+      etapa4: !!(hitl.etapasCompletadas && hitl.etapasCompletadas[4])
+    };
+    APP_STATE.observacionesEtapa1 = (hitl.observaciones && hitl.observaciones.etapa1) || '';
+    APP_STATE.observacionesEtapa2 = (hitl.observaciones && hitl.observaciones.etapa2) || '';
+    APP_STATE.observacionesHumanas = (hitl.observaciones && hitl.observaciones.gemini) || '';
+
+    APP_STATE.estadoCurso = 'NORMAL';
+    APP_STATE.etapaRechazo = null;
+    APP_STATE.motivoRechazo = '';
+
+    document.getElementById('modalCursoTitulo').innerText = curso.nombreLegible;
+    document.getElementById('modalHITL').style.display = 'flex';
+
+    actualizarEstiloTabsModal();
+
+    // Determinar la etapa inicial más avanzada alcanzada o 1 por defecto
+    var etapaInicial = 1;
+    if (APP_STATE.aprobaciones.etapa3) etapaInicial = 4;
+    else if (APP_STATE.aprobaciones.etapa2) etapaInicial = 3;
+    else if (APP_STATE.aprobaciones.etapa1) etapaInicial = 2;
+
+    cambiarTabEtapa(etapaInicial);
+    cargarDatosEtapa1(function() {
+      if (etapaInicial === 2) cargarDatosEtapa2();
+      else if (etapaInicial === 4) cargarDatosEtapa4();
+    });
+  }
+
+  function actualizarEstiloTabsModal() {
+    var e1 = APP_STATE.aprobaciones.etapa1;
+    var e2 = APP_STATE.aprobaciones.etapa2;
+    var e3 = APP_STATE.aprobaciones.etapa3;
+    var e4 = APP_STATE.aprobaciones.etapa4;
+
+    var t1 = document.getElementById('tabEtapa1');
+    var t2 = document.getElementById('tabEtapa2');
+    var t3 = document.getElementById('tabEtapa3');
+    var t4 = document.getElementById('tabEtapa4');
+
+    if (t1) t1.innerHTML = '1. Ingesta y Muestra ' + (e1 ? '<span style="color:#10B981;font-weight:bold;">✓</span>' : '');
+    if (t2) t2.innerHTML = '2. Sociometría ARS ' + (e2 ? '<span style="color:#10B981;font-weight:bold;">✓</span>' : '');
+    if (t3) t3.innerHTML = '3. Informe Gemini ' + (e3 ? '<span style="color:#10B981;font-weight:bold;">✓</span>' : '');
+    if (t4) t4.innerHTML = '4. Exportación y BD ' + (e4 ? '<span style="color:#10B981;font-weight:bold;">✓</span>' : '');
+  }
+
+  function cerrarModalHITL() {
+    document.getElementById('modalHITL').style.display = 'none';
+  }
+
+  function cambiarTabEtapa(numEtapa) {
+    if (APP_STATE.estadoCurso === 'RECHAZADO' && numEtapa > (APP_STATE.etapaRechazo || 1)) {
+      mostrarToast('El proceso se encuentra RECHAZADO en la Etapa ' + APP_STATE.etapaRechazo + '. Motivo: ' + APP_STATE.motivoRechazo + '. Debes reanudar o levantar el rechazo en dicha etapa para poder avanzar.', 'danger', 'Proceso Rechazado');
+      return;
+    }
+
+    // Validar autorización previa para avanzar
+    if (numEtapa === 2 && !APP_STATE.aprobaciones.etapa1) {
+      mostrarToast('Debes auditar y aprobar la muestra (Etapa 1) antes de pasar al Análisis Sociométrico.', 'warning', 'Paso Bloqueado');
+      return;
+    }
+    if (numEtapa === 3 && !APP_STATE.aprobaciones.etapa2) {
+      mostrarToast('Debes revisar y autorizar las métricas sociométricas (Etapa 2) antes de generar el informe con Gemini.', 'warning', 'Paso Bloqueado');
+      return;
+    }
+    if (numEtapa === 4 && !APP_STATE.aprobaciones.etapa3) {
+      mostrarToast('Debes revisar, editar y aprobar el borrador del informe (Etapa 3) antes de exportar a Docs e integrar en la base de datos.', 'warning', 'Paso Bloqueado');
+      return;
+    }
+
+    APP_STATE.etapaActual = numEtapa;
+    actualizarEstiloTabsModal();
+
+    for (var i = 1; i <= 4; i++) {
+      var tab = document.getElementById('tabEtapa' + i);
+      var view = document.getElementById('viewEtapa' + i);
+      if (tab) tab.className = (i === numEtapa ? 'hitl-tab active' : 'hitl-tab');
+      if (view) view.style.display = (i === numEtapa ? 'block' : 'none');
+    }
+
+    if (numEtapa === 2 && APP_STATE.metricasActuales) {
+      cargarDatosEtapa2();
+    } else if (numEtapa === 4) {
+      cargarDatosEtapa4();
+    }
+  }
+
+  function generarBannerRechazoHtml(numEtapa) {
+    if (APP_STATE.estadoCurso !== 'RECHAZADO') return '';
+    return (
+      '<div class="banner-rechazo">' +
+        '<h4>🛑 Proceso Detenido / Rechazado por Supervisión Humana (Etapa ' + (APP_STATE.etapaRechazo || numEtapa) + ')</h4>' +
+        '<p><strong>Motivo del rechazo:</strong> ' + APP_STATE.motivoRechazo + '</p>' +
+        '<p style="font-size: 0.775rem; color: #7F1D1D; margin-top: 0.4rem;">' +
+          'Las etapas posteriores están completamente bloqueadas para prevenir diagnósticos no autorizados o viciados.' +
+        '</p>' +
+        '<button class="btn btn-outline btn-sm" style="color: #991B1B; border-color: #F87171; margin-top: 0.5rem;" onclick="reanudarCursoRechazado(' + numEtapa + ')">' +
+          '🔄 Levantar Rechazo y Reanudar Supervisión' +
+        '</button>' +
+      '</div>'
+    );
+  }
+
+  function reanudarCursoRechazado(numEtapa) {
+    APP_STATE.estadoCurso = 'NORMAL';
+    APP_STATE.motivoRechazo = '';
+    APP_STATE.etapaRechazo = null;
+    if (numEtapa === 1) {
+      renderizarAuditoriaEtapa1(APP_STATE.metricasActuales);
+    } else if (numEtapa === 2) {
+      cargarDatosEtapa2();
+    } else if (numEtapa === 3) {
+      if (APP_STATE.borradorInforme) renderizarEditorEtapa3(APP_STATE.borradorInforme);
+      else generarBorradorGemini();
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // ETAPA 1: Ingesta y Auditoría de Muestra
+  // --------------------------------------------------------------------------
+
+  function cargarDatosEtapa1(callback) {
+    var curso = APP_STATE.cursoSeleccionado;
+    var container = document.getElementById('etapa1Content');
+    container.innerHTML = '<div class="loading-overlay"><div class="spinner"></div><p>Extrayendo y auditando respuestas de la hoja de cálculo...</p></div>';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res.success) {
+          APP_STATE.metricasActuales = res.metricas;
+          renderizarAuditoriaEtapa1(res.metricas);
+          if (callback && typeof callback === 'function') callback();
+        } else {
+          container.innerHTML = '<div class="alert alert-danger">Error: ' + res.error + '</div>';
+        }
+      })
+      .withFailureHandler(function(err) {
+        container.innerHTML = '<div class="alert alert-danger">Fallo de comunicación: ' + err.message + '</div>';
+      })
+      .apiProcesarCursoDesdeSheet(curso.hojaRespuestas.id, curso.curso, curso.nombreLegible);
+  }
+
+  function renderizarAuditoriaEtapa1(m) {
+    var container = document.getElementById('etapa1Content');
+    var bannerRechazoHtml = generarBannerRechazoHtml(1);
+    var cursoActualId = (APP_STATE.cursoSeleccionado && APP_STATE.cursoSeleccionado.curso) ? APP_STATE.cursoSeleccionado.curso : '';
+
+    container.innerHTML = 
+      bannerRechazoHtml +
+      '<div style="background: #F1F5F9; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">' +
+        '<div>' +
+          '<h4>📋 Resumen de Muestra Auditada</h4>' +
+          '<p style="margin-top: 0.5rem; font-size: 0.9rem;">' +
+            '• Total Estudiantes Registrados (N): <strong>' + m.poblacionN + '</strong><br>' +
+            '• Total Respuestas Válidas: <strong>' + m.respondientesN + '</strong><br>' +
+            '• Tasa de Cobertura: <strong>' + m.tasaRespuesta + '%</strong><br>' +
+            '• Estado de Ánimo Promedio: <strong>' + m.promedioAnimo + ' / 5.0 ★</strong>' +
+          '</p>' +
+        '</div>' +
+        (cursoActualId ? (
+          '<div style="display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-end;">' +
+            '<button type="button" class="btn btn-sm btn-share-cuestionario" onclick="abrirModalCompartirCuestionario(\'' + cursoActualId + '\')">' +
+              '📤 Compartir Cuestionario (WhatsApp / Correo / Classroom)' +
+            '</button>' +
+            '<span style="font-size: 0.72rem; color: #64748B;">Envía recordatorio a pendientes o publica en el aula</span>' +
+          '</div>'
+        ) : '') +
+      '</div>' +
+
+      '<div class="panel-dictamen-humano">' +
+        '<h5>🛡️ Supervisión y Aprobación Humana (Etapa 1 - Ingesta):</h5>' +
+        '<div class="checklist-group">' +
+          '<label class="checklist-item"><input type="checkbox" id="chkEtapa1Cobertura" ' + (m.tasaRespuesta >= 75 ? 'checked' : '') + '> Muestra estadísticamente representativa (' + m.tasaRespuesta + '% alcanzado)</label>' +
+          '<label class="checklist-item"><input type="checkbox" id="chkEtapa1Integridad" checked> Verificada la autenticidad y ausencia de duplicados maliciosos</label>' +
+        '</div>' +
+        '<label style="font-size: 0.8rem; font-weight: 700; color: #334155; margin-top: 0.3rem;">' +
+          'Comentarios libres y contexto del curso (se inyectarán al diagnóstico de la IA):' +
+        '</label>' +
+        '<textarea id="txtObsEtapa1" class="dictamen-textarea" placeholder="Ej: Faltaron 4 alumnos por licencia médica; tener en cuenta que hubo cambio de tutor la semana pasada...">' + (APP_STATE.observacionesEtapa1 || '') + '</textarea>' +
+        '<div class="dictamen-actions">' +
+          '<button class="btn btn-reject btn-sm" onclick="rechazarMuestraEtapa1()">' +
+            '⛔ Rechazar Muestra / Requiere Re-aplicación' +
+          '</button>' +
+          '<button class="btn btn-success" onclick="aprobarEtapa1()">' +
+            '✅ Aprobar Muestra con Observaciones' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function aprobarEtapa1() {
+    var obs = document.getElementById('txtObsEtapa1') ? document.getElementById('txtObsEtapa1').value : '';
+    APP_STATE.observacionesEtapa1 = obs;
+    APP_STATE.aprobaciones.etapa1 = true;
+    APP_STATE.estadoCurso = 'NORMAL';
+    APP_STATE.etapaRechazo = null;
+
+    var curso = APP_STATE.cursoSeleccionado;
+    if (curso) {
+      if (!curso.hitl) curso.hitl = { etapasCompletadas: {}, observaciones: {}, versiones: [] };
+      if (!curso.hitl.etapasCompletadas) curso.hitl.etapasCompletadas = {};
+      curso.hitl.etapasCompletadas[1] = true;
+      if (!curso.hitl.observaciones) curso.hitl.observaciones = {};
+      curso.hitl.observaciones.etapa1 = obs;
+
+      google.script.run
+        .withFailureHandler(function(err) {
+          console.error("Error al persistir estado etapa 1:", err);
+        })
+        .apiGuardarEstadoEtapa(curso.curso, {
+          etapasCompletadas: curso.hitl.etapasCompletadas,
+          observaciones: curso.hitl.observaciones
+        });
+      renderizarDashboard({ cursos: APP_STATE.cursos });
+    }
+
+    actualizarEstiloTabsModal();
+    cambiarTabEtapa(2);
+    cargarDatosEtapa2();
+  }
+
+  function rechazarMuestraEtapa1() {
+    var motivo = prompt('Por favor ingresa el motivo del rechazo de la muestra (ej. Cobertura menor al 70%, respuestas sospechosas, etc.):');
+    if (!motivo || motivo.trim() === '') return;
+
+    APP_STATE.estadoCurso = 'RECHAZADO';
+    APP_STATE.etapaRechazo = 1;
+    APP_STATE.motivoRechazo = motivo.trim();
+    APP_STATE.aprobaciones.etapa1 = false;
+    APP_STATE.aprobaciones.etapa2 = false;
+    APP_STATE.aprobaciones.etapa3 = false;
+
+    renderizarAuditoriaEtapa1(APP_STATE.metricasActuales);
+    mostrarToast('La muestra de este curso ha sido marcada como RECHAZADA. Se ha registrado el motivo en la bitácora.', 'danger', 'Muestra Rechazada');
+  }
+
+  // --------------------------------------------------------------------------
+  // --------------------------------------------------------------------------
+  // ETAPA 2: Pre-procesamiento ARS, Sociograma Interactivo y Análisis Cualitativo
+  // --------------------------------------------------------------------------
+
+  function cargarDatosEtapa2() {
+    var m = APP_STATE.metricasActuales;
+    if (!m) return;
+
+    var container = document.getElementById('etapa2Content');
+
+    // 1. Estructurar layout del Sociograma Interactivo + Ficha Lateral
+    var svgDiana = generarSociogramaDianaInteractivoSVG(m);
+
+    // 2. Generar Filas de la Tabla de Riesgo con Índices Científicos y Badges
+    var filasHtml = '';
+    m.estudiantesLista.forEach(function(est) {
+      var badgeClass = 'risk-bajo';
+      if (est.nivelRiesgo === 'Roja') badgeClass = 'risk-roja';
+      else if (est.nivelRiesgo === 'Naranja') badgeClass = 'risk-naranja';
+      else if (est.nivelRiesgo === 'Amarilla') badgeClass = 'risk-amarilla';
+
+      var spColor = est.preferenciaSocial >= 0 ? '#10B981' : '#DC2626';
+
+      var tagsParticipacion = '';
+      if (!est.respondio) {
+        tagsParticipacion += ' <span class="badge-tag-alerta badge-no-respondio" title="Este estudiante no completó el cuestionario sociométrico">⚠️ No completó encuesta</span>';
+      }
+      var totalRecibidos = (est.votosTarea || 0) + (est.votosSocial || 0) + (est.votosAfinidad || 0) + (est.votosRechazo || 0);
+      if (totalRecibidos === 0) {
+        tagsParticipacion += ' <span class="badge-tag-alerta badge-no-nombrado" title="Ningún compañero del aula lo mencionó en elecciones positivas ni de fricción">🚫 No nombrado por compañeros</span>';
+      }
+
+      filasHtml += 
+        '<tr style="cursor: pointer;" class="fila-estudiante" data-norm="' + est.norm + '" data-respondio="' + (est.respondio ? '1' : '0') + '" data-nombrado="' + (totalRecibidos > 0 ? '1' : '0') + '" data-riesgo="' + est.nivelRiesgo + '" data-rol="' + est.rolSociometrico + '" onclick="seleccionarEstudianteSociograma(\'' + est.norm + '\')">' +
+          '<td><strong>' + est.nombre + '</strong>' + tagsParticipacion + '</td>' +
+          '<td>' + est.rolSociometrico + '</td>' +
+          '<td><span style="font-weight: 600; font-size: 0.8rem; color: #0A2540;">' + (est.statusCoieDodge || 'Promedio') + '</span></td>' +
+          '<td style="font-weight: 700; color: ' + spColor + ';">' + (est.preferenciaSocial > 0 ? '+' : '') + est.preferenciaSocial + '</td>' +
+          '<td>' + est.impactoSocial + '</td>' +
+          '<td>' + (est.tasaReciprocidad !== undefined ? est.tasaReciprocidad + '%' : '-') + '</td>' +
+          '<td style="color: #DC2626; font-weight: 700;">' + est.votosRechazo + '</td>' +
+          '<td><span class="' + badgeClass + '">' + est.nivelRiesgo + '</span></td>' +
+          '<td style="font-size: 0.8rem; color: #475569;">' + est.motivoRiesgo + '</td>' +
+        '</tr>';
+    });
+
+    // 3. Renderizar Panel Cualitativo (Citas y Categorías)
+    var cualiHtml = renderizarPanelCualitativo(m);
+
+    var bannerRechazoHtml = generarBannerRechazoHtml(2);
+
+    var conteoNoRespondio = m.estudiantesLista.filter(function(e){ return !e.respondio; }).length;
+    var conteoNoNombrado = m.estudiantesLista.filter(function(e){ return ((e.votosTarea || 0) + (e.votosSocial || 0) + (e.votosAfinidad || 0) + (e.votosRechazo || 0)) === 0; }).length;
+    var conteoRoja = m.estudiantesLista.filter(function(e){ return e.nivelRiesgo === 'Roja'; }).length;
+
+    container.innerHTML = 
+      bannerRechazoHtml +
+
+      '<!-- BARRA DE MÉTRICAS ARS Y MODELO COIE & DODGE -->' +
+      '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;">' +
+        '<div style="background: white; border: 1px solid #E2E8F0; padding: 0.75rem 1rem; border-radius: 8px; border-left: 4px solid #0A2540;">' +
+          '<div style="font-size: 0.75rem; color: #64748B; font-weight: bold;">🕸️ DENSIDAD DE RED (ARS)</div>' +
+          '<div style="font-size: 1.35rem; font-weight: 800; color: #0A2540;">' + m.densidadRed + '%</div>' +
+          '<div style="font-size: 0.7rem; color: #64748B;">Lazos activos vs teóricos</div>' +
+        '</div>' +
+        '<div style="background: white; border: 1px solid #E2E8F0; padding: 0.75rem 1rem; border-radius: 8px; border-left: 4px solid #10B981;">' +
+          '<div style="font-size: 0.75rem; color: #64748B; font-weight: bold;">🔄 RECIPROCIDAD DIÁDICA</div>' +
+          '<div style="font-size: 1.35rem; font-weight: 800; color: #10B981;">' + m.tasaReciprocidadGlobal + '%</div>' +
+          '<div style="font-size: 0.7rem; color: #64748B;">Elecciones mutuas directas</div>' +
+        '</div>' +
+        '<div style="background: white; border: 1px solid #E2E8F0; padding: 0.75rem 1rem; border-radius: 8px; border-left: 4px solid #D4AF37;">' +
+          '<div style="font-size: 0.75rem; color: #64748B; font-weight: bold;">⚖️ MODELO COIE & DODGE</div>' +
+          '<div style="font-size: 0.85rem; font-weight: 700; color: #1E293B; margin-top: 0.2rem;">' +
+            '⭐ ' + (m.distribucionCoieDodge.populares || []).length + ' Populares | ⚠️ ' + (m.distribucionCoieDodge.rechazados || []).length + ' Rechazados' +
+          '</div>' +
+          '<div style="font-size: 0.7rem; color: #64748B;">' + (m.distribucionCoieDodge.ignorados || []).length + ' Ignorados | ' + (m.distribucionCoieDodge.controvertidos || []).length + ' Controvertidos</div>' +
+        '</div>' +
+        '<div style="background: white; border: 1px solid #E2E8F0; padding: 0.75rem 1rem; border-radius: 8px; border-left: 4px solid #3B82F6;">' +
+          '<div style="font-size: 0.75rem; color: #64748B; font-weight: bold;">📊 PARÁMETROS DE AULA</div>' +
+          '<div style="font-size: 0.825rem; font-weight: 700; color: #334155; margin-top: 0.2rem;">μ Pos: ' + m.mediaPos + ' (σ=' + m.desvPos + ')</div>' +
+          '<div style="font-size: 0.75rem; color: #64748B;">μ Neg: ' + m.mediaNeg + ' (σ=' + m.desvNeg + ')</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="margin-bottom: 1.5rem;">' +
+        '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">' +
+          '<h4>🎯 Sociograma Concéntrico en Diana (ARS Interactivo)</h4>' +
+          '<div class="sociograma-filters" style="display: flex; gap: 0.35rem; flex-wrap: wrap;">' +
+            '<button class="filter-pill active" onclick="filtrarSociograma(\'TODOS\', this)">Todos (' + m.estudiantesLista.length + ')</button>' +
+            '<button class="filter-pill" onclick="filtrarSociograma(\'LIDERES\', this)">⭐ Líderes y Puentes</button>' +
+            '<button class="filter-pill" onclick="filtrarSociograma(\'ROJA\', this)">🔴 Acompañamiento Prioritario (' + conteoRoja + ')</button>' +
+            '<button class="filter-pill" onclick="filtrarSociograma(\'RECHAZO\', this)">⚠️ Foco de Mediación</button>' +
+            '<button class="filter-pill" onclick="filtrarSociograma(\'AISLADOS\', this)">⚪ Periféricos / Aislados</button>' +
+            (conteoNoRespondio > 0 ? ('<button class="filter-pill" style="border-color:#F59E0B;color:#B45309;" onclick="filtrarSociograma(\'NO_RESPONDIO\', this)">⚠️ No completaron (' + conteoNoRespondio + ')</button>') : '') +
+            (conteoNoNombrado > 0 ? ('<button class="filter-pill" style="border-color:#EF4444;color:#B91C1C;" onclick="filtrarSociograma(\'NO_NOMBRADO\', this)">🚫 Sin nominaciones (' + conteoNoNombrado + ')</button>') : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="sociograma-layout">' +
+          '<div class="sociograma-svg-wrap">' + svgDiana + '</div>' +
+          '<div id="fichaEstudianteWrap">' +
+            renderizarFichaEstudianteDefault(m) +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<!-- ANÁLISIS CUALITATIVO PROFUNDO -->' +
+      cualiHtml +
+
+      '<!-- GUÍA PEDAGÓGICA Y CRITERIOS DE RIESGO -->' +
+      '<div class="guia-riesgo-box">' +
+        '<div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleGuiaRiesgo()">' +
+          '<div style="font-weight: 700; color: #0A2540; font-size: 0.88rem; display: flex; align-items: center; gap: 0.5rem;">' +
+            '<span>📘 Guía Institucional: ¿Qué significa cada Nivel de Riesgo y qué activa las Alertas Críticas?</span>' +
+          '</div>' +
+          '<span id="btnToggleGuia" style="font-size: 0.8rem; color: #3B82F6; font-weight: 600;">Ocultar ▲</span>' +
+        '</div>' +
+        '<div id="cuerpoGuiaRiesgo" style="margin-top: 0.65rem; font-size: 0.8rem; color: #334155; line-height: 1.45;">' +
+          '<div style="background: #FEF2F2; border-left: 4px solid #DC2626; padding: 0.5rem 0.75rem; border-radius: 4px; margin-bottom: 0.65rem;">' +
+            '<strong style="color: #991B1B;">🚨 Criterios Determinísticos para Alertas Críticas:</strong>' +
+            '<div style="margin-top: 0.25rem;">' +
+              'Las alertas críticas se disparan por dos vías independientes y complementarias:<br>' +
+              '<strong>1. Vía Sociométrica (Objetiva):</strong> Todo estudiante clasificado en <strong>Nivel Rojo</strong> debido a concentración de rechazo (≥4 votos de fricción o estatus Coie-Dodge <em>Rechazado</em> con SP ≤ -1.0 y ≥3 votos de fricción), o aislamiento total (0 elecciones positivas) combinado con estado de ánimo vulnerable (≤ 2.0★).<br>' +
+              '<strong>2. Vía Cualitativa (Subjetiva):</strong> Declaraciones textuales explícitas de estudiantes en las preguntas abiertas que reportan situaciones de acoso escolar (bullying), agresiones físicas/verbales, amenazas o exclusión deliberada en el aula.' +
+            '</div>' +
+          '</div>' +
+          '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.5rem;">' +
+            '<div style="background: white; border: 1px solid #FCA5A5; border-radius: 6px; padding: 0.5rem 0.65rem;">' +
+              '<span class="risk-roja" style="font-size: 0.7rem;">🔴 Nivel Rojo — Acompañamiento Prioritario</span>' +
+              '<p style="margin: 0.35rem 0 0 0; font-size: 0.75rem; color: #7F1D1D;">Alta fricción relacional o aislamiento con ánimo vulnerable. <strong>Acción:</strong> Intervención y mediación inmediata por Psicología y Tutoría para protección y contención socioemocional.</p>' +
+            '</div>' +
+            '<div style="background: white; border: 1px solid #FDBA74; border-radius: 6px; padding: 0.5rem 0.65rem;">' +
+              '<span class="risk-naranja" style="font-size: 0.7rem;">🟠 Nivel Naranja — Acompañamiento Cercano</span>' +
+              '<p style="margin: 0.35rem 0 0 0; font-size: 0.75rem; color: #9A3412;">Fricción focalizada (2 rechazos), baja visibilidad (0 elecciones con ánimo normal), o líderes con sobrecarga emocional. <strong>Acción:</strong> Reorganización estratégica de grupos de aula (DUA) y tutoría de pares.</p>' +
+            '</div>' +
+            '<div style="background: white; border: 1px solid #FDE047; border-radius: 6px; padding: 0.5rem 0.65rem;">' +
+              '<span class="risk-amarilla" style="font-size: 0.7rem;">🟡 Nivel Amarillo — Seguimiento Focalizado</span>' +
+              '<p style="margin: 0.35rem 0 0 0; font-size: 0.75rem; color: #854D0E;">Fricciones menores aisladas o desbalances leves en la reciprocidad de lazos. <strong>Acción:</strong> Observación y seguimiento tutorial en aula.</p>' +
+            '</div>' +
+            '<div style="background: white; border: 1px solid #86EFAC; border-radius: 6px; padding: 0.5rem 0.65rem;">' +
+              '<span class="risk-bajo" style="font-size: 0.7rem;">🟢 Nivel Verde — Convivencia Favorable</span>' +
+              '<p style="margin: 0.35rem 0 0 0; font-size: 0.75rem; color: #166534;">Integración armónica en tareas y amistad, reciprocidad vincular saludable y ánimo positivo. Clima de aula adaptado favorablemente.</p>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<h4 style="margin-top: 1.5rem;">🚨 Matriz Sociométrica Completa y Estandarización Coie & Dodge</h4>' +
+      '<div class="table-responsive" style="max-height: 280px;">' +
+        '<table class="data-table">' +
+          '<thead>' +
+            '<tr>' +
+              '<th>Estudiante (Clic para ver ficha)</th>' +
+              '<th>Rol ARS</th>' +
+              '<th>Modelo Coie-Dodge</th>' +
+              '<th>Pref. Social (SP)</th>' +
+              '<th>Imp. Social (SI)</th>' +
+              '<th>Reciprocidad</th>' +
+              '<th>Rechazo</th>' +
+              '<th>Nivel de Riesgo</th>' +
+              '<th>Diagnóstico Preliminar</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' + filasHtml + '</tbody>' +
+        '</table>' +
+      '</div>' +
+
+      '<div class="panel-dictamen-humano" style="margin-top: 1.5rem;">' +
+        '<h5>🛡️ Supervisión y Aprobación Humana (Etapa 2 - Análisis Sociométrico y ARS):</h5>' +
+        '<div class="checklist-group">' +
+          '<label class="checklist-item"><input type="checkbox" id="chkEtapa2Lideres" checked> Verificadas microestructuras de poder y roles sociométricos (Líderes, Aislados, Nodos Puente)</label>' +
+          '<label class="checklist-item"><input type="checkbox" id="chkEtapa2Alertas" checked> Confirmadas alertas críticas de rechazo y comentarios de acoso escolar / exclusión</label>' +
+          '<label class="checklist-item"><input type="checkbox" id="chkEtapa2Sensibilidad" checked> Criterio ético verificado para evitar estigmatización en el aula</label>' +
+        '</div>' +
+        '<label style="font-size: 0.8rem; font-weight: 700; color: #334155; margin-top: 0.5rem; display: block;">' +
+          'Directrices clínicas o focos de intervención que Gemini DEBE enfatizar en el diagnóstico:' +
+        '</label>' +
+        '<textarea id="txtObsEtapa2" class="dictamen-textarea" placeholder="Ej: Poner especial énfasis en la mediación con el subgrupo que rechaza a Bruce; sugerir dinámicas socioemocionales sin exponer a los alumnos vulnerables...">' + (APP_STATE.observacionesEtapa2 || '') + '</textarea>' +
+        '<div class="dictamen-actions">' +
+          '<button class="btn btn-reject btn-sm" onclick="rechazarAnalisisEtapa2()">' +
+            '⛔ Rechazar Análisis / Devolver Muestra' +
+          '</button>' +
+          '<button class="btn btn-primary" onclick="autorizarEtapa2()">' +
+            '🤖 AUTORIZAR Y GENERAR INFORME CON GEMINI' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function autorizarEtapa2() {
+    var obs2 = document.getElementById('txtObsEtapa2') ? document.getElementById('txtObsEtapa2').value : '';
+    APP_STATE.observacionesEtapa2 = obs2;
+    APP_STATE.aprobaciones.etapa2 = true;
+    APP_STATE.estadoCurso = 'NORMAL';
+    APP_STATE.etapaRechazo = null;
+
+    // Consolidar todas las observaciones humanas para Gemini
+    var partes = [];
+    if (APP_STATE.observacionesEtapa1 && APP_STATE.observacionesEtapa1.trim()) {
+      partes.push('Contexto de Muestra (Etapa 1): ' + APP_STATE.observacionesEtapa1.trim());
+    }
+    if (obs2 && obs2.trim()) {
+      partes.push('Directrices Clínicas de Supervisión (Etapa 2): ' + obs2.trim());
+    }
+    APP_STATE.observacionesHumanas = partes.join('\n');
+
+    var curso = APP_STATE.cursoSeleccionado;
+    if (curso) {
+      if (!curso.hitl) curso.hitl = { etapasCompletadas: {}, observaciones: {}, versiones: [] };
+      if (!curso.hitl.etapasCompletadas) curso.hitl.etapasCompletadas = {};
+      curso.hitl.etapasCompletadas[2] = true;
+      if (!curso.hitl.observaciones) curso.hitl.observaciones = {};
+      curso.hitl.observaciones.etapa2 = obs2;
+      curso.hitl.observaciones.gemini = APP_STATE.observacionesHumanas;
+
+      google.script.run
+        .withFailureHandler(function(err) {
+          console.error("Error al persistir estado etapa 2:", err);
+        })
+        .apiGuardarEstadoEtapa(curso.curso, {
+          etapasCompletadas: curso.hitl.etapasCompletadas,
+          observaciones: curso.hitl.observaciones
+        });
+      renderizarDashboard({ cursos: APP_STATE.cursos });
+    }
+
+    actualizarEstiloTabsModal();
+    cambiarTabEtapa(3);
+    generarBorradorGemini();
+  }
+
+  function rechazarAnalisisEtapa2() {
+    var motivo = prompt('Por favor ingresa el motivo del rechazo del análisis sociométrico (ej: incongruencia con la dinámica observada en aula, sesgo en la muestra, etc.):');
+    if (!motivo || motivo.trim() === '') return;
+
+    APP_STATE.estadoCurso = 'RECHAZADO';
+    APP_STATE.etapaRechazo = 2;
+    APP_STATE.motivoRechazo = motivo.trim();
+    APP_STATE.aprobaciones.etapa2 = false;
+    APP_STATE.aprobaciones.etapa3 = false;
+
+    cargarDatosEtapa2();
+    mostrarToast('El análisis de este curso ha sido RECHAZADO por supervisión.', 'danger', 'Análisis Rechazado');
+  }
+
+  // Generador de Sociograma SVG Interactivo con Diana Concéntrica
+  function generarSociogramaDianaInteractivoSVG(m) {
+    var size = 440;
+    var center = size / 2;
+    var r1 = 60;   // Núcleo (Líderes y Nodos Puente)
+    var r2 = 130;  // Anillo Medio (Conectados)
+    var r3 = 200;  // Anillo Periférico (Aislados / Rechazados)
+
+    var svg = 
+      '<svg id="svgDianaSociograma" width="100%" height="420" viewBox="0 0 ' + size + ' ' + size + '" style="overflow: visible;">' +
+        '<defs>' +
+          '<marker id="arrow-green" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#10B981"/></marker>' +
+          '<marker id="arrow-red" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#EF4444"/></marker>' +
+        '</defs>' +
+        // Anillos concéntricos
+        '<circle cx="' + center + '" cy="' + center + '" r="' + r3 + '" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>' +
+        '<circle cx="' + center + '" cy="' + center + '" r="' + r2 + '" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>' +
+        '<circle cx="' + center + '" cy="' + center + '" r="' + r1 + '" fill="#FEF3C7" stroke="#FDE68A" stroke-width="2"/>' +
+        // Etiquetas de zonas concéntricas
+        '<text x="' + center + '" y="' + (center - r1 + 14) + '" text-anchor="middle" font-size="9" fill="#92400E" font-weight="bold">⭐ NÚCLEO CENTRAL</text>' +
+        '<text x="' + center + '" y="' + (center - r2 + 14) + '" text-anchor="middle" font-size="9" fill="#1E40AF" font-weight="bold">🤝 CONECTADOS SOCIALES</text>' +
+        '<text x="' + center + '" y="' + (center - r3 + 14) + '" text-anchor="middle" font-size="9" fill="#991B1B" font-weight="bold">⚠️ PERIFERIA / RIESGO</text>' +
+        // Capa para aristas/vínculos interactivos
+        '<g id="aristasSociograma"></g>';
+
+    // Calcular coordenadas por anillos
+    var gruposAnillos = { nucleo: [], medio: [], periferia: [] };
+    m.estudiantesLista.forEach(function(est) {
+      if (est.rolSociometrico.indexOf('Líder') !== -1 || est.rolSociometrico.indexOf('Puente') !== -1) {
+        gruposAnillos.nucleo.push(est);
+      } else if (est.nivelRiesgo === 'Roja' || est.rolSociometrico.indexOf('Negligencia') !== -1 || est.votosRechazo >= 3) {
+        gruposAnillos.periferia.push(est);
+      } else {
+        gruposAnillos.medio.push(est);
+      }
+    });
+
+    // Función para posicionar nodos armónicamente en su anillo
+    function posicionarEnAnillo(lista, radio, colorDefault) {
+      var n = lista.length;
+      lista.forEach(function(est, i) {
+        var angulo = (i / (n || 1)) * 2 * Math.PI - (Math.PI / 2);
+        var x = center + (radio * Math.cos(angulo));
+        var y = center + (radio * Math.sin(angulo));
+
+        est._x = x;
+        est._y = y;
+
+        var colorNodo = colorDefault;
+        if (est.nivelRiesgo === 'Roja') colorNodo = '#DC2626';
+        else if (est.nivelRiesgo === 'Naranja') colorNodo = '#EA580C';
+        else if (est.nivelRiesgo === 'Amarilla') colorNodo = '#CA8A04';
+
+        var iniciales = est.nombre.split(' ').map(function(w){return w[0];}).slice(0, 2).join('');
+
+        svg += 
+          '<g class="nodo-svg" id="nodo_' + est.norm + '" data-norm="' + est.norm + '" data-riesgo="' + est.nivelRiesgo + '" data-rol="' + est.rolSociometrico + '" ' +
+             'onclick="seleccionarEstudianteSociograma(\'' + est.norm + '\')" ' +
+             'onmouseenter="hoverNodoSociograma(\'' + est.norm + '\')" ' +
+             'onmouseleave="limpiarHoverNodo()">' +
+            '<circle cx="' + x + '" cy="' + y + '" r="12" fill="' + colorNodo + '" stroke="white" stroke-width="2"/>' +
+            '<text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="8" fill="white" font-weight="bold" pointer-events="none">' + iniciales + '</text>' +
+          '</g>';
+      });
+    }
+
+    posicionarEnAnillo(gruposAnillos.nucleo, r1 - 20, '#D97706');
+    posicionarEnAnillo(gruposAnillos.medio, r2 - 30, '#2563EB');
+    posicionarEnAnillo(gruposAnillos.periferia, r3 - 25, '#DC2626');
+
+    svg += '</svg>';
+    return svg;
+  }
+
+  // Ficha de Estudiante en panel lateral
+  function renderizarFichaEstudianteDefault(m) {
+    var topCritico = m.estudiantesLista[0];
+    if (!topCritico) return '<p>No hay datos disponibles.</p>';
+    return construirFichaEstudianteHtml(topCritico);
+  }
+
+  function toggleGuiaRiesgo() {
+    var cuerpo = document.getElementById('cuerpoGuiaRiesgo');
+    var btn = document.getElementById('btnToggleGuia');
+    if (!cuerpo) return;
+    if (cuerpo.style.display === 'none') {
+      cuerpo.style.display = 'block';
+      if (btn) btn.innerText = 'Ocultar ▲';
+    } else {
+      cuerpo.style.display = 'none';
+      if (btn) btn.innerText = 'Mostrar ▼';
+    }
+  }
+
+  function construirFichaEstudianteHtml(est) {
+    var badgeClass = 'risk-bajo';
+    if (est.nivelRiesgo === 'Roja') badgeClass = 'risk-roja';
+    else if (est.nivelRiesgo === 'Naranja') badgeClass = 'risk-naranja';
+    else if (est.nivelRiesgo === 'Amarilla') badgeClass = 'risk-amarilla';
+
+    var iniciales = est.nombre.split(' ').map(function(w){return w[0];}).slice(0, 2).join('');
+    var colorAvatar = est.nivelRiesgo === 'Roja' ? '#DC2626' : (est.nivelRiesgo === 'Naranja' ? '#EA580C' : '#2563EB');
+    var spColor = est.preferenciaSocial >= 0 ? '#10B981' : '#DC2626';
+
+    var animoNum = (est.animo !== null && est.animo !== undefined && !isNaN(Number(est.animo))) ? Number(est.animo) : null;
+    var animoDisplay = animoNum ? (Math.min(5, Math.max(1, animoNum)).toFixed(1) + ' / 5.0 ★') : 'No reportó (o no participó)';
+
+    var totalRecibidos = (est.votosTarea || 0) + (est.votosSocial || 0) + (est.votosAfinidad || 0) + (est.votosRechazo || 0);
+
+    var tagsHtml = '';
+    if (!est.respondio) {
+      tagsHtml += ' <span class="badge-tag-alerta badge-no-respondio" title="Este estudiante no completó el cuestionario">⚠️ No completó encuesta</span>';
+    }
+    if (totalRecibidos === 0) {
+      tagsHtml += ' <span class="badge-tag-alerta badge-no-nombrado" title="Ningún compañero lo mencionó en ninguna pregunta">🚫 Sin nominaciones</span>';
+    }
+
+    var bannerNoRespondio = !est.respondio ? 
+      '<div style="background: #FFFBEB; border-left: 3px solid #F59E0B; padding: 0.45rem 0.65rem; border-radius: 4px; font-size: 0.75rem; color: #92400E; margin-top: 0.45rem;">' +
+        '⚠️ <strong>No completó la encuesta:</strong> Este estudiante no completó el formulario sociométrico. Sus estadísticas derivan exclusivamente de las nominaciones recibidas de sus compañeros.' +
+      '</div>' : '';
+
+    var bannerNoNombrado = (totalRecibidos === 0) ?
+      '<div style="background: #FEF2F2; border-left: 3px solid #EF4444; padding: 0.45rem 0.65rem; border-radius: 4px; font-size: 0.75rem; color: #991B1B; margin-top: 0.45rem;">' +
+        '🚫 <strong>No fue nombrado por compañeros:</strong> Ningún compañero del curso lo mencionó en elecciones positivas ni de fricción (invisibilidad vincular total en esta muestra).' +
+      '</div>' : '';
+
+    return (
+      '<div class="ficha-estudiante-card">' +
+        '<div class="ficha-header">' +
+          '<div class="ficha-avatar" style="background: ' + colorAvatar + ';">' + iniciales + '</div>' +
+          '<div>' +
+            '<h5 class="ficha-nombre" style="margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem;">' + est.nombre + '</h5>' +
+            '<div style="margin-top: 0.2rem;"><span class="' + badgeClass + '" style="font-size: 0.7rem;">Nivel ' + est.nivelRiesgo + '</span>' + tagsHtml + '</div>' +
+          '</div>' +
+        '</div>' +
+        bannerNoRespondio +
+        bannerNoNombrado +
+        '<div style="font-size: 0.8rem; color: #475569; margin-top: 0.5rem;">' +
+          '<div><strong>Rol ARS:</strong> ' + est.rolSociometrico + '</div>' +
+          '<div><strong>Modelo Coie-Dodge:</strong> <span style="font-weight: 700; color: #0A2540;">' + (est.statusCoieDodge || 'Promedio') + '</span></div>' +
+          '<div><strong>Ánimo Reportado:</strong> ' + animoDisplay + '</div>' +
+        '</div>' +
+        '<div class="ficha-metricas-grid">' +
+          '<div><div class="ficha-metrica-num" style="color: #2563EB;">+' + est.votosTarea + '</div><div class="ficha-metrica-lbl">Aliado Tarea</div></div>' +
+          '<div><div class="ficha-metrica-num" style="color: #10B981;">+' + est.votosSocial + '</div><div class="ficha-metrica-lbl">Aliado Social</div></div>' +
+          '<div><div class="ficha-metrica-num" style="color: #DC2626;">-' + est.votosRechazo + '</div><div class="ficha-metrica-lbl">Fricción</div></div>' +
+        '</div>' +
+
+        '<!-- Índices Científicos ARS y Coie & Dodge -->' +
+        '<div style="background: #F1F5F9; border-radius: 6px; padding: 0.5rem; margin-top: 0.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; font-size: 0.75rem;">' +
+          '<div><strong>Pref. Social (SP):</strong> <span style="font-weight: bold; color: ' + spColor + ';">' + (est.preferenciaSocial > 0 ? '+' : '') + est.preferenciaSocial + '</span></div>' +
+          '<div><strong>Imp. Social (SI):</strong> <span style="font-weight: bold; color: #1E293B;">' + est.impactoSocial + '</span></div>' +
+          '<div><strong>Reciprocidad:</strong> <span style="font-weight: bold; color: #2563EB;">' + (est.tasaReciprocidad !== undefined ? est.tasaReciprocidad + '%' : '-') + '</span></div>' +
+          '<div><strong>Acierto Percepción:</strong> <span style="font-weight: bold; color: #D97706;">' + (est.aciertoPercepcion !== null && est.aciertoPercepcion !== undefined ? est.aciertoPercepcion + '%' : 'N/A') + '</span></div>' +
+        '</div>' +
+
+        '<div style="background: #F8FAFC; padding: 0.65rem; border-radius: 6px; font-size: 0.775rem; border-left: 3px solid #CBD5E1; margin-top: 0.5rem;">' +
+          '<strong>Lectura Psicoeducativa de Apoyo:</strong><br>' + est.motivoRiesgo +
+        '</div>' +
+        (est.comentarioPsicologia ? 
+          '<div style="background: #FEF2F2; padding: 0.65rem; border-radius: 6px; font-size: 0.775rem; color: #991B1B; border-left: 3px solid #EF4444; margin-top: 0.4rem;">' +
+            '<strong>Comentario para Psicología:</strong><br>"' + est.comentarioPsicologia + '"' +
+          '</div>' : ''
+        ) +
+        (est.porQueGruposMal ? 
+          '<div style="background: #FFFBEB; padding: 0.65rem; border-radius: 6px; font-size: 0.775rem; color: #92400E; border-left: 3px solid #F59E0B; margin-top: 0.4rem;">' +
+            '<strong>Percepción de división:</strong><br>"' + est.porQueGruposMal + '"' +
+          '</div>' : ''
+        ) +
+      '</div>'
+    );
+  }
+
+  // Interacción: Seleccionar estudiante y dibujar sus vínculos en el sociograma
+  function seleccionarEstudianteSociograma(norm) {
+    var m = APP_STATE.metricasActuales;
+    if (!m) return;
+
+    var est = m.estudiantesLista.find(function(e){ return e.norm === norm; });
+    if (!est) return;
+
+    document.getElementById('fichaEstudianteWrap').innerHTML = construirFichaEstudianteHtml(est);
+    dibujarAristasEstudiante(est, m);
+  }
+
+  function hoverNodoSociograma(norm) {
+    var m = APP_STATE.metricasActuales;
+    if (!m) return;
+    var est = m.estudiantesLista.find(function(e){ return e.norm === norm; });
+    if (est) dibujarAristasEstudiante(est, m);
+  }
+
+  function limpiarHoverNodo() {
+    // Si hay un estudiante seleccionado, no limpiar
+  }
+
+  function dibujarAristasEstudiante(origen, m) {
+    var g = document.getElementById('aristasSociograma');
+    if (!g) return;
+    g.innerHTML = '';
+
+    if (!origen._x || !origen._y) return;
+
+    // Dibujar aristas a compañeros elegidos en tarea o social (verde)
+    var elegidosPositivos = [].concat(origen.emisionesTarea || [], origen.emisionesSocial || [], origen.emisionesAfinidad || []);
+    var unicoselegidos = Array.from(new Set(elegidosPositivos));
+
+    unicoselegidos.forEach(function(destNorm) {
+      var dest = m.estudiantesLista.find(function(e){ return e.norm === destNorm; });
+      if (dest && dest._x && dest._y && dest.norm !== origen.norm) {
+        g.innerHTML += 
+          '<line x1="' + origen._x + '" y1="' + origen._y + '" x2="' + dest._x + '" y2="' + dest._y + '" ' +
+          'stroke="#10B981" stroke-width="1.8" stroke-opacity="0.75" marker-end="url(#arrow-green)"/>';
+      }
+    });
+
+    // Dibujar arista al rechazado (rojo discontinua)
+    if (origen.emisionRechazo) {
+      var rechazado = m.estudiantesLista.find(function(e){ return e.norm === origen.emisionRechazo; });
+      if (rechazado && rechazado._x && rechazado._y) {
+        g.innerHTML += 
+          '<line x1="' + origen._x + '" y1="' + origen._y + '" x2="' + rechazado._x + '" y2="' + rechazado._y + '" ' +
+          'stroke="#EF4444" stroke-width="2.5" stroke-dasharray="4,4" stroke-opacity="0.9" marker-end="url(#arrow-red)"/>';
+      }
+    }
+  }
+
+  // Filtros del Sociograma (atenuar otros nodos y filtrar filas de la tabla)
+  function filtrarSociograma(tipo, btnEl) {
+    document.querySelectorAll('.filter-pill').forEach(function(b){ b.classList.remove('active'); });
+    if (btnEl) btnEl.classList.add('active');
+
+    var nodos = document.querySelectorAll('.nodo-svg');
+    nodos.forEach(function(nodo) {
+      var riesgo = nodo.getAttribute('data-riesgo');
+      var rol = nodo.getAttribute('data-rol') || '';
+      var norm = nodo.getAttribute('data-norm');
+      var est = APP_STATE.metricasActuales ? APP_STATE.metricasActuales.estudiantesLista.find(function(e){ return e.norm === norm; }) : null;
+      var mostrar = true;
+
+      if (tipo === 'LIDERES') {
+        mostrar = (rol.indexOf('Líder') !== -1 || rol.indexOf('Puente') !== -1);
+      } else if (tipo === 'ROJA') {
+        mostrar = (riesgo === 'Roja');
+      } else if (tipo === 'RECHAZO') {
+        mostrar = (rol.indexOf('Chivo') !== -1 || rol.indexOf('Fricción') !== -1 || rol.indexOf('Mediación') !== -1 || (est && est.votosRechazo >= 2));
+      } else if (tipo === 'AISLADOS') {
+        mostrar = (rol.indexOf('Negligencia') !== -1 || rol.indexOf('Periférico') !== -1 || rol.indexOf('Aislado') !== -1 || (est && est.totalEleccionesPositivas === 0));
+      } else if (tipo === 'NO_RESPONDIO') {
+        mostrar = (est && !est.respondio);
+      } else if (tipo === 'NO_NOMBRADO') {
+        var tot = est ? ((est.votosTarea || 0) + (est.votosSocial || 0) + (est.votosAfinidad || 0) + (est.votosRechazo || 0)) : 1;
+        mostrar = (tot === 0);
+      }
+
+      nodo.style.opacity = mostrar ? '1' : '0.15';
+    });
+
+    var filas = document.querySelectorAll('.data-table tbody tr.fila-estudiante');
+    filas.forEach(function(tr) {
+      var norm = tr.getAttribute('data-norm');
+      var est = APP_STATE.metricasActuales ? APP_STATE.metricasActuales.estudiantesLista.find(function(e){ return e.norm === norm; }) : null;
+      var riesgo = tr.getAttribute('data-riesgo');
+      var rol = tr.getAttribute('data-rol') || '';
+      var mostrarFila = true;
+
+      if (tipo === 'LIDERES') {
+        mostrarFila = (rol.indexOf('Líder') !== -1 || rol.indexOf('Puente') !== -1);
+      } else if (tipo === 'ROJA') {
+        mostrarFila = (riesgo === 'Roja');
+      } else if (tipo === 'RECHAZO') {
+        mostrarFila = (rol.indexOf('Chivo') !== -1 || rol.indexOf('Fricción') !== -1 || rol.indexOf('Mediación') !== -1 || (est && est.votosRechazo >= 2));
+      } else if (tipo === 'AISLADOS') {
+        mostrarFila = (rol.indexOf('Negligencia') !== -1 || rol.indexOf('Periférico') !== -1 || rol.indexOf('Aislado') !== -1 || (est && est.totalEleccionesPositivas === 0));
+      } else if (tipo === 'NO_RESPONDIO') {
+        mostrarFila = (est && !est.respondio);
+      } else if (tipo === 'NO_NOMBRADO') {
+        var totFila = est ? ((est.votosTarea || 0) + (est.votosSocial || 0) + (est.votosAfinidad || 0) + (est.votosRechazo || 0)) : 1;
+        mostrarFila = (totFila === 0);
+      }
+
+      tr.style.display = mostrarFila ? '' : 'none';
+    });
+  }
+
+  // Renderizador del Panel de Análisis Cualitativo y Alertas Críticas
+  function renderizarPanelCualitativo(m) {
+    var c = m.categoriasCualitativas || { acosoYBullying: [], cliquesYDivision: [], sobrecargaYTension: [] };
+    var alertasSocio = m.alertasSociometricasCriticas || [];
+
+    // 1. Alertas Sociométricas Objetivas (Nivel Rojo: Foco de mediación / Aislamiento crítico)
+    var htmlAlertasSocio = '';
+    if (alertasSocio.length > 0) {
+      htmlAlertasSocio = 
+        '<div style="margin-bottom: 0.65rem;">' +
+          '<div style="font-weight: 700; color: #991B1B; font-size: 0.78rem; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.35rem;">' +
+            '<span>🚨 Casos Sociométricos de Nivel Rojo (' + alertasSocio.length + '):</span>' +
+          '</div>' +
+          alertasSocio.map(function(item) {
+            return (
+              '<div class="alerta-socio-item" onclick="seleccionarEstudianteSociograma(\'' + item.norm + '\')" title="Clic para ver ficha del estudiante">' +
+                '<div style="display: flex; justify-content: space-between; align-items: center;">' +
+                  '<strong style="color: #991B1B; font-size: 0.825rem;">' + item.estudiante + '</strong>' +
+                  '<span class="risk-roja" style="font-size: 0.65rem;">' + (item.votosRechazo >= 3 ? ('-' + item.votosRechazo + ' Fricción') : 'Aislamiento') + '</span>' +
+                '</div>' +
+                '<div style="font-size: 0.75rem; color: #7F1D1D; margin-top: 2px;">' +
+                  '<strong>' + item.titulo + ':</strong> ' + item.descripcion +
+                '</div>' +
+              '</div>'
+            );
+          }).join('') +
+        '</div>';
+    } else {
+      htmlAlertasSocio = 
+        '<div style="font-size: 0.775rem; color: #166534; background: #F0FDF4; padding: 0.45rem 0.65rem; border-radius: 4px; border-left: 3px solid #22C55E; margin-bottom: 0.5rem;">' +
+          '✅ Sin casos en Nivel Rojo (fricción severa ni aislamiento crítico) en este curso.' +
+        '</div>';
+    }
+
+    // 2. Menciones Cualitativas Explícitas de Acoso / Exclusión
+    var htmlAcoso = '';
+    if (c.acosoYBullying && c.acosoYBullying.length > 0) {
+      htmlAcoso = 
+        '<div>' +
+          '<div style="font-weight: 700; color: #B91C1C; font-size: 0.78rem; margin-bottom: 0.35rem;">💬 Menciones en Comentarios Abiertos:</div>' +
+          c.acosoYBullying.slice(0, 4).map(function(item) {
+            return '<div class="cita-textual" style="border-left-color: #EF4444;">"' + item.texto + '"<span class="cita-autor">— ' + item.estudiante + '</span></div>';
+          }).join('') +
+        '</div>';
+    } else {
+      htmlAcoso = '<p style="font-size: 0.775rem; color: #64748B; margin-top: 0.35rem;">Sin denuncias textuales explícitas de acoso escolar en las preguntas abiertas.</p>';
+    }
+
+    var htmlCliques = c.cliquesYDivision.slice(0, 4).map(function(item) {
+      return '<div class="cita-textual" style="border-left-color: #F59E0B;">"' + item.texto + '"<span class="cita-autor">— ' + item.estudiante + '</span></div>';
+    }).join('') || '<p style="font-size: 0.8rem; color: #64748B;">Sin comentarios abiertos sobre división.</p>';
+
+    var htmlSobrecarga = c.sobrecargaYTension.slice(0, 4).map(function(item) {
+      return '<div class="cita-textual" style="border-left-color: #2563EB;">"' + item.texto + '"</div>';
+    }).join('') || '<p style="font-size: 0.8rem; color: #64748B;">Sin quejas sobre carga pedagógica.</p>';
+
+    return (
+      '<div style="margin-top: 1.5rem;">' +
+        '<h4>💬 Análisis Cualitativo del Clima y Convivencia Escolar</h4>' +
+        '<div class="termometro-box">' +
+          '<div class="termometro-circle">' + m.porcentajeFractura + '%</div>' +
+          '<div>' +
+            '<h5 style="color: #991B1B; font-size: 0.95rem;">Índice de Percepción de Fractura Grupal</h5>' +
+            '<p style="font-size: 0.825rem; color: #7F1D1D; margin-top: 0.2rem;">' +
+              'El ' + m.porcentajeFractura + '% de los estudiantes declara que existen grupos cerrados o subgrupos que no se llevan bien entre sí.' +
+            '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cualitativo-grid">' +
+          '<div class="cualitativo-card">' +
+            '<div class="cualitativo-card-title" style="color: #DC2626;">🛑 Alertas Críticas (Acoso / Exclusión)</div>' +
+            '<div>' + htmlAlertasSocio + htmlAcoso + '</div>' +
+          '</div>' +
+          '<div class="cualitativo-card">' +
+            '<div class="cualitativo-card-title" style="color: #D97706;">👥 Dinámicas de Subgrupos y Cliques</div>' +
+            '<div>' + htmlCliques + '</div>' +
+          '</div>' +
+          '<div class="cualitativo-card">' +
+            '<div class="cualitativo-card-title" style="color: #2563EB;">📚 Sugerencias Pedagógicas y Carga Docente</div>' +
+            '<div>' + htmlSobrecarga + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // ETAPA 3: Generación y Edición del Informe Gemini
+  // --------------------------------------------------------------------------
+
+  function generarBorradorGemini(instruccionesExtra) {
+    var curso = APP_STATE.cursoSeleccionado;
+    var m = APP_STATE.metricasActuales;
+    var container = document.getElementById('etapa3Content');
+
+    var bannerRechazoHtml = generarBannerRechazoHtml(3);
+
+    container.innerHTML = 
+      bannerRechazoHtml +
+      '<div class="loading-overlay">' +
+        '<div class="spinner"></div>' +
+        '<p>Generando diagnóstico sociométrico profundo con <strong>Google Gemini (Especialista ARS)</strong>...</p>' +
+        '<p style="font-size: 0.8rem; color: #64748B;">Inyectando directrices clínicas humanas, microestructuras de poder y evidencia cualitativa...</p>' +
+      '</div>';
+
+    var obsFinal = APP_STATE.observacionesHumanas || '';
+    if (instruccionesExtra && instruccionesExtra.trim()) {
+      obsFinal += (obsFinal ? '\n\n' : '') + 'INSTRUCCIONES DE REGENERACIÓN Y CORRECCIÓN HUMANA: ' + instruccionesExtra.trim();
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res.success) {
+          APP_STATE.borradorInforme = res.informeMarkdown;
+          renderizarEditorEtapa3(res.informeMarkdown);
+        } else {
+          container.innerHTML = 
+            bannerRechazoHtml +
+            '<div class="alert alert-danger">' +
+              'Error al llamar a Gemini API: ' + res.error + '<br><br>' +
+              '<div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">' +
+                '<button class="btn btn-primary btn-sm" onclick="generarBorradorGemini()">🔄 Reintentar Generación</button>' +
+                '<button class="btn btn-outline btn-sm" style="color: #0A2540; border-color: #CBD5E1;" onclick="abrirModalConfig()">Verificar API Key</button>' +
+              '</div>' +
+            '</div>';
+        }
+      })
+      .withFailureHandler(function(err) {
+        container.innerHTML = 
+          bannerRechazoHtml +
+          '<div class="alert alert-danger">Error de comunicación: ' + err.message + '<br><br>' +
+          '<button class="btn btn-primary btn-sm" onclick="generarBorradorGemini()">🔄 Reintentar</button></div>';
+      })
+      .apiGenerarBorradorGemini(curso.nombreLegible, m, obsFinal);
+  }
+
+  function renderizarEditorEtapa3(textoMarkdown) {
+    var container = document.getElementById('etapa3Content');
+    var bannerRechazoHtml = generarBannerRechazoHtml(3);
+
+    container.innerHTML = 
+      bannerRechazoHtml +
+      '<div style="margin-bottom: 1rem;">' +
+        '<h4>📝 Borrador Generado por Gemini (Editable para Aprobación Humana)</h4>' +
+        '<p style="font-size: 0.825rem; color: #64748B;">' +
+          'Como psicólogo o directivo, puedes modificar cualquier conclusión o recomendación directamente en el editor, o solicitar regeneración con nuevas instrucciones a la IA.' +
+        '</p>' +
+      '</div>' +
+      '<textarea id="txtEditorInforme" class="report-editor">' + textoMarkdown + '</textarea>' +
+
+      '<div class="panel-dictamen-humano" style="margin-top: 1.25rem;">' +
+        '<h5>🛡️ Supervisión y Aprobación Final (Etapa 3 - Dictamen Clínico):</h5>' +
+        '<div class="checklist-group">' +
+          '<label class="checklist-item"><input type="checkbox" id="chkEtapa3Redaccion" checked> Lenguaje técnico riguroso (psicología educativa y ARS), sin juicios morales ni culpabilización</label>' +
+          '<label class="checklist-item"><input type="checkbox" id="chkEtapa3Protocolo" checked> Recomendaciones pedagógicas viables y orientadas a la acción escolar institucional</label>' +
+          '<label class="checklist-item"><input type="checkbox" id="chkEtapa3Anonimato" checked> Confidencialidad y protección garantizada para estudiantes en situación de vulnerabilidad</label>' +
+        '</div>' +
+
+        '<div style="margin-top: 0.85rem; background: #F8FAFC; padding: 0.85rem; border-radius: 6px; border: 1px dashed #CBD5E1;">' +
+          '<label style="font-size: 0.8rem; font-weight: 700; color: #334155; display: block; margin-bottom: 0.3rem;">' +
+            '¿El diagnóstico requiere ajustes de la IA? Solicita regeneración con instrucciones adicionales:' +
+          '</label>' +
+          '<textarea id="txtFeedbackRegeneracion" class="dictamen-textarea" style="min-height: 60px;" placeholder="Ej: Enfatizar que la exclusión ocurre principalmente en horas de descanso; profundizar en el rol de los líderes positivos para integrar a los aislados..."></textarea>' +
+          '<div style="display: flex; justify-content: flex-end; margin-top: 0.4rem;">' +
+            '<button class="btn btn-outline btn-sm" style="color: #2563EB; border-color: #93C5FD;" onclick="solicitarRegeneracionGemini()">' +
+              '🔄 Regenerar Informe con estas Instrucciones' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="dictamen-actions" style="margin-top: 1rem;">' +
+          '<button class="btn btn-reject btn-sm" onclick="rechazarInformeEtapa3()">' +
+            '⛔ Rechazar Informe / Suspender Emisión' +
+          '</button>' +
+          '<button class="btn btn-success" onclick="aprobarEtapa3()">' +
+            '✅ APROBAR INFORME OFICIAL Y PROCEDER A EXPORTACIÓN' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function solicitarRegeneracionGemini() {
+    var feedback = document.getElementById('txtFeedbackRegeneracion') ? document.getElementById('txtFeedbackRegeneracion').value : '';
+    if (!feedback || feedback.trim() === '') {
+      if (!confirm('No ingresaste nuevas instrucciones de corrección. ¿Deseas regenerar el informe de todos modos con las directrices existentes?')) {
+        return;
+      }
+    }
+    generarBorradorGemini(feedback);
+  }
+
+  function rechazarInformeEtapa3() {
+    var motivo = prompt('Por favor ingresa el motivo del rechazo del informe (ej: tono clínico inadecuado, recomendaciones no aplicables, etc.):');
+    if (!motivo || motivo.trim() === '') return;
+
+    APP_STATE.estadoCurso = 'RECHAZADO';
+    APP_STATE.etapaRechazo = 3;
+    APP_STATE.motivoRechazo = motivo.trim();
+    APP_STATE.aprobaciones.etapa3 = false;
+
+    renderizarEditorEtapa3(document.getElementById('txtEditorInforme').value);
+    mostrarToast('El informe ha sido marcado como RECHAZADO. No podrá exportarse a Google Docs ni a la Base de Datos mientras persista el rechazo.', 'danger', 'Informe Rechazado');
+  }
+
+  function aprobarEtapa3() {
+    var textoEditado = document.getElementById('txtEditorInforme').value;
+    APP_STATE.borradorInforme = textoEditado;
+    APP_STATE.aprobaciones.etapa3 = true;
+    APP_STATE.estadoCurso = 'NORMAL';
+    APP_STATE.etapaRechazo = null;
+
+    var curso = APP_STATE.cursoSeleccionado;
+    if (curso) {
+      if (!curso.hitl) curso.hitl = { etapasCompletadas: {}, observaciones: {}, versiones: [] };
+      if (!curso.hitl.etapasCompletadas) curso.hitl.etapasCompletadas = {};
+      curso.hitl.etapasCompletadas[3] = true;
+      google.script.run
+        .withFailureHandler(function(err) {
+          console.error("Error al persistir estado etapa 3:", err);
+        })
+        .apiGuardarEstadoEtapa(curso.curso, {
+          etapasCompletadas: curso.hitl.etapasCompletadas,
+          observaciones: curso.hitl.observaciones
+        });
+      renderizarDashboard({ cursos: APP_STATE.cursos });
+    }
+
+    actualizarEstiloTabsModal();
+    cambiarTabEtapa(4);
+    cargarDatosEtapa4();
+  }
+
+  // --------------------------------------------------------------------------
+  // ETAPA 4: Exportación e Integración Holística
+  // --------------------------------------------------------------------------
+
+  function cargarDatosEtapa4() {
+    var container = document.getElementById('etapa4Content');
+    var curso = APP_STATE.cursoSeleccionado;
+    var hitl = (curso && curso.hitl) || { versiones: [] };
+    var versiones = hitl.versiones || [];
+    var proxVersion = versiones.length + 1;
+
+    var versionesHtml = '';
+    if (versiones.length > 0) {
+      versionesHtml = 
+        '<div style="margin-top: 1.5rem; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 1.25rem; border-radius: 8px;">' +
+          '<h5 style="color: #0A2540; margin-bottom: 0.75rem;">📜 Historial de Informes Oficiales Generados (Versiones)</h5>' +
+          '<table class="data-table" style="font-size: 0.825rem;">' +
+            '<thead>' +
+              '<tr>' +
+                '<th>Versión</th>' +
+                '<th>Fecha de Emisión</th>' +
+                '<th>Documento Google Docs</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>';
+
+      for (var v = versiones.length - 1; v >= 0; v--) {
+        var vers = versiones[v];
+        var isUltimo = (v === versiones.length - 1);
+        versionesHtml += 
+          '<tr>' +
+            '<td><span class="badge-version-pill">v' + (vers.version || (v + 1)) + '</span> ' + (isUltimo ? '<span style="color:#10B981;font-weight:700;font-size:0.75rem;">(Última)</span>' : '') + '</td>' +
+            '<td>' + (vers.fecha || '-') + '</td>' +
+            '<td><a href="' + (vers.docUrl || vers.url) + '" target="_blank" style="color: #0070F3; font-weight: 600; text-decoration: underline;">' + (vers.nombre || ('Informe ' + curso.nombreLegible)) + ' ↗</a></td>' +
+          '</tr>';
+      }
+
+      versionesHtml += '</tbody></table></div>';
+    }
+
+    container.innerHTML = 
+      '<h4>🚀 Exportación Institucional e Integración de Datos</h4>' +
+      '<p style="font-size: 0.875rem; color: #64748B; margin-bottom: 1.5rem;">' +
+        'El informe ha sido formalmente aprobado. Selecciona las acciones que deseas ejecutar:' +
+      '</p>' +
+      '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">' +
+        '<div style="background: white; border: 1px solid #E2E8F0; padding: 1.25rem; border-radius: 10px;">' +
+          '<h5>📄 1. Generar Google Doc Oficial (CBSC)</h5>' +
+          '<p style="font-size: 0.8rem; color: #64748B; margin: 0.5rem 0 1rem 0;">' +
+            'Crea el informe en Google Docs con membrete institucional, tablas de riesgo, versión y Sociograma en Anexo 1.' +
+          '</p>' +
+          '<button id="btnExportarDoc" class="btn btn-primary" onclick="ejecutarExportacionDoc()">' +
+            'Crear Google Doc (v' + proxVersion + ')' +
+          '</button>' +
+          '<div id="docResultado" style="margin-top: 1rem;"></div>' +
+        '</div>' +
+        '<div style="background: white; border: 1px solid #E2E8F0; padding: 1.25rem; border-radius: 10px;">' +
+          '<h5>📊 2. Integrar a Trazabilidad Holística</h5>' +
+          '<p style="font-size: 0.8rem; color: #64748B; margin: 0.5rem 0 1rem 0;">' +
+            'Inyecta los indicadores individuales enriquecidos con la red social completa (v' + (versiones.length > 0 ? versiones[versiones.length - 1].version : 1) + ') en la hoja de cálculo BD_CONVIVENCIA_HOLISTICA.' +
+          '</p>' +
+          '<button id="btnIntegrarBD" class="btn btn-success" onclick="ejecutarIntegracionBD()">' +
+            'Sincronizar Base de Datos' +
+          '</button>' +
+          '<div id="bdResultado" style="margin-top: 1rem;"></div>' +
+        '</div>' +
+      '</div>' +
+      versionesHtml;
+  }
+
+  function ejecutarExportacionDoc() {
+    var btn = document.getElementById('btnExportarDoc');
+    var resDiv = document.getElementById('docResultado');
+    btn.disabled = true;
+    btn.innerText = 'Renderizando Sociograma e Informe...';
+    resDiv.innerHTML = '<div class="spinner"></div><p style="font-size: 0.8rem; color: #64748B; margin-top: 0.5rem;">Generando imagen de alta resolución del Sociograma e insertando en Google Docs...</p>';
+
+    var curso = APP_STATE.cursoSeleccionado;
+    var markdown = APP_STATE.borradorInforme;
+    var metricas = APP_STATE.metricasActuales;
+    var hitl = (curso && curso.hitl) || { versiones: [] };
+    var versionNum = (hitl.versiones ? hitl.versiones.length : 0) + 1;
+
+    obtenerSociogramaComoPngBase64(metricas, curso.nombreLegible, function(base64Png) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = 'Crear Nueva Versión (v' + (versionNum + 1) + ')';
+          if (res.success) {
+            if (!curso.hitl) curso.hitl = { etapasCompletadas: {}, versiones: [] };
+            if (!curso.hitl.versiones) curso.hitl.versiones = [];
+            if (!curso.hitl.etapasCompletadas) curso.hitl.etapasCompletadas = {};
+            curso.hitl.etapasCompletadas[4] = true;
+
+            var ahora = new Date();
+            var fechaStr = ahora.toLocaleDateString() + ' ' + ahora.toLocaleTimeString().substring(0, 5);
+
+            curso.hitl.ultimoDoc = {
+              version: res.version || versionNum,
+              id: res.docId,
+              url: res.docUrl,
+              docUrl: res.docUrl,
+              fecha: fechaStr,
+              nombre: res.nombre
+            };
+
+            // Usar la lista devuelta por el servidor si está disponible
+            if (res.versiones && Array.isArray(res.versiones)) {
+              curso.hitl.versiones = res.versiones;
+            } else {
+              curso.hitl.versiones.push(curso.hitl.ultimoDoc);
+            }
+            APP_STATE.aprobaciones.etapa4 = true;
+
+            actualizarEstiloTabsModal();
+            renderizarDashboard({ cursos: APP_STATE.cursos });
+
+            // Refrescar la vista de la etapa 4 para actualizar la tabla de versiones y botón
+            cargarDatosEtapa4();
+
+            // Insertar el mensaje de éxito en el div recién renderizado
+            var nuevoResDiv = document.getElementById('docResultado');
+            if (nuevoResDiv) {
+              nuevoResDiv.innerHTML = 
+                '<div class="alert alert-success" style="font-size: 0.85rem;">' +
+                  '✅ <strong>Documento oficial v' + (res.version || versionNum) + ' creado con éxito:</strong><br>' +
+                  '<p style="margin: 0.35rem 0;">Incluye membrete institucional, tablas formateadas y <strong>Sociograma visual incrustado en Anexo 1</strong>.</p>' +
+                  '<a href="' + res.docUrl + '" target="_blank" style="font-weight: bold; color: #0070F3; text-decoration: underline;">Abrir ' + res.nombre + ' ↗</a>' +
+                '</div>';
+            }
+          } else {
+            resDiv.innerHTML = '<div class="alert alert-danger">Error: ' + res.error + '</div>';
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = 'Reintentar';
+          resDiv.innerHTML = '<div class="alert alert-danger">Fallo: ' + err.message + '</div>';
+        })
+        .apiExportarInformeADocs(curso.nombreLegible, markdown, null, base64Png, curso.curso, versionNum);
+    });
+  }
+
+  // Generador de Sociograma SVG de alta definición listo para impresión / exportación a Google Docs
+  function generarSvgSociogramaExportacion(m, nombreCurso) {
+    var width = 700;
+    var height = 660;
+    var cx = width / 2;
+    var cy = 345;
+    var r1 = 65;   // Núcleo
+    var r2 = 140;  // Medio
+    var r3 = 215;  // Periferia
+
+    var svg = 
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '" style="background: #FFFFFF; font-family: Arial, sans-serif;">' +
+        // Cabecera institucional
+        '<rect x="15" y="10" width="' + (width - 30) + '" height="52" rx="6" fill="#0A2540"/>' +
+        '<text x="' + cx + '" y="32" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">COLEGIO BRITÁNICO SANTA CRUZ | DIANA SOCIOMÉTRICA DE ESTATUS Y REDES (ARS)</text>' +
+        '<text x="' + cx + '" y="50" text-anchor="middle" font-size="10" font-weight="bold" fill="#D4AF37">' + (nombreCurso || '1ro de Secundaria') + ' — Modelo Multidimensional Coie &amp; Dodge (1982)</text>' +
+        // Anillos concéntricos
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + r3 + '" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4,4"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + r2 + '" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + r1 + '" fill="#FEF3C7" stroke="#FDE68A" stroke-width="2.5"/>' +
+        // Títulos de anillos
+        '<text x="' + cx + '" y="' + (cy - r3 + 16) + '" text-anchor="middle" font-size="8.5" fill="#991B1B" font-weight="bold">⚠️ ANILLO PERIFÉRICO (Aislamiento y Riesgo Social)</text>' +
+        '<text x="' + cx + '" y="' + (cy - r2 + 16) + '" text-anchor="middle" font-size="8.5" fill="#1E40AF" font-weight="bold">🤝 ANILLO MEDIO (Conectados Sociales / Promedio)</text>' +
+        '<text x="' + cx + '" y="' + (cy - r1 + 16) + '" text-anchor="middle" font-size="8.5" fill="#92400E" font-weight="bold">⭐ NÚCLEO CENTRAL (Líderes y Nodos Puente)</text>';
+
+    // Clasificar estudiantes por anillos
+    var nucleo = [];
+    var medio = [];
+    var periferia = [];
+
+    m.estudiantesLista.forEach(function(est) {
+      if (est.rolSociometrico.indexOf('Líder') !== -1 || est.rolSociometrico.indexOf('Puente') !== -1) {
+        nucleo.push(est);
+      } else if (est.nivelRiesgo === 'Roja' || est.rolSociometrico.indexOf('Negligencia') !== -1 || est.rolSociometrico.indexOf('Aislado') !== -1 || est.votosRechazo >= 3) {
+        periferia.push(est);
+      } else {
+        medio.push(est);
+      }
+    });
+
+    function posicionarNodos(lista, radio, colorDefault, offsetAngulo) {
+      var n = lista.length;
+      lista.forEach(function(est, i) {
+        var angulo = (i / (n || 1)) * 2 * Math.PI - (Math.PI / 2) + (offsetAngulo || 0);
+        var x = cx + (radio * Math.cos(angulo));
+        var y = cy + (radio * Math.sin(angulo));
+
+        var colorNodo = colorDefault;
+        if (est.nivelRiesgo === 'Roja') colorNodo = '#DC2626';
+        else if (est.nivelRiesgo === 'Naranja') colorNodo = '#EA580C';
+        else if (est.nivelRiesgo === 'Amarilla') colorNodo = '#CA8A04';
+        else if (est.rolSociometrico.indexOf('Líder') !== -1) colorNodo = '#10B981';
+        else if (est.rolSociometrico.indexOf('Puente') !== -1) colorNodo = '#8B5CF6';
+
+        var partes = est.nombre.split(' ');
+        var iniciales = partes.map(function(w){return w[0];}).slice(0, 2).join('');
+        var nombreCorto = partes[0] + (partes.length > 1 ? ' ' + partes[1][0] + '.' : '');
+
+        // Dibujar nodo
+        svg += 
+          '<g>' +
+            '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="11" fill="' + colorNodo + '" stroke="#FFFFFF" stroke-width="2"/>' +
+            '<text x="' + x.toFixed(1) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="middle" font-size="7.5" fill="#FFFFFF" font-weight="bold">' + iniciales + '</text>' +
+            '<text x="' + x.toFixed(1) + '" y="' + (y + 19).toFixed(1) + '" text-anchor="middle" font-size="7" fill="#334155" font-weight="600">' + nombreCorto + '</text>' +
+          '</g>';
+      });
+    }
+
+    posicionarNodos(nucleo, r1 - 25, '#10B981', 0);
+    posicionarNodos(medio, r2 - 30, '#2563EB', 0.2);
+    posicionarNodos(periferia, r3 - 28, '#DC2626', 0.4);
+
+    // Callout de alertas destacadas (Estudiante con mayor rechazo)
+    if (m.topRechazados && m.topRechazados.length > 0) {
+      var topCritico = m.topRechazados[0];
+      svg += 
+        '<g transform="translate(25, 120)">' +
+          '<rect x="0" y="0" width="165" height="34" rx="4" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5"/>' +
+          '<text x="8" y="14" font-size="8.5" font-weight="bold" fill="#991B1B">⚠️ RIESGO / RECHAZO ALTO</text>' +
+          '<text x="8" y="27" font-size="7.5" fill="#7F1D1D">' + topCritico.nombre.substring(0, 20) + ' (' + topCritico.rechazos + ' rechazos)</text>' +
+        '</g>';
+    }
+
+    // Callout de Líder Prosocial
+    if (m.topLideresSocial && m.topLideresSocial.length > 0) {
+      var topLider = m.topLideresSocial[0];
+      svg += 
+        '<g transform="translate(' + (width - 190) + ', 120)">' +
+          '<rect x="0" y="0" width="165" height="34" rx="4" fill="#DCFCE7" stroke="#10B981" stroke-width="1.5"/>' +
+          '<text x="8" y="14" font-size="8.5" font-weight="bold" fill="#065F46">⭐ LÍDER DE PRESTIGIO</text>' +
+          '<text x="8" y="27" font-size="7.5" fill="#047857">' + topLider.nombre.substring(0, 20) + ' (' + topLider.votos + ' votos)</text>' +
+        '</g>';
+    }
+
+    // Leyenda inferior formal
+    svg += 
+      '<g transform="translate(15, 595)">' +
+        '<rect x="0" y="0" width="' + (width - 30) + '" height="52" rx="5" fill="#F8FAFC" stroke="#CBD5E1"/>' +
+        '<text x="12" y="18" font-size="8" font-weight="bold" fill="#0A2540">LEYENDA SOCIOMÉTRICA:</text>' +
+        // Items fila 1
+        '<circle cx="20" cy="36" r="6" fill="#10B981"/><text x="30" y="39" font-size="7.5" fill="#334155">Líder Prosocial</text>' +
+        '<circle cx="125" cy="36" r="6" fill="#8B5CF6"/><text x="135" y="39" font-size="7.5" fill="#334155">Nodo Puente</text>' +
+        '<circle cx="230" cy="36" r="6" fill="#2563EB"/><text x="240" y="39" font-size="7.5" fill="#334155">Conexión Promedio</text>' +
+        '<circle cx="365" cy="36" r="6" fill="#EA580C"/><text x="375" y="39" font-size="7.5" fill="#334155">Acompañamiento Cercano</text>' +
+        '<circle cx="535" cy="36" r="6" fill="#DC2626"/><text x="545" y="39" font-size="7.5" fill="#334155">Acompañamiento Prioritario</text>' +
+      '</g>' +
+    '</svg>';
+
+    return svg;
+  }
+
+  // Convierte el SVG a un PNG en base64 usando un canvas en el navegador
+  function obtenerSociogramaComoPngBase64(metricas, nombreCurso, callback) {
+    try {
+      if (!metricas || !metricas.estudiantesLista || !metricas.estudiantesLista.length) {
+        callback(null);
+        return;
+      }
+
+      var svgString = generarSvgSociogramaExportacion(metricas, nombreCurso);
+      var width = 700;
+      var height = 660;
+      var scale = 2; // Alta resolución (1400x1320)
+
+      var canvas = document.createElement('canvas');
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      var ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, width, height);
+
+      var img = new Image();
+      var svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      var domUrl = window.URL || window.webkitURL || window;
+      var url = domUrl.createObjectURL(svgBlob);
+
+      img.onload = function() {
+        ctx.drawImage(img, 0, 0, width, height);
+        domUrl.revokeObjectURL(url);
+        try {
+          var dataUrl = canvas.toDataURL('image/png');
+          var b64 = dataUrl.split(',')[1];
+          callback(b64);
+        } catch (e) {
+          console.warn('Error toDataURL en canvas:', e);
+          callback(null);
+        }
+      };
+
+      img.onerror = function(err) {
+        console.warn('Error al rasterizar SVG en Image:', err);
+        domUrl.revokeObjectURL(url);
+        callback(null);
+      };
+
+      img.src = url;
+    } catch (e) {
+      console.warn('Excepción en obtenerSociogramaComoPngBase64:', e);
+      callback(null);
+    }
+  }
+
+  function ejecutarIntegracionBD() {
+    var btn = document.getElementById('btnIntegrarBD');
+    var resDiv = document.getElementById('bdResultado');
+    btn.disabled = true;
+    btn.innerText = 'Sincronizando...';
+    resDiv.innerHTML = '<div class="spinner"></div>';
+
+    var curso = APP_STATE.cursoSeleccionado;
+    var m = APP_STATE.metricasActuales;
+    var hitl = (curso && curso.hitl) || {};
+    var ultimoDoc = hitl.ultimoDoc || null;
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.innerText = 'Sincronizar de Nuevo';
+        if (res.success) {
+          if (!curso.hitl) curso.hitl = { etapasCompletadas: {}, versiones: [] };
+          if (!curso.hitl.etapasCompletadas) curso.hitl.etapasCompletadas = {};
+          curso.hitl.etapasCompletadas[4] = true;
+          APP_STATE.aprobaciones.etapa4 = true;
+
+          google.script.run
+            .withFailureHandler(function(err) {
+              console.error("Error al persistir estado etapa 4:", err);
+            })
+            .apiGuardarEstadoEtapa(curso.curso, {
+              etapasCompletadas: curso.hitl.etapasCompletadas,
+              observaciones: curso.hitl.observaciones
+            });
+
+          actualizarEstiloTabsModal();
+          renderizarDashboard({ cursos: APP_STATE.cursos });
+
+          resDiv.innerHTML = 
+            '<div class="alert alert-success" style="font-size: 0.85rem;">' +
+              '✅ Base de datos actualizada con enriquecimiento de red:<br>' +
+              '• Nuevos registros: ' + res.data.nuevos + '<br>' +
+              '• Actualizados: ' + res.data.actualizados + '<br>' +
+              '<a href="' + res.data.hojaUrl + '" target="_blank" style="font-weight: bold; color: #10B981;">Ver Hoja de Cálculo ↗</a>' +
+            '</div>';
+        } else {
+          resDiv.innerHTML = '<div class="alert alert-danger">Error: ' + res.error + '</div>';
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.innerText = 'Reintentar';
+        resDiv.innerHTML = '<div class="alert alert-danger">Fallo: ' + err.message + '</div>';
+      })
+      .apiIntegrarBaseDatosTrazabilidad(curso.curso, curso.nombreLegible, m, null);
+  }
+
+  // ==========================================================================
+  // MODAL DE CONFIGURACIÓN
+  // ==========================================================================
+
+  function abrirModalConfig() {
+    document.getElementById('modalConfig').style.display = 'flex';
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res.success) {
+          document.getElementById('cfgCarpetaDrive').value = res.data.idCarpetaDrive || '';
+          document.getElementById('cfgHojaTrazabilidad').value = res.data.idHojaTrazabilidad || '';
+          document.getElementById('cfgApiKeyEstado').innerText = res.data.apiKeyConfigurada ? '✅ Configurada' : '❌ No configurada';
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarToast('Error al cargar configuración: ' + (err ? err.message : 'Error desconocido'), 'danger');
+      })
+      .apiObtenerConfiguracion();
+  }
+
+  function cerrarModalConfig() {
+    document.getElementById('modalConfig').style.display = 'none';
+  }
+
+  function guardarConfiguracion() {
+    var apiKey = document.getElementById('cfgApiKey').value;
+    var carpetaDrive = document.getElementById('cfgCarpetaDrive').value;
+    var hojaTrazabilidad = document.getElementById('cfgHojaTrazabilidad').value;
+
+    var config = {
+      idCarpetaDrive: carpetaDrive,
+      idHojaTrazabilidad: hojaTrazabilidad
+    };
+    if (apiKey) config.apiKey = apiKey;
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        mostrarToast(res.message || 'Configuración guardada correctamente', 'success');
+        cerrarModalConfig();
+        cargarCursos();
+      })
+      .withFailureHandler(function(err) {
+        mostrarToast('Error al guardar: ' + err.message, 'danger');
+      })
+      .apiGuardarConfiguracion(config);
+  }
+
+  function mostrarCargandoDashboard(mostrar) {
+    document.getElementById('dashboardLoading').style.display = mostrar ? 'flex' : 'none';
+    document.getElementById('cursosGrid').style.display = mostrar ? 'none' : 'grid';
+  }
+
+  // ==========================================================================
+  // PESTAÑA: BÚSQUEDA Y DIRECTORIO INDIVIDUAL DE ESTUDIANTES
+  // ==========================================================================
+
+  function cambiarVistaPrincipal(vista) {
+    APP_STATE.vistaPrincipal = vista;
+    var tabCursos = document.getElementById('navTabCursos');
+    var tabEstudiantes = document.getElementById('navTabEstudiantes');
+    var vistaC = document.getElementById('vistaCursos');
+    var vistaE = document.getElementById('vistaEstudiantes');
+
+    if (vista === 'cursos') {
+      if (tabCursos) tabCursos.className = 'main-nav-tab active';
+      if (tabEstudiantes) tabEstudiantes.className = 'main-nav-tab';
+      if (vistaC) vistaC.style.display = 'block';
+      if (vistaE) vistaE.style.display = 'none';
+    } else {
+      if (tabCursos) tabCursos.className = 'main-nav-tab';
+      if (tabEstudiantes) tabEstudiantes.className = 'main-nav-tab active';
+      if (vistaC) vistaC.style.display = 'none';
+      if (vistaE) vistaE.style.display = 'block';
+
+      if (!APP_STATE.directorioEstudiantes || APP_STATE.directorioEstudiantes.length === 0) {
+        cargarDirectorioEstudiantes();
+      }
+    }
+  }
+
+  function cargarDirectorioEstudiantes() {
+    var loading = document.getElementById('estudiantesLoading');
+    var container = document.getElementById('estudiantesListaContainer');
+    if (loading) loading.style.display = 'flex';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (loading) loading.style.display = 'none';
+        if (res && res.success) {
+          APP_STATE.directorioEstudiantes = res.estudiantes || [];
+          filtrarDirectorioEstudiantes();
+        } else {
+          container.innerHTML = '<div class="alert alert-danger" style="margin: 1rem;">Error al cargar directorio: ' + (res ? res.error : 'Sin respuesta') + '</div>';
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (loading) loading.style.display = 'none';
+        container.innerHTML = '<div class="alert alert-danger" style="margin: 1rem;">Fallo de comunicación: ' + err.message + '</div>';
+      })
+      .apiObtenerEstudiantesDirectorio();
+  }
+
+  function aplicarChipFiltro(chip) {
+    APP_STATE.filtroEstudiante.chip = chip;
+    var chips = document.querySelectorAll('.filter-chip');
+    chips.forEach(function(c) {
+      if (c.getAttribute('data-filter') === chip) {
+        c.classList.add('active');
+      } else {
+        c.classList.remove('active');
+      }
+    });
+    filtrarDirectorioEstudiantes();
+  }
+
+  function limpiarFiltroEstudiante() {
+    var input = document.getElementById('searchEstudianteInput');
+    if (input) input.value = '';
+    aplicarChipFiltro('TODOS');
+  }
+
+  function filtrarDirectorioEstudiantes() {
+    var input = document.getElementById('searchEstudianteInput');
+    var q = input ? input.value.toLowerCase().trim() : '';
+    var chip = APP_STATE.filtroEstudiante.chip || 'TODOS';
+
+    var filtrados = (APP_STATE.directorioEstudiantes || []).filter(function(est) {
+      // Filtro texto
+      if (q) {
+        var matchNombre = (est.nombre || '').toLowerCase().indexOf(q) !== -1;
+        var matchCurso = (est.curso || '').toLowerCase().indexOf(q) !== -1;
+        var matchRol = (est.rolSociometrico || '').toLowerCase().indexOf(q) !== -1;
+        var matchStatus = (est.statusCoieDodge || '').toLowerCase().indexOf(q) !== -1;
+        if (!matchNombre && !matchCurso && !matchRol && !matchStatus) return false;
+      }
+
+      // Filtro Chip
+      if (chip === 'ROJA') return est.nivelRiesgo === 'Roja';
+      if (chip === 'NARANJA') return est.nivelRiesgo === 'Naranja';
+      if (chip === 'AMARILLA') return est.nivelRiesgo === 'Amarilla';
+      if (chip === 'VERDE') return (est.nivelRiesgo === 'Bajo' || est.nivelRiesgo === 'Verde');
+      if (chip === 'ANIMO_BAJO') return (Number(est.animo) > 0 && Number(est.animo) <= 2);
+
+      return true;
+    });
+
+    APP_STATE.estudiantesFiltrados = filtrados;
+    renderizarListaEstudiantes(filtrados);
+  }
+
+  function renderizarListaEstudiantes(estudiantes) {
+    var container = document.getElementById('estudiantesListaContainer');
+    var labelConteo = document.getElementById('estudiantesConteoLabel');
+    if (labelConteo) labelConteo.innerText = 'Mostrando ' + estudiantes.length + ' estudiante(s)';
+
+    if (!estudiantes || estudiantes.length === 0) {
+      container.innerHTML = 
+        '<div style="background: white; border: 1px dashed #CBD5E1; padding: 2.5rem; text-align: center; border-radius: 8px; color: #64748B;">' +
+          '<div style="font-size: 2rem; margin-bottom: 0.5rem;">🔍</div>' +
+          '<strong>No se encontraron estudiantes</strong>' +
+          '<p style="font-size: 0.8rem; margin-top: 0.25rem;">Prueba con otros términos de búsqueda o selecciona otro filtro.</p>' +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    estudiantes.forEach(function(est, idx) {
+      var badgeClass = 'risk-bajo';
+      var badgeClass = 'risk-bajo';
+      var lblSemaforo = 'Favorable';
+      if (est.nivelRiesgo === 'Roja' || est.nivelRiesgo === 'Prioritario') {
+        badgeClass = 'risk-roja';
+        lblSemaforo = 'Prioritario';
+      } else if (est.nivelRiesgo === 'Naranja' || est.nivelRiesgo === 'Cercano') {
+        badgeClass = 'risk-naranja';
+        lblSemaforo = 'Cercano';
+      } else if (est.nivelRiesgo === 'Amarilla' || est.nivelRiesgo === 'Focalizado') {
+        badgeClass = 'risk-amarilla';
+        lblSemaforo = 'Focalizado';
+      }
+
+      var isSelected = APP_STATE.estudianteSeleccionado && 
+                       APP_STATE.estudianteSeleccionado.nombre === est.nombre && 
+                       APP_STATE.estudianteSeleccionado.curso === est.curso;
+
+      var nStars = Math.min(Math.max(Number(est.animo) || 0, 0), 5);
+      var stars = '★'.repeat(nStars);
+
+      html += 
+        '<div class="student-item-card ' + (isSelected ? 'selected' : '') + '" onclick="seleccionarEstudianteDirectorioPorIndex(' + idx + ')">' +
+          '<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">' +
+            '<div>' +
+              '<h5 style="margin: 0; font-size: 0.95rem; color: #0A2540;">' + est.nombre + '</h5>' +
+              '<div style="font-size: 0.775rem; color: #64748B; margin-top: 0.15rem;">📚 ' + est.curso + '</div>' +
+            '</div>' +
+            '<span class="' + badgeClass + '">' + lblSemaforo + '</span>' +
+          '</div>' +
+          '<div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.4rem; font-size: 0.75rem;">' +
+            '<span style="background: #F1F5F9; color: #334155; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 600;">' + est.rolSociometrico + '</span>' +
+            '<span style="color: #F59E0B; font-weight: bold;">' + stars + '</span>' +
+          '</div>' +
+          '<div style="display: flex; justify-content: space-between; margin-top: 0.45rem; font-size: 0.75rem; color: #64748B; border-top: 1px dashed #E2E8F0; padding-top: 0.35rem;">' +
+            '<span>SP: <strong style="color: ' + (est.sp >= 0 ? '#10B981' : '#DC2626') + '">' + (est.sp > 0 ? '+' : '') + est.sp + '</strong></span>' +
+            '<span>SI: <strong>' + est.si + '</strong></span>' +
+            '<span>Fricción: <strong style="color: ' + (est.votosRechazo > 0 ? '#DC2626' : '#64748B') + '">' + est.votosRechazo + '</strong></span>' +
+          '</div>' +
+        '</div>';
+    });
+
+    container.innerHTML = html;
+  }
+
+  function seleccionarEstudianteDirectorioPorIndex(idx) {
+    var est = APP_STATE.estudiantesFiltrados[idx];
+    if (est) seleccionarEstudianteDirectorio(est);
+  }
+
+  function seleccionarEstudianteDirectorio(est) {
+    APP_STATE.estudianteSeleccionado = est;
+    renderizarListaEstudiantes(APP_STATE.estudiantesFiltrados);
+
+    var container = document.getElementById('estudianteDetalleContainer');
+
+    var badgeClass = 'risk-bajo';
+    var lblSemaforoFull = '🟢 Convivencia Favorable';
+    if (est.nivelRiesgo === 'Roja' || est.nivelRiesgo === 'Prioritario') {
+      badgeClass = 'risk-roja';
+      lblSemaforoFull = '🔴 Acompañamiento Prioritario';
+    } else if (est.nivelRiesgo === 'Naranja' || est.nivelRiesgo === 'Cercano') {
+      badgeClass = 'risk-naranja';
+      lblSemaforoFull = '🟠 Acompañamiento Cercano';
+    } else if (est.nivelRiesgo === 'Amarilla' || est.nivelRiesgo === 'Focalizado') {
+      badgeClass = 'risk-amarilla';
+      lblSemaforoFull = '🟡 Acompañamiento Focalizado';
+    }
+
+    var docLinkHtml = '';
+    if (est.urlDoc) {
+      docLinkHtml = '<a href="' + est.urlDoc + '" target="_blank" class="badge-version-pill" style="font-size: 0.8rem; text-decoration: none;">📄 Informe Oficial (' + (est.versionInforme || 'v1') + ') ↗</a>';
+    }
+
+    var animoNum = (est.animo !== null && est.animo !== undefined && !isNaN(Number(est.animo))) ? Number(est.animo) : null;
+    var animoClamped = animoNum ? Math.min(5, Math.max(1, animoNum)) : null;
+    var nStars = animoClamped ? Math.round(animoClamped) : 0;
+    var stars = '';
+    for (var s = 1; s <= 5; s++) {
+      stars += s <= nStars ? '★' : '☆';
+    }
+
+    // Listados de pares
+    var detalle = est.detalleRed || {};
+    var nVotosTarea = Number(est.votosTarea) || 0;
+    var nVotosSocial = Number(est.votosSocial) || 0;
+    var nVotosRechazo = Number(est.votosRechazo) || 0;
+
+    var nomTarea = (detalle.elegidoPor && Array.isArray(detalle.elegidoPor.tarea)) ? detalle.elegidoPor.tarea : (est.nominacionesTarea ? est.nominacionesTarea.split(', ').filter(Boolean) : []);
+    var nomSocial = (detalle.elegidoPor && Array.isArray(detalle.elegidoPor.social)) ? detalle.elegidoPor.social : (est.nominacionesSocial ? est.nominacionesSocial.split(', ').filter(Boolean) : []);
+    var rechazos = (detalle.rechazadoPor && Array.isArray(detalle.rechazadoPor)) ? detalle.rechazadoPor : (est.rechazosRecibidos ? est.rechazosRecibidos.split(', ').filter(Boolean) : []);
+    var reciprocos = (detalle.reciprocos && Array.isArray(detalle.reciprocos)) ? detalle.reciprocos : (est.paresReciprocos ? est.paresReciprocos.split(', ').filter(Boolean) : []);
+
+    var cantTarea = nomTarea.length > 0 ? nomTarea.length : nVotosTarea;
+    var cantSocial = nomSocial.length > 0 ? nomSocial.length : nVotosSocial;
+    var cantRechazo = rechazos.length > 0 ? rechazos.length : nVotosRechazo;
+    var cantReciprocos = reciprocos.length;
+
+    var respondioEst = (est.yaRespondio !== undefined) ? est.yaRespondio : (est.respondio !== undefined ? est.respondio : true);
+    var totalMenciones = cantTarea + cantSocial + cantRechazo;
+
+    var tagsDirHtml = '';
+    if (!respondioEst) {
+      tagsDirHtml += ' <span class="badge-tag-alerta badge-no-respondio">⚠️ No completó encuesta</span>';
+    }
+    if (totalMenciones === 0) {
+      tagsDirHtml += ' <span class="badge-tag-alerta badge-no-nombrado">🚫 Sin nominaciones</span>';
+    }
+
+    var bannerDirNoResp = !respondioEst ? 
+      '<div style="background: #FFFBEB; border-left: 3px solid #F59E0B; padding: 0.45rem 0.65rem; border-radius: 4px; font-size: 0.75rem; color: #92400E; margin-bottom: 0.75rem;">' +
+        '⚠️ <strong>No completó la encuesta:</strong> Este estudiante no llenó el formulario sociométrico. Sus índices derivan únicamente de las menciones emitidas por sus compañeros.' +
+      '</div>' : '';
+
+    var bannerDirNoNom = (totalMenciones === 0) ?
+      '<div style="background: #FEF2F2; border-left: 3px solid #EF4444; padding: 0.45rem 0.65rem; border-radius: 4px; font-size: 0.75rem; color: #991B1B; margin-bottom: 0.75rem;">' +
+        '🚫 <strong>No fue nombrado por compañeros:</strong> Ningún compañero lo mencionó en tareas, afinidad ni fricción (Aislamiento relacional total en esta muestra).' +
+      '</div>' : '';
+
+    var txtTarea = nomTarea.length > 0 ? nomTarea.join(', ') : (cantTarea > 0 ? ('<strong>' + cantTarea + ' nominaciones registradas en matriz</strong>') : '<em style="color:#94A3B8;">Ninguna recibida</em>');
+    var txtSocial = nomSocial.length > 0 ? nomSocial.join(', ') : (cantSocial > 0 ? ('<strong>' + cantSocial + ' nominaciones registradas en matriz</strong>') : '<em style="color:#94A3B8;">Ninguna recibida</em>');
+    var txtReciprocos = reciprocos.length > 0 ? reciprocos.join(', ') : '<em style="color:#94A3B8;">Sin elecciones mutuas espontáneas</em>';
+    var txtRechazo = rechazos.length > 0 ? rechazos.join(', ') : (cantRechazo > 0 ? ('<strong>' + cantRechazo + ' votos de fricción registrados en la matriz</strong>') : '<em>0 menciones de fricción</em>');
+
+    // Sugerencia de agrupamiento en clase para el maestro
+    var sugerenciaAgrupamientoHtml = '';
+    var aliados = [].concat(reciprocos, nomSocial, nomTarea).filter(Boolean);
+    var aliadosUnicos = Array.from(new Set(aliados));
+    if (aliadosUnicos.length > 0) {
+      sugerenciaAgrupamientoHtml = 
+        '<div style="margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed #CBD5E1; font-size: 0.78rem; color: #065F46;">' +
+          '🤝 <strong>Sugerencia de Agrupamiento Formativo en Clase:</strong> En tareas o proyectos cooperativos, se sugiere vincular a ' + est.nombre.split(' ')[0] + ' preferentemente junto a: <strong>' + aliadosUnicos.slice(0, 3).join(', ') + '</strong>.' +
+        '</div>';
+    } else {
+      sugerenciaAgrupamientoHtml = 
+        '<div style="margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed #CBD5E1; font-size: 0.78rem; color: #92400E;">' +
+          '🌱 <strong>Oportunidad de Vinculación en Aula:</strong> Asignar a ' + est.nombre.split(' ')[0] + ' en equipos pequeños (2-3 integrantes) junto a estudiantes puente o referentes prosociales del curso para fortalecer su sentido de pertenencia.' +
+        '</div>';
+    }
+
+    var orientacionTexto = est.justificacionClinica || est.motivoRiesgo || 'Dinámica de convivencia adaptada favorablemente al grupo.';
+
+    container.innerHTML = 
+      '<div class="student-detail-panel">' +
+        // Cabecera
+        '<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">' +
+          '<div>' +
+            '<div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">' +
+              '<h3 style="margin: 0; color: #0A2540; font-size: 1.35rem;">' + est.nombre + '</h3>' +
+              '<span class="' + badgeClass + '">' + lblSemaforoFull + '</span>' +
+              tagsDirHtml +
+            '</div>' +
+            '<p style="color: #64748B; font-size: 0.85rem; margin-top: 0.25rem;">📚 ' + est.curso + (est.edad ? ' | 🎂 ' + est.edad + ' años' : '') + '</p>' +
+          '</div>' +
+          '<div>' + docLinkHtml + '</div>' +
+        '</div>' +
+        bannerDirNoResp +
+        bannerDirNoNom +
+
+        // Métricas 360
+        '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.65rem; margin-bottom: 1.25rem;">' +
+          '<div style="background: white; border: 1px solid #E2E8F0; padding: 0.65rem; border-radius: 8px;">' +
+            '<div style="font-size: 0.7rem; color: #64748B; font-weight: 700;">ROL FORMATIVO</div>' +
+            '<div style="font-size: 0.92rem; font-weight: 800; color: #0A2540; margin-top: 0.2rem;">' + est.rolSociometrico + '</div>' +
+          '</div>' +
+          '<div style="background: white; border: 1px solid #E2E8F0; padding: 0.65rem; border-radius: 8px;">' +
+            '<div style="font-size: 0.7rem; color: #64748B; font-weight: 700;">COIE & DODGE</div>' +
+            '<div style="font-size: 0.95rem; font-weight: 800; color: #3B82F6; margin-top: 0.2rem;">' + (est.statusCoieDodge || 'Promedio') + '</div>' +
+          '</div>' +
+          '<div style="background: white; border: 1px solid #E2E8F0; padding: 0.65rem; border-radius: 8px;">' +
+            '<div style="font-size: 0.7rem; color: #64748B; font-weight: 700;">PREF. SOCIAL (SP)</div>' +
+            '<div style="font-size: 1.15rem; font-weight: 800; color: ' + (est.sp >= 0 ? '#10B981' : '#DC2626') + '; margin-top: 0.2rem;">' + (est.sp > 0 ? '+' : '') + est.sp + '</div>' +
+          '</div>' +
+          '<div style="background: white; border: 1px solid #E2E8F0; padding: 0.65rem; border-radius: 8px;">' +
+            '<div style="font-size: 0.7rem; color: #64748B; font-weight: 700;">IMPACTO SOCIAL (SI)</div>' +
+            '<div style="font-size: 1.15rem; font-weight: 800; color: #0A2540; margin-top: 0.2rem;">' + est.si + '</div>' +
+          '</div>' +
+          '<div style="background: white; border: 1px solid #E2E8F0; padding: 0.65rem; border-radius: 8px;">' +
+            '<div style="font-size: 0.7rem; color: #64748B; font-weight: 700;">ESTADO DE ÁNIMO</div>' +
+            '<div style="font-size: 1rem; color: #F59E0B; margin-top: 0.2rem;">' + stars + ' (' + (animoClamped ? animoClamped.toFixed(1) + '/5' : 'No reportó') + ')</div>' +
+          '</div>' +
+        '</div>' +
+
+        // Radiografía de Enlaces y Pares
+        '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem;">' +
+          '<div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.75rem;">' +
+            '<div style="font-size: 0.75rem; font-weight: 700; color: #10B981; margin-bottom: 0.4rem;">🟢 Nominaciones para Tareas Académicas (' + cantTarea + ')</div>' +
+            '<div style="font-size: 0.8rem; color: #334155;">' + txtTarea + '</div>' +
+          '</div>' +
+          '<div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.75rem;">' +
+            '<div style="font-size: 0.75rem; font-weight: 700; color: #3B82F6; margin-bottom: 0.4rem;">🔵 Nominaciones Sociales / Convivencia (' + cantSocial + ')</div>' +
+            '<div style="font-size: 0.8rem; color: #334155;">' + txtSocial + '</div>' +
+          '</div>' +
+          '<div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.75rem;">' +
+            '<div style="font-size: 0.75rem; font-weight: 700; color: #8B5CF6; margin-bottom: 0.4rem;">🟣 Reciprocidad Directa Mutua (' + cantReciprocos + ')</div>' +
+            '<div style="font-size: 0.8rem; color: #334155;">' + txtReciprocos + '</div>' +
+          '</div>' +
+          '<div style="background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 8px; padding: 0.75rem;">' +
+            '<div style="font-size: 0.75rem; font-weight: 700; color: #DC2626; margin-bottom: 0.4rem;">🔴 Votos de Fricción Recibidos (' + cantRechazo + ')</div>' +
+            '<div style="font-size: 0.8rem; color: #991B1B;">' + txtRechazo + '</div>' +
+          '</div>' +
+        '</div>' +
+
+        // Guía Pedagógica y de Tutoría para el Docente
+        '<div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-left: 4px solid #10B981; padding: 0.85rem; border-radius: 6px; margin-bottom: 1.25rem;">' +
+          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 0.3rem;">' +
+            '<div style="font-size: 0.78rem; font-weight: 800; color: #065F46;">📘 LECTURA PSICOEDUCATIVA Y GUÍA PARA EL DOCENTE / TUTOR:</div>' +
+            '<span style="font-size: 0.7rem; color: #047857; font-weight: 600;">Enfoque Formativo Centrado en Soluciones</span>' +
+          '</div>' +
+          '<div style="font-size: 0.85rem; color: #166534; line-height: 1.45;">' + orientacionTexto + '</div>' +
+          sugerenciaAgrupamientoHtml +
+        '</div>' +
+
+        // Canvas del Sociograma Individual
+        '<div class="individual-canvas-card">' +
+          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">' +
+            '<div style="font-size: 0.85rem; font-weight: 700; color: #0A2540;">🕸️ Sociograma Vincular Individual (Red Egocentrada)</div>' +
+            '<div style="font-size: 0.75rem; color: #64748B;">Lazos directos hacia ' + est.nombre.split(' ')[0] + '</div>' +
+          '</div>' +
+          '<div style="position: relative; width: 100%; height: 350px;">' +
+            '<canvas id="canvasRedIndividual" width="500" height="350" style="width: 100%; height: 350px; background: #FFFFFF; border-radius: 8px; border: 1px solid #CBD5E1; display: block;"></canvas>' +
+            '<div id="tooltipCanvasSociograma" class="sociograma-tooltip" style="display:none;"></div>' +
+          '</div>' +
+          '<div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; font-size: 0.75rem; color: #475569; margin-top: 0.5rem;">' +
+            '<span><span style="color:#10B981;font-weight:bold;">━━</span> Aliado de Tarea</span>' +
+            '<span><span style="color:#3B82F6;font-weight:bold;">━━</span> Aliado Social</span>' +
+            '<span><span style="color:#8B5CF6;font-weight:bold;">━━</span> Vínculo Mutuo Protector</span>' +
+            '<span><span style="color:#EF4444;font-weight:bold;">┅┅</span> Fricción Relacional (Oportunidad de Mediación)</span>' +
+          '</div>' +
+        '</div>' +
+
+      '</div>';
+
+    // Dibujar en el canvas
+    setTimeout(function() {
+      dibujarSociogramaIndividualCanvas('canvasRedIndividual', est);
+    }, 50);
+  }
+
+  function buscarEstudianteEnDirectorio(nombreBuscado) {
+    if (!nombreBuscado || !APP_STATE.directorioEstudiantes || !APP_STATE.directorioEstudiantes.length) return null;
+    var normBuscado = nombreBuscado.toLowerCase().trim();
+    var match = APP_STATE.directorioEstudiantes.find(function(e) {
+      return e.nombre && e.nombre.toLowerCase().trim() === normBuscado;
+    });
+    if (match) return match;
+
+    return APP_STATE.directorioEstudiantes.find(function(e) {
+      if (!e.nombre) return false;
+      var en = e.nombre.toLowerCase().trim();
+      return en.indexOf(normBuscado) !== -1 || normBuscado.indexOf(en) !== -1;
+    }) || null;
+  }
+
+  function dibujarSociogramaIndividualCanvas(canvasId, est) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    var tooltip = document.getElementById('tooltipCanvasSociograma');
+
+    var ctx = canvas.getContext('2d');
+    var rect = canvas.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    var w = rect.width || 500;
+    var h = rect.height || 350;
+
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.scale(dpr, dpr);
+
+    var cx = w / 2;
+    var cy = h / 2;
+    var rOrbita = Math.min(cx, cy) - 48;
+
+    // Recolectar pares conectados
+    var detalle = est.detalleRed || {};
+    var nomTarea = (detalle.elegidoPor && Array.isArray(detalle.elegidoPor.tarea)) ? detalle.elegidoPor.tarea : (est.nominacionesTarea ? est.nominacionesTarea.split(', ').filter(Boolean) : []);
+    var nomSocial = (detalle.elegidoPor && Array.isArray(detalle.elegidoPor.social)) ? detalle.elegidoPor.social : (est.nominacionesSocial ? est.nominacionesSocial.split(', ').filter(Boolean) : []);
+    var rechazos = (detalle.rechazadoPor && Array.isArray(detalle.rechazadoPor)) ? detalle.rechazadoPor : (est.rechazosRecibidos ? est.rechazosRecibidos.split(', ').filter(Boolean) : []);
+    var reciprocos = (detalle.reciprocos && Array.isArray(detalle.reciprocos)) ? detalle.reciprocos : (est.paresReciprocos ? est.paresReciprocos.split(', ').filter(Boolean) : []);
+
+    var mapaPares = {};
+    function registrarPar(nombre, tipo) {
+      if (!nombre || !nombre.trim()) return;
+      var n = nombre.trim();
+      if (!mapaPares[n]) mapaPares[n] = { tarea: false, social: false, rechazo: false, reciproco: false };
+      mapaPares[n][tipo] = true;
+    }
+
+    nomTarea.forEach(function(p) { registrarPar(p, 'tarea'); });
+    nomSocial.forEach(function(p) { registrarPar(p, 'social'); });
+    rechazos.forEach(function(p) { registrarPar(p, 'rechazo'); });
+    reciprocos.forEach(function(p) { registrarPar(p, 'reciproco'); });
+
+    var nVotosRechazo = Number(est.votosRechazo) || 0;
+    var nVotosTarea = Number(est.votosTarea) || 0;
+    var nVotosSocial = Number(est.votosSocial) || 0;
+
+    // Si aún no se tienen los nombres específicos en BD, representar los lazos numéricos registrados
+    if (Object.keys(mapaPares).length === 0 && (nVotosRechazo > 0 || nVotosTarea > 0 || nVotosSocial > 0)) {
+      for (var r = 1; r <= nVotosRechazo; r++) {
+        mapaPares['Rechazo ' + r] = { rechazo: true, sintetico: true };
+      }
+      for (var t = 1; t <= nVotosTarea; t++) {
+        mapaPares['Compañero T' + t] = { tarea: true, sintetico: true };
+      }
+      for (var s = 1; s <= nVotosSocial; s++) {
+        mapaPares['Amigo S' + s] = { social: true, sintetico: true };
+      }
+    }
+
+    var listaPares = Object.keys(mapaPares);
+    var totalPares = listaPares.length;
+
+    // Construir nodos para hit-testing
+    var nodos = [];
+    var stepAngulo = totalPares > 0 ? (2 * Math.PI) / totalPares : 0;
+
+    listaPares.forEach(function(parNombre, idx) {
+      var angulo = idx * stepAngulo - (Math.PI / 2);
+      var px = cx + (rOrbita * Math.cos(angulo));
+      var py = cy + (rOrbita * Math.sin(angulo));
+      nodos.push({
+        id: 'par_' + idx,
+        tipo: 'par',
+        x: px,
+        y: py,
+        r: 14,
+        nombre: parNombre,
+        info: mapaPares[parNombre]
+      });
+    });
+
+    var nodoCentral = {
+      id: 'central',
+      tipo: 'central',
+      x: cx,
+      y: cy,
+      r: 23,
+      nombre: est.nombre,
+      est: est
+    };
+    nodos.push(nodoCentral);
+    canvas._nodosInteractivos = nodos;
+
+    function renderizarGrafo(hoveredNode) {
+      ctx.clearRect(0, 0, w, h);
+
+      // Fondo tenue y órbita
+      ctx.fillStyle = '#FAFAFA';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, rOrbita, 0, 2 * Math.PI);
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (totalPares === 0) {
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '12px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Sin lazos directos registrados en esta muestra', cx, cy + 50);
+      } else {
+        // Dibujar aristas
+        nodos.forEach(function(nodo) {
+          if (nodo.tipo !== 'par') return;
+          var px = nodo.x;
+          var py = nodo.y;
+          var info = nodo.info;
+          var esHover = hoveredNode && (hoveredNode.id === nodo.id || hoveredNode.id === 'central');
+
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(cx, cy);
+
+          if (info.rechazo) {
+            ctx.strokeStyle = esHover ? '#DC2626' : '#EF4444';
+            ctx.lineWidth = esHover ? 3.5 : 2;
+            ctx.setLineDash([4, 4]);
+          } else if (info.reciproco) {
+            ctx.strokeStyle = esHover ? '#7C3AED' : '#8B5CF6';
+            ctx.lineWidth = esHover ? 4 : 2.5;
+            ctx.setLineDash([]);
+          } else if (info.social) {
+            ctx.strokeStyle = esHover ? '#1D4ED8' : '#3B82F6';
+            ctx.lineWidth = esHover ? 3 : 1.8;
+            ctx.setLineDash([]);
+          } else {
+            ctx.strokeStyle = esHover ? '#059669' : '#10B981';
+            ctx.lineWidth = esHover ? 3 : 1.8;
+            ctx.setLineDash([]);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+
+        // Dibujar nodos de pares
+        nodos.forEach(function(nodo) {
+          if (nodo.tipo !== 'par') return;
+          var px = nodo.x;
+          var py = nodo.y;
+          var info = nodo.info;
+          var esHover = hoveredNode && hoveredNode.id === nodo.id;
+
+          var colorPar = '#10B981';
+          if (info.rechazo) colorPar = '#DC2626';
+          else if (info.reciproco) colorPar = '#8B5CF6';
+          else if (info.social) colorPar = '#2563EB';
+
+          if (esHover) {
+            ctx.beginPath();
+            ctx.arc(px, py, 20, 0, 2 * Math.PI);
+            ctx.fillStyle = colorPar + '33';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(px, py, esHover ? 16 : 13, 0, 2 * Math.PI);
+          ctx.fillStyle = esHover ? colorPar : '#FFFFFF';
+          ctx.fill();
+          ctx.strokeStyle = colorPar;
+          ctx.lineWidth = esHover ? 3 : 2.5;
+          ctx.stroke();
+
+          var partesNombre = nodo.nombre.split(' ').filter(Boolean);
+          var iniciales = partesNombre.map(function(w){return w[0];}).slice(0, 2).join('');
+          ctx.fillStyle = esHover ? '#FFFFFF' : colorPar;
+          ctx.font = 'bold ' + (esHover ? '10px' : '9px') + ' Arial';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(iniciales, px, py);
+
+          var nombreCorto = partesNombre[0] || nodo.nombre;
+          if (partesNombre.length > 1 && !nodo.info.sintetico) {
+            nombreCorto += ' ' + partesNombre[1].charAt(0) + '.';
+          }
+          ctx.fillStyle = esHover ? '#0F172A' : '#475569';
+          ctx.font = (esHover ? 'bold 11px' : '10px') + ' Arial';
+          var offY = py > cy ? (esHover ? 26 : 22) : (esHover ? -20 : -18);
+          ctx.fillText(nombreCorto, px, py + offY);
+        });
+      }
+
+      // Dibujar nodo central
+      var colorCentral = '#10B981';
+      if (est.nivelRiesgo === 'Roja') colorCentral = '#DC2626';
+      else if (est.nivelRiesgo === 'Naranja') colorCentral = '#EA580C';
+      else if (est.nivelRiesgo === 'Amarilla') colorCentral = '#CA8A04';
+
+      var hoverCentral = hoveredNode && hoveredNode.id === 'central';
+
+      // Halo
+      ctx.beginPath();
+      ctx.arc(cx, cy, hoverCentral ? 34 : 28, 0, 2 * Math.PI);
+      ctx.fillStyle = colorCentral + '25';
+      ctx.fill();
+
+      // Círculo central
+      ctx.beginPath();
+      ctx.arc(cx, cy, hoverCentral ? 25 : 22, 0, 2 * Math.PI);
+      ctx.fillStyle = colorCentral;
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = hoverCentral ? 4 : 3;
+      ctx.stroke();
+
+      // Iniciales
+      var iniEst = est.nombre.split(' ').map(function(w){return w[0];}).slice(0, 2).join('');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 12px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(iniEst, cx, cy);
+
+      // Nombre bajo nodo central
+      ctx.fillStyle = '#0A2540';
+      ctx.font = 'bold 11px Arial';
+      ctx.fillText(est.nombre.split(' ')[0], cx, cy + (hoverCentral ? 38 : 34));
+    }
+
+    renderizarGrafo(null);
+
+    // Eventos de interacción (Hover / Click)
+    canvas.onmousemove = function(e) {
+      var r = canvas.getBoundingClientRect();
+      var mx = e.clientX - r.left;
+      var my = e.clientY - r.top;
+
+      var encontrado = null;
+      for (var i = 0; i < canvas._nodosInteractivos.length; i++) {
+        var n = canvas._nodosInteractivos[i];
+        var dist = Math.hypot(mx - n.x, my - n.y);
+        if (dist <= n.r + 6) {
+          encontrado = n;
+          break;
+        }
+      }
+
+      if (encontrado) {
+        canvas.style.cursor = 'pointer';
+        renderizarGrafo(encontrado);
+
+        if (tooltip) {
+          var htmlTooltip = '';
+          var primerNombreCentral = est.nombre.split(' ')[0];
+
+          if (encontrado.tipo === 'central') {
+            var lblSemaforoCentral = 'Convivencia Favorable';
+            if (est.nivelRiesgo === 'Roja') lblSemaforoCentral = 'Acompañamiento Prioritario';
+            else if (est.nivelRiesgo === 'Naranja') lblSemaforoCentral = 'Acompañamiento Cercano';
+            else if (est.nivelRiesgo === 'Amarilla') lblSemaforoCentral = 'Acompañamiento Focalizado';
+
+            htmlTooltip = 
+              '<div style="font-weight: 800; font-size: 0.85rem; color: #60A5FA; margin-bottom: 0.25rem;">👤 ' + est.nombre + '</div>' +
+              '<div style="font-size: 0.75rem; color: #CBD5E1;">Curso: <strong>' + est.curso + '</strong></div>' +
+              '<div style="font-size: 0.75rem; color: #CBD5E1;">Dinámica Relacional: <strong>' + est.rolSociometrico + '</strong></div>' +
+              '<div style="font-size: 0.75rem; color: #CBD5E1;">Semaforización: <strong>' + lblSemaforoCentral + '</strong></div>' +
+              '<div style="margin-top: 0.35rem; font-size: 0.72rem; color: #94A3B8;">(Estudiante Evaluado - Nodo Central)</div>';
+          } else {
+            var info = encontrado.info;
+            var rels = [];
+            if (info.reciproco) rels.push('<span style="color:#C4B5FD; font-weight:700;">💜 Vínculo Recíproco Protector</span> (elección mutua)');
+            if (info.tarea) rels.push('<span style="color:#6EE7B7; font-weight:700;">🟢 Aliado de Aprendizaje</span> (eligen colaborar en tareas)');
+            if (info.social) rels.push('<span style="color:#93C5FD; font-weight:700;">🔵 Aliado Social</span> (eligen compartir espacios de recreación)');
+            if (info.rechazo) rels.push('<span style="color:#FCA5A5; font-weight:700;">🟠 Fricción Relacional</span> (oportunidad de mediación formativa)');
+
+            var peerEst = buscarEstudianteEnDirectorio(encontrado.nombre);
+
+            htmlTooltip = 
+              '<div style="font-weight: 800; font-size: 0.88rem; color: #FFFFFF; margin-bottom: 0.3rem; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 0.25rem;">' +
+                '👤 ' + encontrado.nombre +
+              '</div>' +
+              '<div style="font-size: 0.75rem; line-height: 1.4;">' + (rels.length ? rels.join('<br>') : 'Lazo registrado') + '</div>' +
+              (peerEst ? 
+                '<div style="margin-top: 0.45rem; padding-top: 0.35rem; border-top: 1px solid rgba(255,255,255,0.2); font-size: 0.72rem; color: #FCD34D;">' +
+                  '👆 Haz clic para abrir su ficha sociométrica' +
+                '</div>' : ''
+              );
+          }
+
+          tooltip.innerHTML = htmlTooltip;
+          var tLeft = encontrado.x + 14;
+          var tTop = encontrado.y - 12;
+          if (tLeft + 250 > w) tLeft = encontrado.x - 260;
+          if (tLeft < 10) tLeft = 10;
+          if (tTop < 10) tTop = 10;
+          if (tTop + 130 > h) tTop = h - 130;
+
+          tooltip.style.left = tLeft + 'px';
+          tooltip.style.top = tTop + 'px';
+          tooltip.style.display = 'block';
+        }
+      } else {
+        canvas.style.cursor = 'default';
+        renderizarGrafo(null);
+        if (tooltip) tooltip.style.display = 'none';
+      }
+    };
+
+    canvas.onmouseleave = function() {
+      canvas.style.cursor = 'default';
+      renderizarGrafo(null);
+      if (tooltip) tooltip.style.display = 'none';
+    };
+
+    canvas.onclick = function(e) {
+      var r = canvas.getBoundingClientRect();
+      var mx = e.clientX - r.left;
+      var my = e.clientY - r.top;
+
+      for (var i = 0; i < canvas._nodosInteractivos.length; i++) {
+        var n = canvas._nodosInteractivos[i];
+        var dist = Math.hypot(mx - n.x, my - n.y);
+        if (dist <= n.r + 6 && n.tipo === 'par') {
+          var peerEst = buscarEstudianteEnDirectorio(n.nombre);
+          if (peerEst) {
+            seleccionarEstudianteDirectorio(peerEst);
+          }
+          break;
+        }
+      }
+    };
+  }
+
+  function sincronizarTodosLosCursosBatch() {
+    var btn = document.getElementById('btnSyncTodos');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = '⏳ Sincronizando Redes...';
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '⚡ Sincronizar Redes en Lote';
+        }
+        if (res && res.success) {
+          mostrarToast('Sincronización exitosa: ' + res.cursosProcesados + ' cursos procesados, ' + res.actualizados + ' actualizados, ' + res.nuevos + ' nuevos.', 'success', 'Sincronización Completa');
+          cargarDirectorioEstudiantes();
+        } else {
+          mostrarToast('Error en sincronización en lote: ' + (res ? res.error : 'Sin respuesta'), 'danger');
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '⚡ Sincronizar Redes en Lote';
+        }
+        mostrarToast('Fallo de comunicación: ' + err.message, 'danger');
+      })
+      .apiSincronizarTodosLosCursos();
+  }
+
+  // ==========================================================================
+  // 8. CONTROLADOR DE DIFUSIÓN MULTICANAL (WHATSAPP / CORREO GRUPAL / CLASSROOM)
+  // ==========================================================================
+
+  var SHARE_STATE = {
+    cursoObj: null,
+    urlFormulario: '',
+    estudiantes: [],
+    aulasCurso: [],
+    otrasAulasSecundaria: [],
+    cachePorCurso: {}
+  };
+
+  function obtenerUrlResponderCurso_(c) {
+    if (!c) return '';
+    if (c.urlResponder) return c.urlResponder;
+    if (c.formulario && c.formulario.urlResponder) return c.formulario.urlResponder;
+    if (c.formulario && c.formulario.id) {
+      return 'https://docs.google.com/forms/d/' + c.formulario.id + '/viewform';
+    }
+    if (c.formulario && c.formulario.url) {
+      return String(c.formulario.url).replace(/\/edit.*$/i, '/viewform');
+    }
+    return '';
+  }
+
+  function obtenerTutorCursoTexto_(curso) {
+    var c = curso || (SHARE_STATE ? SHARE_STATE.cursoObj : null);
+    if (c && c.tutorCurso && String(c.tutorCurso).trim()) {
+      return String(c.tutorCurso).trim();
+    }
+    if (c && c.hitl && c.hitl.tutorCurso && String(c.hitl.tutorCurso).trim()) {
+      return String(c.hitl.tutorCurso).trim();
+    }
+    return 'Pendiente de registrar';
+  }
+
+  function actualizarBadgeTutorModal_() {
+    var el = document.getElementById('shareTutorCursoBadge');
+    if (!el) return;
+    var c = SHARE_STATE ? SHARE_STATE.cursoObj : null;
+    var tieneTutor = Boolean(c && c.tutorCurso && String(c.tutorCurso).trim());
+    if (tieneTutor) {
+      el.innerText = String(c.tutorCurso).trim();
+      el.style.color = '#0F172A';
+      el.style.background = 'transparent';
+      el.style.padding = '0';
+      el.style.borderRadius = '0';
+    } else {
+      el.innerText = '⚠️ Pendiente de registrar';
+      el.style.color = '#B45309';
+      el.style.background = '#FEF3C7';
+      el.style.padding = '2px 8px';
+      el.style.borderRadius = '999px';
+    }
+  }
+
+  function abrirModalCompartirCuestionario(cursoId, canalInicial) {
+    var curso = (APP_STATE.cursos || []).find(function(c) { return c.curso === cursoId; });
+    if (!curso && APP_STATE.cursoSeleccionado && APP_STATE.cursoSeleccionado.curso === cursoId) {
+      curso = APP_STATE.cursoSeleccionado;
+    }
+    if (!curso) {
+      mostrarToast('No se encontró la información del curso seleccionado.', 'warning');
+      return;
+    }
+
+    SHARE_STATE.cursoObj = curso;
+    SHARE_STATE.urlFormulario = obtenerUrlResponderCurso_(curso);
+    SHARE_STATE.estudiantes = [];
+    SHARE_STATE.aulasCurso = [];
+    SHARE_STATE.otrasAulasSecundaria = [];
+
+    var badgeEl = document.getElementById('shareCursoNombreBadge');
+    if (badgeEl) badgeEl.innerText = curso.nombreLegible || curso.curso;
+
+    actualizarBadgeTutorModal_();
+
+    var inputUrl = document.getElementById('shareUrlFormulario');
+    if (inputUrl) {
+      inputUrl.value = SHARE_STATE.urlFormulario || 'Vinculando enlace del formulario...';
+      inputUrl.readOnly = Boolean(SHARE_STATE.urlFormulario);
+    }
+
+    var resBoxCla = document.getElementById('shareClassroomResultadoBox');
+    if (resBoxCla) {
+      resBoxCla.style.display = 'none';
+      resBoxCla.innerHTML = '';
+    }
+
+    // Inicializar textos predeterminados de WhatsApp, Correo y Classroom
+    aplicarPlantillaWhatsapp();
+    inicializarTextosCorreoYClassroom_();
+
+    // Mostrar modal y activar pestaña inicial
+    var modal = document.getElementById('modalCompartirCuestionario');
+    if (modal) modal.style.display = 'flex';
+    cambiarCanalCompartir(canalInicial || 'whatsapp');
+
+    // Cargar datos en vivo (aulas Classroom y correos de estudiantes del curso)
+    cargarDatosDifusionCursoBackend_(curso);
+  }
+
+  function cerrarModalCompartirCuestionario() {
+    var modal = document.getElementById('modalCompartirCuestionario');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function cambiarCanalCompartir(canal) {
+    var pWa = document.getElementById('panelShareWhatsapp');
+    var pMail = document.getElementById('panelShareCorreo');
+    var pCla = document.getElementById('panelShareClassroom');
+
+    var bWa = document.getElementById('tabBtnShareWa');
+    var bMail = document.getElementById('tabBtnShareMail');
+    var bCla = document.getElementById('tabBtnShareCla');
+
+    if (pWa) pWa.style.display = (canal === 'whatsapp') ? 'block' : 'none';
+    if (pMail) pMail.style.display = (canal === 'correo') ? 'block' : 'none';
+    if (pCla) pCla.style.display = (canal === 'classroom') ? 'block' : 'none';
+
+    if (bWa) bWa.className = 'share-channel-tab tab-wa' + (canal === 'whatsapp' ? ' active' : '');
+    if (bMail) bMail.className = 'share-channel-tab tab-mail' + (canal === 'correo' ? ' active' : '');
+    if (bCla) bCla.className = 'share-channel-tab tab-cla' + (canal === 'classroom' ? ' active' : '');
+  }
+
+  function copiarEnlaceCuestionario() {
+    var inputUrl = document.getElementById('shareUrlFormulario');
+    var url = (inputUrl && inputUrl.value) ? inputUrl.value.trim() : SHARE_STATE.urlFormulario;
+    if (!url || url.indexOf('http') !== 0) {
+      mostrarToast('No hay un enlace válido de formulario para copiar.', 'warning');
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function() {
+        mostrarToast('Enlace del cuestionario copiado al portapapeles.', 'success', 'Link Copiado');
+      });
+    } else if (inputUrl) {
+      inputUrl.select();
+      document.execCommand('copy');
+      mostrarToast('Enlace del cuestionario copiado al portapapeles.', 'success', 'Link Copiado');
+    }
+  }
+
+  function abrirEnlaceCuestionario() {
+    var inputUrl = document.getElementById('shareUrlFormulario');
+    var url = (inputUrl && inputUrl.value) ? inputUrl.value.trim() : SHARE_STATE.urlFormulario;
+    if (!url || url.indexOf('http') !== 0) {
+      mostrarToast('No se detectó un enlace válido del formulario.', 'warning');
+      return;
+    }
+    window.open(url, '_blank');
+  }
+
+  // --------------------------------------------------------------------------
+  // CANAL 1: WHATSAPP CON MENSAJE PREDETERMINADO
+  // --------------------------------------------------------------------------
+
+  function aplicarPlantillaWhatsapp() {
+    var sel = document.getElementById('shareWaPlantilla');
+    var txtArea = document.getElementById('shareWaMensaje');
+    if (!txtArea) return;
+
+    var plantilla = sel ? sel.value : 'general';
+    var cursoNombre = (SHARE_STATE.cursoObj && SHARE_STATE.cursoObj.nombreLegible) ? SHARE_STATE.cursoObj.nombreLegible : 'Secundaria CBSC';
+    var tutorTexto = obtenerTutorCursoTexto_(SHARE_STATE.cursoObj);
+    var url = SHARE_STATE.urlFormulario || '[Enlace al Formulario]';
+
+    var msg = '';
+    if (plantilla === 'recordatorio') {
+      var pendientesNombres = (SHARE_STATE.estudiantes || [])
+        .filter(function(e) { return !e.yaRespondio; })
+        .map(function(e) { return '• ' + e.nombre; });
+      var bloquePendientes = (pendientesNombres.length > 0 && pendientesNombres.length <= 18)
+        ? ('\n\n⏳ *Estudiantes pendientes de registro:*\n' + pendientesNombres.join('\n') + '\n')
+        : '\n';
+
+      msg = '⏰ *RECORDATORIO — CUESTIONARIO DE CONVIVENCIA ESCOLAR*\n' +
+            '🏫 *Curso:* ' + cursoNombre + '\n' +
+            '👨‍🏫 *Tutor(a) de Curso:* ' + tutorTexto + '\n\n' +
+            'Estimados estudiantes: recordamos a quienes aún no completaron el *Cuestionario Sociométrico y de Convivencia Escolar CBSC 2026* que por favor ingresen al siguiente enlace para registrar sus respuestas hoy:' +
+            bloquePendientes + '\n' +
+            '👉 *Enlace directo:* ' + url + '\n\n' +
+            '🔒 _Tus respuestas son confidenciales y fundamentales para el bienestar de nuestro curso._';
+    } else if (plantilla === 'padres') {
+      msg = '🤝 *COMUNICADO — DPTO. PSICOPEDAGOGÍA Y CONVIVENCIA CBSC*\n' +
+            '🏫 *Curso:* ' + cursoNombre + '\n' +
+            '👨‍🏫 *Tutor(a) de Curso:* ' + tutorTexto + '\n\n' +
+            'Estimados Padres de Familia y Tutores:\n' +
+            'Les informamos que estamos realizando el diagnóstico participativo de *Convivencia Escolar y Bienestar Socioemocional* en el curso. Solicitamos su gentil apoyo motivando a su hijo(a) a completar el cuestionario institucional con su cuenta del colegio en el siguiente enlace:\n\n' +
+            '👉 *Formulario Oficial:* ' + url + '\n\n' +
+            'Agradecemos de antemano su colaboración permanente.\n' +
+            '*Colegio Británico Santa Cruz — Gestión 2026*';
+    } else {
+      msg = '👋 *¡Hola queridos estudiantes de ' + cursoNombre + '!*\n' +
+            '🤝 *Dpto. de Psicopedagogía y Convivencia Escolar — CBSC 2026*\n' +
+            '👨‍🏫 *Tutor(a) de Curso:* ' + tutorTexto + '\n\n' +
+            'Los invitamos a responder el *Cuestionario de Convivencia y Sociometría* de nuestro curso. Toma menos de 3 minutos y nos ayuda a fortalecer el compañerismo, el trabajo en equipo y el bienestar de todos en el aula.\n\n' +
+            '📝 *Ingresa aquí para responder:*\n' +
+            url + '\n\n' +
+            '🔒 _Recuerda iniciar sesión con tu correo institucional (@colegiobritanico.edu.bo). ¡Muchas gracias por tu participación!_';
+    }
+
+    txtArea.value = msg;
+  }
+
+  function copiarMensajeWhatsapp() {
+    var txtArea = document.getElementById('shareWaMensaje');
+    if (!txtArea || !txtArea.value.trim()) {
+      mostrarToast('El mensaje de WhatsApp está vacío.', 'warning');
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txtArea.value).then(function() {
+        mostrarToast('Mensaje de WhatsApp copiado. Ya puedes pegarlo en el grupo del curso.', 'success', 'Mensaje Copiado');
+      });
+    } else {
+      txtArea.select();
+      document.execCommand('copy');
+      mostrarToast('Mensaje de WhatsApp copiado al portapapeles.', 'success', 'Mensaje Copiado');
+    }
+  }
+
+  function enviarCuestionarioPorWhatsapp() {
+    var txtArea = document.getElementById('shareWaMensaje');
+    var inputTel = document.getElementById('shareWaTelefono');
+    var mensaje = (txtArea && txtArea.value) ? txtArea.value.trim() : '';
+    if (!mensaje) {
+      mostrarToast('Escribe un mensaje antes de abrir WhatsApp.', 'warning');
+      return;
+    }
+
+    var telRaw = (inputTel && inputTel.value) ? inputTel.value.replace(/[^0-9]/g, '') : '';
+    if (telRaw && telRaw.length === 8 && /^[67]/.test(telRaw)) {
+      telRaw = '591' + telRaw;
+    }
+
+    var waUrl = telRaw
+      ? ('https://wa.me/' + telRaw + '?text=' + encodeURIComponent(mensaje))
+      : ('https://api.whatsapp.com/send?text=' + encodeURIComponent(mensaje));
+
+    window.open(waUrl, '_blank');
+  }
+
+  // --------------------------------------------------------------------------
+  // CARGA DE DATOS EN VIVO DESDE BACKEND (CLASSROOM + PADRÓN + RESPUESTAS)
+  // --------------------------------------------------------------------------
+
+  function inicializarTextosCorreoYClassroom_() {
+    var cursoNombre = (SHARE_STATE.cursoObj && SHARE_STATE.cursoObj.nombreLegible) ? SHARE_STATE.cursoObj.nombreLegible : 'Secundaria CBSC';
+    var tutorTexto = obtenerTutorCursoTexto_(SHARE_STATE.cursoObj);
+    var url = SHARE_STATE.urlFormulario || '';
+
+    var inAsunto = document.getElementById('shareEmailAsunto');
+    var inMsgMail = document.getElementById('shareEmailMensaje');
+    if (inAsunto) {
+      inAsunto.value = '📋 Cuestionario de Convivencia Escolar y Sociometría — ' + cursoNombre;
+    }
+    if (inMsgMail) {
+      inMsgMail.value =
+        'Estimados estudiantes de ' + cursoNombre + ':\n' +
+        '👨‍🏫 Tutor(a) de Curso: ' + tutorTexto + '\n\n' +
+        'El Departamento de Psicopedagogía y Convivencia Escolar del Colegio Británico Santa Cruz los invita a completar el Cuestionario Sociométrico y de Clima de Aula correspondiente a la presente gestión.\n\n' +
+        'Por favor haz clic en el botón inferior para registrar tus respuestas. Tus respuestas son confidenciales y muy valiosas para fortalecer la convivencia y el trabajo colaborativo en tu curso.';
+    }
+
+    var inTitCla = document.getElementById('shareClassroomTitulo');
+    var inMsgCla = document.getElementById('shareClassroomMensaje');
+    if (inTitCla) {
+      inTitCla.value = '📋 Cuestionario de Convivencia Escolar y Sociometría — ' + cursoNombre;
+    }
+    if (inMsgCla) {
+      inMsgCla.value =
+        '👋 ¡Hola queridos estudiantes de ' + cursoNombre + '!\n' +
+        '👨‍🏫 Tutor(a) de Curso: ' + tutorTexto + '\n\n' +
+        'Por favor completen el Cuestionario Institucional de Convivencia Escolar y Sociometría haciendo clic en el formulario adjunto a esta publicación.\n\n' +
+        (url ? ('🔗 Enlace directo: ' + url + '\n\n') : '') +
+        '🔒 Sus respuestas son confidenciales y nos ayudan a fortalecer el bienestar y trabajo en equipo del curso.';
+    }
+  }
+
+  function cargarDatosDifusionCursoBackend_(curso) {
+    var estadoEl = document.getElementById('shareEstadoSincronizacion');
+    var kpiTotal = document.getElementById('shareKpiTotalAlumnos');
+    var kpiCorreo = document.getElementById('shareKpiConCorreo');
+    var kpiResp = document.getElementById('shareKpiRespondieron');
+    var kpiPend = document.getElementById('shareKpiPendientes');
+
+    if (kpiTotal) kpiTotal.innerText = '...';
+    if (kpiCorreo) kpiCorreo.innerText = '...';
+    if (kpiResp) kpiResp.innerText = (typeof curso.numRespuestas === 'number') ? String(curso.numRespuestas) : '0';
+    if (kpiPend) kpiPend.innerText = '...';
+    if (estadoEl) estadoEl.innerText = '⏳ Sincronizando correos y aulas de Classroom...';
+
+    var listaEstBox = document.getElementById('shareListaEstudiantesCorreo');
+    if (listaEstBox) {
+      listaEstBox.innerHTML = '<div style="padding: 1.25rem; text-align: center; color: #64748B; font-size: 0.84rem;"><div class="spinner" style="width:18px;height:18px;border-width:2px;vertical-align:middle;margin-right:8px;"></div> Consultando correos del curso en Google Classroom y Padrón CBSC...</div>';
+    }
+    var listaClaBox = document.getElementById('shareListaAulasClassroom');
+    if (listaClaBox) {
+      listaClaBox.innerHTML = '<div style="padding: 1.25rem; text-align: center; color: #64748B; font-size: 0.84rem;"><div class="spinner" style="width:18px;height:18px;border-width:2px;vertical-align:middle;margin-right:8px;"></div> Buscando aulas activas de Google Classroom del curso...</div>';
+    }
+
+    var sheetId = (curso.hojaRespuestas && curso.hojaRespuestas.id) ? curso.hojaRespuestas.id : '';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.success || !res.data) {
+          if (estadoEl) estadoEl.innerText = '⚠️ Modo local';
+          mostrarToast('Aviso al sincronizar datos del curso: ' + (res && res.error ? res.error : 'Respuesta vacía'), 'warning');
+          renderizarChecklistEstudiantesCorreo();
+          renderizarListaAulasClassroom();
+          return;
+        }
+
+        var d = res.data;
+        var requiereRefrescarTextos = false;
+        if (!SHARE_STATE.urlFormulario && d.urlFormVinculado) {
+          SHARE_STATE.urlFormulario = d.urlFormVinculado;
+          var inputUrl = document.getElementById('shareUrlFormulario');
+          if (inputUrl) inputUrl.value = d.urlFormVinculado;
+          requiereRefrescarTextos = true;
+        }
+        if (d.tutorCurso && SHARE_STATE.cursoObj && !SHARE_STATE.cursoObj.tutorCurso) {
+          SHARE_STATE.cursoObj.tutorCurso = d.tutorCurso;
+          actualizarBadgeTutorModal_();
+          renderizarDashboard({ cursos: APP_STATE.cursos });
+          requiereRefrescarTextos = true;
+        }
+        if (requiereRefrescarTextos) {
+          aplicarPlantillaWhatsapp();
+          inicializarTextosCorreoYClassroom_();
+        }
+
+        SHARE_STATE.estudiantes = d.estudiantes || [];
+        SHARE_STATE.aulasCurso = d.aulasCurso || [];
+        SHARE_STATE.otrasAulasSecundaria = d.otrasAulasSecundaria || [];
+
+        var r = d.resumen || {};
+        if (kpiTotal) kpiTotal.innerText = String(r.totalEstudiantes !== undefined ? r.totalEstudiantes : SHARE_STATE.estudiantes.length);
+        if (kpiCorreo) kpiCorreo.innerText = String(r.conCorreo !== undefined ? r.conCorreo : 0);
+        if (kpiResp) kpiResp.innerText = String(r.yaRespondieron !== undefined ? r.yaRespondieron : 0);
+        if (kpiPend) kpiPend.innerText = String(r.pendientes !== undefined ? r.pendientes : 0);
+        if (estadoEl) {
+          estadoEl.innerText = '✅ ' + (r.conCorreo || 0) + ' correos • ' + (r.totalAulasCurso || 0) + ' aulas Classroom';
+        }
+
+        // Actualizar plantilla de WhatsApp si estaba en "recordatorio"
+        var selWa = document.getElementById('shareWaPlantilla');
+        if (selWa && selWa.value === 'recordatorio') {
+          aplicarPlantillaWhatsapp();
+        }
+
+        renderizarChecklistEstudiantesCorreo();
+        renderizarListaAulasClassroom();
+      })
+      .withFailureHandler(function(err) {
+        if (estadoEl) estadoEl.innerText = '⚠️ Sin conexión con directorio';
+        mostrarToast('Error consultando correos y aulas: ' + (err ? err.message : 'Fallo de red'), 'danger');
+        renderizarChecklistEstudiantesCorreo();
+        renderizarListaAulasClassroom();
+      })
+      .apiObtenerDatosDifusionCurso(curso.curso, curso.nombreLegible, sheetId);
+  }
+
+  // --------------------------------------------------------------------------
+  // CANAL 2: CORREO AL GRUPO DE ESTUDIANTES DEL CURSO
+  // --------------------------------------------------------------------------
+
+  function renderizarChecklistEstudiantesCorreo() {
+    var box = document.getElementById('shareListaEstudiantesCorreo');
+    if (!box) return;
+
+    var lista = SHARE_STATE.estudiantes || [];
+    if (lista.length === 0) {
+      box.innerHTML =
+        '<div style="padding: 1.25rem; text-align: center; color: #64748B; font-size: 0.83rem;">' +
+          'No se encontraron estudiantes en la nómina automática de este curso.<br>' +
+          'Puedes ingresar los correos directamente en el campo <strong>"Correos adicionales"</strong> de abajo.' +
+        '</div>';
+      actualizarContadorCorreosSeleccionados();
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < lista.length; i++) {
+      var e = lista[i];
+      var tieneMail = Boolean(e.email && e.email.indexOf('@') !== -1);
+      // Por defecto pre-seleccionar a todos los que tienen correo y están pendientes (o todos si nadie está pendiente)
+      var checkedAttr = tieneMail ? 'checked' : 'disabled';
+      var badgeEstado = e.yaRespondio
+        ? '<span style="background:#DCFCE7;color:#166534;padding:2px 7px;border-radius:999px;font-size:0.7rem;font-weight:700;">✅ Respondió</span>'
+        : '<span style="background:#FEF3C7;color:#92400E;padding:2px 7px;border-radius:999px;font-size:0.7rem;font-weight:700;">⏳ Pendiente</span>';
+
+      html +=
+        '<label class="share-check-row item-estudiante-correo" data-nombre="' + String(e.nombre || '').toLowerCase() + '" data-email="' + String(e.email || '').toLowerCase() + '" data-respondio="' + (e.yaRespondio ? '1' : '0') + '">' +
+          '<div style="display:flex;align-items:center;gap:0.55rem;min-width:0;">' +
+            '<input type="checkbox" class="chk-estudiante-correo" value="' + (e.email || '') + '" data-respondio="' + (e.yaRespondio ? '1' : '0') + '" ' + checkedAttr + ' onchange="actualizarContadorCorreosSeleccionados()">' +
+            '<div style="min-width:0;">' +
+              '<div style="font-weight:700;color:var(--cbsc-navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (e.nombre || 'Estudiante') + '</div>' +
+              '<div style="font-size:0.74rem;color:' + (tieneMail ? '#2563EB' : '#94A3B8') + ';font-family:monospace;">' +
+                (tieneMail ? e.email : 'Sin correo registrado en directorio') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="flex-shrink:0;">' + badgeEstado + '</div>' +
+        '</label>';
+    }
+
+    box.innerHTML = html;
+    actualizarContadorCorreosSeleccionados();
+  }
+
+  function filtrarChecklistEstudiantesCorreo() {
+    var input = document.getElementById('shareFiltroEstudiantes');
+    var q = (input && input.value) ? input.value.trim().toLowerCase() : '';
+    var filas = document.querySelectorAll('#shareListaEstudiantesCorreo .item-estudiante-correo');
+    for (var i = 0; i < filas.length; i++) {
+      var nom = filas[i].getAttribute('data-nombre') || '';
+      var em = filas[i].getAttribute('data-email') || '';
+      filas[i].style.display = (!q || nom.indexOf(q) !== -1 || em.indexOf(q) !== -1) ? 'flex' : 'none';
+    }
+  }
+
+  function seleccionarEstudiantesCorreo(modo) {
+    var checks = document.querySelectorAll('#shareListaEstudiantesCorreo .chk-estudiante-correo');
+    for (var i = 0; i < checks.length; i++) {
+      if (checks[i].disabled) continue;
+      if (modo === 'todos') {
+        checks[i].checked = true;
+      } else if (modo === 'ninguno') {
+        checks[i].checked = false;
+      } else if (modo === 'pendientes') {
+        checks[i].checked = (checks[i].getAttribute('data-respondio') !== '1');
+      }
+    }
+    actualizarContadorCorreosSeleccionados();
+  }
+
+  function obtenerListaCorreosSeleccionados_() {
+    var mapa = {};
+    var resultado = [];
+    var checks = document.querySelectorAll('#shareListaEstudiantesCorreo .chk-estudiante-correo:checked');
+    for (var i = 0; i < checks.length; i++) {
+      var em = String(checks[i].value || '').trim().toLowerCase();
+      if (em && em.indexOf('@') !== -1 && !mapa[em]) {
+        mapa[em] = true;
+        resultado.push(em);
+      }
+    }
+    var inputExtra = document.getElementById('shareCorreosExtra');
+    if (inputExtra && inputExtra.value.trim()) {
+      var extras = inputExtra.value.split(/[,;\s]+/);
+      for (var k = 0; k < extras.length; k++) {
+        var ex = String(extras[k] || '').trim().toLowerCase();
+        if (ex && ex.indexOf('@') !== -1 && !mapa[ex]) {
+          mapa[ex] = true;
+          resultado.push(ex);
+        }
+      }
+    }
+    return resultado;
+  }
+
+  function actualizarContadorCorreosSeleccionados() {
+    var el = document.getElementById('shareCountCorreosSeleccionados');
+    if (el) {
+      el.innerText = String(obtenerListaCorreosSeleccionados_().length);
+    }
+  }
+
+  function copiarCorreosSeleccionados() {
+    var correos = obtenerListaCorreosSeleccionados_();
+    if (correos.length === 0) {
+      mostrarToast('No hay correos seleccionados para copiar.', 'warning');
+      return;
+    }
+    var texto = correos.join(', ');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function() {
+        mostrarToast(correos.length + ' correos copiados al portapapeles.', 'success', 'Correos Copiados');
+      });
+    }
+  }
+
+  function abrirBorradorGmailGrupo() {
+    var correos = obtenerListaCorreosSeleccionados_();
+    if (correos.length === 0) {
+      mostrarToast('Selecciona al menos un estudiante con correo o escribe un correo adicional.', 'warning');
+      return;
+    }
+    var asunto = (document.getElementById('shareEmailAsunto') && document.getElementById('shareEmailAsunto').value) || '';
+    var mensaje = (document.getElementById('shareEmailMensaje') && document.getElementById('shareEmailMensaje').value) || '';
+    var urlForm = (document.getElementById('shareUrlFormulario') && document.getElementById('shareUrlFormulario').value) || SHARE_STATE.urlFormulario;
+    var cuerpoCompleto = mensaje + (urlForm ? ('\n\n📝 Responder Cuestionario aquí:\n' + urlForm) : '');
+
+    var gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1' +
+      '&bcc=' + encodeURIComponent(correos.join(',')) +
+      '&su=' + encodeURIComponent(asunto) +
+      '&body=' + encodeURIComponent(cuerpoCompleto);
+
+    window.open(gmailUrl, '_blank');
+  }
+
+  function ejecutarEnvioCorreoGrupo() {
+    var correos = obtenerListaCorreosSeleccionados_();
+    if (correos.length === 0) {
+      mostrarToast('Selecciona al menos un destinatario con correo institucional.', 'warning');
+      return;
+    }
+    var urlForm = (document.getElementById('shareUrlFormulario') && document.getElementById('shareUrlFormulario').value.trim()) || SHARE_STATE.urlFormulario;
+    var asunto = (document.getElementById('shareEmailAsunto') && document.getElementById('shareEmailAsunto').value.trim()) || '';
+    var mensaje = (document.getElementById('shareEmailMensaje') && document.getElementById('shareEmailMensaje').value.trim()) || '';
+    var nombreCurso = (SHARE_STATE.cursoObj && SHARE_STATE.cursoObj.nombreLegible) ? SHARE_STATE.cursoObj.nombreLegible : 'Curso CBSC';
+
+    var btn = document.getElementById('btnEnviarCorreoGrupo');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = '⏳ Enviando a ' + correos.length + ' destinatarios...';
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '🚀 Enviar Correo al Grupo Ahora';
+        }
+        if (res && res.success) {
+          mostrarToast('Correo institucional enviado con éxito a ' + res.enviados + ' estudiantes de ' + nombreCurso + '.', 'success', 'Correo Grupal Enviado');
+        } else {
+          mostrarToast('No se pudo completar el envío automático: ' + (res && res.error ? res.error : 'Verifica permisos o usa el botón "Abrir en Gmail Web"'), 'danger');
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '🚀 Enviar Correo al Grupo Ahora';
+        }
+        mostrarToast('Error de red al enviar correo grupal: ' + (err ? err.message : 'Error desconocido'), 'danger');
+      })
+      .apiEnviarCuestionarioCorreoGrupo({
+        correos: correos,
+        asunto: asunto,
+        mensaje: mensaje,
+        urlFormulario: urlForm,
+        nombreCurso: nombreCurso,
+        tutorCurso: obtenerTutorCursoTexto_(SHARE_STATE.cursoObj)
+      });
+  }
+
+  // --------------------------------------------------------------------------
+  // CANAL 3: PUBLICACIÓN EN GOOGLE CLASSROOM DEL CURSO
+  // --------------------------------------------------------------------------
+
+  function renderizarListaAulasClassroom() {
+    var box = document.getElementById('shareListaAulasClassroom');
+    if (!box) return;
+
+    var mostrarOtras = Boolean(document.getElementById('chkMostrarTodasAulasClassroom') && document.getElementById('chkMostrarTodasAulasClassroom').checked);
+    var filtroInput = document.getElementById('shareFiltroAulasClassroom');
+    var q = (filtroInput && filtroInput.value) ? filtroInput.value.trim().toLowerCase() : '';
+
+    var listaBase = [].concat(SHARE_STATE.aulasCurso || []);
+    if (mostrarOtras || listaBase.length === 0) {
+      listaBase = listaBase.concat(SHARE_STATE.otrasAulasSecundaria || []);
+    }
+
+    var filtradas = listaBase.filter(function(a) {
+      if (!q) return true;
+      var txt = ((a.nombre || '') + ' ' + (a.seccion || '') + ' ' + (a.area || '') + ' ' + (a.docente || '')).toLowerCase();
+      return txt.indexOf(q) !== -1;
+    });
+
+    if (filtradas.length === 0) {
+      box.innerHTML =
+        '<div style="padding: 1.25rem; text-align: center; color: #64748B; font-size: 0.83rem;">' +
+          'No se encontraron aulas con ese criterio. Marca <strong>"Ver otras aulas de Secundaria"</strong> o usa el botón <strong>"Selector Web de Classroom"</strong>.' +
+        '</div>';
+      actualizarContadorAulasSeleccionadas();
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < filtradas.length; i++) {
+      var a = filtradas[i];
+      // Pre-seleccionar la primera aula del curso (o las de Orientación/Tutoría) por defecto
+      var preCheck = (a.coincideCurso && i === 0) ? 'checked' : '';
+      var badgeCurso = a.coincideCurso
+        ? '<span style="background:#DCFCE7;color:#166534;padding:2px 7px;border-radius:999px;font-size:0.68rem;font-weight:800;">🎯 Gestión 2026 • Este Curso</span>'
+        : '<span style="background:#F1F5F9;color:#475569;padding:2px 7px;border-radius:999px;font-size:0.68rem;font-weight:700;">Otra Aula 2026</span>';
+
+      html +=
+        '<label class="share-check-row">' +
+          '<div style="display:flex;align-items:center;gap:0.55rem;min-width:0;">' +
+            '<input type="checkbox" class="chk-aula-classroom" value="' + a.id + '" data-coincide="' + (a.coincideCurso ? '1' : '0') + '" ' + preCheck + ' onchange="actualizarContadorAulasSeleccionadas()">' +
+            '<div style="min-width:0;">' +
+              '<div style="font-weight:700;color:var(--cbsc-navy);display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">' +
+                '<span>' + (a.nombre || 'Aula Classroom') + '</span>' +
+                (a.seccion && a.seccion !== '-' ? '<span style="font-size:0.75rem;color:#64748B;font-weight:600;">(' + a.seccion + ')</span>' : '') +
+              '</div>' +
+              '<div style="font-size:0.73rem;color:#64748B;">' +
+                '👨‍🏫 ' + (a.docente || 'Docente CBSC 2026') +
+                (a.alumnos ? (' • 👥 ' + a.alumnos + ' alumnos') : '') +
+                (a.fechaCreacion ? (' • 📅 Creada: ' + a.fechaCreacion) : '') +
+                (a.enlace ? (' • <a href="' + a.enlace + '" target="_blank" onclick="event.stopPropagation();" style="color:#2563EB;text-decoration:none;font-weight:700;">Abrir Aula ↗</a>') : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="flex-shrink:0;">' + badgeCurso + '</div>' +
+        '</label>';
+    }
+
+    box.innerHTML = html;
+    actualizarContadorAulasSeleccionadas();
+  }
+
+  function seleccionarAulasClassroom(marcar) {
+    var checks = document.querySelectorAll('#shareListaAulasClassroom .chk-aula-classroom');
+    for (var i = 0; i < checks.length; i++) {
+      if (marcar) {
+        checks[i].checked = (checks[i].getAttribute('data-coincide') === '1');
+      } else {
+        checks[i].checked = false;
+      }
+    }
+    actualizarContadorAulasSeleccionadas();
+  }
+
+  function obtenerIdsAulasSeleccionadas_() {
+    var ids = [];
+    var checks = document.querySelectorAll('#shareListaAulasClassroom .chk-aula-classroom:checked');
+    for (var i = 0; i < checks.length; i++) {
+      if (checks[i].value) ids.push(checks[i].value);
+    }
+    return ids;
+  }
+
+  function actualizarContadorAulasSeleccionadas() {
+    var el = document.getElementById('shareCountAulasSeleccionadas');
+    if (el) el.innerText = String(obtenerIdsAulasSeleccionadas_().length);
+  }
+
+  function compartirPopupOficialClassroom() {
+    var urlForm = (document.getElementById('shareUrlFormulario') && document.getElementById('shareUrlFormulario').value.trim()) || SHARE_STATE.urlFormulario;
+    if (!urlForm || urlForm.indexOf('http') !== 0) {
+      mostrarToast('No se encontró un enlace válido del formulario.', 'warning');
+      return;
+    }
+    var titulo = (document.getElementById('shareClassroomTitulo') && document.getElementById('shareClassroomTitulo').value.trim()) || 'Cuestionario Sociométrico CBSC';
+    var cuerpo = (document.getElementById('shareClassroomMensaje') && document.getElementById('shareClassroomMensaje').value.trim()) || '';
+
+    var shareUrl = 'https://classroom.google.com/share?url=' + encodeURIComponent(urlForm) +
+      '&title=' + encodeURIComponent(titulo) +
+      '&body=' + encodeURIComponent(cuerpo);
+
+    window.open(shareUrl, 'CompartirClassroomCBSC', 'width=680,height=620,menubar=no,toolbar=no,resizable=yes,scrollbars=yes');
+  }
+
+  function ejecutarPublicacionClassroom() {
+    var cursoIds = obtenerIdsAulasSeleccionadas_();
+    if (cursoIds.length === 0) {
+      mostrarToast('Selecciona al menos un aula de Google Classroom de la lista.', 'warning');
+      return;
+    }
+    var urlForm = (document.getElementById('shareUrlFormulario') && document.getElementById('shareUrlFormulario').value.trim()) || SHARE_STATE.urlFormulario;
+    if (!urlForm || urlForm.indexOf('http') !== 0) {
+      mostrarToast('El enlace del formulario sociométrico no es válido.', 'warning');
+      return;
+    }
+
+    var tipo = (document.getElementById('shareClassroomTipo') && document.getElementById('shareClassroomTipo').value) || 'ANUNCIO';
+    var titulo = (document.getElementById('shareClassroomTitulo') && document.getElementById('shareClassroomTitulo').value.trim()) || '';
+    var mensaje = (document.getElementById('shareClassroomMensaje') && document.getElementById('shareClassroomMensaje').value.trim()) || '';
+    var nombreCurso = (SHARE_STATE.cursoObj && SHARE_STATE.cursoObj.nombreLegible) ? SHARE_STATE.cursoObj.nombreLegible : 'CBSC';
+
+    var btn = document.getElementById('btnPublicarClassroom');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = '⏳ Publicando en ' + cursoIds.length + ' aula(s)...';
+    }
+
+    var resBox = document.getElementById('shareClassroomResultadoBox');
+    if (resBox) {
+      resBox.style.display = 'none';
+      resBox.innerHTML = '';
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '🚀 Publicar Directamente en Classroom';
+        }
+        if (res && res.success) {
+          mostrarToast('Publicado exitosamente en ' + res.totalExitosos + ' aula(s) de Google Classroom.', 'success', 'Publicado en Classroom');
+          if (resBox) {
+            var linksHtml = (res.exitosos || []).map(function(ex) {
+              return ex.alternateLink
+                ? '<a href="' + ex.alternateLink + '" target="_blank" style="color:#166534;font-weight:700;text-decoration:underline;margin-right:10px;">Abrir Publicación en Classroom ↗</a>'
+                : '';
+            }).filter(Boolean).join(' ');
+            resBox.style.display = 'block';
+            resBox.innerHTML =
+              '<div style="background:#DCFCE7;border:1px solid #86EFAC;color:#166534;padding:0.75rem 1rem;border-radius:8px;font-size:0.82rem;">' +
+                '<strong>✅ Cuestionario publicado en ' + res.totalExitosos + ' aula(s) de Google Classroom.</strong> ' + linksHtml +
+              '</div>';
+          }
+        } else {
+          var errDetalle = (res && res.fallidos && res.fallidos.length)
+            ? res.fallidos.map(function(f) { return f.error; }).join('; ')
+            : (res && res.error ? res.error : 'Error desconocido');
+          mostrarToast('No se pudo publicar automáticamente (' + errDetalle + '). Puedes usar el botón "Selector Web de Classroom".', 'warning', 'Aviso Classroom');
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '🚀 Publicar Directamente en Classroom';
+        }
+        mostrarToast('Fallo de conexión al publicar en Classroom: ' + (err ? err.message : 'Error de red'), 'danger');
+      })
+      .apiPublicarCuestionarioClassroom({
+        cursoIds: cursoIds,
+        tipo: tipo,
+        titulo: titulo,
+        mensaje: mensaje,
+        urlFormulario: urlForm,
+        nombreCurso: nombreCurso
+      });
+  }
+</script>

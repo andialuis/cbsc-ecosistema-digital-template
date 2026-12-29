@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Informe Puente de Transición a 1° de Primaria</title>
+<style>
+  @page { size: letter portrait; margin: 10mm 12mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    font-size: 8.5pt;
+    color: #0f172a;
+    background: #ffffff;
+    line-height: 1.35;
+  }
+  
+  .header { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 6px; margin-bottom: 10px; }
+  .school-logo { height: 48px; margin-bottom: 4px; }
+  .school-name { font-size: 13pt; font-weight: 900; text-transform: uppercase; color: #0f172a; letter-spacing: 0.8px; }
+  .doc-title { font-size: 10.5pt; font-weight: 800; color: #1e40af; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+  .doc-sub { font-size: 8pt; color: #059669; font-weight: 800; text-transform: uppercase; }
+
+  .meta-box {
+    width: 100%;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 16px;
+    font-size: 8pt;
+  }
+  .meta-item strong { color: #475569; text-transform: uppercase; font-size: 7.5pt; margin-right: 4px; }
+  .meta-item span { font-weight: 800; color: #0f172a; }
+
+  .intro-text {
+    font-size: 7.8pt;
+    color: #334155;
+    background: #eff6ff;
+    border-left: 3.5px solid #2563eb;
+    padding: 6px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+
+  .section-block {
+    margin-bottom: 9px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 4px 10px;
+    font-size: 8pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sec-cyp { background: #7c3aed; }
+  .sec-cys { background: #db2777; }
+  .sec-vtt { background: #059669; }
+  .sec-ctp { background: #d97706; }
+  .sec-dua { background: #0f172a; }
+
+  .section-content {
+    padding: 7px 10px;
+    font-size: 8pt;
+    color: #1e293b;
+    background: #ffffff;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .skill-pill {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 7.5pt;
+  }
+  .skill-pill strong { color: #0f172a; display: block; font-size: 7pt; text-transform: uppercase; }
+
+  .dua-badge-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 800;
+    font-size: 7pt;
+    border-radius: 4px;
+    margin-bottom: 4px;
+  }
+
+  .firmas-container {
+    width: 100%;
+    margin-top: 14px;
+    border-collapse: collapse;
+    page-break-inside: avoid;
+  }
+  .firmas-container td {
+    width: 33.33%;
+    text-align: center;
+    padding: 20px 8px 0 8px;
+    border: none;
+    font-size: 7.5pt;
+    vertical-align: top;
+  }
+  .linea-firma {
+    border-top: 1.5px solid #0f172a;
+    width: 75%;
+    margin: 0 auto 4px auto;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="school-name">Colegio Británico Santa Cruz</div>
+    <div class="doc-title">Informe Puente de Transición a 1° de Primaria</div>
+    <div class="doc-sub">Expediente de Articulación Curricular y Madurez Escolar · Gestión 2026</div>
+  </div>
+
+  <div class="meta-box">
+    <div class="meta-item"><strong>Estudiante:</strong> <span><?= datos.nombre ?></span></div>
+    <div class="meta-item"><strong>Código SIS:</strong> <span><?= datos.cod ?></span></div>
+    <div class="meta-item"><strong>Curso de Origen:</strong> <span><?= datos.curso ?> (Kinder)</span></div>
+    <div class="meta-item"><strong>Nivel Destino:</strong> <span>1° de Primaria Comunitaria Vocacional</span></div>
+    <div class="meta-item"><strong>Maestra de Inicial:</strong> <span><?= datos.maestra ?></span></div>
+    <div class="meta-item"><strong>Dirección Inicial:</strong> <span><?= datos.directora ?></span></div>
+    <div class="meta-item"><strong>Condición / Alerta:</strong> <span><?= datos.condicion || 'Sin condición registrada' ?></span></div>
+    <div class="meta-item"><strong>Fecha de Emisión:</strong> <span><?= datos.fechaEmision ?></span></div>
+  </div>
+
+  <div class="intro-text">
+    <strong>Propósito del Informe Puente:</strong> Este instrumento oficial transfiere al equipo docente de Primer Grado de Primaria las fortalezas consolidadas, áreas en proceso y recomendaciones del Diseño Universal para el Aprendizaje (DUA) para asegurar una transición pedagógica armónica, respetuosa y continua.
+  </div>
+
+  <!-- 1. GRAFOMOTRICIDAD Y MADUREZ VISOMOTRIZ -->
+  <div class="section-block">
+    <div class="section-header sec-ctp">
+      <span>1. Madurez Grafomotriz y Nociones Matemáticas (Ciencia, Tec. y Prod.)</span>
+      <span>Nivel: <?= datos.modaCTP || 'DO' ?></span>
+    </div>
+    <div class="section-content">
+      <div class="skills-grid">
+        <div class="skill-pill">
+          <strong>Control de Pinza y Trazo Direccional:</strong>
+          Control postural adecuado en agarre trípode, trazo de líneas curvas, espirales y figuras geométricas básicas.
+        </div>
+        <div class="skill-pill">
+          <strong>Noción Prenumérica y Conteo:</strong>
+          Conteo cardinal hasta el 10, correspondencia término a término y conceptos espaciales (arriba/abajo, cerca/lejos).
+        </div>
+      </div>
+      <p style="margin-top: 5px; font-size: 7.5pt; color: #334155;">
+        <strong>Observación de Aula:</strong> <?= datos.ciencia || 'Desarrollo motriz fino consolidado favorablemente para el inicio de la escritura convencional.' ?>
+      </p>
+    </div>
+  </div>
+
+  <!-- 2. CONCIENCIA FONOLÓGICA Y COMUNICACIÓN -->
+  <div class="section-block">
+    <div class="section-header sec-cys">
+      <span>2. Conciencia Fonológica y Expresión Oral (Comunidad y Sociedad)</span>
+      <span>Nivel: <?= datos.modaCS || 'DO' ?></span>
+    </div>
+    <div class="section-content">
+      <div class="skills-grid">
+        <div class="skill-pill">
+          <strong>Discriminación Auditiva y Vocales:</strong>
+          Reconocimiento de sonidos iniciales, discriminación visual y fonética de vocales y grafías básicas.
+        </div>
+        <div class="skill-pill">
+          <strong>Expresión Verbal y Narrativa:</strong>
+          Estructuración de oraciones completas, expresión de ideas ante el grupo y escucha comprensiva de consignas.
+        </div>
+      </div>
+      <p style="margin-top: 5px; font-size: 7.5pt; color: #334155;">
+        <strong>Observación de Aula:</strong> <?= datos.comunidad || 'Participa activamente en dinámicas comunicativas y sigue secuencias orales con fluidez.' ?>
+      </p>
+    </div>
+  </div>
+
+  <!-- 3. AUTONOMÍA, AUTORREGULACIÓN Y CONVIVENCIA -->
+  <div class="section-block">
+    <div class="section-header sec-cyp">
+      <span>3. Autonomía, Gestión Emocional y Convivencia (Cosmos y Pensamiento)</span>
+      <span>Conducta: <?= datos.conductaNum ? datos.conductaNum + '/100' : '90/100' ?></span>
+    </div>
+    <div class="section-content">
+      <p style="font-size: 7.5pt; color: #334155;">
+        <?= datos.cosmos || datos.conductaLit || 'Demuestra autonomía en rutinas de cuidado personal, respeto por los acuerdos de aula y resolución pacífica de conflictos con sus pares.' ?>
+      </p>
+    </div>
+  </div>
+
+  <!-- 4. RECOMENDACIONES PEDAGÓGICAS Y ADAPTACIONES DUA PARA PRIMARIA -->
+  <div class="section-block">
+    <div class="section-header sec-dua">
+      <span>4. Orientaciones y Pautas DUA para el Docente de Primer Grado</span>
+      <span>Acompañamiento</span>
+    </div>
+    <div class="section-content">
+      <? if (datos.condicion && datos.condicion !== 'Sin registro') { ?>
+        <span class="dua-badge-tag">Atención Especial: <?= datos.condicion ?></span>
+      <? } ?>
+      <p style="font-size: 7.5pt; color: #1e293b; margin-bottom: 4px;">
+        <strong>Estrategias Sugeridas en Aula:</strong> <?= datos.intervencion || datos.estrategias || 'Mantener refuerzo positivo, anticipación visual de cambios de actividad y material manipulativo concreto para matemáticas.' ?>
+      </p>
+      <p style="font-size: 7.5pt; color: #475569;">
+        <strong>Alianza con la Familia:</strong> <?= datos.devolucion || 'Familia comprometida con el seguimiento de rutinas de descanso, lectura compartida y diálogo diario.' ?>
+      </p>
+    </div>
+  </div>
+
+  <table class="firmas-container">
+    <tr>
+      <td>
+        <div class="linea-firma"></div>
+        <strong><?= datos.maestra || 'Maestra de Kinder' ?></strong><br>
+        <span style="color: #64748b; font-size: 7pt;">Docente Titular Nivel Inicial</span>
+      </td>
+      <td>
+        <div class="linea-firma"></div>
+        <strong><?= datos.directora || 'Dirección de Nivel' ?></strong><br>
+        <span style="color: #64748b; font-size: 7pt;">Dirección Nivel Inicial</span>
+      </td>
+      <td>
+        <div class="linea-firma"></div>
+        <strong>Docente Receptor/a</strong><br>
+        <span style="color: #64748b; font-size: 7pt;">1° de Primaria (Recepción)</span>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <!-- Metadatos SEO, Open Graph, PWA y Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>CBSC — Consola de Super Administrador</title>
+  
+  <script>
+    // Prevención de Parpadeo Blanco (Zero FOUC)
+    (function() {
+      try {
+        var temaGuardado = localStorage.getItem('cbsc_admin_theme');
+        if (temaGuardado === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        var tamanoGuardado = localStorage.getItem('cbsc_admin_text_size');
+        if (tamanoGuardado === 'large') {
+          document.documentElement.setAttribute('data-text-size', 'large');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <?!= include('CBSC_Design_Tokens'); ?>
+  <?!= include('CBSC_Admin_Styles'); ?>
+</head>
+<body>
+
+  <!-- ==============================================================
+       HEADER SUPER ADMINISTRADOR — COLEGIO BRITÁNICO SANTA CRUZ
+       ============================================================== -->
+  <header class="admin-header">
+    <div class="header-flex">
+      <div class="admin-title-group">
+        <div class="admin-badge-icon">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+        <div>
+          <h1>
+            Colegio Británico Santa Cruz
+            <span class="tag-superadmin">Super Admin Console</span>
+          </h1>
+          <p>
+            Gobernanza Institucional &middot; Usuarios, Roles, Toggles y Auditoría Continua
+            <span style="display: inline-block; margin-left: 0.5rem; background: rgba(212, 175, 55, 0.2); color: var(--cbsc-gold); padding: 0.1rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">
+              <i class="fa-solid fa-location-dot" style="margin-right: 3px;"></i> Santa Cruz de la Sierra, Bolivia
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div id="cbsc-header-actions" class="admin-meta-group header-actions">
+        <!-- Selector de Tamaño de Texto -->
+        <button id="btn-admin-font-size" class="btn-acc-admin" onclick="alternarTamanoTextoAdmin()" title="Cambiar tamaño de texto">
+          <i class="fa-solid fa-font"></i> <span id="lbl-admin-font-size">A+</span>
+        </button>
+
+        <!-- Selector de Tema (Oscuro / Claro) -->
+        <button id="btn-admin-theme" class="btn-acc-admin" onclick="alternarTemaAdmin()" title="Modo Oscuro / Claro">
+          <i id="icon-admin-theme" class="fa-solid fa-moon"></i> <span id="lbl-admin-theme">Modo Oscuro</span>
+        </button>
+
+        <!-- Selector de Rol Simulado (Super Admin) -->
+        <div class="admin-role-switcher" id="admin-role-switcher" style="display: flex; align-items: center; gap: 0.4rem; background: rgba(212,175,55,0.12); padding: 0.25rem 0.65rem; border-radius: 9999px; border: 1px solid rgba(212,175,55,0.35);" title="Simula cualquier rol del colegio para verificar accesos">
+          <label for="admin-select-sim-role" style="font-size: 0.72rem; color: var(--cbsc-gold); font-weight: 700; text-transform: uppercase;">
+            <i class="fa-solid fa-masks-theater"></i> Rol:
+          </label>
+          <select id="admin-select-sim-role" style="background: #0A2540; color: #F8FAFC; border: 1px solid rgba(212,175,55,0.5); border-radius: 6px; padding: 0.2rem 0.5rem; font-size: 0.78rem; font-weight: 600; cursor: pointer; outline: none;">
+            <option value="SUPER_ADMIN">👑 Super Admin</option>
+          </select>
+        </div>
+
+        <div class="live-pill">
+          <span class="live-dot"></span>
+          <span>Sistema Operativo</span>
+        </div>
+
+        <!-- Botón de Instalación PWA (PC, Android, iOS) -->
+        <?!= include('CBSC_PWA_Install'); ?>
+
+        <!-- Botón de Tutorial y Declaración de Uso -->
+        <button type="button" class="cbsc-btn-help" onclick="abrirModalTutorialCBSC('declaracion')" title="Tutorial, Declaración de Uso Institucional y Ayuda Super Admin">
+          <i class="fa-solid fa-circle-question"></i> <span>Tutorial y Uso</span>
+        </button>
+        <div style="font-size: 0.85rem; color: #CBD5E1; cursor: pointer; display: flex; align-items: center; gap: 0.35rem; background: rgba(255,255,255,0.08); padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(212,175,55,0.3);" onclick="abrirSelectorCuentaGoogleCBSC()" title="Haga clic para cambiar de cuenta Google activa">
+          <i class="fa-solid fa-user-shield" style="color: var(--cbsc-gold);"></i>
+          <span id="header-admin-email">Cargando...</span>
+          <i class="fa-solid fa-arrows-rotate" style="font-size: 0.72rem; color: var(--cbsc-gold); margin-left: 2px;"></i>
+        </div>
+        <div style="font-size: 0.82rem; color: #94A3B8; font-weight: 600; font-variant-numeric: tabular-nums;">
+          <i class="fa-solid fa-clock" style="margin-right: 0.35rem; color: var(--cbsc-gold);"></i>
+          <span id="live-clock-admin">--:--:-- (UTC-4)</span>
+        </div>
+        <!-- Botón Waffle Inline Oficial -->
+        <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+          <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==============================================================
+       PESTAÑAS DE NAVEGACIÓN
+       ============================================================== -->
+  <nav class="admin-tabs-bar">
+    <div class="tabs-container">
+      <button class="tab-item-btn active" data-target="tab-usuarios">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Usuarios &amp; Roles</span>
+      </button>
+      <button class="tab-item-btn" data-target="tab-perfiles">
+        <i class="fa-solid fa-id-card-clip"></i>
+        <span>Perfiles Docentes &amp; Staff</span>
+      </button>
+      <button class="tab-item-btn" data-target="tab-apps">
+        <i class="fa-solid fa-toggle-on"></i>
+        <span>Control de Apps &amp; Toggles</span>
+      </button>
+      <button class="tab-item-btn" data-target="tab-config-apps">
+        <i class="fa-solid fa-sliders"></i>
+        <span>Opciones de Apps (6)</span>
+      </button>
+      <button class="tab-item-btn" data-target="tab-ajustes">
+        <i class="fa-solid fa-building-columns"></i>
+        <span>Sede &amp; Ajustes Globales</span>
+      </button>
+      <button class="tab-item-btn" data-target="tab-google-admin">
+        <i class="fa-brands fa-google"></i>
+        <span>Google Workspace Admin</span>
+      </button>
+      <button class="tab-item-btn" data-target="tab-alertas-ia">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>Alertas &amp; IA Gemini</span>
+      </button>
+      <button class="tab-item-btn" data-target="tab-catalogos">
+        <i class="fa-solid fa-list-check"></i>
+        <span>Valores Transversales</span>
+      </button>
+      <button class="tab-item-btn" data-target="tab-auditoria-bd">
+        <i class="fa-solid fa-database"></i>
+        <span>Salud de Datos &amp; BD</span>
+      </button>
+      <button class="tab-item-btn" data-target="tab-logs">
+        <i class="fa-solid fa-clipboard-list"></i>
+        <span>Auditoría de Logs</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==============================================================
+       CONTENIDO PRINCIPAL
+       ============================================================== -->
+  <main class="admin-main">
+    
+    <!-- PESTAÑA 1: GESTIÓN DE USUARIOS Y ROLES -->
+    <section id="tab-usuarios" class="tab-content-panel active">
+      <div class="admin-card">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-user-shield" style="color: var(--cbsc-navy);"></i> Directorio de Usuarios Institucionales</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Administra qué personal docente y administrativo tiene acceso a cada rol del colegio.</p>
+          </div>
+          <button class="btn-primary" id="btn-nuevo-usuario">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Nuevo Usuario</span>
+          </button>
+        </div>
+
+        <div class="search-bar-row">
+          <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="filtro-usuarios" class="search-input" placeholder="Buscar por nombre, correo electrónico o cargo...">
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Usuario / Correo Institucional</th>
+                <th>Cargo / Función</th>
+                <th>Roles Asignados</th>
+                <th style="width: 90px; text-align: center;">Estado</th>
+                <th style="width: 110px; text-align: right;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-usuarios">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA: GESTIÓN DE PERFILES DOCENTES Y PERSONAL (GOOGLE FORMS Y GOOGLE SHEETS) -->
+    <section id="tab-perfiles" class="tab-content-panel">
+      <div class="admin-card">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-id-card-clip" style="color: var(--cbsc-gold);"></i> Directorio de Fichas de Docentes, Administrativos y Directivos</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Información curricular, asignaturas, disponibilidad de entrevistas a padres, fotos de carnet y CVs recopilados mediante Google Forms.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn-primary" id="btn-refrescar-perfiles">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Sincronizar Fichas</span>
+            </button>
+            <button class="btn-secondary" id="btn-abrir-recordatorio-perfiles">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Enviar Recordatorio</span>
+            </button>
+            <a href="https://docs.google.com/forms/d/TU_GOOGLE_ID_AQUI/edit#responses" id="link-abrir-form-perfiles" target="_blank" class="btn-secondary" style="text-decoration: none;">
+              <i class="fa-brands fa-google"></i>
+              <span>Editar Formulario</span>
+            </a>
+            <a href="https://docs.google.com/spreadsheets/d/TU_GOOGLE_ID_AQUI/edit?resourcekey=&gid=1567976690#gid=1567976690" id="link-abrir-sheet-perfiles" target="_blank" class="btn-secondary" style="text-decoration: none;">
+              <i class="fa-solid fa-table"></i>
+              <span>Ver Respuestas (Sheet)</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Tarjetas Métricas KPI de Perfiles -->
+        <div class="google-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid var(--cbsc-navy);">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Docentes / Staff</div>
+            <div id="stat-perfiles-total" style="font-size: 1.6rem; font-weight: 700; color: var(--cbsc-navy); margin-top: 0.25rem;">0</div>
+            <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.2rem;">Fichas registradas en Forms</div>
+          </div>
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid var(--cbsc-gold);">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Docentes Tutores</div>
+            <div id="stat-perfiles-tutores" style="font-size: 1.6rem; font-weight: 700; color: #B45309; margin-top: 0.25rem;">0</div>
+            <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.2rem;">Con curso y paralelo asignado</div>
+          </div>
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid #10B981;">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Horarios de Entrevistas</div>
+            <div id="stat-perfiles-entrevistas" style="font-size: 1.6rem; font-weight: 700; color: #10B981; margin-top: 0.25rem;">0</div>
+            <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.2rem;">Disponibilidad para padres</div>
+          </div>
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid #6366F1;">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Documentos en Drive</div>
+            <div id="stat-perfiles-docs" style="font-size: 1.6rem; font-weight: 700; color: #6366F1; margin-top: 0.25rem;">0</div>
+            <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.2rem;">Fotos carnet y CVs adjuntos</div>
+          </div>
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid #0EA5E9;">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Cuentas Vinculadas</div>
+            <div id="stat-perfiles-vinculados" style="font-size: 1.6rem; font-weight: 700; color: #0EA5E9; margin-top: 0.25rem;">0</div>
+            <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.2rem;">Con acceso RBAC activo</div>
+          </div>
+        </div>
+
+        <!-- Barra de Búsqueda y Filtros de Perfiles -->
+        <div class="search-bar-row" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+          <div class="search-input-wrapper" style="flex: 2; min-width: 250px;">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="filtro-perfiles-texto" class="search-input" placeholder="Buscar por docente, correo, materia, grado o teléfono...">
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; flex: 3; align-items: center;">
+            <select id="filtro-perfiles-tutor" class="form-input" style="width: auto; min-width: 150px; padding: 0.45rem 0.75rem; font-size: 0.82rem;">
+              <option value="TODOS">Todos (Tutores y Docentes)</option>
+              <option value="SOLO_TUTORES">⭐ Solo Tutores Guía</option>
+              <option value="NO_TUTORES">Solo Docentes de Materia</option>
+            </select>
+            <select id="filtro-perfiles-rbac" class="form-input" style="width: auto; min-width: 160px; padding: 0.45rem 0.75rem; font-size: 0.82rem;">
+              <option value="TODOS">Todos los Accesos</option>
+              <option value="CON_CUENTA">✅ Con Cuenta Sistema RBAC</option>
+              <option value="SIN_CUENTA">⚠️ Sin Cuenta en Sistema</option>
+            </select>
+            <select id="filtro-perfiles-docs" class="form-input" style="width: auto; min-width: 150px; padding: 0.45rem 0.75rem; font-size: 0.82rem;">
+              <option value="TODOS">Toda Documentación</option>
+              <option value="CON_DOCS">📁 Con Foto / CV</option>
+              <option value="CON_ENTREVISTAS">📅 Con Entrevistas</option>
+            </select>
+            <div style="display: flex; border: 1px solid var(--cbsc-border); border-radius: 6px; overflow: hidden; margin-left: auto;">
+              <button type="button" id="btn-vista-perfiles-grid" class="btn-secondary active" style="border: none; border-radius: 0; padding: 0.45rem 0.75rem; font-size: 0.82rem;" title="Vista en Cuadrícula">
+                <i class="fa-solid fa-grip"></i>
+              </button>
+              <button type="button" id="btn-vista-perfiles-tabla" class="btn-secondary" style="border: none; border-radius: 0; padding: 0.45rem 0.75rem; font-size: 0.82rem;" title="Vista en Tabla">
+                <i class="fa-solid fa-table-list"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Indicador de Carga -->
+        <div id="perfiles-loading-indicator" style="display: none; text-align: center; padding: 3rem; color: var(--cbsc-muted);">
+          <i class="fa-solid fa-spinner fa-spin fa-2x" style="color: var(--cbsc-navy); margin-bottom: 0.75rem;"></i>
+          <p style="font-size: 0.9rem; font-weight: 500;">Sincronizando perfiles desde Google Forms &amp; Sheets...</p>
+        </div>
+
+        <!-- Contenedor 1: Cuadrícula de Tarjetas de Perfil -->
+        <div id="perfiles-cards-container" class="perfiles-cards-grid" style="margin-top: 1.25rem;">
+          <!-- Renderizado dinámico de tarjetas -->
+        </div>
+
+        <!-- Contenedor 2: Tabla de Perfiles -->
+        <div id="perfiles-table-container" class="table-responsive" style="margin-top: 1.25rem; display: none;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Docente / Personal</th>
+                <th>Contacto &amp; WhatsApp</th>
+                <th>Asignaturas &amp; Cursos</th>
+                <th>Tutoría</th>
+                <th>Entrevistas a Padres</th>
+                <th>Documentos</th>
+                <th>Acceso RBAC</th>
+                <th style="text-align: right;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-perfiles">
+              <!-- Renderizado dinámico de filas -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: CONTROL DE APLICACIONES Y MODOS DE OPERACIÓN -->
+    <section id="tab-apps" class="tab-content-panel">
+      <div class="admin-card">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-network-wired" style="color: var(--cbsc-navy);"></i> Feature Toggles y Matriz de Permisos (15 Apps)</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Activa/desactiva herramientas en vivo para mantenimiento y gestiona los roles autorizados para cada una.</p>
+          </div>
+          <button class="btn-primary" id="btn-guardar-matriz">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Guardar Permisos</span>
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Herramienta Institucional</th>
+                <th style="width: 130px;">Categoría</th>
+                <th style="width: 140px; text-align: center;">Estado (ON/OFF)</th>
+                <th>Roles con Acceso Autorizado</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-apps-toggles">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA: CONFIGURACIONES AVANZADAS DE APLICACIONES (6 APPS) -->
+    <section id="tab-config-apps" class="tab-content-panel">
+      <div class="admin-card">
+        <div class="card-header-bar" style="flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <h2><i class="fa-solid fa-sliders" style="color: var(--cbsc-navy);"></i> Configuración Avanzada de Apps Operativas (7 Módulos)</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Parámetros operativos específicos para Documentos ISO, Circulares, Convivencia, Pases, Portería con IA, CBSC Care y Asistencia Móvil Cloud.</p>
+          </div>
+          <button class="btn-primary" id="btn-guardar-config-apps">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Guardar Opciones de Apps</span>
+          </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; margin-top: 1rem;">
+          
+          <!-- 1. Sistema de Entrega de Documentos Docentes ISO -->
+          <div class="app-config-card" style="border: 1px solid var(--border-color, #E2E8F0); border-radius: 10px; padding: 1.25rem; background: var(--bg-card, #FFFFFF); box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 0.6rem;">
+              <div style="width: 36px; height: 36px; border-radius: 8px; background: #0A2540; color: #D4AF37; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                <i class="fa-solid fa-file-circle-check"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy, #0A2540);">Entrega de Documentos ISO</h3>
+                <span style="font-size: 0.72rem; color: #64748B;">PDCs, Registros, Exámenes e Informes</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <div class="form-control-item">
+                <label style="font-size: 0.78rem; font-weight: 600;">Formatos de Archivo Permitidos</label>
+                <input type="text" id="cfg-docs-formatos" class="form-input" value="PDF, DOCX, XLSX" placeholder="ej. PDF, DOCX, XLSX">
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">Tamaño Máx (MB)</label>
+                  <input type="number" id="cfg-docs-max-mb" class="form-input" value="15" min="1" max="50">
+                </div>
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">Días Tolerancia Retraso</label>
+                  <input type="number" id="cfg-docs-tolerancia-dias" class="form-input" value="3" min="0" max="15">
+                </div>
+              </div>
+              <div class="form-control-item">
+                <label style="font-size: 0.78rem; font-weight: 600;">Emails Revisores (Secundaria / Primaria)</label>
+                <input type="text" id="cfg-docs-revisores" class="form-input" value="direccion_academica@tu-colegio.edu.bo" placeholder="correos separados por coma">
+              </div>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-docs-hash-sha256" checked>
+                <span>Exigir Hash SHA-256 de No-Repudio (ISO 9001)</span>
+              </label>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-docs-notificar-email" checked>
+                <span>Notificar por email al Director al recibir entrega</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 2. Sistema de Circulares y Comunicaciones Internas ISO -->
+          <div class="app-config-card" style="border: 1px solid var(--border-color, #E2E8F0); border-radius: 10px; padding: 1.25rem; background: var(--bg-card, #FFFFFF); box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 0.6rem;">
+              <div style="width: 36px; height: 36px; border-radius: 8px; background: #D4AF37; color: #07121E; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                <i class="fa-solid fa-scroll"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy, #0A2540);">Circulares &amp; Comunicados ISO</h3>
+                <span style="font-size: 0.72rem; color: #64748B;">Correlatividad y Acuse de Lectura Obligatorio</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">Días Límite para Acuse</label>
+                  <input type="number" id="cfg-circ-dias-acuse" class="form-input" value="3" min="1" max="15">
+                </div>
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">Umbral Alerta % Lectura</label>
+                  <input type="number" id="cfg-circ-umbral-alerta" class="form-input" value="70" min="10" max="100">
+                </div>
+              </div>
+              <div class="form-control-item">
+                <label style="font-size: 0.78rem; font-weight: 600;">Prefijo Código Correlativo</label>
+                <input type="text" id="cfg-circ-prefijo" class="form-input" value="CBSC">
+              </div>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-circ-respaldo-drive" checked>
+                <span>Generar respaldo automático PDF en Google Drive</span>
+              </label>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-circ-emision-secretaria" checked>
+                <span>Habilitar emisión a Secretaría Académica</span>
+              </label>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-circ-emision-direccion" checked>
+                <span>Habilitar emisión a Direcciones de Nivel</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 3. Sistema de Convivencia y Registro de Faltas -->
+          <div class="app-config-card" style="border: 1px solid var(--border-color, #E2E8F0); border-radius: 10px; padding: 1.25rem; background: var(--bg-card, #FFFFFF); box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 0.6rem;">
+              <div style="width: 36px; height: 36px; border-radius: 8px; background: #7C3AED; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                <i class="fa-solid fa-gavel"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy, #0A2540);">Convivencia &amp; Registro de Faltas</h3>
+                <span style="font-size: 0.72rem; color: #64748B;">Reglamento CBSC 2026 &amp; Protocolo Violencia</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <div class="form-control-item">
+                <label style="font-size: 0.78rem; font-weight: 600;">Reincidencias Leves para Escalar a Grave</label>
+                <input type="number" id="cfg-faltas-reincidencia-leves" class="form-input" value="3" min="2" max="10">
+              </div>
+              <div class="form-control-item">
+                <label style="font-size: 0.78rem; font-weight: 600;">Emails Alerta Disciplinaria (Psicología / Dirección)</label>
+                <input type="text" id="cfg-faltas-emails-alerta" class="form-input" value="psicologia@tu-colegio.edu.bo, direccion@tu-colegio.edu.bo">
+              </div>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-faltas-protocolo-violencia" checked>
+                <span>Activar Protocolo Automático MINEDU (Nivel III y IV)</span>
+              </label>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-faltas-notificar-dna" checked>
+                <span>Notificación de expediente a DNA y Asesoría Legal (Faltas Gravísimas)</span>
+              </label>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-faltas-alertar-psicologia" checked>
+                <span>Alertar automáticamente a Gabinete Psicológico</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 4. Sistema de Pases (Pase de Pasillo y Salida) -->
+          <div class="app-config-card" style="border: 1px solid var(--border-color, #E2E8F0); border-radius: 10px; padding: 1.25rem; background: var(--bg-card, #FFFFFF); box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 0.6rem;">
+              <div style="width: 36px; height: 36px; border-radius: 8px; background: #0070F3; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                <i class="fa-solid fa-person-walking-arrow-right"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy, #0A2540);">Sistema de Pases (Pasillo y Salida)</h3>
+                <span style="font-size: 0.72rem; color: #64748B;">Control de Tiempo y Permisos de Salida</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">Tiempo Máx Pasillo (min)</label>
+                  <input type="number" id="cfg-pases-tiempo-max" class="form-input" value="7" min="3" max="20">
+                </div>
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">Horario Salida Campus</label>
+                  <input type="text" id="cfg-pases-horario-salida" class="form-input" value="08:00 - 15:30">
+                </div>
+              </div>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-pases-alerta-sonora" checked>
+                <span>Alerta sonora y visual de tiempo excedido en aula</span>
+              </label>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-pases-validar-qr" checked>
+                <span>Validación obligatoria de código QR en Garita</span>
+              </label>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-pases-autorizar-enfermeria" checked>
+                <span>Permitir a Enfermería emitir pases médicos de salida</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 5. Sistema de Ingreso de Terceros (Portería y Visitantes con IA) -->
+          <div class="app-config-card" style="border: 1px solid var(--border-color, #E2E8F0); border-radius: 10px; padding: 1.25rem; background: var(--bg-card, #FFFFFF); box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 0.6rem;">
+              <div style="width: 36px; height: 36px; border-radius: 8px; background: #059669; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                <i class="fa-solid fa-camera"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy, #0A2540);">Ingreso de Terceros y Portería IA</h3>
+                <span style="font-size: 0.72rem; color: #64748B;">Escaneo de Carnet con Gemini Vision OCR</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">Máx Permanencia (min)</label>
+                  <input type="number" id="cfg-porteria-max-minutos" class="form-input" value="60" min="15" max="240">
+                </div>
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">Límite Visitas/Mes</label>
+                  <input type="number" id="cfg-porteria-limite-visitas" class="form-input" value="5" min="1" max="30">
+                </div>
+              </div>
+              <div style="background: rgba(124, 58, 237, 0.08); border: 1px solid rgba(124, 58, 237, 0.3); border-radius: 8px; padding: 10px;">
+                <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; color: #5B21B6;">
+                  <input type="checkbox" id="cfg-porteria-escaner-ia" checked>
+                  <span>✨ Escaneo Inteligente de Cédula (Vision AI OCR)</span>
+                </label>
+                <p style="font-size: 0.72rem; color: #64748B; margin-top: 4px; margin-left: 24px;">Captura foto del carnet desde teléfono o webcam y auto-completa nombre y CI.</p>
+              </div>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-porteria-bloqueo-vetados" checked>
+                <span>Bloquear automáticamente personas en lista de veto</span>
+              </label>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-porteria-notificar-visitado" checked>
+                <span>Notificar al funcionario/profesor al llegar su visitante</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 6. Sistema de Enfermería y Salud Escolar (CBSC Care) -->
+          <div class="app-config-card" style="border: 1px solid var(--border-color, #E2E8F0); border-radius: 10px; padding: 1.25rem; background: var(--bg-card, #FFFFFF); box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 0.6rem;">
+              <div style="width: 36px; height: 36px; border-radius: 8px; background: #DC2626; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                <i class="fa-solid fa-heart-pulse"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy, #0A2540);">Enfermería &amp; CBSC Care</h3>
+                <span style="font-size: 0.72rem; color: #64748B;">Salud Escolar, Medicamentos y Alertas Familiares</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">Stock Crítico Mínimo</label>
+                  <input type="number" id="cfg-enf-stock-minimo" class="form-input" value="5" min="1" max="20">
+                </div>
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">Canal Alerta Padres</label>
+                  <select id="cfg-enf-canal-alerta" class="form-input">
+                    <option value="WHATSAPP_EMAIL">WhatsApp &amp; Email</option>
+                    <option value="WHATSAPP">Sólo WhatsApp</option>
+                    <option value="EMAIL">Sólo Email</option>
+                    <option value="LLAMADA">Llamada Telefónica</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-control-item">
+                <label style="font-size: 0.78rem; font-weight: 600;">Email Responsable de Enfermería</label>
+                <input type="text" id="cfg-enf-email-responsable" class="form-input" value="enfermeria@tu-colegio.edu.bo">
+              </div>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-enf-alerta-traumatismo" checked>
+                <span>Alerta urgente inmediata por Traumatismo o Fiebre Alta (&gt;38.5°C)</span>
+              </label>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-enf-exigir-firma-retiro" checked>
+                <span>Exigir firma digital del tutor al retirar al estudiante</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 7. Sistema de Asistencia Móvil Docente y Reportes Cloud -->
+          <div class="app-config-card" style="border: 1px solid var(--border-color, #E2E8F0); border-radius: 10px; padding: 1.25rem; background: var(--bg-card, #FFFFFF); box-shadow: 0 2px 6px rgba(0,0,0,0.04);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.07); padding-bottom: 0.6rem;">
+              <div style="width: 36px; height: 36px; border-radius: 8px; background: #0284C7; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                <i class="fa-solid fa-clipboard-user"></i>
+              </div>
+              <div>
+                <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy, #0A2540);">Asistencia Móvil y Reportes Cloud</h3>
+                <span style="font-size: 0.72rem; color: #64748B;">Cortes Diarios de Turno, Correo Electrónico y Google Drive Fijo</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">⏰ Envío Turno Mañana</label>
+                  <input type="time" id="cfg-asist-horario-tm" class="form-input" value="09:30">
+                </div>
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">⏰ Envío Turno Tarde</label>
+                  <input type="time" id="cfg-asist-horario-tt" class="form-input" value="15:30">
+                </div>
+              </div>
+
+              <div class="form-control-item">
+                <label style="font-size: 0.78rem; font-weight: 600;">📦 Canal de Entrega de Reportes Diarios</label>
+                <select id="cfg-asist-modo-entrega" class="form-input" style="font-weight: 600;">
+                  <option value="DRIVE">📁 Sólo Google Drive Compartido (Sin correos)</option>
+                  <option value="EMAIL">📧 Sólo Correo Electrónico</option>
+                  <option value="AMBOS">📁 + 📧 Google Drive y Correo Electrónico</option>
+                </select>
+                <span style="font-size: 0.7rem; color: #64748B; margin-top: 3px;">Permite no saturar la bandeja de correo y depositar siempre en la misma carpeta compartida.</span>
+              </div>
+
+              <div class="form-control-item">
+                <label style="font-size: 0.78rem; font-weight: 600;">Correos Destinatarios (separados por coma)</label>
+                <input type="text" id="cfg-asist-destinatarios" class="form-input" value="personal.05@tu-colegio.edu.bo, personal.06@tu-colegio.edu.bo" placeholder="correo1@tu-colegio.edu.bo, correo2@...">
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.75rem;">
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">Nombre Carpeta Fija en Drive</label>
+                  <input type="text" id="cfg-asist-carpeta-drive" class="form-input" value="Reportes Asistencia Diaria CBSC">
+                </div>
+                <div class="form-control-item">
+                  <label style="font-size: 0.78rem; font-weight: 600;">ID Carpeta Compartida</label>
+                  <input type="text" id="cfg-asist-folder-id" class="form-input" placeholder="ID persistente" readonly style="background: #F8FAFC; color: #475569; font-size: 0.72rem;">
+                </div>
+              </div>
+
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-asist-dias-laborables" checked>
+                <span>Solo enviar/subir de Lunes a Viernes (días hábiles escolares)</span>
+              </label>
+              <label class="checkbox-label" style="font-size: 0.8rem; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="cfg-asist-reporte-licencias" checked>
+                <span>Generar consolidado semanal de licencias los viernes</span>
+              </label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: PARÁMETROS DE SEDE Y AJUSTES GLOBALES CBSC -->
+    <section id="tab-ajustes" class="tab-content-panel">
+      <div class="admin-card">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-gears" style="color: var(--cbsc-navy);"></i> Sede Geográfica y Parámetros Institucionales</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Ajustes de localización en Santa Cruz de la Sierra, zona horaria oficial y credenciales compartidas.</p>
+          </div>
+          <button class="btn-gold" id="btn-guardar-ajustes">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Guardar Ajustes</span>
+          </button>
+        </div>
+
+        <div class="form-group-grid">
+          <div class="form-control-item">
+            <label for="cfg-institucion">Institución Oficial</label>
+            <input type="text" id="cfg-institucion" class="form-input" value="Colegio Británico Santa Cruz">
+          </div>
+          <div class="form-control-item">
+            <label for="cfg-ciudad">Ciudad y Sede</label>
+            <input type="text" id="cfg-ciudad" class="form-input" value="Santa Cruz de la Sierra, Bolivia">
+          </div>
+          <div class="form-control-item">
+            <label for="cfg-departamento">Departamento</label>
+            <input type="text" id="cfg-departamento" class="form-input" value="Santa Cruz">
+          </div>
+          <div class="form-control-item">
+            <label for="cfg-zona-horaria">Zona Horaria IANA (Bolivia)</label>
+            <input type="text" id="cfg-zona-horaria" class="form-input" value="America/La_Paz" readonly title="Identificador oficial IANA para Bolivia">
+            <small style="color: #64748B; font-size: 0.72rem; margin-top: 2px;">Hora Oficial de Bolivia (Sede Santa Cruz de la Sierra, UTC-4)</small>
+          </div>
+          <div class="form-control-item">
+            <label for="cfg-ciclo">Ciclo Lectivo Activo</label>
+            <input type="text" id="cfg-ciclo" class="form-input" value="2026">
+          </div>
+          <div class="form-control-item">
+            <label for="cfg-dominio">Dominio Institucional Permitido</label>
+            <input type="text" id="cfg-dominio" class="form-input" value="@colegiobritanico.edu.bo">
+          </div>
+          <div class="form-control-item" style="grid-column: 1 / -1;">
+            <label for="cfg-padron">URL del Padrón Central de Estudiantes (Google Sheets)</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="url" id="cfg-padron" class="form-input" style="flex: 1;" value="https://docs.google.com/spreadsheets/d/TU_GOOGLE_ID_AQUI/edit?gid=161399527#gid=161399527">
+              <button class="btn-secondary" id="btn-test-padron-admin" style="white-space: nowrap; font-size: 0.8rem; padding: 0.5rem 0.85rem;">
+                <i class="fa-solid fa-stethoscope"></i> Test Conexión
+              </button>
+            </div>
+          </div>
+          <div class="form-control-item" style="grid-column: 1 / -1;">
+            <label for="cfg-gemini-key">Google Gemini API Key Institucional (Ecosistema Centralizado CBSC 2026)</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="password" id="cfg-gemini-key" class="form-input" style="flex: 1;" placeholder="Introduce la API Key de Google AI Studio (formato AQ... o AIzaSy...)">
+              <button type="button" class="btn-secondary" id="btn-toggle-geminikey-ver" style="padding: 0 0.85rem;" title="Mostrar / Ocultar">
+                <i class="fa-solid fa-eye" id="icon-geminikey-ver"></i>
+              </button>
+            </div>
+            <small style="color: #64748B; font-size: 0.72rem; margin-top: 3px;">Esta clave única alimenta a todo el ecosistema (Circulares, Asistencias, Copilot, OCR). Modifícala aquí y se propagará a todas las apps.</small>
+          </div>
+          <div class="form-control-item">
+            <label for="cfg-email-soporte">Correo de Soporte Técnico</label>
+            <input type="email" id="cfg-email-soporte" class="form-input" value="tecnologia@tu-colegio.edu.bo">
+          </div>
+          <div class="form-control-item" style="justify-content: center;">
+            <label>Modo Mantenimiento Global</label>
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem;">
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-mantenimiento-global">
+                <span class="slider"></span>
+              </label>
+              <span style="font-size: 0.85rem; color: var(--cbsc-muted);" id="lbl-mantenimiento-global">Desactivado (Operación Normal)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+            <!-- TARJETA: DIRECTORIO DINÁMICO DE RECURSOS E IDS ECOSISTÉMICOS (FASE 3) -->
+      <div class="admin-card" style="margin-top: 1.5rem;" id="card-directorio-recursos">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-network-wired" style="color: var(--cbsc-gold);"></i> Directorio Dinámico de Recursos e IDs Ecosistémicos (Fase 3)</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Resolución dinámica de Google Sheets y carpetas Drive compartidas con caché de alta velocidad. Permite conmutar la gestión activa y reemplazar IDs en duro sin alterar el código.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn-secondary" id="btn-recargar-directorio-recursos" type="button" onclick="cargarDirectorioRecursosUI()">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Recargar Directorio</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem; margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <i class="fa-solid fa-calendar-day" style="font-size: 1.5rem; color: #1e3a8a;"></i>
+            <div>
+              <div style="font-size: 0.85rem; font-weight: 700; color: #0A2540;">Gestión Lectiva Activa del Ecosistema:</div>
+              <div style="font-size: 0.78rem; color: #64748B;">Las apps resuelven centralizadores y padrones de esta gestión automáticamente.</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <input type="number" id="input-gestion-activa-valor" class="form-input" style="width: 110px; font-weight: 700; text-align: center;" value="2026" min="2025" max="2035">
+            <button class="btn-gold" id="btn-guardar-gestion-activa" type="button" onclick="guardarGestionActivaUI()" style="padding: 0.5rem 0.85rem; font-size: 0.8rem;">
+              <i class="fa-solid fa-floppy-disk"></i> Aplicar a Todo el Ecosistema
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive" style="margin-top: 1rem;">
+          <table class="data-table" id="tabla-directorio-recursos">
+            <thead>
+              <tr>
+                <th style="width: 220px;">Clave del Recurso</th>
+                <th style="width: 260px;">Nombre y Descripción</th>
+                <th style="width: 90px; text-align: center;">Tipo</th>
+                <th>ID Efectivo (Sheets / Drive)</th>
+                <th style="width: 130px; text-align: center;">Estado</th>
+                <th style="width: 100px; text-align: center;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-directorio-recursos">
+              <tr><td colspan="6" style="text-align: center; color: var(--cbsc-muted); padding: 1.5rem;"><i class="fa-solid fa-spinner fa-spin"></i> Haz clic en "Recargar Directorio" para ver los recursos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TARJETA: ORGANIZACIÓN INSTITUCIONAL DE GOOGLE DRIVE Y HOJAS MAESTRAS CBSC 2026 -->
+      <div class="admin-card" style="margin-top: 1.5rem;">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-folder-tree" style="color: #0284C7;"></i> Organización Centralizada de Google Drive y Hojas de Cálculo &middot; CBSC 2026</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Unifica todas las hojas de cálculo, formularios, carpetas (incluyendo File Personal de Estudiantes y Docentes) y los 22 proyectos Apps Script en la carpeta maestra, y ordena/colorea las pestañas de las bases maestras sin alterar sus IDs.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn-primary" id="btn-ejecutar-organizacion-drive" style="background: linear-gradient(135deg, #0284C7, #0A2540);">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Organizar Google Drive y Hojas Ahora</span>
+            </button>
+            <button type="button" class="btn-secondary" id="btn-ordenar-pestanas-hojas" onclick="ordenarPestanasHojasMaestrasUI()">
+              <i class="fa-solid fa-table-columns" style="color: #7C3AED;"></i>
+              <span>Ordenar Pestañas de Hojas</span>
+            </button>
+            <a href="#" target="_blank" class="btn-secondary" id="btn-abrir-drive-root" style="display: none; text-decoration: none;">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              <span>Abrir Carpeta en Drive</span>
+            </a>
+          </div>
+        </div>
+
+        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 1.25rem; margin-top: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+            <div style="font-size: 1.8rem; color: #0284C7;"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <div>
+              <div style="font-weight: 700; color: #0A2540; font-size: 0.95rem;">Carpeta Maestra: <code>🏛️ CBSC - ECOSISTEMA DIGITAL 2026</code></div>
+              <div style="font-size: 0.8rem; color: #64748B;">Reubicación jerárquica no destructiva garantizada (los IDs permanecen intactos).</div>
+            </div>
+          </div>
+
+          <!-- Grid visual de las 6 ramas -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem;">
+            <div style="background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0.85rem;">
+              <div style="font-weight: 600; font-size: 0.82rem; color: #D4AF37;"><i class="fa-solid fa-landmark"></i> 01_GOBERNANZA_Y_PADRON_CENTRAL</div>
+              <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.35rem;">Padrón Central, CDN de Medios, Perfiles Docentes, Backups y Sandbox.</div>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0.85rem;">
+              <div style="font-weight: 600; font-size: 0.82rem; color: #0284C7;"><i class="fa-solid fa-clipboard-user"></i> 02_ASISTENCIAS_Y_CENTRO_DE_COMANDO</div>
+              <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.35rem;">50 hojas de cursos (Sec TM/TT, Prim TM/TT), Centralizador y Reportes PDF.</div>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0.85rem;">
+              <div style="font-weight: 600; font-size: 0.82rem; color: #10B981;"><i class="fa-solid fa-chart-line"></i> 03_TRAZABILIDAD_ACADEMICA_Y_HOLISTICA</div>
+              <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.35rem;">Índice Holístico, Bitácora RM 0001, Expedientes e Informes Inicial.</div>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0.85rem;">
+              <div style="font-weight: 600; font-size: 0.82rem; color: #EC4899;"><i class="fa-solid fa-heart-pulse"></i> 04_CONVIVENCIA_Y_SALUD_ESCOLAR</div>
+              <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.35rem;">Sociometría ARS, Formularios de Clima Escolar e Informes Clínicos.</div>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0.85rem;">
+              <div style="font-weight: 600; font-size: 0.82rem; color: #475569;"><i class="fa-solid fa-shield-halved"></i> 05_INFRAESTRUCTURA_Y_SEGURIDAD</div>
+              <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.35rem;">Admisiones, Asistencia Móvil, Directorio Classroom, Pases y Portería.</div>
+            </div>
+            <div style="background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0.85rem;">
+              <div style="font-weight: 600; font-size: 0.82rem; color: #8B5CF6;"><i class="fa-solid fa-code"></i> 06_PROYECTOS_APPS_SCRIPT_PRODUCCION</div>
+              <div style="font-size: 0.72rem; color: #64748B; margin-top: 0.35rem;">Los 17 archivos de Apps Script del Ecosistema CBSC 2026.</div>
+            </div>
+          </div>
+
+          <!-- Panel de Estado / Progreso de la Organización -->
+          <div id="panel-estado-drive-org" style="display: none; margin-top: 1rem; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem;">
+            <div id="drive-org-spinner" style="display: flex; align-items: center; gap: 0.5rem; color: #0284C7; font-weight: 600; font-size: 0.88rem;">
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              <span>Reubicando archivos y estructurando carpetas en Google Drive...</span>
+            </div>
+            <div id="drive-org-resultado" style="display: none; margin-top: 0.5rem; font-size: 0.85rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TARJETA: COPIA DE SEGURIDAD PORTÁTIL Y RESTAURACIÓN DEL ECOSISTEMA (PORTABILIDAD GIT) -->
+      <div class="admin-card" style="margin-top: 1.5rem; border: 2px solid #D4AF37;">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-box-archive" style="color: #D4AF37;"></i> Portabilidad del Ecosistema &middot; Empaquetador y Restaurador de Datos</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">
+              Genera una copia de seguridad integral en archivo JSON (ajustes, usuarios RBAC, catálogos, apps y snapshot de estudiantes). Permite descargar el ecosistema desde Git limpio y cargarle todos los datos institucionales con 1 clic.
+            </p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn-primary" id="btn-descargar-paquete-backup" style="background: linear-gradient(135deg, #0A2540, #1E40AF); color: white;">
+              <i class="fa-solid fa-download"></i>
+              <span>Empaquetar y Descargar (.json)</span>
+            </button>
+            <button class="btn-gold" id="btn-trigger-restaurar-paquete">
+              <i class="fa-solid fa-upload"></i>
+              <span>Cargar / Restaurar Copia (.json)</span>
+            </button>
+            <input type="file" id="inp-archivo-restaurar" accept=".json" style="display: none;">
+          </div>
+        </div>
+
+        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 1.25rem; margin-top: 1rem;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+            <div style="background: white; border: 1px solid #CBD5E1; border-radius: 8px; padding: 1rem;">
+              <div style="font-weight: 700; color: #0A2540; font-size: 0.88rem; margin-bottom: 0.4rem;">
+                <i class="fa-solid fa-arrow-down-to-bracket" style="color: #2563EB;"></i> 1. Clonar desde Git (Código Limpio)
+              </div>
+              <p style="font-size: 0.78rem; color: #64748B; line-height: 1.45; margin: 0;">
+                El repositorio en GitHub no almacena datos de menores ni credenciales privadas. Al clonarlo, el ecosistema está listo para recibir la identidad y los registros de cualquier institución educativa.
+              </p>
+            </div>
+            <div style="background: white; border: 1px solid #CBD5E1; border-radius: 8px; padding: 1rem;">
+              <div style="font-weight: 700; color: #0A2540; font-size: 0.88rem; margin-bottom: 0.4rem;">
+                <i class="fa-solid fa-file-shield" style="color: #10B981;"></i> 2. Empaquetar Datos Institucionales
+              </div>
+              <p style="font-size: 0.78rem; color: #64748B; line-height: 1.45; margin: 0;">
+                Al empaquetar, se compilan en un JSON estructurado y firmado con hash SHA-256 todos los parámetros de sede, usuarios RBAC, catálogos (puertas, cursos, motivos), configuraciones de apps y la nómina de estudiantes.
+              </p>
+            </div>
+            <div style="background: white; border: 1px solid #CBD5E1; border-radius: 8px; padding: 1rem;">
+              <div style="font-weight: 700; color: #0A2540; font-size: 0.88rem; margin-bottom: 0.4rem;">
+                <i class="fa-solid fa-wand-magic-sparkles" style="color: #D4AF37;"></i> 3. Restauración con 1 Clic
+              </div>
+              <p style="font-size: 0.78rem; color: #64748B; line-height: 1.45; margin: 0;">
+                Sube el archivo JSON en una nueva implementación para repoblar ScriptProperties, recrear <code>_CONFIG_PARAMETROS</code> y dejar todas las 18 aplicaciones satélites operativas al instante.
+              </p>
+            </div>
+          </div>
+
+          <!-- Estado y Progreso de Backup/Restauración -->
+          <div id="panel-estado-backup-restore" style="display: none; margin-top: 1rem; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 1rem;">
+            <div id="backup-spinner" style="display: flex; align-items: center; gap: 0.5rem; color: #0A2540; font-weight: 600; font-size: 0.88rem;">
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              <span id="backup-spinner-txt">Procesando copia de seguridad...</span>
+            </div>
+            <div id="backup-resultado" style="display: none; margin-top: 0.5rem; font-size: 0.85rem;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4: AUDITORÍA DE LOGS -->
+    <section id="tab-logs" class="tab-content-panel">
+      <div class="admin-card">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-shield-halved" style="color: #10B981;"></i> Trazabilidad, Auditoría Continua y Telemetría CBSC_Logger</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Bitácora unificada de auditoría institucional y telemetría en tiempo real (Stackdriver / Cloud Logging y buffer en memoria).</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn-secondary" id="btn-ver-telemetria-vivo" type="button" onclick="alternarModoTelemetriaUI()">
+              <i class="fa-solid fa-tower-broadcast" style="color: #0284C7;"></i>
+              <span id="lbl-modo-telemetria">Ver Telemetría CBSC_Logger</span>
+            </button>
+            <button class="btn-secondary" id="btn-exportar-csv">
+              <i class="fa-solid fa-file-csv"></i>
+              <span>Exportar CSV</span>
+            </button>
+            <button class="btn-danger" id="btn-purgar-logs">
+              <i class="fa-solid fa-trash-can"></i>
+              <span>Purgar Historial</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 170px;">Fecha / Hora</th>
+                <th style="width: 220px;">Usuario Responsable</th>
+                <th style="width: 130px;">Módulo</th>
+                <th style="width: 140px;">Acción</th>
+                <th style="width: 90px; text-align: center;">Estado</th>
+                <th>Detalles de la Operación</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-logs">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 5: GOOGLE WORKSPACE FOR EDUCATION ADMIN -->
+    <section id="tab-google-admin" class="tab-content-panel">
+      <div class="admin-card">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-brands fa-google" style="color: #EA4335;"></i> Google Workspace for Education &middot; Administración de Dominio</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Gestión de cuentas institucionales (@colegiobritanico.edu.bo), restablecimiento de contraseñas, grupos de distribución y sincronización con el Padrón Central.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn-primary" id="btn-google-nuevo-usuario">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Crear Cuenta Google</span>
+            </button>
+            <button class="btn-secondary" id="btn-google-nuevo-grupo">
+              <i class="fa-solid fa-users-rectangle"></i>
+              <span>Nuevo Grupo</span>
+            </button>
+            <button class="btn-gold" id="btn-google-sincronizar-padron">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Sincronizar Padrón</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner de Estado API Google Admin -->
+        <div id="google-admin-status-banner" style="margin-bottom: 1.25rem; padding: 0.85rem 1.25rem; border-radius: var(--radius-md); background: #EFF6FF; border: 1px solid #BFDBFE; display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <i class="fa-brands fa-google" style="font-size: 1.5rem; color: #1D4ED8;"></i>
+            <div>
+              <strong style="color: #1E3A8A; font-size: 0.88rem;">Estado del Conector Google Admin Directory:</strong>
+              <span id="google-admin-status-text" style="font-size: 0.82rem; color: #2563EB; margin-left: 0.35rem;">Verificando conexión institucional...</span>
+            </div>
+          </div>
+          <button class="btn-secondary" id="btn-refrescar-google-admin" style="font-size: 0.78rem; padding: 0.4rem 0.75rem;">
+            <i class="fa-solid fa-rotate"></i> Actualizar
+          </button>
+        </div>
+
+        <!-- Tarjetas Resumen de Sincronización con Padrón -->
+        <div class="google-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid var(--cbsc-navy);">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Total Padrón Estudiantes</div>
+            <div id="stat-padron-total" style="font-size: 1.6rem; font-weight: 700; color: var(--cbsc-navy); margin-top: 0.25rem;">--</div>
+          </div>
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid #10B981;">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Con Cuenta @colegiobritanico.edu.bo</div>
+            <div id="stat-padron-con-cuenta" style="font-size: 1.6rem; font-weight: 700; color: #10B981; margin-top: 0.25rem;">--</div>
+          </div>
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid #F59E0B;">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Pendientes de Creación</div>
+            <div id="stat-padron-pendientes" style="font-size: 1.6rem; font-weight: 700; color: #F59E0B; margin-top: 0.25rem;">--</div>
+          </div>
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid var(--cbsc-gold);">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Grupos Institucionales</div>
+            <div id="stat-google-grupos-count" style="font-size: 1.6rem; font-weight: 700; color: #B45309; margin-top: 0.25rem;">--</div>
+          </div>
+        </div>
+
+        <!-- Buscador de cuentas Google -->
+        <div class="search-bar-row">
+          <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="filtro-cuentas-google" class="search-input" placeholder="Buscar por nombre, email @colegiobritanico.edu.bo o unidad organizativa...">
+          </div>
+        </div>
+
+        <!-- Tabla de Cuentas Google -->
+        <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+          <i class="fa-solid fa-id-badge"></i> Cuentas Institucionales en Dominio
+        </h3>
+        <div class="table-responsive" style="margin-bottom: 2rem;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Usuario / Correo Institucional</th>
+                <th>Unidad Organizativa (OU)</th>
+                <th style="width: 110px; text-align: center;">Tipo Cuenta</th>
+                <th style="width: 90px; text-align: center;">Estado</th>
+                <th>Último Acceso</th>
+                <th style="width: 140px; text-align: right;">Acciones Google</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-cuentas-google">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tabla de Grupos Institucionales Google -->
+        <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+          <i class="fa-solid fa-users-line"></i> Grupos de Distribución Google Workspace
+        </h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nombre del Grupo</th>
+                <th>Correo del Grupo</th>
+                <th>Descripción</th>
+                <th style="width: 100px; text-align: center;">Miembros</th>
+                <th style="width: 100px; text-align: right;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-grupos-google">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PESTAÑA 6: ALERTAS, TIEMPOS E IA GEMINI -->
+    <section id="tab-alertas-ia" class="tab-content-panel">
+      
+      <!-- Subpanel 1: Personalización de Alertas y Tiempos de Sincronización -->
+      <div class="admin-card" style="margin-bottom: 1.5rem;">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-bell" style="color: #F59E0B;"></i> Personalización de Alertas y Sincronización de Datos</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Ajusta los umbrales de tiempo, frecuencias de refresco y tiempos de caché en memoria para maximizar el rendimiento bajo límites de Apps Script.</p>
+          </div>
+          <button class="btn-primary" id="btn-guardar-alertas-tiempos">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Guardar Alertas &amp; Tiempos</span>
+          </button>
+        </div>
+
+        <div class="form-group-grid">
+          <div class="form-control-item">
+            <label for="cfg-tiempo-pasillo">
+              <i class="fa-solid fa-stopwatch" style="color: var(--cbsc-navy);"></i> Tiempo Máx. Pase de Pasillo (minutos)
+            </label>
+            <input type="number" id="cfg-tiempo-pasillo" class="form-input" min="2" max="30" value="7">
+            <small style="color: #64748B; font-size: 0.72rem;">Alarma visual y sonora cuando el alumno exceda este tiempo fuera del aula.</small>
+          </div>
+
+          <div class="form-control-item">
+            <label for="cfg-tiempo-visita">
+              <i class="fa-solid fa-clock-rotate-left" style="color: var(--cbsc-navy);"></i> Tiempo Máx. Permanencia Visitas en Portería (minutos)
+            </label>
+            <input type="number" id="cfg-tiempo-visita" class="form-input" min="15" max="360" value="60">
+            <small style="color: #64748B; font-size: 0.72rem;">Alerta a seguridad si un visitante externo permanece más del tiempo estipulado.</small>
+          </div>
+
+          <div class="form-control-item">
+            <label for="cfg-umbral-inasistencias">
+              <i class="fa-solid fa-triangle-exclamation" style="color: #EF4444;"></i> Umbral de Inasistencias Consecutivas
+            </label>
+            <input type="number" id="cfg-umbral-inasistencias" class="form-input" min="1" max="10" value="3">
+            <small style="color: #64748B; font-size: 0.72rem;">Genera un ticket de alerta preventiva en Trazabilidad y Gabinete Psicológico.</small>
+          </div>
+
+          <div class="form-control-item">
+            <label for="cfg-polling-segundos">
+              <i class="fa-solid fa-arrows-spin" style="color: #10B981;"></i> Intervalo de Refresco en Vivo / Polling (segundos)
+            </label>
+            <input type="number" id="cfg-polling-segundos" class="form-input" min="15" max="180" value="35">
+            <small style="color: #64748B; font-size: 0.72rem;">Intervalo óptimo de consulta en segundo plano evitando exceder cuotas de GAS.</small>
+          </div>
+
+          <div class="form-control-item">
+            <label for="cfg-cache-ttl">
+              <i class="fa-solid fa-memory" style="color: #8B5CF6;"></i> Tiempo de Caché RAM Padrón / CacheService (segundos)
+            </label>
+            <input type="number" id="cfg-cache-ttl" class="form-input" min="300" max="21600" value="1200">
+            <small style="color: #64748B; font-size: 0.72rem;">1200 seg = 20 min de respuesta ultra-rápida (~3ms) sin leer hojas repetidamente.</small>
+          </div>
+
+          <div class="form-control-item" style="justify-content: center;">
+            <label>Notificaciones Automáticas por Correo</label>
+            <div style="display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.35rem;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; cursor: pointer;">
+                <input type="checkbox" id="cfg-notif-inasistencias" checked> Alerta de inasistencias a Dirección y Tutor
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; cursor: pointer;">
+                <input type="checkbox" id="cfg-notif-enfermeria" checked> Aviso urgente a padres en atenciones médicas graves
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subpanel 2: Integración de Inteligencia Artificial (Google Gemini) -->
+      <div class="admin-card">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--cbsc-gold);"></i> Configuración de Google Gemini IA &amp; Módulos Cognitivos</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Potencia el ecosistema con análisis de convivencia, diagnósticos sociométricos y el chatbot institucional CBSC Copilot.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn-secondary" id="btn-test-gemini-ia">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Test Gemini API</span>
+            </button>
+            <button class="btn-gold" id="btn-guardar-config-ia">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Guardar Configuración IA</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group-grid">
+          <div class="form-control-item">
+            <label>Motor de Inteligencia Artificial Activo</label>
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem;">
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-ia-activa" checked>
+                <span class="slider"></span>
+              </label>
+              <span style="font-size: 0.85rem; font-weight: 600;" id="lbl-ia-activa">Activado</span>
+            </div>
+          </div>
+
+          <div class="form-control-item">
+            <label for="cfg-ia-modelo">Modelo Google Gemini Activo (2026)</label>
+            <select id="cfg-ia-modelo" class="form-input">
+              <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Recomendado 2026 &middot; Flagship alta velocidad y multimodal)</option>
+              <option value="gemini-3.5-flash">gemini-3.5-flash (Balance óptimo velocidad y pedagogía)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra rápido, eficiente y ligero)</option>
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Cost-effective ultra ligero)</option>
+            </select>
+          </div>
+
+          <div class="form-control-item">
+            <label for="cfg-ia-temperatura">
+              Temperatura Creativa: <span id="lbl-temperatura-val" style="font-weight: 700; color: var(--cbsc-navy);">0.3</span>
+            </label>
+            <input type="range" id="cfg-ia-temperatura" min="0" max="1" step="0.05" value="0.3" style="width: 100%; margin-top: 0.4rem;">
+            <small style="color: #64748B; font-size: 0.72rem;">0.0 a 0.3 recomendado para fidelidad institucional y normas escolares.</small>
+          </div>
+
+          <div class="form-control-item" style="grid-column: 1 / -1;">
+            <label for="cfg-ia-apikey">Google AI Studio API Key Institucional</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="password" id="cfg-ia-apikey" class="form-input" style="flex: 1;" placeholder="AQ... o AIzaSy...">
+              <button class="btn-secondary" id="btn-toggle-apikey-ver" style="padding: 0 0.85rem;" title="Mostrar / Ocultar">
+                <i class="fa-solid fa-eye" id="icon-apikey-ver"></i>
+              </button>
+            </div>
+            <small style="color: #64748B; font-size: 0.72rem; margin-top: 3px;">Obtén o regenera la clave institucional en <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: var(--cbsc-blue); text-decoration: underline;">Google AI Studio</a>.</small>
+          </div>
+
+          <div class="form-control-item" style="grid-column: 1 / -1;">
+            <label>Módulos Escolares con IA Habilitada</label>
+            <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 0.4rem;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+                <input type="checkbox" id="cfg-ia-mod-sociogramas" checked> Diagnóstico Sociométrico &amp; Convivencia (ARS)
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+                <input type="checkbox" id="cfg-ia-mod-chatbot" checked> CBSC Copilot Chatbot Asistente en vivo
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; cursor: pointer;">
+                <input type="checkbox" id="cfg-ia-mod-reportes" checked> Generador Automático de Informes de Trazabilidad
+              </label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- PESTAÑA: VALORES TRANSVERSALES Y CATÁLOGOS DEL ECOSISTEMA -->
+    <section id="tab-catalogos" class="tab-content-panel">
+      <div class="admin-card">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-list-check" style="color: var(--cbsc-gold);"></i> Catálogos &amp; Valores Transversales del Ecosistema CBSC</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Gobernanza centralizada de listas maestras para las 15 herramientas (Pase de Pasillo, Portería, Enfermería, Asistencias, Convivencia y Trazabilidad). Sede Santa Cruz de la Sierra (UTC-4).</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn-secondary" id="btn-importar-catalogos-json" title="Cargar catálogos desde archivo JSON">
+              <i class="fa-solid fa-file-import"></i> Importar JSON
+            </button>
+            <button class="btn-secondary" id="btn-exportar-catalogos-json" title="Exportar respaldo de catálogos en JSON">
+              <i class="fa-solid fa-file-export"></i> Exportar JSON
+            </button>
+            <button class="btn-secondary" id="btn-reset-catalogos" title="Restablecer a valores iniciales recomendados">
+              <i class="fa-solid fa-rotate-left"></i> Restablecer Defectos
+            </button>
+            <button class="btn-gold" id="btn-guardar-catalogos">
+              <i class="fa-solid fa-floppy-disk"></i> Guardar y Sincronizar Ecosistema
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de herramientas: Búsqueda y Filtros de Categoría -->
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center; background: #F8FAFC; padding: 0.75rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--cbsc-border); margin-bottom: 1.25rem;">
+          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;" id="catalog-category-filters">
+            <button type="button" class="catalog-filter-btn active" data-cat-filter="all">
+              <i class="fa-solid fa-layer-group"></i> Todos (<span id="total-catalogs-badge">9</span>)
+            </button>
+            <button type="button" class="catalog-filter-btn" data-cat-filter="movilidad">
+              <i class="fa-solid fa-ticket"></i> Movilidad (1)
+            </button>
+            <button type="button" class="catalog-filter-btn" data-cat-filter="seguridad">
+              <i class="fa-solid fa-shield-halved"></i> Seguridad &amp; Portería (3)
+            </button>
+            <button type="button" class="catalog-filter-btn" data-cat-filter="salud">
+              <i class="fa-solid fa-heart-pulse"></i> Salud &amp; Enfermería (2)
+            </button>
+            <button type="button" class="catalog-filter-btn" data-cat-filter="academico">
+              <i class="fa-solid fa-graduation-cap"></i> Académico &amp; Asistencias (3)
+            </button>
+          </div>
+          <div style="position: relative; min-width: 260px; flex: 1; max-width: 380px;">
+            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 0.8rem;"></i>
+            <input type="text" id="filtro-busqueda-catalogos" class="form-input" placeholder="Filtrar valores en catálogos..." style="padding-left: 2rem; font-size: 0.8rem; width: 100%;">
+          </div>
+        </div>
+
+        <!-- Grid de los 9 Catálogos Transversales -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;" id="catalogos-cards-grid">
+          
+          <!-- Catálogo 1: Destinos Pase de Pasillo -->
+          <div class="settings-field-card catalog-card" data-category="movilidad" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-ticket" style="color: var(--cbsc-gold);"></i> Destinos de Salida (Pase de Pasillo)
+              </h3>
+              <span class="role-pill" id="badge-count-destinos">0 items</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--cbsc-muted); margin-bottom: 0.75rem;">
+              Lugares a los que un estudiante puede acudir fuera del aula durante horas de clase.
+            </p>
+            <div class="catalog-chips-container" id="chips-destinos-pasillo" style="display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 80px; max-height: 180px; overflow-y: auto; padding: 0.5rem; background: #F8FAFC; border-radius: var(--radius-sm); border: 1px dashed var(--cbsc-border); margin-bottom: 0.75rem;"></div>
+            <div style="display: flex; gap: 0.4rem; margin-top: auto;">
+              <input type="text" id="inp-nuevo-destino" class="form-input" placeholder="Ej. 🔬 Laboratorio de Física" style="font-size: 0.82rem;">
+              <button class="btn-primary" id="btn-add-destino" style="white-space: nowrap; padding: 0.5rem 0.85rem; font-size: 0.82rem;">
+                <i class="fa-solid fa-plus"></i> Añadir
+              </button>
+            </div>
+          </div>
+
+          <!-- Catálogo 2: Puertas de Acceso Portería -->
+          <div class="settings-field-card catalog-card" data-category="seguridad" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-door-open" style="color: #475569;"></i> Puertas de Acceso y Garitas (Portería)
+              </h3>
+              <span class="role-pill" id="badge-count-puertas">0 items</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--cbsc-muted); margin-bottom: 0.75rem;">
+              Garitas y portones autorizados para ingreso y salida vehicular o peatonal de visitas y tutores.
+            </p>
+            <div class="catalog-chips-container" id="chips-puertas-acceso" style="display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 80px; max-height: 180px; overflow-y: auto; padding: 0.5rem; background: #F8FAFC; border-radius: var(--radius-sm); border: 1px dashed var(--cbsc-border); margin-bottom: 0.75rem;"></div>
+            <div style="display: flex; gap: 0.4rem; margin-top: auto;">
+              <input type="text" id="inp-nueva-puerta" class="form-input" placeholder="Ej. 🚪 Puerta Secundaria Calle 4" style="font-size: 0.82rem;">
+              <button class="btn-primary" id="btn-add-puerta" style="white-space: nowrap; padding: 0.5rem 0.85rem; font-size: 0.82rem;">
+                <i class="fa-solid fa-plus"></i> Añadir
+              </button>
+            </div>
+          </div>
+
+          <!-- Catálogo 3: Motivos de Visita Portería -->
+          <div class="settings-field-card catalog-card" data-category="seguridad" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-id-card" style="color: #2563EB;"></i> Motivos de Visita (Portería)
+              </h3>
+              <span class="role-pill" id="badge-count-motivos-visita">0 items</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--cbsc-muted); margin-bottom: 0.75rem;">
+              Causas válidas para el registro y autorización de ingreso de visitantes externos.
+            </p>
+            <div class="catalog-chips-container" id="chips-motivos-visita" style="display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 80px; max-height: 180px; overflow-y: auto; padding: 0.5rem; background: #F8FAFC; border-radius: var(--radius-sm); border: 1px dashed var(--cbsc-border); margin-bottom: 0.75rem;"></div>
+            <div style="display: flex; gap: 0.4rem; margin-top: auto;">
+              <input type="text" id="inp-nuevo-motivo-visita" class="form-input" placeholder="Ej. Entrevista con Tutor" style="font-size: 0.82rem;">
+              <button class="btn-primary" id="btn-add-motivo-visita" style="white-space: nowrap; padding: 0.5rem 0.85rem; font-size: 0.82rem;">
+                <i class="fa-solid fa-plus"></i> Añadir
+              </button>
+            </div>
+          </div>
+
+          <!-- Catálogo 4: Departamentos y Oficinas Destino -->
+          <div class="settings-field-card catalog-card" data-category="seguridad" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-building-columns" style="color: #7C3AED;"></i> Oficinas y Dependencias Escolares
+              </h3>
+              <span class="role-pill" id="badge-count-departamentos">0 items</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--cbsc-muted); margin-bottom: 0.75rem;">
+              Áreas y oficinas institucionales a las que se autoriza el paso en Portería y Pases.
+            </p>
+            <div class="catalog-chips-container" id="chips-departamentos-destino" style="display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 80px; max-height: 180px; overflow-y: auto; padding: 0.5rem; background: #F8FAFC; border-radius: var(--radius-sm); border: 1px dashed var(--cbsc-border); margin-bottom: 0.75rem;"></div>
+            <div style="display: flex; gap: 0.4rem; margin-top: auto;">
+              <input type="text" id="inp-nuevo-departamento" class="form-input" placeholder="Ej. Auditorio Principal" style="font-size: 0.82rem;">
+              <button class="btn-primary" id="btn-add-departamento" style="white-space: nowrap; padding: 0.5rem 0.85rem; font-size: 0.82rem;">
+                <i class="fa-solid fa-plus"></i> Añadir
+              </button>
+            </div>
+          </div>
+
+          <!-- Catálogo 5: Motivos Clínicos Enfermería -->
+          <div class="settings-field-card catalog-card" data-category="salud" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-heart-pulse" style="color: #EF4444;"></i> Motivos Clínicos (Enfermería CBSC Care)
+              </h3>
+              <span class="role-pill" id="badge-count-motivos">0 items</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--cbsc-muted); margin-bottom: 0.75rem;">
+              Síntomas y causas frecuentes para registro de atención en tópico escolar.
+            </p>
+            <div class="catalog-chips-container" id="chips-motivos-enfermeria" style="display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 80px; max-height: 180px; overflow-y: auto; padding: 0.5rem; background: #F8FAFC; border-radius: var(--radius-sm); border: 1px dashed var(--cbsc-border); margin-bottom: 0.75rem;"></div>
+            <div style="display: flex; gap: 0.4rem; margin-top: auto;">
+              <input type="text" id="inp-nuevo-motivo" class="form-input" placeholder="Ej. Mareos / Vértigo" style="font-size: 0.82rem;">
+              <button class="btn-primary" id="btn-add-motivo" style="white-space: nowrap; padding: 0.5rem 0.85rem; font-size: 0.82rem;">
+                <i class="fa-solid fa-plus"></i> Añadir
+              </button>
+            </div>
+          </div>
+
+          <!-- Catálogo 6: Destinos Médicos Enfermería -->
+          <div class="settings-field-card catalog-card" data-category="salud" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-bed-pulse" style="color: #0D9488;"></i> Destinos Finales (Enfermería CBSC Care)
+              </h3>
+              <span class="role-pill" id="badge-count-destinos-enf">0 items</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--cbsc-muted); margin-bottom: 0.75rem;">
+              Disposición médica final del estudiante tras la atención clínica (aula, reposo, domicilio).
+            </p>
+            <div class="catalog-chips-container" id="chips-destinos-enfermeria" style="display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 80px; max-height: 180px; overflow-y: auto; padding: 0.5rem; background: #F8FAFC; border-radius: var(--radius-sm); border: 1px dashed var(--cbsc-border); margin-bottom: 0.75rem;"></div>
+            <div style="display: flex; gap: 0.4rem; margin-top: auto;">
+              <input type="text" id="inp-nuevo-destino-enf" class="form-input" placeholder="Ej. Traslado a Clínica Externa" style="font-size: 0.82rem;">
+              <button class="btn-primary" id="btn-add-destino-enf" style="white-space: nowrap; padding: 0.5rem 0.85rem; font-size: 0.82rem;">
+                <i class="fa-solid fa-plus"></i> Añadir
+              </button>
+            </div>
+          </div>
+
+          <!-- Catálogo 7: Cursos y Paralelos Unificados -->
+          <div class="settings-field-card catalog-card" data-category="academico" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-graduation-cap" style="color: #0284C7;"></i> Cursos y Paralelos (Ecosistema Completo)
+              </h3>
+              <span class="role-pill" id="badge-count-cursos">0 items</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--cbsc-muted); margin-bottom: 0.75rem;">
+              Nómina canónica de grados para Asistencias, Pases de Pasillo, Convivencia y Trazabilidad.
+            </p>
+            <div class="catalog-chips-container" id="chips-cursos-ecosistema" style="display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 80px; max-height: 180px; overflow-y: auto; padding: 0.5rem; background: #F8FAFC; border-radius: var(--radius-sm); border: 1px dashed var(--cbsc-border); margin-bottom: 0.75rem;"></div>
+            <div style="display: flex; gap: 0.4rem; margin-top: auto;">
+              <input type="text" id="inp-nuevo-curso" class="form-input" placeholder="Ej. 1ro Secundaria C (TM)" style="font-size: 0.82rem;">
+              <button class="btn-primary" id="btn-add-curso" style="white-space: nowrap; padding: 0.5rem 0.85rem; font-size: 0.82rem;">
+                <i class="fa-solid fa-plus"></i> Añadir
+              </button>
+            </div>
+          </div>
+
+          <!-- Catálogo 8: Códigos de Asistencia Oficiales -->
+          <div class="settings-field-card catalog-card" data-category="academico" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-calendar-check" style="color: #10B981;"></i> Códigos Oficiales de Asistencia
+              </h3>
+              <span class="role-pill" id="badge-count-estados-asistencia">0 items</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--cbsc-muted); margin-bottom: 0.75rem;">
+              Estados normativos diarios para registro docente en las 50 hojas de cursos.
+            </p>
+            <div class="catalog-chips-container" id="chips-estados-asistencia" style="display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 80px; max-height: 180px; overflow-y: auto; padding: 0.5rem; background: #F8FAFC; border-radius: var(--radius-sm); border: 1px dashed var(--cbsc-border); margin-bottom: 0.75rem;"></div>
+            <div style="display: flex; gap: 0.4rem; margin-top: auto;">
+              <input type="text" id="inp-nuevo-estado-asistencia" class="form-input" placeholder="Ej. TJ - Trabajo Justificado" style="font-size: 0.82rem;">
+              <button class="btn-primary" id="btn-add-estado-asistencia" style="white-space: nowrap; padding: 0.5rem 0.85rem; font-size: 0.82rem;">
+                <i class="fa-solid fa-plus"></i> Añadir
+              </button>
+            </div>
+          </div>
+
+          <!-- Catálogo 9: Tipos de Documento de Identidad -->
+          <div class="settings-field-card catalog-card" data-category="seguridad" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3 style="font-size: 0.95rem; font-weight: 700; color: var(--cbsc-navy); display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-address-card" style="color: #F59E0B;"></i> Tipos de Documento de Identidad
+              </h3>
+              <span class="role-pill" id="badge-count-tipos-documento">0 items</span>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--cbsc-muted); margin-bottom: 0.75rem;">
+              Documentos válidos para el registro de visitantes en garita y admisión escolar.
+            </p>
+            <div class="catalog-chips-container" id="chips-tipos-documento" style="display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 80px; max-height: 180px; overflow-y: auto; padding: 0.5rem; background: #F8FAFC; border-radius: var(--radius-sm); border: 1px dashed var(--cbsc-border); margin-bottom: 0.75rem;"></div>
+            <div style="display: flex; gap: 0.4rem; margin-top: auto;">
+              <input type="text" id="inp-nuevo-tipo-doc" class="form-input" placeholder="Ej. CI Extranjero" style="font-size: 0.82rem;">
+              <button class="btn-primary" id="btn-add-tipo-doc" style="white-space: nowrap; padding: 0.5rem 0.85rem; font-size: 0.82rem;">
+                <i class="fa-solid fa-plus"></i> Añadir
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 7: SALUD DE DATOS Y AUDITORÍA DE HOJAS DE CÁLCULO -->
+    <section id="tab-auditoria-bd" class="tab-content-panel">
+      <div class="admin-card">
+        <div class="card-header-bar">
+          <div>
+            <h2><i class="fa-solid fa-database" style="color: #3B82F6;"></i> Salud de Bases de Datos · Auditoría Forense de Hojas de Cálculo</h2>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Diagnóstico en tiempo real de 52+ hojas de cálculo: latencia, fórmulas corruptas, celdas totales, concordancia con Padrón Central y generación de respaldos inmutables.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="btn-secondary" onclick="ordenarPestanasHojasMaestrasUI()" title="Ordena lógicamente, colorea por módulo y fija la fila 1 en el Padrón Central y Hoja Índice">
+              <i class="fa-solid fa-layer-group" style="color: #7C3AED;"></i>
+              <span>Ordenar y Colorear Pestañas</span>
+            </button>
+            <button class="btn-primary" id="btn-ejecutar-auditoria-bd">
+              <i class="fa-solid fa-stethoscope"></i>
+              <span>Diagnóstico Forense Completo</span>
+            </button>
+            <button class="btn-gold" id="btn-snapshot-padron-master">
+              <i class="fa-solid fa-box-archive"></i>
+              <span>Snapshot Inmutable Padrón</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjetas Métricas de Salud de Datos -->
+        <div class="google-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid var(--cbsc-navy);">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Fuentes Catalogadas</div>
+            <div id="stat-auditoria-total" style="font-size: 1.6rem; font-weight: 700; color: var(--cbsc-navy); margin-top: 0.25rem;">52</div>
+          </div>
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid #10B981;">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Estado Óptimo</div>
+            <div id="stat-auditoria-optimas" style="font-size: 1.6rem; font-weight: 700; color: #10B981; margin-top: 0.25rem;">--</div>
+          </div>
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid #F59E0B;">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Con Advertencias</div>
+            <div id="stat-auditoria-advertencias" style="font-size: 1.6rem; font-weight: 700; color: #F59E0B; margin-top: 0.25rem;">--</div>
+          </div>
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid #EF4444;">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Críticas / Errores</div>
+            <div id="stat-auditoria-criticas" style="font-size: 1.6rem; font-weight: 700; color: #EF4444; margin-top: 0.25rem;">--</div>
+          </div>
+          <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid var(--cbsc-gold);">
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Latencia Promedio</div>
+            <div id="stat-auditoria-latencia" style="font-size: 1.6rem; font-weight: 700; color: #B45309; margin-top: 0.25rem;">-- ms</div>
+          </div>
+        </div>
+
+        <!-- PANEL DE CONTROL DE MIGRACIÓN HISTÓRICA A LEDGER MAESTRO (REINGENIERÍA ASISTENCIAS) -->
+        <div class="admin-card" style="background: linear-gradient(135deg, rgba(10,37,64,0.03) 0%, rgba(212,175,55,0.06) 100%); border: 1px solid rgba(212,175,55,0.3); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+              <h3 style="margin: 0; font-size: 1.05rem; color: var(--cbsc-navy); display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-cloud-arrow-up" style="color: var(--cbsc-gold);"></i>
+                <span>Reingeniería de Asistencias 2026 &middot; Migración a Ledger Maestro</span>
+              </h3>
+              <p style="margin: 0.25rem 0 0 0; font-size: 0.8rem; color: var(--cbsc-muted);">
+                Extrae las asistencias 2026 de las 50 hojas de cursos y las consolida en el Libro Maestro sin alterar los archivos de origen (Lectura 100% no destructiva).
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="btn-secondary" id="btn-verificar-estado-migracion" onclick="consultarEstadoMigracionUI()">
+                <i class="fa-solid fa-arrows-rotate"></i> <span>Verificar Estado</span>
+              </button>
+              <button class="btn-primary" id="btn-migrar-lote-asistencias" onclick="ejecutarMigracionLoteUI(5)">
+                <i class="fa-solid fa-play"></i> <span>Migrar Siguiente Lote (5 Cursos)</span>
+              </button>
+              <button class="btn-gold" id="btn-auditar-reconciliacion-asistencias" onclick="auditarReconciliacionUI()">
+                <i class="fa-solid fa-scale-balanced"></i> <span>Auditar Reconciliación 100%</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Barra de progreso -->
+          <div style="background: #E2E8F0; border-radius: 9999px; height: 12px; overflow: hidden; margin-bottom: 0.5rem;">
+            <div id="barra-progreso-migracion" style="background: linear-gradient(90deg, #10B981, #0A2540); width: 0%; height: 100%; transition: width 0.4s ease;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--cbsc-muted);">
+            <span id="lbl-progreso-migracion">Cursos migrados: 0 / 50</span>
+            <span id="lbl-estado-migracion-detalle">Estado: Listo para iniciar</span>
+          </div>
+          <div id="resultado-migracion-box" style="margin-top: 0.75rem; font-size: 0.78rem; font-family: monospace; max-height: 140px; overflow-y: auto; background: white; border: 1px solid var(--cbsc-border); border-radius: 6px; padding: 0.5rem; display: none;"></div>
+        </div>
+
+        <!-- Filtros y buscador de hojas -->
+        <div class="search-bar-row" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <div class="search-input-wrapper" style="flex: 1; min-width: 250px;">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="filtro-auditoria-bd" class="search-input" placeholder="Buscar hoja por curso, turno o nombre...">
+          </div>
+          <select id="select-categoria-auditoria" class="form-input" style="width: auto; min-width: 200px;">
+            <option value="TODAS">Todas las Categorías (52 Hojas)</option>
+            <option value="Datos Maestros">Datos Maestros &amp; Centralizadores</option>
+            <option value="Asistencia Sec TM">Secundaria Turno Mañana (18)</option>
+            <option value="Asistencia Sec TT">Secundaria Turno Tarde (6)</option>
+            <option value="Asistencia Prim TM">Primaria Turno Mañana (18)</option>
+            <option value="Asistencia Inicial/Prim TT">Inicial y Primaria TT (8)</option>
+            <option value="Trazabilidad">Trazabilidad &amp; Normativa</option>
+          </select>
+        </div>
+
+        <!-- Tabla de Estado de Hojas de Cálculo -->
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Hoja de Cálculo / Fuente de Datos</th>
+                <th>Categoría / Nivel</th>
+                <th style="width: 100px; text-align: center;">Salud</th>
+                <th style="width: 90px; text-align: center;">Latencia</th>
+                <th style="width: 110px; text-align: center;">Celdas Est.</th>
+                <th>Fórmulas / Observaciones</th>
+                <th style="width: 120px; text-align: right;">Acción Segura</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-auditoria-bd">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==============================================================
+       MODAL AGREGAR / EDITAR USUARIO
+       ============================================================== -->
+  <div class="modal-backdrop" id="modal-usuario-backdrop">
+    <div class="modal-box" style="max-width: 640px;">
+      <div class="modal-box-header">
+        <h3 id="modal-usuario-titulo"><i class="fa-solid fa-user-pen" style="color: var(--cbsc-gold);"></i> Editar Usuario</h3>
+        <button class="btn-modal-close" id="btn-cerrar-modal">&times;</button>
+      </div>
+      <div class="modal-box-body">
+        <div class="form-group-item" style="position: relative;">
+          <label for="usr-email">Correo Institucional (*)</label>
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+            <input type="email" id="usr-email" class="form-input" placeholder="ejemplo@tu-colegio.edu.bo"
+              oninput="validarFormularioUsuarioModal(); dirAutocomplete(this.value); programarSincronizacionCuentaModal(this.value);"
+              autocomplete="off" style="flex: 1; min-width: 210px;">
+            <button type="button" id="btn-usr-sincronizar-cuenta" onclick="sincronizarCuentaInstitucionalModal(true)" title="Vincular datos y foto de su cuenta institucional @colegiobritanico.edu.bo"
+              style="padding: 0 0.7rem; border: 1px solid #93C5FD; border-radius: var(--radius-sm); background: #EFF6FF; color: #1D4ED8; font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 0.35rem;">
+              <i class="fa-solid fa-arrows-rotate"></i> <span>Vincular Cuenta</span>
+            </button>
+            <button type="button" onclick="abrirPickerDirectorio()" title="Buscar en el Directorio Google del colegio"
+              style="padding: 0 0.75rem; border: 1px solid var(--cbsc-border); border-radius: var(--radius-sm); background: var(--cbsc-navy); color: #D4AF37; font-size: 0.85rem; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-brands fa-google"></i> <span style="font-size:0.78rem;">Directorio</span>
+            </button>
+          </div>
+          <!-- Dropdown sugerencias Directorio Google -->
+          <div id="dir-autocomplete-dropdown" style="display:none; position:absolute; top:100%; left:0; right:0; z-index:9999; background:#fff; border:1px solid var(--cbsc-border); border-radius: var(--radius-sm); box-shadow: 0 8px 24px rgba(0,0,0,0.15); max-height:220px; overflow-y:auto;"></div>
+          <small id="hint-usr-email" class="validation-hint hint-neutral">Al ingresar el correo @colegiobritanico.edu.bo se vinculan los datos y foto de su cuenta.</small>
+        </div>
+
+        <!-- Panel de Datos Vinculados de Cuenta Institucional y Doble Fotografía (Foto Cuenta Google + Foto Carnet Ficha) -->
+        <div id="usr-vinculacion-cuenta-panel" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 0.85rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.65rem; flex-wrap: wrap;">
+            <div style="font-size: 0.76rem; font-weight: 700; color: var(--cbsc-navy); text-transform: uppercase; letter-spacing: 0.03em; display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-solid fa-id-card-clip" style="color: var(--cbsc-gold);"></i>
+              <span>Identidad Institucional &amp; Fotografías Vinculadas (Hasta 2 Fotos)</span>
+            </div>
+            <span id="usr-vinculacion-status-badge" style="font-size: 0.7rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 999px; background: #E2E8F0; color: #475569;">
+              Pendiente de verificar
+            </span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; align-items: center;">
+            <!-- Foto 1: Foto de Cuenta Google Workspace -->
+            <div style="display: flex; align-items: center; gap: 0.7rem; background: white; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.55rem 0.7rem;">
+              <div id="usr-slot-foto-cuenta" style="position: relative; width: 52px; height: 52px; flex-shrink: 0;">
+                <div style="width: 52px; height: 52px; border-radius: 50%; background: #EFF6FF; border: 2px solid #3B82F6; color: #1D4ED8; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem;">
+                  <i class="fa-brands fa-google"></i>
+                </div>
+              </div>
+              <div style="min-width: 0; flex: 1;">
+                <div style="font-size: 0.7rem; font-weight: 700; color: #1D4ED8; text-transform: uppercase;">Foto 1 · Cuenta Google</div>
+                <div id="usr-lbl-foto-cuenta" style="font-size: 0.78rem; font-weight: 600; color: #1E293B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Sin foto de cuenta</div>
+                <div id="usr-sub-foto-cuenta" style="font-size: 0.68rem; color: #64748B;">Perfil @colegiobritanico.edu.bo</div>
+              </div>
+            </div>
+
+            <!-- Foto 2: Foto Carnet / Ficha Docente -->
+            <div style="display: flex; align-items: center; gap: 0.7rem; background: white; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.55rem 0.7rem;">
+              <div id="usr-slot-foto-carnet" style="position: relative; width: 52px; height: 52px; flex-shrink: 0;">
+                <div style="width: 52px; height: 52px; border-radius: 50%; background: #FEF3C7; border: 2px solid var(--cbsc-gold); color: #92400E; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem;">
+                  <i class="fa-solid fa-id-badge"></i>
+                </div>
+              </div>
+              <div style="min-width: 0; flex: 1;">
+                <div style="font-size: 0.7rem; font-weight: 700; color: #B45309; text-transform: uppercase;">Foto 2 · Carnet / Ficha</div>
+                <div id="usr-lbl-foto-carnet" style="font-size: 0.78rem; font-weight: 600; color: #1E293B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Sin foto carnet</div>
+                <button type="button" id="btn-usr-modal-subir-foto" onclick="subirFotoCarnetDesdeModalUsuario()" style="margin-top: 2px; padding: 2px 7px; font-size: 0.68rem; font-weight: 600; border-radius: 4px; border: 1px solid #CBD5E1; background: #F8FAFC; color: var(--cbsc-navy); cursor: pointer;">
+                  <i class="fa-solid fa-camera"></i> Subir / Cambiar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resumen de datos académicos vinculados de la ficha -->
+          <div id="usr-vinculacion-datos-ficha" style="display: none; margin-top: 0.65rem; padding-top: 0.55rem; border-top: 1px dashed #CBD5E1; font-size: 0.76rem; color: #334155;">
+          </div>
+        </div>
+
+        <div class="form-group-item">
+          <label for="usr-nombre">Nombre Completo (*)</label>
+          <input type="text" id="usr-nombre" class="form-input" placeholder="Nombre y Apellidos" oninput="validarFormularioUsuarioModal()">
+          <small id="hint-usr-nombre" class="validation-hint hint-neutral">Nombre oficial para auditoría y visualización.</small>
+        </div>
+        <div class="form-group-item">
+          <label for="usr-cargo">Cargo Institucional (*)</label>
+          <input type="text" id="usr-cargo" class="form-input" placeholder="Profesor de Ciencias, Docente Tutor Nivel Inicial, etc." oninput="validarFormularioUsuarioModal()">
+          <small id="hint-usr-cargo" class="validation-hint hint-neutral">Cargo formal o curso asignado.</small>
+        </div>
+        <div class="form-group-item">
+          <label>Roles Asignados (*)</label>
+          <div class="roles-chips-grid" id="roles-selector-container">
+            <!-- Checkboxes de roles -->
+          </div>
+        </div>
+        <div class="form-group-item" style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem;">
+          <label class="toggle-switch">
+            <input type="checkbox" id="usr-activo" checked>
+            <span class="slider"></span>
+          </label>
+          <span style="font-size: 0.85rem; font-weight: 600;">Usuario Activo en el Ecosistema</span>
+        </div>
+      </div>
+      <div class="modal-box-footer">
+        <button class="btn-secondary" id="btn-cancelar-modal">Cancelar</button>
+        <button class="btn-primary" id="btn-guardar-usuario-modal">
+          <i class="fa-solid fa-check"></i>
+          <span>Guardar Usuario</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL CATÁLOGOS TRANSVERSALES: IMPORTAR / EXPORTAR JSON
+       ============================================================== -->
+  <div class="modal-backdrop" id="modal-catalogos-json-backdrop">
+    <div class="modal-box" style="max-width: 650px;">
+      <div class="modal-box-header">
+        <h3 id="modal-catalogos-json-title"><i class="fa-solid fa-file-code" style="color: var(--cbsc-gold);"></i> Importar / Exportar Catálogos JSON</h3>
+        <button class="btn-modal-close" id="btn-cerrar-catalogos-json-modal">&times;</button>
+      </div>
+      <div class="modal-box-body">
+        <p style="font-size: 0.82rem; color: var(--cbsc-muted); margin-bottom: 0.75rem;" id="modal-catalogos-json-desc">
+          Respaldo y sincronización en formato JSON estandarizado para los 9 catálogos transversales del ecosistema CBSC.
+        </p>
+        <div class="form-group-item">
+          <textarea id="txt-catalogos-json" class="form-input" rows="12" style="font-family: monospace; font-size: 0.8rem; line-height: 1.4; resize: vertical;" placeholder="{ &quot;destinosPasillo&quot;: [...], ... }"></textarea>
+        </div>
+      </div>
+      <div class="modal-box-footer">
+        <button class="btn-secondary" id="btn-cancelar-catalogos-json-modal">Cerrar</button>
+        <button class="btn-secondary" id="btn-copiar-catalogos-json" style="display: none;">
+          <i class="fa-solid fa-copy"></i> Copiar al Portapapeles
+        </button>
+        <button class="btn-primary" id="btn-aplicar-catalogos-json" style="display: none;">
+          <i class="fa-solid fa-check"></i> Aplicar Catálogos
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL 1 GOOGLE ADMIN: CREAR CUENTA EN DOMINIO
+       ============================================================== -->
+  <div class="modal-backdrop" id="modal-google-usuario-backdrop">
+    <div class="modal-box">
+      <div class="modal-box-header">
+        <h3><i class="fa-brands fa-google" style="color: var(--cbsc-gold);"></i> Provisionar Cuenta Google Workspace</h3>
+        <button class="btn-modal-close" id="btn-cerrar-google-user-modal">&times;</button>
+      </div>
+      <div class="modal-box-body">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group-item">
+            <label for="gusr-nombre">Nombres (*)</label>
+            <input type="text" id="gusr-nombre" class="form-input" placeholder="Ej. Mateo">
+          </div>
+          <div class="form-group-item">
+            <label for="gusr-apellidos">Apellidos (*)</label>
+            <input type="text" id="gusr-apellidos" class="form-input" placeholder="Ej. Vargas Roca">
+          </div>
+        </div>
+        <div class="form-group-item">
+          <label for="gusr-email">Correo Institucional Deseado (*)</label>
+          <div style="display: flex; align-items: center; gap: 0.25rem;">
+            <input type="text" id="gusr-email" class="form-input" placeholder="mateo.vargas" style="flex: 1;">
+            <span style="font-size: 0.85rem; font-weight: 700; color: var(--cbsc-navy); padding: 0.5rem 0.6rem; background: #F1F5F9; border-radius: 6px; border: 1px solid var(--cbsc-border);">@colegiobritanico.edu.bo</span>
+          </div>
+        </div>
+        <div class="form-group-item">
+          <label for="gusr-password">Contraseña Temporal (*)</label>
+          <input type="text" id="gusr-password" class="form-input" placeholder="Ej. Cambiar2026!">
+          <small style="color: #64748B; font-size: 0.72rem;">Mínimo 8 caracteres alfanuméricos.</small>
+        </div>
+        <div class="form-group-item">
+          <label for="gusr-ou">Unidad Organizativa (OU en Google)</label>
+          <select id="gusr-ou" class="form-input">
+            <option value="/Estudiantes" selected>/Estudiantes (Alumnos CBSC)</option>
+            <option value="/Docentes">/Docentes (Claustro de Profesores)</option>
+            <option value="/Directivos">/Directivos (Coordinación y Dirección)</option>
+            <option value="/Administrativos">/Administrativos (Personal Escolar)</option>
+          </select>
+        </div>
+        <div class="form-group-item" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem;">
+          <input type="checkbox" id="gusr-cambiar-next" checked style="accent-color: var(--cbsc-navy);">
+          <label for="gusr-cambiar-next" style="font-size: 0.82rem; cursor: pointer;">Exigir cambio de contraseña en el próximo inicio de sesión</label>
+        </div>
+      </div>
+      <div class="modal-box-footer">
+        <button class="btn-secondary" id="btn-cancelar-google-user-modal">Cancelar</button>
+        <button class="btn-primary" id="btn-ejecutar-crear-google-user">
+          <i class="fa-solid fa-check"></i>
+          <span>Crear en Google Admin</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL 2 GOOGLE ADMIN: RESTABLECER CONTRASEÑA
+       ============================================================== -->
+  <div class="modal-backdrop" id="modal-google-reset-backdrop">
+    <div class="modal-box">
+      <div class="modal-box-header">
+        <h3><i class="fa-solid fa-key" style="color: var(--cbsc-gold);"></i> Restablecer Contraseña Google</h3>
+        <button class="btn-modal-close" id="btn-cerrar-google-reset-modal">&times;</button>
+      </div>
+      <div class="modal-box-body">
+        <div class="form-group-item">
+          <label>Cuenta de Usuario</label>
+          <input type="text" id="greset-email" class="form-input" readonly style="background: #F1F5F9; font-weight: 600;">
+        </div>
+        <div class="form-group-item">
+          <label for="greset-password">Nueva Contraseña Temporal (*)</label>
+          <input type="text" id="greset-password" class="form-input" placeholder="Ej. Britanico2026!">
+        </div>
+        <div class="form-group-item" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem;">
+          <input type="checkbox" id="greset-exigir-cambio" checked style="accent-color: var(--cbsc-navy);">
+          <label for="greset-exigir-cambio" style="font-size: 0.82rem; cursor: pointer;">Exigir cambio obligatorio en el próximo inicio de sesión</label>
+        </div>
+      </div>
+      <div class="modal-box-footer">
+        <button class="btn-secondary" id="btn-cancelar-google-reset-modal">Cancelar</button>
+        <button class="btn-primary" id="btn-ejecutar-reset-password">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Restablecer Contraseña</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL 3 GOOGLE ADMIN: CREAR GRUPO DE DISTRIBUCIÓN
+       ============================================================== -->
+  <div class="modal-backdrop" id="modal-google-grupo-backdrop">
+    <div class="modal-box">
+      <div class="modal-box-header">
+        <h3><i class="fa-solid fa-users-rectangle" style="color: var(--cbsc-gold);"></i> Crear Grupo Institucional Google</h3>
+        <button class="btn-modal-close" id="btn-cerrar-google-grupo-modal">&times;</button>
+      </div>
+      <div class="modal-box-body">
+        <div class="form-group-item">
+          <label for="ggrp-nombre">Nombre del Grupo (*)</label>
+          <input type="text" id="ggrp-nombre" class="form-input" placeholder="Ej. Docentes Nivel Primario 2026">
+        </div>
+        <div class="form-group-item">
+          <label for="ggrp-email">Dirección de Correo del Grupo (*)</label>
+          <div style="display: flex; align-items: center; gap: 0.25rem;">
+            <input type="text" id="ggrp-email" class="form-input" placeholder="docentes.primaria" style="flex: 1;">
+            <span style="font-size: 0.85rem; font-weight: 700; color: var(--cbsc-navy); padding: 0.5rem 0.6rem; background: #F1F5F9; border-radius: 6px; border: 1px solid var(--cbsc-border);">@colegiobritanico.edu.bo</span>
+          </div>
+        </div>
+        <div class="form-group-item">
+          <label for="ggrp-desc">Descripción del Grupo</label>
+          <input type="text" id="ggrp-desc" class="form-input" placeholder="Canal de comunicación para circulares y avisos pedagógicos.">
+        </div>
+      </div>
+      <div class="modal-box-footer">
+        <button class="btn-secondary" id="btn-cancelar-google-grupo-modal">Cancelar</button>
+        <button class="btn-primary" id="btn-ejecutar-crear-google-grupo">
+          <i class="fa-solid fa-check"></i>
+          <span>Crear Grupo en Google</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL FICHA / DOSSIER COMPLETO DE DOCENTE Y PERSONAL
+       ============================================================== -->
+  <div class="modal-backdrop" id="modal-ficha-docente-backdrop">
+    <div class="modal-box" style="max-width: 800px;">
+      <div class="modal-box-header" style="background: linear-gradient(135deg, var(--cbsc-navy) 0%, var(--cbsc-navy-dark) 100%); color: white; border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg);">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div style="width: 38px; height: 38px; border-radius: 50%; background: rgba(212, 175, 55, 0.25); color: var(--cbsc-gold); display: flex; align-items: center; justify-content: center; font-size: 1.15rem;">
+            <i class="fa-solid fa-id-card"></i>
+          </div>
+          <div>
+            <h3 style="margin: 0; font-size: 1.05rem; color: white;">Dossier Institucional de Personal</h3>
+            <p style="margin: 0; font-size: 0.75rem; color: #CBD5E1;">Colegio Británico Santa Cruz &middot; Ficha Oficial Docente / Staff 2026</p>
+          </div>
+        </div>
+        <button class="btn-modal-close" id="btn-cerrar-ficha-modal" style="color: white; opacity: 0.85;">&times;</button>
+      </div>
+
+      <div class="modal-box-body" id="modal-ficha-body" style="padding: 1.5rem; max-height: 72vh; overflow-y: auto;">
+        <!-- Se inyecta dinámicamente con JavaScript -->
+      </div>
+
+      <div class="modal-box-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <div id="modal-ficha-rbac-quick-action">
+          <!-- Acción rápida RBAC inyectada -->
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn-secondary" id="btn-cerrar-ficha-docente-btn">Cerrar Ficha</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input oculto para subir o cambiar fotografía de docente -->
+  <input type="file" id="inp-subir-foto-docente" accept="image/*" style="display: none;">
+
+  <!-- ==============================================================
+       MODAL VISOR INTEGRADO DE FOTOGRAFÍA Y CV (SIN BLOQUEO DRIVE)
+       ============================================================== -->
+  <div class="modal-backdrop" id="modal-visor-adjunto-docente-backdrop">
+    <div class="modal-box" style="max-width: 820px;">
+      <div class="modal-box-header" style="background: linear-gradient(135deg, var(--cbsc-navy) 0%, var(--cbsc-navy-dark) 100%); color: white; border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg);">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(212, 175, 55, 0.25); color: var(--cbsc-gold); display: flex; align-items: center; justify-content: center; font-size: 1.05rem;">
+            <i class="fa-solid fa-eye" id="modal-visor-adjunto-icon"></i>
+          </div>
+          <div>
+            <h3 id="modal-visor-adjunto-titulo" style="margin: 0; font-size: 1rem; color: white;">Visor de Documento Institucional</h3>
+            <p id="modal-visor-adjunto-subtitulo" style="margin: 0; font-size: 0.75rem; color: #CBD5E1;">Acceso directo autorizado por Consola Super Admin</p>
+          </div>
+        </div>
+        <button class="btn-modal-close" id="btn-cerrar-visor-adjunto-modal" style="color: white; opacity: 0.85;" onclick="cerrarVisorAdjuntoDocente()">&times;</button>
+      </div>
+      <div class="modal-box-body" id="modal-visor-adjunto-body" style="padding: 1.25rem; min-height: 320px; max-height: 72vh; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #F8FAFC;">
+        <!-- Contenido inyectado dinámicamente -->
+      </div>
+      <div class="modal-box-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <div id="modal-visor-adjunto-left-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <!-- Botón cambiar foto si corresponde -->
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+          <a id="btn-visor-adjunto-descargar" href="#" target="_blank" class="btn-secondary" style="text-decoration: none; display: none; width: auto;">
+            <i class="fa-solid fa-download"></i> Descargar
+          </a>
+          <a id="btn-visor-adjunto-drive" href="#" target="_blank" class="btn-secondary" style="text-decoration: none; display: none; width: auto;">
+            <i class="fa-brands fa-google-drive" style="color: #10B981;"></i> Abrir en Google Drive
+          </a>
+          <button class="btn-primary" type="button" style="width: auto; padding: 0.45rem 1rem;" onclick="cerrarVisorAdjuntoDocente()">Cerrar Visor</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL ENVIAR RECORDATORIO DE FORMULARIO
+       ============================================================== -->
+  <div class="modal-backdrop" id="modal-recordatorio-perfiles-backdrop">
+    <div class="modal-box" style="max-width: 600px;">
+      <div class="modal-box-header">
+        <h3><i class="fa-solid fa-paper-plane" style="color: var(--cbsc-gold);"></i> Enviar Recordatorio de Ficha de Personal</h3>
+        <button class="btn-modal-close" id="btn-cerrar-recordatorio-modal">&times;</button>
+      </div>
+      <div class="modal-box-body">
+        <p style="font-size: 0.82rem; color: var(--cbsc-muted); margin-bottom: 1rem;">
+          Envía un correo institucional con el enlace directo al Google Form oficial para que el personal docente y administrativo complete o actualice sus datos.
+        </p>
+        <div class="form-group-item">
+          <label for="rec-destinatarios">Destinatarios (* Separar múltiples con coma)</label>
+          <textarea id="rec-destinatarios" class="form-input" rows="3" placeholder="docente1@tu-colegio.edu.bo, docente2@tu-colegio.edu.bo"></textarea>
+          <small style="color: #64748B; font-size: 0.72rem;">Puedes ingresar correos institucionales individuales o direcciones de grupos de distribución.</small>
+        </div>
+        <div class="form-group-item">
+          <label for="rec-mensaje-adicional">Mensaje / Nota Especial (Opcional)</label>
+          <textarea id="rec-mensaje-adicional" class="form-input" rows="3" placeholder="Favor completar antes de este viernes para la coordinación de horarios de entrevistas con padres de familia..."></textarea>
+        </div>
+      </div>
+      <div class="modal-box-footer">
+        <button class="btn-secondary" id="btn-cancelar-recordatorio-modal">Cancelar</button>
+        <button class="btn-primary" id="btn-ejecutar-enviar-recordatorio">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Enviar Invitación por Correo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       CBSC COPILOT UNIVERSAL v2.0 (ASISTENTE INTELIGENTE ESCRITORIO)
+       ============================================================== -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Modal Universal de Tutorial y Declaración de Uso CBSC -->
+  <?!= include('CBSC_Help_Tutorial'); ?>
+
+  <!-- Componente Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal'); ?>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher'); ?>
+
+  <?!= include('CBSC_Admin_Scripts'); ?>
+</body>
+</html>

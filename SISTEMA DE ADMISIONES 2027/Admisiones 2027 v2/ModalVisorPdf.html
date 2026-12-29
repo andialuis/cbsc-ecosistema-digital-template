@@ -1,0 +1,40 @@
+<!-- VISOR PDF -->
+<div class="modal fade modal-inst" id="modalVisorPdf" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header modal-header-institucional py-2">
+        <h6 class="modal-title d-flex align-items-center gap-2 mb-0 text-white">
+          <i class="fas fa-file-pdf text-danger"></i>
+          <span>Formulario de Admisión • <strong id="visorPdfCodigo" class="font-monospace text-warning"></strong></span>
+        </h6>
+        <div class="d-flex align-items-center gap-2 ms-auto me-3">
+          <a id="btnVisorNuevaPestana" href="#" class="btn btn-sm btn-outline-light d-flex align-items-center gap-1" target="_blank" title="Abrir en pestaña nueva">
+            <i class="fas fa-external-link-alt"></i> <span class="d-none d-sm-inline">Nueva Pestaña</span>
+          </a>
+          <a id="btnVisorDrive" href="#" class="btn btn-sm btn-outline-light d-flex align-items-center gap-1" target="_blank" title="Abrir archivo en Google Drive">
+            <i class="fab fa-google-drive text-success"></i> <span class="d-none d-sm-inline">Drive</span>
+          </a>
+          <a id="btnVisorDescargar" href="#" class="btn btn-sm btn-success d-flex align-items-center gap-1" target="_blank" download title="Descargar archivo PDF">
+            <i class="fas fa-download"></i> <span class="d-none d-sm-inline">Descargar</span>
+          </a>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body p-0 position-relative" style="min-height: 520px; background-color: #f8f9fa;">
+        <!-- Spinner de carga -->
+        <div id="visorPdfCargando" class="position-absolute top-50 start-50 translate-middle text-center" style="z-index: 5;">
+          <div class="spinner-border text-primary" role="status" style="width: 2.5rem; height: 2.5rem;">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <div class="small fw-semibold text-secondary mt-2">Cargando formulario PDF...</div>
+        </div>
+        <!-- Barra de aviso por si el navegador bloquea iframe de Drive -->
+        <div id="visorPdfAviso" class="alert alert-light border-bottom border-top-0 border-start-0 border-end-0 rounded-0 py-1 px-3 m-0 d-none d-flex align-items-center justify-content-between flex-wrap gap-2" style="font-size:0.8rem; background-color: #f1f5f9;">
+          <span class="text-secondary"><i class="fas fa-shield-halved text-primary me-1"></i> ¿No se visualiza el PDF embebido? Algunos navegadores restringen iframes de Google Drive.</span>
+          <a id="btnVisorAvisoDrive" href="#" target="_blank" class="btn btn-xs btn-primary fw-semibold"><i class="fas fa-external-link-alt me-1"></i>Abrir directamente en Drive</a>
+        </div>
+        <iframe id="iframeVisorPdf" class="pdf-viewer-frame" src="about:blank" style="width:100%; height:75vh; border:none; display:block;" title="Visor de Formulario PDF"></iframe>
+      </div>
+    </div>
+  </div>
+</div>

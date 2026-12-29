@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registro Centralizador de Indicadores</title>
+<style>
+  @page { size: letter landscape; margin: 8mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; font-size: 7.5pt; color: #1e293b; }
+  
+  .header { text-align: center; border-bottom: 2.5px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px; }
+  .school-name { font-size: 13pt; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: #0f172a; margin: 0; }
+  .report-title { font-size: 10.5pt; font-weight: 800; color: #2563eb; margin: 2px 0; text-transform: uppercase; letter-spacing: 0.6px; }
+  .report-sub { font-size: 8.5pt; color: #047857; font-weight: 800; text-transform: uppercase; }
+  
+  .meta-table { width: 75%; margin: 0 auto 8px auto; border-collapse: collapse; font-size: 8pt; }
+  .meta-table td { border: 1px solid #e2e8f0; padding: 3.5px 10px; }
+  .meta-table td.k { background: #f8fafc; font-weight: 800; width: 20%; color: #475569; text-transform: uppercase; font-size: 7.5pt; }
+  
+  table.main { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  th, td { border: 1px solid #cbd5e1; padding: 4px; text-align: center; }
+  th { background: #0f172a; color: #ffffff; font-size: 7pt; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 800; }
+  td.nombre { text-align: left; font-weight: 600; padding-left: 8px; }
+  
+  .nota-DP { background: #dbeafe; color: #1e40af; font-weight: 900; }
+  .nota-DO { background: #d1fae5; color: #047857; font-weight: 900; }
+  .nota-DA { background: #fef3c7; color: #b45309; font-weight: 900; }
+  .nota-ED { background: #fee2e2; color: #be123c; font-weight: 900; }
+  .nota-NA { background: #f1f5f9; color: #94a3b8; }
+  
+  .legend { width: 100%; margin-top: 8px; font-size: 7pt; color: #475569; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .legend span { display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: 800; }
+  
+  .firmas { width: 100%; margin-top: 24px; border-collapse: collapse; page-break-inside: avoid; }
+  .firmas td { width: 50%; text-align: center; padding-top: 28px; font-size: 8pt; border: none; }
+  .linea { border-top: 1.5px solid #0f172a; width: 65%; margin: 0 auto 4px auto; }
+  
+  .footer { margin-top: 10px; text-align: center; font-size: 7pt; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 4px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <p class="school-name">Colegio Británico Santa Cruz</p>
+    <div class="report-title">Registro Centralizador de Indicadores de Logro</div>
+    <div class="report-sub"><?= tri === '2' ? '2DO' : (tri === '3' ? '3ER' : '1ER') ?> TRIMESTRE · GESTIÓN <?= gestion || '2026' ?></div>
+  </div>
+
+  <table class="meta-table">
+    <tr>
+      <td class="k">Curso / Nivel:</td><td><strong><?= curso || 'N/A' ?></strong></td>
+      <td class="k">Maestra Titular:</td><td><?= maestra || 'N/A' ?></td>
+    </tr>
+    <tr>
+      <td class="k">Dirección de Nivel:</td><td><?= directora || 'N/A' ?></td>
+      <td class="k">Fecha de Emisión:</td><td><?= fechaEmision || '' ?></td>
+    </tr>
+  </table>
+
+  <table class="main">
+    <thead>
+      <tr>
+        <th style="width: 3%;">N°</th>
+        <th style="width: 8%;">Código SIS</th>
+        <th style="width: 30%; text-align: left; padding-left: 8px;">Apellidos y Nombres</th>
+        <th style="width: 9%;">Cosmos y Pens.</th>
+        <th style="width: 9%;">Comunidad y Soc.</th>
+        <th style="width: 9%;">Vida y Territorio</th>
+        <th style="width: 9%;">Ciencia y Tec.</th>
+        <th style="width: 7%;">% Asist.</th>
+        <th style="width: 6%;">Faltas</th>
+        <th style="width: 7%;">Conducta</th>
+      </tr>
+    </thead>
+    <tbody>
+      <? for (var i = 0; i < filas.length; i++) { var f = filas[i]; ?>
+      <tr>
+        <td><?= f.nro ?></td>
+        <td><?= f.cod || '-' ?></td>
+        <td class="nombre"><?= f.nombre || '-' ?></td>
+        <td class="<?= f.cp !== '-' ? 'nota-' + f.cp : 'nota-NA' ?>"><?= f.cp ?></td>
+        <td class="<?= f.cs !== '-' ? 'nota-' + f.cs : 'nota-NA' ?>"><?= f.cs ?></td>
+        <td class="<?= f.vtt !== '-' ? 'nota-' + f.vtt : 'nota-NA' ?>"><?= f.vtt ?></td>
+        <td class="<?= f.ctp !== '-' ? 'nota-' + f.ctp : 'nota-NA' ?>"><?= f.ctp ?></td>
+        <td><strong><?= f.asistenciaPct ?></strong></td>
+        <td><?= f.asistenciaFaltas ?></td>
+        <td><strong><?= f.conductaNum ?></strong></td>
+      </tr>
+      <? } ?>
+    </tbody>
+  </table>
+
+  <div class="legend">
+    <span class="nota-DP">DP</span> Desarrollo Pleno
+    <span class="nota-DO">DO</span> Desarrollo Óptimo
+    <span class="nota-DA">DA</span> Desarrollo Aceptable
+    <span class="nota-ED">ED</span> En Desarrollo
+    <span class="nota-NA">-</span> Sin Evaluación
+  </div>
+
+  <table class="firmas">
+    <tr>
+      <td>
+        <div class="linea"></div>
+        <strong style="color: #0f172a;"><?= maestra || 'MAESTRA DE AULA' ?></strong><br>
+        <span style="color: #64748b; font-size: 7.5pt;">Maestra de Aula</span>
+      </td>
+      <td>
+        <div class="linea"></div>
+        <strong style="color: #0f172a;"><?= directora || 'DIRECCIÓN DE NIVEL' ?></strong><br>
+        <span style="color: #64748b; font-size: 7.5pt;">Dirección de Nivel Inicial</span>
+      </td>
+    </tr>
+  </table>
+
+  <div class="footer">
+    🔒 DOCUMENTO OFICIAL INTERNO · Colegio Británico Santa Cruz · Generado el <?= fechaEmision || '' ?>
+  </div>
+</body>
+</html>

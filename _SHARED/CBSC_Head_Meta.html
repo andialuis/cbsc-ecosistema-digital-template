@@ -1,0 +1,691 @@
+<!-- ============================================================================
+     CBSC HEAD META — SEO, OPEN GRAPH, PWA & ACCESSIBILITY TOKENS 2026
+     Colegio Británico Santa Cruz · Santa Cruz de la Sierra, Bolivia
+     Incrustar en el <head> de cada aplicación para garantizar indexación correcta,
+     previsualización en WhatsApp / Classroom / Teams y compatibilidad PWA
+     completa en PC (Chrome/Edge), Android y iPhone (iOS Safari).
+     ============================================================================ -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+<!-- Metadatos de Identidad Institucional y SEO -->
+<meta name="author" content="Colegio Británico Santa Cruz">
+<meta name="application-name" content="Ecosistema Digital CBSC 2026">
+<meta name="generator" content="Google Apps Script (V8) & CBSC Engineering">
+<meta name="theme-color" content="#0A2540">
+<meta name="msapplication-TileColor" content="#0A2540">
+<meta name="geo.region" content="BO-S">
+<meta name="geo.placename" content="Santa Cruz de la Sierra">
+<meta name="geo.position" content="-17.7833;-63.1821">
+<meta name="ICBM" content="-17.7833, -63.1821">
+
+<!-- Open Graph / WhatsApp / Facebook / LinkedIn Cards -->
+<meta property="og:site_name" content="Colegio Británico Santa Cruz · Ecosistema Digital">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_BO">
+<meta property="og:image" content="https://lh3.googleusercontent.com/d/TU_GOOGLE_ID_AQUI=w1200-h630-p">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Colegio Británico Santa Cruz — Ecosistema Digital Educativo 2026">
+
+<!-- Twitter Card Tags -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@cbsc_oficial">
+<meta name="twitter:creator" content="@cbsc_oficial">
+<meta name="twitter:image" content="https://lh3.googleusercontent.com/d/TU_GOOGLE_ID_AQUI=w1200-h630-p">
+
+<!-- PWA & Capacidades Móviles Nativas iOS / Android -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CBSC 2026">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+
+<!-- Favicon Institucional SVG Incrustado (Fallback inicial) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230A2540'/%3E%3Cpath d='M50 14 L82 28 L82 60 C82 76 68 88 50 94 C32 88 18 76 18 60 L18 28 Z' fill='none' stroke='%23D4AF37' stroke-width='4'/%3E%3Cpath d='M50 26 L50 82 M28 52 L72 52' stroke='%23D4AF37' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='52' r='8' fill='%23D4AF37'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230A2540'/%3E%3Cpath d='M50 14 L82 28 L82 60 C82 76 68 88 50 94 C32 88 18 76 18 60 L18 28 Z' fill='none' stroke='%23D4AF37' stroke-width='4'/%3E%3Cpath d='M50 26 L50 82 M28 52 L72 52' stroke='%23D4AF37' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='52' r='8' fill='%23D4AF37'/%3E%3C/svg%3E">
+
+<!-- Schema.org Datos Estructurados JSON-LD (EducationalOrganization) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  "name": "Colegio Británico Santa Cruz",
+  "alternateName": "CBSC",
+  "url": "https://colegiobritanico.edu.bo",
+  "logo": "https://colegiobritanico.edu.bo/logo.png",
+  "description": "Institución educativa bilingüe de excelencia en Santa Cruz de la Sierra, Bolivia. Innovación pedagógica y ecosistema digital 2026.",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Santa Cruz de la Sierra",
+    "addressRegion": "Santa Cruz",
+    "addressCountry": "BO"
+  },
+  "educationalLevel": ["Educación Inicial", "Educación Primaria", "Educación Secundaria"]
+}
+</script>
+
+<!-- ============================================================================
+     CBSC PWA STYLES — SAFE AREA INSETS (iOS) & INTERFAZ DE INSTALACIÓN
+     ============================================================================ -->
+<style id="cbsc-pwa-injected-styles">
+  /* Soporte de Notch y Dynamic Island en iPhone / iPad */
+  @supports (padding: env(safe-area-inset-top)) {
+    :root {
+      --cbsc-safe-top: env(safe-area-inset-top, 0px);
+      --cbsc-safe-bottom: env(safe-area-inset-bottom, 0px);
+      --cbsc-safe-left: env(safe-area-inset-left, 0px);
+      --cbsc-safe-right: env(safe-area-inset-right, 0px);
+    }
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      min-height: -webkit-fill-available;
+    }
+  }
+
+  /* Banner Flotante Discreto de Instalación CBSC */
+  .cbsc-pwa-banner-wrap {
+    position: fixed;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    right: 20px;
+    z-index: 999990;
+    max-width: 380px;
+    width: calc(100% - 40px);
+    background: linear-gradient(135deg, #0A2540 0%, #153A65 100%);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 16px;
+    box-shadow: 0 12px 36px rgba(10, 37, 64, 0.45), 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #FFFFFF;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    animation: cbscPwaSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  @keyframes cbscPwaSlideUp {
+    from { opacity: 0; transform: translateY(24px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .cbsc-pwa-icon-box {
+    width: 44px;
+    height: 44px;
+    background: #061729;
+    border: 1.5px solid #D4AF37;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  .cbsc-pwa-icon-box svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .cbsc-pwa-text-box {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cbsc-pwa-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0 0 2px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cbsc-pwa-badge {
+    color: #D4AF37;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .cbsc-pwa-desc {
+    font-size: 0.74rem;
+    color: #CBD5E1;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cbsc-pwa-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .cbsc-pwa-btn-install {
+    background: linear-gradient(135deg, #D4AF37 0%, #AA820A 100%);
+    color: #0A2540;
+    border: none;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(212, 175, 55, 0.3);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .cbsc-pwa-btn-install:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .cbsc-pwa-btn-close {
+    background: transparent;
+    border: none;
+    color: #94A3B8;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 6px;
+    cursor: pointer;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cbsc-pwa-btn-close:hover {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Modal Guía iOS Safari (iPhone / iPad) */
+  .cbsc-ios-modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 37, 64, 0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 999999;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: env(safe-area-inset-bottom, 12px);
+    animation: cbscFadeIn 0.25s ease forwards;
+  }
+
+  @keyframes cbscFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .cbsc-ios-modal-card {
+    background: #0A2540;
+    border: 1px solid #D4AF37;
+    border-radius: 24px 24px 18px 18px;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 14px;
+    padding: 24px 20px 20px 20px;
+    color: #FFFFFF;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.4);
+    position: relative;
+    animation: cbscSheetUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes cbscSheetUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .cbsc-ios-handle {
+    width: 40px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 2px;
+    margin: -10px auto 16px auto;
+  }
+
+  .cbsc-ios-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .cbsc-ios-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+
+  .cbsc-ios-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #D4AF37;
+    color: #0A2540;
+    font-weight: 800;
+    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .cbsc-ios-btn-done {
+    width: 100%;
+    background: #D4AF37;
+    color: #0A2540;
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-top: 14px;
+    cursor: pointer;
+  }
+
+  /* Barra de advertencia si se navega en WhatsApp / Teams */
+  .cbsc-inapp-alert {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: #B45309;
+    color: #FFFFFF;
+    font-size: 0.78rem;
+    padding: 8px 12px;
+    z-index: 999995;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    font-family: system-ui, sans-serif;
+  }
+
+  .cbsc-inapp-alert button {
+    background: #FFFFFF;
+    color: #B45309;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Toast de Notificación PWA */
+  .cbsc-pwa-toast {
+    position: fixed;
+    top: calc(20px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    background: #061729;
+    border: 1px solid #D4AF37;
+    color: #FFFFFF;
+    padding: 9px 18px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    z-index: 999999;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    animation: cbscFadeIn 0.2s ease forwards;
+  }
+</style>
+
+<!-- ============================================================================
+     CBSC PWA ENGINE — MANIFEST DINÁMICO, TOUCH-ICON PNG Y GESTOR MULTIPLATAFORMA
+     ============================================================================ -->
+<script id="cbsc-pwa-engine-script">
+(function() {
+  'use strict';
+
+  // 1. Detección de Nombre Específico de la Aplicación
+  function resolverNombrePwaCBSC_() {
+    if (window.CBSC_APP_PWA_NAME) return window.CBSC_APP_PWA_NAME;
+    var t = (document.title || "").toLowerCase();
+    if (t.indexOf("hub") !== -1 || t.indexOf("caja de herramientas") !== -1) return "CBSC Hub";
+    if (t.indexOf("admin") !== -1 || t.indexOf("consola") !== -1) return "CBSC Admin";
+    if (t.indexOf("enfermer") !== -1 || t.indexOf("salud") !== -1) return "CBSC Enfermería";
+    if (t.indexOf("porter") !== -1 || t.indexOf("ingreso") !== -1) return "CBSC Portería";
+    if (t.indexOf("pasillo") !== -1) return "CBSC Pase Pasillo";
+    if (t.indexOf("convivencia") !== -1 || t.indexOf("falta") !== -1 || t.indexOf("disciplin") !== -1) return "CBSC Convivencia";
+    if (t.indexOf("asistencia") !== -1) {
+      if (t.indexOf("móvil") !== -1 || t.indexOf("movil") !== -1) return "CBSC Asistencias Móvil";
+      if (t.indexOf("primaria tm") !== -1) return "CBSC Asis. Primaria TM";
+      if (t.indexOf("primaria") !== -1 && t.indexOf("tt") !== -1) return "CBSC Asis. Primaria TT";
+      if (t.indexOf("secundaria tm") !== -1) return "CBSC Asis. Secundaria TM";
+      if (t.indexOf("secundaria tt") !== -1) return "CBSC Asis. Secundaria TT";
+      return "CBSC Asistencias";
+    }
+    if (t.indexOf("classroom") !== -1 || t.indexOf("aula") !== -1 || t.indexOf("tutor") !== -1) return "CBSC Aulas Virtuales";
+    if (t.indexOf("circular") !== -1 || t.indexOf("comunicad") !== -1) return "CBSC Circulares";
+    if (t.indexOf("document") !== -1 || t.indexOf("entrega") !== -1) return "CBSC Documental";
+    if (t.indexOf("trazabilidad") !== -1) return "CBSC Trazabilidad";
+    if (t.indexOf("padrón") !== -1 || t.indexOf("padron") !== -1) return "CBSC Padrón";
+    if (t.indexOf("medio") !== -1 || t.indexOf("cdn") !== -1) return "CBSC Medios";
+
+    var limpio = (document.title || "").replace(/[-|–•].*$/, "").replace(/colegio brit[aá]nico.*$/i, "").trim();
+    return limpio ? ("CBSC " + limpio) : "CBSC 2026";
+  }
+
+  // 2. Generador de Icono Rasterizado PNG en Canvas (180x180 px para iPhone / iOS WebClip)
+  function generarIconoPngCBSC_() {
+    try {
+      var canvas = document.createElement('canvas');
+      canvas.width = 180;
+      canvas.height = 180;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+
+      // Fondo azul institucional Navy CBSC
+      ctx.fillStyle = '#0A2540';
+      ctx.fillRect(0, 0, 180, 180);
+
+      // Marco dorado sutil
+      ctx.strokeStyle = '#D4AF37';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(5, 5, 170, 170);
+
+      // Silueta del escudo
+      ctx.strokeStyle = '#D4AF37';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(90, 26);
+      ctx.lineTo(144, 48);
+      ctx.lineTo(144, 102);
+      ctx.bezierCurveTo(144, 134, 118, 154, 90, 164);
+      ctx.bezierCurveTo(62, 154, 36, 134, 36, 102);
+      ctx.lineTo(36, 48);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Cruz heráldica interior
+      ctx.beginPath();
+      ctx.moveTo(90, 44);
+      ctx.lineTo(90, 142);
+      ctx.moveTo(50, 88);
+      ctx.lineTo(130, 88);
+      ctx.stroke();
+
+      // Isotipo circular central
+      ctx.fillStyle = '#D4AF37';
+      ctx.beginPath();
+      ctx.arc(90, 88, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      var pngUrl = canvas.toDataURL('image/png');
+
+      // Actualizar o crear link apple-touch-icon
+      var appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+      if (appleLink) {
+        appleLink.href = pngUrl;
+      } else {
+        appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.href = pngUrl;
+        document.head.appendChild(appleLink);
+      }
+      return pngUrl;
+    } catch(e) {
+      return null;
+    }
+  }
+
+  // 3. Inyección Dinámica del Web App Manifest
+  function inyectarManifestPwa_(nombreApp, iconPngUrl) {
+    try {
+      var iconSrc = iconPngUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230A2540'/%3E%3Cpath d='M50 14 L82 28 L82 60 C82 76 68 88 50 94 C32 88 18 76 18 60 L18 28 Z' fill='none' stroke='%23D4AF37' stroke-width='4'/%3E%3Cpath d='M50 26 L50 82 M28 52 L72 52' stroke='%23D4AF37' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='52' r='8' fill='%23D4AF37'/%3E%3C/svg%3E";
+
+      var manifestObj = {
+        name: "Colegio Británico Santa Cruz — " + nombreApp,
+        short_name: nombreApp,
+        description: "Ecosistema Educativo CBSC 2026 · " + nombreApp,
+        start_url: window.location.href,
+        scope: window.location.href.split('?')[0],
+        display: "standalone",
+        orientation: "any",
+        background_color: "#0A2540",
+        theme_color: "#0A2540",
+        lang: "es-BO",
+        icons: [
+          {
+            src: iconSrc,
+            sizes: "180x180 192x192 512x512",
+            type: iconPngUrl ? "image/png" : "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      var blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      var manifestUrl = URL.createObjectURL(blob);
+
+      var link = document.querySelector('link[rel="manifest"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'manifest';
+        document.head.appendChild(link);
+      }
+      link.href = manifestUrl;
+    } catch(e) {
+      console.warn("Aviso inyección manifest PWA:", e.message);
+    }
+  }
+
+  // 4. Variables de Estado y Detección
+  var nombreApp = resolverNombrePwaCBSC_();
+  var iconPng = generarIconoPngCBSC_();
+  inyectarManifestPwa_(nombreApp, iconPng);
+
+  var ua = navigator.userAgent || '';
+  var esModoPwa = window.matchMedia('(display-mode: standalone)').matches ||
+                  window.navigator.standalone === true ||
+                  document.referrer.includes('android-app://');
+  var esIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+  var esSafari = esIOS && /WebKit/i.test(ua) && !/CriOS|FxiOS|OPiOS|mercury/i.test(ua);
+  var esInAppBrowser = /FBAN|FBAV|Instagram|WhatsApp|Teams|Line/i.test(ua);
+
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    // Disparar banner suave si no está instalado
+    if (!esModoPwa) {
+      mostrarBannerInstalacionPWA_();
+    }
+  });
+
+  // 5. Interfaz Visual de Instalación
+  function mostrarBannerInstalacionPWA_() {
+    if (esModoPwa) return;
+    if (window.top !== window) return; // Si corre embebido en un iframe del Hub, no duplicar banner
+
+    // Verificar si el usuario descartó el aviso recientemente (7 días)
+    var descartado = localStorage.getItem('cbsc_pwa_dismiss_v1');
+    if (descartado && Number(descartado) > Date.now()) return;
+
+    if (document.getElementById('cbsc-pwa-banner-el')) return;
+
+    var wrap = document.createElement('div');
+    wrap.id = 'cbsc-pwa-banner-el';
+    wrap.className = 'cbsc-pwa-banner-wrap';
+    wrap.innerHTML = '' +
+      '<div class="cbsc-pwa-icon-box">' +
+        '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#0A2540"/><path d="M50 14 L82 28 L82 60 C82 76 68 88 50 94 C32 88 18 76 18 60 L18 28 Z" fill="none" stroke="#D4AF37" stroke-width="6"/><path d="M50 26 L50 82 M28 52 L72 52" stroke="#D4AF37" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="52" r="9" fill="#D4AF37"/></svg>' +
+      '</div>' +
+      '<div class="cbsc-pwa-text-box">' +
+        '<div class="cbsc-pwa-badge">Acceso Rápido</div>' +
+        '<div class="cbsc-pwa-title">' + nombreApp + '</div>' +
+        '<p class="cbsc-pwa-desc">Instalar en la pantalla de inicio</p>' +
+      '</div>' +
+      '<div class="cbsc-pwa-actions">' +
+        '<button class="cbsc-pwa-btn-install" id="cbsc-btn-trigger-pwa">Instalar</button>' +
+        '<button class="cbsc-pwa-btn-close" id="cbsc-btn-close-pwa" title="Cerrar">&times;</button>' +
+      '</div>';
+
+    document.body.appendChild(wrap);
+
+    document.getElementById('cbsc-btn-trigger-pwa').addEventListener('click', function() {
+      window.CBSC_abrirInstaladorPWA();
+    });
+
+    document.getElementById('cbsc-btn-close-pwa').addEventListener('click', function() {
+      wrap.style.opacity = '0';
+      wrap.style.transform = 'translateY(16px)';
+      setTimeout(function() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 250);
+      // Descartar por 7 días
+      localStorage.setItem('cbsc_pwa_dismiss_v1', String(Date.now() + 7 * 24 * 60 * 60 * 1000));
+    });
+  }
+
+  // 6. Modal Específico para iPhone / iPad (iOS Safari)
+  function abrirModalGuiaiOS_() {
+    var existente = document.getElementById('cbsc-ios-modal-el');
+    if (existente) existente.remove();
+
+    var backdrop = document.createElement('div');
+    backdrop.id = 'cbsc-ios-modal-el';
+    backdrop.className = 'cbsc-ios-modal-backdrop';
+    backdrop.innerHTML = '' +
+      '<div class="cbsc-ios-modal-card">' +
+        '<div class="cbsc-ios-handle"></div>' +
+        '<div class="cbsc-ios-header">' +
+          '<div class="cbsc-pwa-icon-box">' +
+            '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#0A2540"/><path d="M50 14 L82 28 L82 60 C82 76 68 88 50 94 C32 88 18 76 18 60 L18 28 Z" fill="none" stroke="#D4AF37" stroke-width="6"/><path d="M50 26 L50 82 M28 52 L72 52" stroke="#D4AF37" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="52" r="9" fill="#D4AF37"/></svg>' +
+          '</div>' +
+          '<div>' +
+            '<h4 style="margin:0;font-size:1rem;color:#D4AF37;font-weight:800;">Instalar ' + nombreApp + '</h4>' +
+            '<p style="margin:2px 0 0 0;font-size:0.75rem;color:#94A3B8;">Acceso directo en la pantalla de tu iPhone</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cbsc-ios-step">' +
+          '<div class="cbsc-ios-step-num">1</div>' +
+          '<div>Toca el botón <strong>Compartir</strong> en la barra inferior de Safari <span style="font-size:1.1rem;margin-left:4px;">⎋</span>.</div>' +
+        '</div>' +
+        '<div class="cbsc-ios-step">' +
+          '<div class="cbsc-ios-step-num">2</div>' +
+          '<div>Desliza hacia abajo en el menú y selecciona <strong>"Agregar al inicio"</strong> <span style="font-size:1.1rem;margin-left:4px;">➕</span>.</div>' +
+        '</div>' +
+        '<div class="cbsc-ios-step">' +
+          '<div class="cbsc-ios-step-num">3</div>' +
+          '<div>Toca <strong>"Agregar"</strong> en la esquina superior derecha para finalizar.</div>' +
+        '</div>' +
+        '<button class="cbsc-ios-btn-done" id="cbsc-btn-done-ios">¡Entendido!</button>' +
+      '</div>';
+
+    document.body.appendChild(backdrop);
+    document.getElementById('cbsc-btn-done-ios').addEventListener('click', function() {
+      backdrop.remove();
+    });
+    backdrop.addEventListener('click', function(e) {
+      if (e.target === backdrop) backdrop.remove();
+    });
+  }
+
+  // 7. Toast Rápido Informativo
+  function mostrarToastPwa_(mensaje) {
+    var toast = document.createElement('div');
+    toast.className = 'cbsc-pwa-toast';
+    toast.textContent = mensaje;
+    document.body.appendChild(toast);
+    setTimeout(function() {
+      toast.style.opacity = '0';
+      toast.style.transition = 'opacity 0.3s ease';
+      setTimeout(function() { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 300);
+    }, 3200);
+  }
+
+  // 8. Detección y Barra de Aviso para WhatsApp / Teams Webview
+  function verificarInAppBrowser_() {
+    if (esInAppBrowser && !esModoPwa && window.top === window) {
+      var bar = document.createElement('div');
+      bar.className = 'cbsc-inapp-alert';
+      bar.innerHTML = '' +
+        '<span>💡 Para disfrutar la mejor experiencia e instalar la app, ábrela en <strong>Chrome</strong> o <strong>Safari</strong>.</span>' +
+        '<button id="cbsc-btn-copy-link">Copiar Enlace</button>';
+      document.body.insertBefore(bar, document.body.firstChild);
+
+      document.getElementById('cbsc-btn-copy-link').addEventListener('click', function() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(window.location.href).then(function() {
+            mostrarToastPwa_('✓ Enlace copiado. Pégalo en tu navegador para continuar.');
+          });
+        } else {
+          prompt('Copia este enlace para abrirlo en tu navegador:', window.location.href);
+        }
+      });
+    }
+  }
+
+  // 9. API Pública Institucional CBSC
+  window.CBSC_abrirInstaladorPWA = function() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(choice) {
+        if (choice.outcome === 'accepted') {
+          mostrarToastPwa_('✓ ' + nombreApp + ' instalada con éxito');
+          var b = document.getElementById('cbsc-pwa-banner-el');
+          if (b) b.remove();
+        }
+        deferredPrompt = null;
+      });
+    } else if (esIOS) {
+      abrirModalGuiaiOS_();
+    } else {
+      // PC o Android sin evento nativo disponible
+      mostrarToastPwa_('Presiona el icono de instalación (+) o menú del navegador > "Instalar ' + nombreApp + '"');
+    }
+  };
+
+  // Inicializar en DOMReady
+  function iniciarPWA_() {
+    verificarInAppBrowser_();
+    // En iOS o PC, si no hay beforeinstallprompt en 2.5s, mostrar el banner de instalación suave
+    setTimeout(function() {
+      if (!esModoPwa && !esInAppBrowser) {
+        mostrarBannerInstalacionPWA_();
+      }
+    }, 2500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciarPWA_);
+  } else {
+    iniciarPWA_();
+  }
+
+  // 10. Sanitizador Universal Frontend XSS (CBSC Security 2026)
+  window.CBSC_escapeHtml = function(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
+  window.escapeHtml_ = window.CBSC_escapeHtml;
+  window.escapeHtml = window.CBSC_escapeHtml;
+  window.CBSC_Sanitizer = { escapeHtml: window.CBSC_escapeHtml };
+
+})();
+</script>

@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+<?!= include('CBSC_Head_Meta'); ?>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet"/>
+<title>CBSC — Convivencia & Disciplina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<?!= include('CBSC_Design_Tokens'); ?>
+<?!= include('CBSC_Padron_Client'); ?>
+<style>
+/* ============================================================
+   CBSC Design System — British Modern 2026
+   Navy #0A2540 | Gold #D4AF37 | Dark #07121E
+   ============================================================ */
+:root {
+  --navy: #0A2540;
+  --gold: #D4AF37;
+  --gold-light: #F5E07A;
+  --white: #FFFFFF;
+  --bg: #F8FAFC;
+  --card-bg: #FFFFFF;
+  --text: #0F172A;
+  --text-muted: #64748B;
+  --border: #E2E8F0;
+  --leve: #854D0E;
+  --leve-bg: #FEF9C3;
+  --leve-border: #EAB308;
+  --grave: #9A3412;
+  --grave-bg: #FED7AA;
+  --grave-border: #F97316;
+  --muy-grave: #991B1B;
+  --muy-grave-bg: #FCA5A5;
+  --muy-grave-border: #EF4444;
+  --gravisima: #581C87;
+  --gravisima-bg: #F3E8FF;
+  --gravisima-border: #A855F7;
+  --verde: #16A34A;
+  --amarillo: #D97706;
+  --naranja: #EA580C;
+  --rojo: #DC2626;
+  --shadow: 0 4px 24px rgba(10,37,64,.10);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: .25s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"] {
+  --bg: #07121E;
+  --card-bg: #0A2540;
+  --text: #F1F5F9;
+  --text-muted: #94A3B8;
+  --border: #1E3A5F;
+  --leve-bg: #422006;
+  --grave-bg: #431407;
+  --muy-grave-bg: #450A0A;
+  --gravisima-bg: #3B0764;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition);}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+
+/* ── HEADER ── */
+.app-header{
+  background:var(--navy);
+  color:var(--white);
+  padding:0 24px;
+  min-height:64px;
+  height:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,.3);
+  gap:12px;
+}
+.header-brand{display:flex;align-items:center;gap:12px;}
+.header-brand .logo-crest{
+  width:38px;height:38px;
+  background:var(--gold);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cinzel',serif;
+  font-weight:700;font-size:16px;
+  color:var(--navy);
+}
+.header-brand h1{font-family:'Cinzel',serif;font-size:1.1rem;font-weight:600;letter-spacing:.02em;}
+.header-brand p{font-size:.7rem;opacity:.7;letter-spacing:.08em;text-transform:uppercase;}
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.btn-icon{
+  background:rgba(255,255,255,.1);
+  border:none;color:var(--white);
+  width:36px;height:36px;
+  border-radius:50%;cursor:pointer;
+  transition:background var(--transition);
+  display:flex;align-items:center;justify-content:center;
+}
+.btn-icon:hover{background:rgba(212,175,55,.3);}
+#reloj-scz{font-size:.75rem;opacity:.8;font-variant-numeric:tabular-nums;}
+.badge-version{
+  background:rgba(212,175,55,.2);
+  border:1px solid var(--gold);
+  color:var(--gold);
+  font-size:.65rem;
+  padding:2px 8px;
+  border-radius:20px;
+  letter-spacing:.05em;
+}
+
+/* ── NAVEGACIÓN ── */
+.nav-tabs{
+  background:var(--card-bg);
+  border-bottom:2px solid var(--border);
+  display:flex;
+  padding:0 24px;
+  gap:4px;
+  overflow-x:auto;
+}
+.nav-tab{
+  display:flex;align-items:center;gap:8px;
+  padding:14px 20px;
+  border:none;background:transparent;
+  color:var(--text-muted);cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:500;
+  border-bottom:3px solid transparent;
+  transition:all var(--transition);
+  white-space:nowrap;
+}
+.nav-tab:hover{color:var(--navy);border-bottom-color:var(--border);}
+.nav-tab.activo{color:var(--navy);border-bottom-color:var(--gold);font-weight:600;}
+[data-theme="dark"] .nav-tab:hover,[data-theme="dark"] .nav-tab.activo{color:var(--gold);}
+
+/* ── MAIN ── */
+.main-content{max-width:1100px;margin:0 auto;padding:28px 20px;}
+
+/* ── CARDS ── */
+.card{
+  background:var(--card-bg);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  padding:28px;
+  margin-bottom:24px;
+  transition:background var(--transition),border var(--transition);
+}
+.card-title{
+  font-family:'Cinzel',serif;
+  font-size:1.1rem;font-weight:600;
+  color:var(--navy);
+  margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+}
+[data-theme="dark"] .card-title{color:var(--gold);}
+.card-title i{color:var(--gold);}
+
+/* ── FORM ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr;}}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:.85rem;font-weight:500;color:var(--text-muted);letter-spacing:.02em;}
+input,select,textarea{
+  padding:10px 14px;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  font-family:'Outfit',sans-serif;font-size:.95rem;
+  background:var(--bg);color:var(--text);
+  transition:border var(--transition),box-shadow var(--transition);
+  width:100%;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--navy);
+  box-shadow:0 0 0 3px rgba(10,37,64,.1);
+}
+[data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea{
+  background:#0D1F35;border-color:#1E3A5F;
+}
+textarea{resize:vertical;min-height:80px;}
+.check-group{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  cursor:pointer;
+}
+.check-group input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--navy);}
+.check-group label{font-size:.9rem;cursor:pointer;color:var(--text);margin:0;}
+
+/* ── NIVEL SELECTOR ── */
+.nivel-selector{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:4px;}
+@media(max-width:640px){.nivel-selector{grid-template-columns:1fr;}}
+.nivel-card{
+  border:2px solid var(--border);border-radius:var(--radius-sm);
+  padding:14px;cursor:pointer;
+  transition:all var(--transition);
+  position:relative;
+}
+.nivel-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+.nivel-card.seleccionado{border-width:3px;}
+.nivel-card input[type=radio]{position:absolute;opacity:0;pointer-events:none;}
+.nivel-card .nivel-icon{font-size:1.6rem;margin-bottom:6px;}
+.nivel-card .nivel-nom{font-family:'Cinzel',serif;font-size:.9rem;font-weight:600;}
+.nivel-card .nivel-sub{font-size:.75rem;color:var(--text-muted);margin-top:2px;}
+.nivel-card .nivel-san{font-size:.72rem;opacity:.8;margin-top:4px;font-style:italic;}
+.nivel-leve{background:var(--leve-bg);border-color:var(--leve-border);}
+.nivel-leve.seleccionado{border-color:var(--leve);}
+.nivel-grave{background:var(--grave-bg);border-color:var(--grave-border);}
+.nivel-grave.seleccionado{border-color:var(--grave);}
+.nivel-muy-grave{background:var(--muy-grave-bg);border-color:var(--muy-grave-border);}
+.nivel-muy-grave.seleccionado{border-color:var(--muy-grave);}
+.nivel-gravisima{background:var(--gravisima-bg);border-color:var(--gravisima-border);}
+.nivel-gravisima.seleccionado{border-color:var(--gravisima);}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 22px;border-radius:var(--radius-sm);
+  font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;
+  cursor:pointer;border:none;
+  transition:all var(--transition);
+  text-decoration:none;
+}
+.btn:disabled{opacity:.5;pointer-events:none;}
+.btn-primary{background:var(--navy);color:var(--white);}
+.btn-primary:hover{background:#0D3060;box-shadow:0 6px 20px rgba(10,37,64,.3);}
+.btn-gold{background:var(--gold);color:var(--navy);}
+.btn-gold:hover{background:#C4A028;box-shadow:0 6px 20px rgba(212,175,55,.4);}
+.btn-outline{background:transparent;border:2px solid var(--navy);color:var(--navy);}
+.btn-outline:hover{background:var(--navy);color:var(--white);}
+.btn-danger{background:#DC2626;color:var(--white);}
+.btn-sm{padding:7px 14px;font-size:.82rem;}
+
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:24px;}
+.kpi-card{
+  background:var(--card-bg);border-radius:var(--radius);border:1px solid var(--border);
+  padding:18px;text-align:center;transition:all var(--transition);
+}
+.kpi-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);}
+.kpi-num{font-family:'Cinzel',serif;font-size:2.2rem;font-weight:700;line-height:1;}
+.kpi-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-top:6px;}
+.kpi-leve .kpi-num{color:var(--leve);}
+.kpi-grave .kpi-num{color:var(--grave);}
+.kpi-muy .kpi-num{color:var(--muy-grave);}
+.kpi-grav .kpi-num{color:var(--gravisima);}
+.kpi-total .kpi-num{color:var(--navy);}
+
+/* ── SEMÁFORO ── */
+.semaforo{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:20px;font-weight:600;font-size:.85rem;}
+.semaforo.verde{background:#DCFCE7;color:var(--verde);}
+.semaforo.amarillo{background:#FEF3C7;color:var(--amarillo);}
+.semaforo.naranja{background:#FFEDD5;color:var(--naranja);}
+.semaforo.rojo{background:#FEE2E2;color:var(--rojo);}
+
+/* ── TIMELINE ── */
+.timeline{position:relative;padding-left:24px;}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--border);}
+.timeline-item{position:relative;margin-bottom:20px;}
+.timeline-dot{
+  position:absolute;left:-24px;top:12px;
+  width:16px;height:16px;border-radius:50%;border:2px solid var(--white);
+  box-shadow:0 0 0 2px var(--border);
+}
+.timeline-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;}
+.timeline-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;}
+.timeline-fecha{font-size:.75rem;color:var(--text-muted);}
+.timeline-medida{font-size:.8rem;color:var(--text-muted);margin-top:6px;font-style:italic;}
+.tl-leve .timeline-dot{background:var(--leve-border);}
+.tl-grave .timeline-dot{background:var(--grave-border);}
+.tl-muy .timeline-dot{background:var(--muy-grave-border);}
+.tl-grav .timeline-dot{background:var(--gravisima-border);}
+
+/* ── BADGE DE NIVEL ── */
+.badge-nivel{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:12px;
+  font-size:.75rem;font-weight:600;letter-spacing:.04em;
+}
+.badge-leve{background:var(--leve-bg);color:var(--leve);}
+.badge-grave{background:var(--grave-bg);color:var(--grave);}
+.badge-muy-grave{background:var(--muy-grave-bg);color:var(--muy-grave);}
+.badge-gravisima{background:var(--gravisima-bg);color:var(--gravisima);}
+
+/* ── ALERTA CARDS ── */
+.alerta-card{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px;border-radius:var(--radius-sm);border-left:4px solid;
+  margin-bottom:12px;
+}
+.alerta-critico{background:#FEF2F2;border-color:#EF4444;}
+.alerta-atencion{background:#FFFBEB;border-color:#F59E0B;}
+[data-theme="dark"] .alerta-critico{background:#450A0A;}
+[data-theme="dark"] .alerta-atencion{background:#422006;}
+
+/* ── BAR CHARTS (CSS puro) ── */
+.bar-list{display:flex;flex-direction:column;gap:12px;}
+.bar-item-label{font-size:.82rem;color:var(--text);margin-bottom:4px;display:flex;justify-content:space-between;}
+.bar-track{background:var(--border);border-radius:4px;height:10px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--gold);border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1);}
+
+/* ── TOAST ── */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:var(--cbsc-z-toast, 2500) !important;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+.toast{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 20px;border-radius:var(--radius-sm);
+  background:var(--navy);color:var(--white);
+  box-shadow:0 8px 32px rgba(0,0,0,.25);
+  animation:slideIn .3s ease;
+  max-width:360px;font-size:.9rem;
+  pointer-events:auto;
+}
+.toast.success{background:#16A34A;}
+.toast.error{background:#DC2626;}
+.toast.warning{background:#D97706;}
+@keyframes slideIn{from{transform:translateX(100px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* ── SPINNER ── */
+.spinner{display:inline-block;width:20px;height:20px;border:2.5px solid rgba(255,255,255,.3);border-top-color:var(--white);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── SEARCH BOX ── */
+.search-box{display:flex;gap:10px;margin-bottom:20px;}
+.search-box input{flex:1;}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:48px 20px;color:var(--text-muted);}
+.empty-state i{font-size:3rem;margin-bottom:16px;color:var(--border);}
+
+/* ── PROTOCOLO BANNER ── */
+.protocolo-banner{
+  background:#7C3AED;color:var(--white);
+  border-radius:var(--radius-sm);padding:14px 18px;
+  display:flex;align-items:flex-start;gap:12px;
+  margin-top:8px;font-size:.88rem;
+}
+.protocolo-banner.oculto{display:none;}
+
+/* ── CLASES ESTRUCTURALES ADAPTATIVAS ── */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+.actuacion-checks-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+  background: var(--bg);
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.form-actions-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.expediente-filtros-box {
+  background: rgba(10,37,64,0.03);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+[data-theme="dark"] .expediente-filtros-box {
+  background: rgba(255,255,255,0.03);
+}
+.expediente-filtros-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+.reportes-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.reportes-header-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+[data-theme="dark"] .reportes-header-title {
+  color: var(--gold);
+}
+.reportes-header-title i {
+  color: var(--gold);
+}
+.reportes-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.reportes-toolbar input[type="month"] {
+  width: auto;
+  padding: 7px 12px;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+}
+.reportes-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.expediente-header-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.expediente-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.expediente-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.padron-item-row {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  transition: background 0.15s ease;
+}
+.padron-item-row:hover, .padron-item-row:active {
+  background: rgba(212,175,55,0.16);
+}
+
+/* Barra de Navegación Inferior Nativa (Solo Móvil) */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* ── RESPONSIVE DESIGN ERGONÓMICO TABLET Y MÓVIL ── */
+@media(max-width: 960px) {
+  .expediente-filtros-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .reportes-charts-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media(max-width: 768px) {
+  body {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+    height: auto;
+  }
+  .header-brand {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+  .header-brand .logo-crest {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .header-brand h1 {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  .header-brand p {
+    font-size: 0.65rem;
+  }
+  .header-right {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 6px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    padding-top: 8px;
+    overflow-x: auto;
+  }
+  .hide-text-mobile {
+    display: none !important;
+  }
+  #reloj-scz, .badge-version {
+    display: none !important;
+  }
+  .nav-tabs {
+    padding: 0 10px;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-tab {
+    padding: 11px 14px;
+    font-size: 0.83rem;
+    white-space: nowrap;
+    flex: 1;
+    justify-content: center;
+  }
+  .main-content {
+    padding: 12px 10px 24px 10px;
+  }
+  .card {
+    padding: 14px 12px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 0.98rem;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  /* Ajuste de tarjetas de pasos CBSC en móvil para evitar doble margen */
+  .cbsc-step-card {
+    padding: 12px !important;
+    margin-bottom: 14px !important;
+    border-radius: 10px !important;
+  }
+  .cbsc-step-header {
+    font-size: 0.9rem !important;
+    margin-bottom: 10px !important;
+    flex-wrap: wrap;
+  }
+  /* Tarjetas de Nivel compactas y horizontales en móvil */
+  .nivel-selector {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .nivel-card {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 2px 10px;
+    align-items: center;
+    padding: 10px 12px;
+  }
+  .nivel-card .nivel-icon {
+    grid-row: 1 / span 3;
+    font-size: 1.45rem;
+    margin-bottom: 0;
+    text-align: center;
+  }
+  .nivel-card .nivel-nom {
+    font-size: 0.86rem;
+  }
+  .nivel-card .nivel-sub {
+    font-size: 0.72rem;
+    margin-top: 0;
+  }
+  .nivel-card .nivel-san {
+    font-size: 0.71rem;
+    margin-top: 2px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .form-group.full {
+    grid-column: span 1;
+  }
+  input, select, textarea {
+    font-size: 16px !important; /* Evita auto-zoom en iOS/Android */
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  .check-group {
+    align-items: flex-start;
+    padding: 10px 12px;
+  }
+  .check-group input[type=checkbox] {
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .check-group span {
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
+  /* Botones de acción en formulario */
+  .form-actions-bar {
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+  .form-actions-bar .btn {
+    width: 100%;
+    min-height: 46px;
+  }
+  /* Buscador de expedientes sin aplastar el input */
+  .search-box {
+    display: flex;
+    gap: 8px;
+  }
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+  }
+  .search-box .btn {
+    width: auto;
+    min-height: 44px;
+    padding: 0 16px;
+    flex-shrink: 0;
+  }
+  /* Encabezado de Expediente Estudiantil en móvil */
+  .expediente-header-card {
+    padding: 14px;
+  }
+  .expediente-header-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .expediente-header-actions {
+    width: 100%;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .expediente-header-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+  /* Línea de tiempo compacta en móvil */
+  .timeline {
+    padding-left: 18px;
+  }
+  .timeline::before {
+    left: 6px;
+  }
+  .timeline-dot {
+    left: -18px;
+    width: 14px;
+    height: 14px;
+  }
+  .timeline-card {
+    padding: 12px;
+    word-break: break-word;
+  }
+  /* Barra de herramientas de Reportes en móvil */
+  .reportes-header-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .reportes-toolbar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 6px;
+  }
+  .reportes-toolbar input[type="month"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 6px 8px;
+  }
+  .reportes-toolbar .btn-sm {
+    min-height: 40px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  /* KPIs en Cuadrícula 2x2 con Total destacado arriba */
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .kpi-card {
+    padding: 12px 10px;
+  }
+  .kpi-card.kpi-total {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    text-align: left;
+  }
+  .kpi-card.kpi-total .kpi-label {
+    margin-top: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .kpi-num {
+    font-size: 1.75rem;
+  }
+  /* Alertas y Toast en móvil */
+  .alerta-card {
+    padding: 12px;
+    gap: 10px;
+  }
+  #toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .toast {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  /* Barra Inferior Fija Tipo App Nativa */
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--navy);
+    border-top: 2px solid rgba(212, 175, 55, 0.45);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) 8px;
+    z-index: 950;
+    box-shadow: 0 -4px 20px rgba(6, 24, 43, 0.3);
+  }
+  .mobile-nav-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 4px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .mobile-nav-btn i {
+    font-size: 1.1rem;
+  }
+  .mobile-nav-btn.activo {
+    color: var(--gold);
+    background: rgba(212, 175, 55, 0.14);
+    font-weight: 700;
+  }
+}
+
+@media(max-width: 420px) {
+  .expediente-filtros-grid {
+    grid-template-columns: 1fr;
+  }
+  .search-box {
+    flex-direction: column;
+  }
+  .search-box .btn {
+    width: 100%;
+  }
+  .reportes-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .reportes-toolbar input[type="month"] {
+    grid-column: 1 / -1;
+  }
+}
+</style>
+</head>
+<body data-theme="light">
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-brand">
+    <div class="logo-crest">⚖️</div>
+    <div>
+      <h1>Convivencia y Acompañamiento</h1>
+      <p>Colegio Británico Santa Cruz — CBSC 2026</p>
+    </div>
+  </div>
+  <div id="cbsc-header-actions" class="header-right header-actions">
+    <button class="cbsc-btn-help" onclick="abrirModalTutorialCBSC('declaracion')" title="Guía de Uso & Marco Institucional">
+      <i class="fa-solid fa-circle-question"></i> <span class="hide-text-mobile">Tutorial & Uso</span>
+    </button>
+    <button type="button" class="btn-icon" onclick="abrirSelectorCuentaGoogleCBSC()" title="Cambiar cuenta Google activa" style="display: inline-flex; align-items: center; gap: 0.35rem; width: auto; padding: 0.35rem 0.65rem; font-size: 0.82rem; border-radius: 6px; background: rgba(255,255,255,0.1); color: #F1F5F9; border: 1px solid rgba(255,255,255,0.2);">
+      <i class="fa-solid fa-arrows-rotate" style="color: var(--cbsc-gold, #D4AF37);"></i>
+      <span class="hide-text-mobile" style="font-size: 0.78rem;">Cuenta</span>
+    </button>
+    <span id="reloj-scz">--:--:--</span>
+    <span class="badge-version">v1.0.0</span>
+    <button class="btn-icon" onclick="toggleTema()" title="Alternar modo oscuro">
+      <i class="fa-solid fa-circle-half-stroke" id="icon-tema"></i>
+    </button>
+    <button class="btn-icon" id="btn-font" onclick="aumentarFuente()" title="Aumentar tamaño de fuente">
+      <i class="fa-solid fa-text-height"></i>
+    </button>
+    <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+      <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text hide-text-mobile">Apps CBSC</span>
+    </button>
+  </div>
+</header>
+
+<!-- NAVEGACIÓN POR PESTAÑAS -->
+<nav class="nav-tabs">
+  <button class="nav-tab" id="tab-registro" onclick="cambiarPagina('registro')">
+    <i class="fa-solid fa-clipboard-check"></i> Registrar Acuerdo / Falta
+  </button>
+  <button class="nav-tab" id="tab-expedientes" onclick="cambiarPagina('expedientes')">
+    <i class="fa-solid fa-folder-open"></i> Expedientes
+  </button>
+  <button class="nav-tab" id="tab-reportes" onclick="cambiarPagina('reportes')">
+    <i class="fa-solid fa-chart-bar"></i> Reportes & Alertas
+  </button>
+</nav>
+
+<!-- CONTENIDO PRINCIPAL -->
+<main class="main-content">
+
+  <!-- ═══════════════════════════════════════════════════════
+       PÁGINA 1: REGISTRAR FALTA
+  ═══════════════════════════════════════════════════════ -->
+  <section id="pag-registro" class="pagina">
+
+    <div class="card">
+      <div class="card-title">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Nuevo Registro Disciplinario Oficial
+      </div>
+
+      <form id="form-registro" onsubmit="return false;">
+
+        <!-- ==========================================
+             PASO 1: IDENTIFICACIÓN DEL ESTUDIANTE
+             ========================================== -->
+        <div class="cbsc-step-card">
+          <div class="cbsc-step-header">
+            <span class="cbsc-step-badge">1</span>
+            <span>Identificación del Estudiante</span>
+            <span class="cbsc-info-icon" title="Seleccione Turno, Nivel y Curso para cargar la nómina canónica de 28 a 35 estudiantes de forma automática sin errores de digitación.">i</span>
+          </div>
+
+          <div class="form-grid">
+            <!-- 1. TURNO -->
+            <div class="form-group">
+              <label style="font-weight: 700; color: var(--navy);"><i class="fa-solid fa-clock"></i> Turno *</label>
+              <select id="est-turno" onchange="alCambiarTurnoConvivencia(this.value)" required>
+                <option value="Mañana (TM)">Turno Mañana (TM)</option>
+                <option value="Tarde (TT)">Turno Tarde (TT)</option>
+              </select>
+            </div>
+
+            <!-- 2. NIVEL EDUCATIVO -->
+            <div class="form-group">
+              <label style="font-weight: 700; color: var(--navy);"><i class="fa-solid fa-layer-group"></i> Nivel *</label>
+              <select id="est-nivel-edu" onchange="alCambiarNivelConvivencia(this.value)" required>
+                <!-- Poblado dinámicamente según turno -->
+              </select>
+            </div>
+
+            <!-- 3. CURSO Y PARALELO -->
+            <div class="form-group">
+              <label style="font-weight: 700; color: var(--navy);"><i class="fa-solid fa-graduation-cap"></i> Curso & Paralelo *</label>
+              <select id="est-curso" onchange="alCambiarCursoConvivencia(this.value)" required>
+                <option value="">— Seleccionar Curso y Paralelo —</option>
+              </select>
+            </div>
+
+            <!-- 4. NOMBRE DEL ESTUDIANTE -->
+            <div class="form-group" style="position: relative;">
+              <label style="font-weight: 700; color: var(--navy);">
+                <i class="fa-solid fa-user"></i> Nombre del Estudiante *
+                <span class="cbsc-info-icon" title="Haz clic para ver la nómina completa del aula o escribe para filtrar en tiempo real.">i</span>
+              </label>
+              <div style="position: relative;">
+                <input type="text" id="est-nombre" placeholder="Clic para desplegar estudiantes del curso..." autocomplete="off"
+                       onclick="abrirDropdownEstudiantesConvivencia()"
+                       onfocus="abrirDropdownEstudiantesConvivencia()"
+                       oninput="filtrarDropdownEstudiantesConvivencia(this.value)" required/>
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;"></i>
+              </div>
+              <div id="padron-dropdown" style="display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--card-bg); border: 1.5px solid var(--gold); border-radius: var(--radius-sm); box-shadow: 0 10px 25px rgba(0,0,0,0.18); z-index: var(--cbsc-z-dropdown, 500); max-height: 220px; overflow-y: auto;"></div>
+            </div>
+
+            <!-- 5. CI / CÓDIGO (AUTOCOMPLETADO) -->
+            <div class="form-group">
+              <label>CI / Código del Estudiante</label>
+              <input type="text" id="est-ci" placeholder="Ej: 1234567 SC" readonly style="background: rgba(10,37,64,0.03);"/>
+            </div>
+
+            <!-- CAMPO INTERNO: PARALELO -->
+            <input type="hidden" id="est-paralelo" value="A">
+          </div>
+
+          <!-- ALERTA DE CONDICIÓN NEURODIVERGENTE / NEE -->
+          <div id="banner-neurodivergente-alerta" style="display:none; margin-top: 12px; background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border-left: 5px solid #D97706; border-radius: 8px; padding: 14px 18px; color: #92400E; box-shadow: 0 4px 12px rgba(217,119,6,0.12);">
+            <div style="display: flex; align-items: flex-start; gap: 12px;">
+              <i class="fa-solid fa-brain" style="font-size: 1.4rem; color: #D97706; margin-top: 2px;"></i>
+              <div>
+                <strong style="font-size: 0.92rem; display: block; margin-bottom: 2px;">🧠 AVISO INSTITUCIONAL / PROTOCOLO DUA-NEE:</strong>
+                <span id="txt-detalle-neurodivergente" style="font-size: 0.85rem; line-height: 1.4;"></span>
+                <p style="margin: 6px 0 0 0; font-size: 0.78rem; font-style: italic; color: #78350F;">
+                  * Pauta Institucional CBSC: Antes de aplicar medidas disciplinarias, verifique si la conducta está vinculada a su condición neurodivergente o adaptación y coordine con el Dpto. de Psicología.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             PASO 2: TIPIFICACIÓN Y CONDUCTA
+             ========================================== -->
+        <div class="cbsc-step-card">
+          <div class="cbsc-step-header">
+            <span class="cbsc-step-badge">2</span>
+            <span>Tipificación y Nivel de Falta</span>
+            <span class="cbsc-info-icon" title="Clasifique la gravedad según el Art. 3 del Reglamento Disciplinario CBSC 2026. Esto habilita las conductas y medidas aplicables.">i</span>
+          </div>
+
+          <!-- SELECCIÓN DE NIVEL (Art. 3, Reglamento CBSC 2026) -->
+          <div class="form-group full" style="margin-bottom:16px;">
+            <label>📋 Nivel de la Falta — Art. 3, Reglamento Disciplinario CBSC 2026 *</label>
+            <div class="nivel-selector" id="nivel-selector">
+
+              <label class="nivel-card nivel-leve" onclick="seleccionarNivel('LEVE',this)">
+                <input type="radio" name="nivel" value="LEVE"/>
+                <div class="nivel-icon">🟡</div>
+                <div class="nivel-nom">Nivel I — Falta Leve</div>
+                <div class="nivel-sub">Art. 4, Reglamento CBSC 2026</div>
+                <div class="nivel-san">Amonestación verbal + acción restaurativa inmediata</div>
+              </label>
+
+              <label class="nivel-card nivel-grave" onclick="seleccionarNivel('GRAVE',this)">
+                <input type="radio" name="nivel" value="GRAVE"/>
+                <div class="nivel-icon">🟠</div>
+                <div class="nivel-nom">Nivel II — Falta Grave</div>
+                <div class="nivel-sub">Art. 5, Reglamento CBSC 2026</div>
+                <div class="nivel-san">Amonestación escrita + citación padres + compromiso conductual</div>
+              </label>
+
+              <label class="nivel-card nivel-muy-grave" onclick="seleccionarNivel('MUY GRAVE',this)">
+                <input type="radio" name="nivel" value="MUY GRAVE"/>
+                <div class="nivel-icon">🔴</div>
+                <div class="nivel-nom">Nivel III — Falta Muy Grave</div>
+                <div class="nivel-sub">Art. 6, Reglamento CBSC 2026</div>
+                <div class="nivel-san">Suspensión 1-5 días + acciones restaurativas integrales + notif. DNA</div>
+              </label>
+
+              <label class="nivel-card nivel-gravisima" onclick="seleccionarNivel('GRAVÍSIMA',this)">
+                <input type="radio" name="nivel" value="GRAVÍSIMA"/>
+                <div class="nivel-icon">⚫</div>
+                <div class="nivel-nom">Nivel IV — Falta Gravísima</div>
+                <div class="nivel-sub">Art. 7 / Tipo Penal — Ley 548, C.P. Bolivia, Ley 1636</div>
+                <div class="nivel-san">Retiro Definitivo + remisión a autoridades policiales/judiciales</div>
+              </label>
+
+            </div>
+          </div>
+
+          <!-- CONDUCTA ESPECÍFICA -->
+          <div class="form-group full" style="margin-bottom:12px;">
+            <label>🔎 Conducta Específica Tipificada *</label>
+            <select id="sel-conducta" onchange="actualizarMedida()">
+              <option value="">— Primero seleccione el nivel de la falta arriba —</option>
+            </select>
+          </div>
+
+          <!-- BANNER PROTOCOLO DE VIOLENCIA -->
+          <div class="protocolo-banner oculto" id="banner-protocolo">
+            <i class="fa-solid fa-shield-halved" style="font-size:1.3rem;flex-shrink:0;margin-top:2px;"></i>
+            <div>
+              <strong>PROTOCOLO DE PREVENCIÓN DE VIOLENCIA ACTIVADO</strong><br/>
+              Esta falta requiere activar el Protocolo Oficial de Prevención, Actuación y Denuncia
+              en casos de Violencia Física, Psicológica y/o Sexual (MINEDU Bolivia / Ley 548, Ley 348, Ley 1636).
+              Es obligatorio notificar a la DNA y a la Dirección Distrital de Educación.
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             PASO 3: NARRATIVA Y EVIDENCIAS
+             ========================================== -->
+        <div class="cbsc-step-card">
+          <div class="cbsc-step-header">
+            <span class="cbsc-step-badge">3</span>
+            <span>Descripción Narrativa y Evidencias</span>
+            <span class="cbsc-info-icon" title="Sea descriptivo y objetivo. Describa hora aproximada, lugar y circunstancias fácticas sin juicios de valor subjetivos.">i</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Descripción Narrativa del Hecho o Situación *</label>
+              <textarea id="txt-narrativa" placeholder="Describe con precisión los hechos ocurridos, lugar del colegio, hora aproximada y contexto. Esta descripción forma parte del expediente oficial inmutable." rows="4" required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Testigos Presentes (opcional)</label>
+              <input type="text" id="txt-testigos" placeholder="Nombres de docentes, auxiliares o estudiantes testigos"/>
+            </div>
+            <div class="form-group">
+              <label>URL de Evidencia en Google Drive (opcional)</label>
+              <input type="url" id="txt-adjunto" placeholder="https://drive.google.com/..."/>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             PASO 4: MEDIDA, NOTIFICACIÓN Y REGISTRO
+             ========================================== -->
+        <div class="cbsc-step-card">
+          <div class="cbsc-step-header">
+            <span class="cbsc-step-badge">4</span>
+            <span>Medida Formativa, Notificación y Confirmación</span>
+            <span class="cbsc-info-icon" title="Enfoque formativo: toda acción formativa busca la reflexión pedagógica, la reparación del acuerdo y el fortalecimiento de la convivencia pacífica.">i</span>
+          </div>
+
+          <!-- MEDIDA APLICADA -->
+          <div class="form-group full" style="margin-bottom: 14px;">
+            <label>⚖️ Medida Pedagógica y Restaurativa de Convivencia (según Art. 8, Reglamento CBSC 2026)</label>
+            <textarea id="txt-medida" rows="3" placeholder="Se autocompleta con la sugerencia reglamentaria al seleccionar la conducta. Puede ajustarse para mayor pertinencia."></textarea>
+          </div>
+
+          <!-- CHECKBOXES DE ACTUACIÓN -->
+          <div class="actuacion-checks-box">
+            <label class="check-group">
+              <input type="checkbox" id="chk-protocolo"/>
+              <span><i class="fa-solid fa-shield-halved" style="color:#7C3AED;"></i> &nbsp;Se activó el Protocolo de Prevención de Violencia (obligatorio en Nivel III y IV)</span>
+            </label>
+            <label class="check-group">
+              <input type="checkbox" id="chk-padres"/>
+              <span><i class="fa-solid fa-users" style="color:var(--navy);"></i> &nbsp;Se notificó a padres o tutores legales</span>
+            </label>
+            <label class="check-group">
+              <input type="checkbox" id="chk-dna"/>
+              <span><i class="fa-solid fa-scale-balanced" style="color:#DC2626;"></i> &nbsp;Se notificó a la DNA y/o instancias de protección a la niñez</span>
+            </label>
+          </div>
+
+          <!-- DOCENTE REPORTER -->
+          <div class="form-group full">
+            <label>👨‍🏫 Docente/Personal que Registra (Firma Digital Automática)</label>
+            <input type="email" id="inp-docente" readonly style="background:rgba(10,37,64,.05);cursor:not-allowed;" placeholder="Cargando cuenta institucional..."/>
+          </div>
+        </div>
+
+        <!-- BOTÓN SUBMIT -->
+        <div class="form-actions-bar">
+          <button class="btn btn-outline" type="button" onclick="limpiarFormulario()">
+            <i class="fa-solid fa-eraser"></i> Limpiar
+          </button>
+          <button class="btn btn-primary" id="btn-guardar" onclick="guardarRegistro()">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar Registro Oficial
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- AVISO LEGAL -->
+    <div style="background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.4);border-radius:var(--radius-sm);padding:14px 18px;font-size:.82rem;color:var(--text-muted);">
+      <i class="fa-solid fa-circle-info" style="color:var(--gold);"></i>
+      <strong style="color:var(--text);">Aviso Legal:</strong> Este registro forma parte del Expediente Oficial de Convivencia y Acompañamiento del estudiante de acuerdo al
+      <strong>Reglamento Disciplinario Estudiantil CBSC 2026, Art. 3-9</strong> y al
+      <strong>Protocolo de Prevención de Violencia — MINEDU Bolivia (Ley 548, Ley 348, Ley 1636, Ley 045)</strong>.
+      Los datos ingresados pueden ser presentados ante la Dirección Distrital de Educación y autoridades competentes.
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       PÁGINA 2: EXPEDIENTES
+  ═══════════════════════════════════════════════════════ -->
+  <section id="pag-expedientes" class="pagina">
+
+    <div class="card">
+      <div class="card-title">
+        <i class="fa-solid fa-folder-open"></i>
+        Expediente Disciplinario por Estudiante
+      </div>
+
+      <!-- FILTRO EN CASCADA INSTITUCIONAL CBSC (1° TURNO, 2° NIVEL, 3° CURSO & PARALELO, 4° ESTUDIANTE) -->
+      <div class="expediente-filtros-box">
+        <div style="font-weight: 700; color: var(--navy); font-size: 0.9rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-filter" style="color: var(--gold);"></i>
+          <span>Búsqueda por Aula y Curso Oficial</span>
+        </div>
+        <div class="expediente-filtros-grid">
+          <!-- 1. Turno -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="font-size: 0.78rem; font-weight: 700;">1. Turno</label>
+            <select id="exp-turno" class="form-control" onchange="alCambiarTurnoExpediente(this.value)">
+              <option value="Mañana (TM)">Mañana (TM)</option>
+              <option value="Tarde (TT)">Tarde (TT)</option>
+            </select>
+          </div>
+          <!-- 2. Nivel -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="font-size: 0.78rem; font-weight: 700;">2. Nivel</label>
+            <select id="exp-nivel" class="form-control" onchange="alCambiarNivelExpediente(this.value)">
+              <option value="Primaria">Primaria</option>
+              <option value="Secundaria">Secundaria</option>
+              <option value="Inicial">Inicial</option>
+            </select>
+          </div>
+          <!-- 3. Curso -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="font-size: 0.78rem; font-weight: 700;">3. Curso y Paralelo</label>
+            <select id="exp-curso" class="form-control" onchange="alCambiarCursoExpediente(this.value)">
+              <option value="">— Seleccionar Curso —</option>
+            </select>
+          </div>
+          <!-- 4. Estudiante del Curso -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="font-size: 0.78rem; font-weight: 700;">4. Estudiante del Aula</label>
+            <select id="exp-estudiante-select" class="form-control" onchange="alSeleccionarEstudianteExpediente(this.value)">
+              <option value="">— Seleccionar Estudiante —</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- BÚSQUEDA DIRECTA POR NOMBRE O CI (ALTERNATIVA RÁPIDA) -->
+      <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 8px;">
+        O escribe directamente el nombre o CI del estudiante:
+      </div>
+      <div class="search-box">
+        <input type="text" id="inp-buscar" placeholder="🔍 Buscar por nombre o CI del estudiante..."
+          onkeyup="if(event.key==='Enter') buscarExpediente()"/>
+        <button class="btn btn-primary" onclick="buscarExpediente()">
+          <i class="fa-solid fa-search"></i> Buscar
+        </button>
+      </div>
+      <div id="resultado-expediente"></div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       PÁGINA 3: REPORTES & ALERTAS
+  ═══════════════════════════════════════════════════════ -->
+  <section id="pag-reportes" class="pagina">
+
+    <!-- KPIs del mes -->
+    <div class="card">
+      <div class="reportes-header-bar">
+        <div class="reportes-header-title">
+          <i class="fa-solid fa-chart-bar"></i>
+          <span>Estadísticas del Período — <strong id="mes-display">Cargando...</strong></span>
+        </div>
+        <div class="reportes-toolbar">
+          <input type="month" id="inp-mes" onchange="cargarReporte()"/>
+          <button class="btn btn-sm btn-outline" onclick="cargarReporteTodoElAno()" title="Ver estadísticas acumuladas de toda la gestión 2026">
+            <i class="fa-solid fa-calendar-days"></i> Todo el Año
+          </button>
+          <button class="btn btn-sm btn-primary" onclick="cargarReporte()" title="Actualizar estadísticas">
+            <i class="fa-solid fa-rotate"></i>
+          </button>
+          <button class="btn btn-sm btn-outline" onclick="exportarCSV_()">
+            <i class="fa-solid fa-file-csv"></i> CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-card kpi-total"><div class="kpi-num" id="kpi-total">—</div><div class="kpi-label">Total Incidentes</div></div>
+        <div class="kpi-card kpi-leve"><div class="kpi-num" id="kpi-leve">—</div><div class="kpi-label">🟡 Leves</div></div>
+        <div class="kpi-card kpi-grave"><div class="kpi-num" id="kpi-grave">—</div><div class="kpi-label">🟠 Graves</div></div>
+        <div class="kpi-card kpi-muy"><div class="kpi-num" id="kpi-muy">—</div><div class="kpi-label">🔴 Muy Graves</div></div>
+        <div class="kpi-card kpi-grav"><div class="kpi-num" id="kpi-grav">—</div><div class="kpi-label">⚫ Gravísimas</div></div>
+      </div>
+    </div>
+
+    <div class="reportes-charts-grid">
+
+      <!-- Top 5 conductas -->
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-ranking-star"></i> Top 5 Conductas</div>
+        <div class="bar-list" id="top5-conductas">
+          <div class="empty-state"><i class="fa-solid fa-hourglass-half"></i><p>Cargando...</p></div>
+        </div>
+      </div>
+
+      <!-- Top cursos -->
+      <div class="card">
+        <div class="card-title"><i class="fa-solid fa-school"></i> Cursos con Más Incidencias</div>
+        <div class="bar-list" id="top-cursos">
+          <div class="empty-state"><i class="fa-solid fa-hourglass-half"></i><p>Cargando...</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertas -->
+    <div class="card">
+      <div class="card-title">
+        <i class="fa-solid fa-bell" style="color:#DC2626;"></i>
+        Alertas Disciplinarias Activas
+        <span id="badge-alertas" style="background:#DC2626;color:#fff;padding:2px 8px;border-radius:12px;font-size:.75rem;margin-left:4px;"></span>
+      </div>
+      <div id="contenedor-alertas">
+        <div class="empty-state"><i class="fa-solid fa-hourglass-half"></i><p>Cargando alertas...</p></div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- BARRA DE NAVEGACIÓN INFERIOR MÓVIL ( <= 768px ) -->
+<nav class="mobile-bottom-nav" aria-label="Navegación rápida móvil">
+  <button type="button" class="mobile-nav-btn activo" id="mob-tab-registro" onclick="cambiarPagina('registro')">
+    <i class="fa-solid fa-clipboard-check"></i>
+    <span>Registrar</span>
+  </button>
+  <button type="button" class="mobile-nav-btn" id="mob-tab-expedientes" onclick="cambiarPagina('expedientes')">
+    <i class="fa-solid fa-folder-open"></i>
+    <span>Expedientes</span>
+  </button>
+  <button type="button" class="mobile-nav-btn" id="mob-tab-reportes" onclick="cambiarPagina('reportes')">
+    <i class="fa-solid fa-chart-bar"></i>
+    <span>Reportes</span>
+  </button>
+</nav>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<script>
+// ============================================================
+//  CBSC — Convivencia & Disciplina — Frontend JS
+// ============================================================
+
+var APP_STATE = {
+  pagina: '<?= pagina ?>',
+  email: '<?= usuarioEmail ?>',
+  paramEstudiante: '<?= paramEstudiante ?>',
+  paramCurso: '<?= paramCurso ?>',
+  tema: localStorage.getItem('cbsc-tema') || 'light',
+  fontSize: parseInt(localStorage.getItem('cbsc-font') || '16'),
+  nivelActual: null,
+  catalogoConductas: [],
+  reporteData: null
+};
+
+// Sanitizador XSS Universal CBSC
+function _esc(str) {
+  if (str === null || str === undefined) return '';
+  if (window.CBSC_Sanitizer && window.CBSC_Sanitizer.escapeHtml) {
+    return window.CBSC_Sanitizer.escapeHtml(String(str));
+  }
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// ────────────────────────────────────────────────────────────
+//  INICIALIZACIÓN
+// ────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  // ⚡ Inicializar motor de nómina estudiantil en memoria local (0 ms / SWR)
+  if (typeof CBSC_PadronLocal !== 'undefined') {
+    CBSC_PadronLocal.init({
+      onReady: function(est) {
+        for (var c in est.estudiantesPorCurso) {
+          window.ESTUDIANTES_POR_CURSO_DISCIPLINA[c] = est.estudiantesPorCurso[c];
+        }
+      },
+      onUpdate: function(est) {
+        for (var c in est.estudiantesPorCurso) {
+          window.ESTUDIANTES_POR_CURSO_DISCIPLINA[c] = est.estudiantesPorCurso[c];
+        }
+      }
+    });
+  }
+
+  aplicarTema(APP_STATE.tema);
+  document.documentElement.style.fontSize = APP_STATE.fontSize + 'px';
+  iniciarReloj();
+  cargarInfoUsuario();
+  cargarCatalogoConductas();
+  cambiarPagina(APP_STATE.pagina);
+
+  // Establecer mes actual en el selector
+  var hoy = new Date();
+  var mesStr = hoy.getFullYear() + '-' + String(hoy.getMonth()+1).padStart(2,'0');
+  document.getElementById('inp-mes').value = mesStr;
+
+  // Inicializar combo de Cursos según Turno (Estándar CBSC)
+  var selTur = document.getElementById('est-turno');
+  if (selTur) {
+    alCambiarTurnoConvivencia(selTur.value || 'Mañana (TM)');
+  }
+
+  // Procesar parámetros de enlace inter-apps (Hub Central, Trazabilidad, Asistencias)
+  if (APP_STATE.paramEstudiante) {
+    if (APP_STATE.pagina === 'expedientes') {
+      var inpB = document.getElementById('inp-buscar');
+      if (inpB) {
+        inpB.value = APP_STATE.paramEstudiante;
+        setTimeout(function() { buscarExpediente(); }, 400);
+      }
+    } else {
+      var inpEst = document.getElementById('est-nombre');
+      if (inpEst) inpEst.value = APP_STATE.paramEstudiante;
+    }
+  }
+  if (APP_STATE.paramCurso) {
+    var selCur = document.getElementById('est-curso');
+    if (selCur) selCur.value = APP_STATE.paramCurso;
+  }
+});
+
+// ────────────────────────────────────────────────────────────
+//  RELOJ SCZ
+// ────────────────────────────────────────────────────────────
+function iniciarReloj() {
+  function tick() {
+    var ahora = new Date().toLocaleTimeString('es-BO', { timeZone: 'America/La_Paz', hour12: false });
+    document.getElementById('reloj-scz').textContent = ahora + ' SCZ';
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ────────────────────────────────────────────────────────────
+//  TEMA & ACCESIBILIDAD
+// ────────────────────────────────────────────────────────────
+function toggleTema() {
+  APP_STATE.tema = APP_STATE.tema === 'light' ? 'dark' : 'light';
+  aplicarTema(APP_STATE.tema);
+  localStorage.setItem('cbsc-tema', APP_STATE.tema);
+}
+function aplicarTema(tema) {
+  document.body.setAttribute('data-theme', tema);
+  document.getElementById('icon-tema').className = tema === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-circle-half-stroke';
+}
+function aumentarFuente() {
+  APP_STATE.fontSize = APP_STATE.fontSize >= 20 ? 14 : APP_STATE.fontSize + 2;
+  document.documentElement.style.fontSize = APP_STATE.fontSize + 'px';
+  localStorage.setItem('cbsc-font', APP_STATE.fontSize);
+}
+
+// ────────────────────────────────────────────────────────────
+//  NAVEGACIÓN POR PÁGINAS
+// ────────────────────────────────────────────────────────────
+function cambiarPagina(pagina) {
+  APP_STATE.pagina = pagina;
+  document.querySelectorAll('.pagina').forEach(function(el) { el.style.display = 'none'; });
+  document.querySelectorAll('.nav-tab').forEach(function(el) { el.classList.remove('activo'); });
+  document.querySelectorAll('.mobile-nav-btn').forEach(function(el) { el.classList.remove('activo'); });
+  var pEl = document.getElementById('pag-' + pagina);
+  var tEl = document.getElementById('tab-' + pagina);
+  var mEl = document.getElementById('mob-tab-' + pagina);
+  if (pEl) pEl.style.display = 'block';
+  if (tEl) {
+    tEl.classList.add('activo');
+    try { tEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); } catch(e) {}
+  }
+  if (mEl) mEl.classList.add('activo');
+
+  if (pagina === 'reportes') cargarReporte();
+  if (pagina === 'expedientes') inicializarFiltrosExpediente();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(eScroll) {}
+}
+
+// ────────────────────────────────────────────────────────────
+//  TOAST
+// ────────────────────────────────────────────────────────────
+function toast(msg, tipo) {
+  var c = document.getElementById('toast-container');
+  var t = document.createElement('div');
+  t.className = 'toast ' + (tipo || '');
+  var iconos = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-triangle' };
+  t.innerHTML = '<i class="fa-solid ' + (iconos[tipo] || 'fa-info-circle') + '"></i> <span>' + msg + '</span>';
+  c.appendChild(t);
+  setTimeout(function() { t.style.opacity='0'; t.style.transform='translateX(100px)'; setTimeout(function(){ t.remove(); },300); }, 4000);
+}
+
+// ────────────────────────────────────────────────────────────
+//  CARGAR INFO USUARIO
+// ────────────────────────────────────────────────────────────
+function cargarInfoUsuario() {
+  var inp = document.getElementById('inp-docente');
+  if (APP_STATE.email) {
+    inp.value = APP_STATE.email;
+  } else {
+    google.script.run
+      .withSuccessHandler(function(r) {
+        if (r && r.ok) { inp.value = r.email; APP_STATE.email = r.email; }
+      })
+      .withFailureHandler(function(err) {
+        console.warn('No se pudo cargar email de usuario:', err);
+      })
+      .obtenerInfoUsuario();
+  }
+}
+
+// ────────────────────────────────────────────────────────────
+//  CATÁLOGO DE CONDUCTAS
+// ────────────────────────────────────────────────────────────
+function cargarCatalogoConductas() {
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (r.ok) APP_STATE.catalogoConductas = r.datos;
+    })
+    .withFailureHandler(function(e) {
+      toast('Error al cargar catálogo: ' + e.message, 'error');
+    })
+    .obtenerCatalogoFaltas();
+}
+
+function seleccionarNivel(nivel, el) {
+  APP_STATE.nivelActual = nivel;
+  document.querySelectorAll('.nivel-card').forEach(function(c){ c.classList.remove('seleccionado'); });
+  if (el) el.classList.add('seleccionado');
+
+  // Actualizar dropdown de conductas
+  var sel = document.getElementById('sel-conducta');
+  sel.innerHTML = '<option value="">— Seleccionar conducta específica —</option>';
+  var conductas = APP_STATE.catalogoConductas.filter(function(c){ return c.nivel === nivel; });
+  conductas.forEach(function(c){
+    var opt = document.createElement('option');
+    opt.value = c.codigo;
+    opt.dataset.descripcion = c.descripcion;
+    opt.dataset.sancion = c.sancion;
+    opt.dataset.norma = c.norma;
+    opt.textContent = c.codigo + ' — ' + c.descripcion;
+    sel.appendChild(opt);
+  });
+
+  // Mostrar/ocultar banner protocolo
+  var banner = document.getElementById('banner-protocolo');
+  if (nivel === 'MUY GRAVE' || nivel === 'GRAVÍSIMA') {
+    banner.classList.remove('oculto');
+    document.getElementById('chk-protocolo').checked = true;
+    if (nivel === 'GRAVÍSIMA') document.getElementById('chk-dna').checked = true;
+  } else {
+    banner.classList.add('oculto');
+  }
+
+  actualizarMedida();
+}
+
+function actualizarMedida() {
+  var sel = document.getElementById('sel-conducta');
+  var opt = sel.selectedOptions[0];
+  if (opt && opt.dataset.sancion) {
+    document.getElementById('txt-medida').value = opt.dataset.sancion;
+  }
+}
+
+// ────────────────────────────────────────────────────────────
+//  CATÁLOGO DE CURSOS Y PARALELOS POR TURNO (ESTÁNDAR CBSC)
+// ────────────────────────────────────────────────────────────
+var CBSC_CURSOS_POR_TURNO = {
+  "Mañana (TM)": {
+    "Primaria": [
+      "1ro Primaria A", "1ro Primaria B", "1ro Primaria C",
+      "2do Primaria A", "2do Primaria B", "2do Primaria C",
+      "3ro Primaria A", "3ro Primaria B", "3ro Primaria C",
+      "4to Primaria A", "4to Primaria B", "4to Primaria C",
+      "5to Primaria A", "5to Primaria B", "5to Primaria C",
+      "6to Primaria A", "6to Primaria B", "6to Primaria C"
+    ],
+    "Secundaria": [
+      "1ro Secundaria A", "1ro Secundaria B", "1ro Secundaria C",
+      "2do Secundaria A", "2do Secundaria B", "2do Secundaria C",
+      "3ro Secundaria A", "3ro Secundaria B", "3ro Secundaria C",
+      "4to Secundaria A", "4to Secundaria B", "4to Secundaria C",
+      "5to Secundaria A", "5to Secundaria B", "5to Secundaria C",
+      "6to Secundaria A", "6to Secundaria B", "6to Secundaria C"
+    ]
+  },
+  "Tarde (TT)": {
+    "Nivel Inicial": [
+      "Inicial 1A TT", "Inicial 2A TT"
+    ],
+    "Primaria": [
+      "1ro Primaria A TT", "2do Primaria A TT", "3ro Primaria A TT",
+      "4to Primaria A TT", "5to Primaria A TT", "6to Primaria A TT"
+    ],
+    "Secundaria": [
+      "1ro Secundaria A TT", "2do Secundaria A TT", "3ro Secundaria A TT",
+      "4to Secundaria A TT", "5to Secundaria A TT", "6to Secundaria A TT"
+    ]
+  }
+};
+
+function deducirMetadatosCurso(c) {
+  var nivel = "Secundaria";
+  if (!c) return { nivel: nivel, paralelo: "A" };
+  var cLow = c.toLowerCase();
+  if (cLow.indexOf("inicial") !== -1 || cLow.indexOf("kinder") !== -1) nivel = "Nivel Inicial";
+  else if (cLow.indexOf("primaria") !== -1) nivel = "Primaria";
+  
+  var m = c.match(/\b([A-D])\b/i);
+  var paralelo = m ? m[1].toUpperCase() : "A";
+  return { nivel: nivel, paralelo: paralelo };
+}
+
+function alCambiarTurnoConvivencia(turno) {
+  var selNivel = document.getElementById('est-nivel-edu');
+  if (!selNivel) return;
+  selNivel.innerHTML = '';
+
+  var dataTurno = CBSC_CURSOS_POR_TURNO[turno] || CBSC_CURSOS_POR_TURNO["Mañana (TM)"];
+  var niveles = Object.keys(dataTurno);
+  niveles.forEach(function(n) {
+    var opt = document.createElement('option');
+    opt.value = n;
+    opt.textContent = n;
+    selNivel.appendChild(opt);
+  });
+
+  alCambiarNivelConvivencia(selNivel.value);
+}
+
+function alCambiarNivelConvivencia(nivel) {
+  var selTur = document.getElementById('est-turno');
+  var turno = selTur ? selTur.value : "Mañana (TM)";
+  var selCurso = document.getElementById('est-curso');
+  if (!selCurso) return;
+  selCurso.innerHTML = '<option value="">— Seleccionar Curso y Paralelo —</option>';
+
+  var dataTurno = CBSC_CURSOS_POR_TURNO[turno] || CBSC_CURSOS_POR_TURNO["Mañana (TM)"];
+  var cursos = dataTurno[nivel] || [];
+  cursos.forEach(function(cur) {
+    var opt = document.createElement('option');
+    opt.value = cur;
+    opt.textContent = cur;
+    selCurso.appendChild(opt);
+  });
+
+  alCambiarCursoConvivencia('');
+}
+
+// ────────────────────────────────────────────────────────────
+//  BÚSQUEDA Y AUTOCOMPLETADO EN PADRÓN CENTRAL (1° TURNO, 2° NIVEL, 3° CURSO, 4° ESTUDIANTE)
+// ────────────────────────────────────────────────────────────
+window.ESTUDIANTES_POR_CURSO_DISCIPLINA = {};
+
+function alCambiarCursoConvivencia(curso) {
+  var inp = document.getElementById('est-nombre');
+  if (inp) inp.value = '';
+  var ci = document.getElementById('est-ci');
+  if (ci) ci.value = '';
+  var drop = document.getElementById('padron-dropdown');
+  if (drop) drop.style.display = 'none';
+
+  if (curso) {
+    var meta = deducirMetadatosCurso(curso);
+    var elPar = document.getElementById('est-paralelo');
+    if (elPar) elPar.value = meta.paralelo;
+
+    cargarEstudiantesCursoConvivencia(curso);
+  }
+}
+
+function cargarEstudiantesCursoConvivencia(curso, callback) {
+  if (!curso) return;
+  if (typeof CBSC_PadronLocal !== "undefined") {
+    var listaLocal = CBSC_PadronLocal.obtenerEstudiantes(curso);
+    if (listaLocal && listaLocal.length > 0) {
+      window.ESTUDIANTES_POR_CURSO_DISCIPLINA[curso] = listaLocal;
+      if (callback) callback(listaLocal);
+      return;
+    }
+  }
+
+  if (window.ESTUDIANTES_POR_CURSO_DISCIPLINA[curso]) {
+    if (callback) callback(window.ESTUDIANTES_POR_CURSO_DISCIPLINA[curso]);
+    return;
+  }
+
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(function(r) {
+        if (r && r.ok && r.estudiantes) {
+          window.ESTUDIANTES_POR_CURSO_DISCIPLINA[curso] = r.estudiantes;
+          if (callback) callback(r.estudiantes);
+        }
+      })
+      .withFailureHandler(function(err) {
+        toast('Error al cargar estudiantes del curso: ' + (err.message || err), 'error');
+      })
+      .obtenerEstudiantesCurso(curso);
+  }
+}
+
+function abrirDropdownEstudiantesConvivencia() {
+  var selCurso = document.getElementById('est-curso');
+  var curso = selCurso ? selCurso.value : '';
+  var drop = document.getElementById('padron-dropdown');
+  var inp = document.getElementById('est-nombre');
+  if (!drop) return;
+
+  if (!curso) {
+    var textoActual = inp ? inp.value.trim() : "";
+    if (textoActual.length >= 2) {
+      filtrarDropdownEstudiantesConvivencia(textoActual);
+      return;
+    }
+    drop.innerHTML = '<div style="padding: 12px; color: var(--text-muted); text-align: center; font-size: 0.85rem;"><i class="fa-solid fa-magnifying-glass" style="margin-right:6px; color:var(--gold);"></i> Escribe el nombre o carnet para buscar en todo el colegio, o selecciona un curso arriba</div>';
+    drop.style.display = 'block';
+    return;
+  }
+
+  if (typeof CBSC_PadronLocal !== "undefined" && CBSC_PadronLocal.obtenerEstudiantes(curso).length > 0) {
+    filtrarDropdownEstudiantesConvivencia(inp ? inp.value : '');
+    return;
+  }
+
+  drop.innerHTML = '<div style="padding: 12px; color: var(--text-muted); text-align: center; font-size: 0.85rem;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando nómina de ' + curso + '...</div>';
+  drop.style.display = 'block';
+
+  cargarEstudiantesCursoConvivencia(curso, function(lista) {
+    filtrarDropdownEstudiantesConvivencia(inp ? inp.value : '');
+  });
+}
+
+function normalizarBusquedaConvivencia(str) {
+  if (typeof CBSC_PadronLocal !== "undefined") {
+    return CBSC_PadronLocal.normalizar(str);
+  }
+  return (str || '').toString().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function filtrarDropdownEstudiantesConvivencia(texto) {
+  var drop = document.getElementById('padron-dropdown');
+  var selCurso = document.getElementById('est-curso');
+  if (!drop) return;
+
+  var curso = selCurso ? selCurso.value : '';
+  var q = normalizarBusquedaConvivencia(texto);
+  var filtrados = [];
+
+  if (typeof CBSC_PadronLocal !== "undefined") {
+    filtrados = CBSC_PadronLocal.buscar(texto, curso || null, 35);
+  } else {
+    var lista = (curso && window.ESTUDIANTES_POR_CURSO_DISCIPLINA[curso]) ? window.ESTUDIANTES_POR_CURSO_DISCIPLINA[curso] : [];
+    filtrados = lista.filter(function(e) {
+      if (!q) return true;
+      return normalizarBusquedaConvivencia(e.nombre).indexOf(q) !== -1 || (e.ci && e.ci.indexOf(q) !== -1);
+    });
+  }
+
+  if (filtrados.length === 0) {
+    var msgNo = curso ?
+      ('No se encontraron coincidencias para "' + _esc(texto || '') + '" en este curso.') :
+      ('No se encontraron estudiantes con "' + _esc(texto || '') + '" en el colegio.');
+    drop.innerHTML = '<div style="padding: 12px; color: var(--text-muted); text-align: center; font-size: 0.85rem;">' + msgNo + '</div>';
+    drop.style.display = 'block';
+    return;
+  }
+
+  var html = '';
+  filtrados.slice(0, 35).forEach(function(est) {
+    var badgeNeuro = est.esNeurodivergente
+      ? '<span style="background:#FEF3C7;color:#92400E;font-size:0.72rem;padding:2px 6px;border-radius:4px;font-weight:700;margin-left:6px;"><i class="fa-solid fa-brain"></i> NEE</span>'
+      : '';
+    var badgeCurso = est.curso
+      ? '<span style="font-size:0.75rem; color:var(--navy); font-weight:700; background:#F1F5F9; padding:2px 6px; border-radius:4px; margin-left:6px;">' + _esc(est.curso) + '</span>'
+      : '';
+    var estJson = JSON.stringify(est).replace(/"/g, '&quot;');
+    html += '<div class="padron-item-row" onclick="_onSelectEstPadron(' + estJson + ')">'
+      + '<div><strong>' + _esc(est.nombre) + '</strong>' + badgeCurso + (est.ci ? ' <span style="font-size:0.75rem; color:var(--text-muted);">(CI: ' + _esc(est.ci) + ')</span>' : '') + badgeNeuro + '</div>'
+      + '<div style="font-size: 0.78rem; color: var(--navy); font-weight: 600; flex-shrink: 0;">' + (est.paralelo ? 'Paralelo ' + _esc(est.paralelo) : '') + '</div>'
+      + '</div>';
+  });
+  drop.innerHTML = html;
+  drop.style.display = 'block';
+}
+
+function _onSelectEstPadron(est) {
+  var selCurso = document.getElementById('est-curso');
+  if (selCurso && est.curso && (!selCurso.value || selCurso.value !== est.curso)) {
+    for (var optIdx = 0; optIdx < selCurso.options.length; optIdx++) {
+      var optVal = selCurso.options[optIdx].value;
+      if (optVal === est.curso || (typeof CBSC_PadronLocal !== 'undefined' && CBSC_PadronLocal.normalizar(optVal) === CBSC_PadronLocal.normalizar(est.curso))) {
+        selCurso.selectedIndex = optIdx;
+        break;
+      }
+    }
+  }
+  seleccionarEstudiantePadron(est.nombre, est.ci, est.curso, est.paralelo, est.turno, est.esNeurodivergente, est.detalleAdaptacion);
+}
+
+function buscarEnPadron(val) {
+  filtrarDropdownEstudiantesConvivencia(val);
+}
+
+function seleccionarEstudiantePadron(nombre, ci, curso, paralelo, turno, esNeuro, detalleAdapt) {
+  document.getElementById('est-nombre').value = nombre;
+  if (ci) document.getElementById('est-ci').value = ci;
+
+  // Asignar paralelo al input hidden
+  var cur = curso || document.getElementById('est-curso').value;
+  var meta = deducirMetadatosCurso(cur);
+  var elPar = document.getElementById('est-paralelo');
+  if (elPar) elPar.value = paralelo || meta.paralelo;
+
+  // Determinar nivel educativo al input hidden
+  var elNivel = document.getElementById('est-nivel-edu');
+  if (elNivel) elNivel.value = meta.nivel;
+
+  document.getElementById('padron-dropdown').style.display = 'none';
+
+  // Mostrar alerta institucional si el estudiante es neurodivergente
+  var bannerNeuro = document.getElementById('banner-neurodivergente-alerta');
+  var txtNeuro = document.getElementById('txt-detalle-neurodivergente');
+  if (bannerNeuro) {
+    if (esNeuro) {
+      txtNeuro.textContent = 'Diagnóstico / Adaptación registrada: ' + (detalleAdapt || 'Adaptación Curricular Significativa / NEE.');
+      bannerNeuro.style.display = 'block';
+    } else {
+      bannerNeuro.style.display = 'none';
+      txtNeuro.textContent = '';
+    }
+  }
+
+  toast('Estudiante seleccionado: ' + nombre, 'success');
+}
+
+// Cerrar dropdown si se hace click fuera
+document.addEventListener('click', function(e) {
+  var drop = document.getElementById('padron-dropdown');
+  var inp = document.getElementById('est-nombre');
+  if (drop && e.target !== inp && !drop.contains(e.target)) {
+    drop.style.display = 'none';
+  }
+});
+
+// ────────────────────────────────────────────────────────────
+//  GUARDAR REGISTRO
+// ────────────────────────────────────────────────────────────
+function guardarRegistro() {
+  // Validaciones
+  if (!APP_STATE.nivelActual) { toast('Selecciona el nivel de la falta.', 'warning'); return; }
+  var sel = document.getElementById('sel-conducta');
+  if (!sel.value) { toast('Selecciona la conducta específica.', 'warning'); return; }
+  var nombre = document.getElementById('est-nombre').value.trim();
+  if (!nombre) { toast('El nombre del estudiante es obligatorio.', 'warning'); return; }
+  var curso = document.getElementById('est-curso').value;
+  if (!curso) { toast('Selecciona el curso del estudiante.', 'warning'); return; }
+  var narrativa = document.getElementById('txt-narrativa').value.trim();
+  if (!narrativa || narrativa.length < 10) { toast('La descripción narrativa debe tener al menos 10 caracteres.', 'warning'); return; }
+  var nivelSel = APP_STATE.nivelActual;
+  var protocoloChecked = document.getElementById('chk-protocolo').checked;
+  if ((nivelSel === 'MUY GRAVE' || nivelSel === 'GRAVÍSIMA') && !protocoloChecked) {
+    toast('⚠️ Para Faltas Muy Graves o Gravísimas debe confirmarse la activación del Protocolo de Prevención de Violencia.', 'error');
+    return;
+  }
+
+  var opt = sel.selectedOptions[0];
+  var payload = {
+    nivel: nivelSel,
+    codigoConducta: sel.value,
+    conductaDescripcion: opt ? opt.dataset.descripcion : '',
+    descripcionNarrativa: narrativa,
+    estudianteNombre: nombre,
+    estudianteCI: document.getElementById('est-ci').value.trim(),
+    estudianteCurso: curso,
+    estudianteParalelo: document.getElementById('est-paralelo').value,
+    nivelEducativo: document.getElementById('est-nivel-edu').value,
+    turno: document.getElementById('est-turno').value,
+    medidaAplicada: document.getElementById('txt-medida').value,
+    protocoloViolencia: protocoloChecked,
+    notifPadres: document.getElementById('chk-padres').checked,
+    notifDNA: document.getElementById('chk-dna').checked,
+    testigos: document.getElementById('txt-testigos').value.trim(),
+    adjuntoUrl: document.getElementById('txt-adjunto').value.trim()
+  };
+
+  var btn = document.getElementById('btn-guardar');
+  btn.innerHTML = '<div class="spinner"></div> Guardando...';
+  btn.disabled = true;
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Registro Oficial';
+      btn.disabled = false;
+      if (r.ok) {
+        toast('✅ Registro guardado: ' + r.idRegistro, 'success');
+        limpiarFormulario();
+      } else {
+        toast('Error: ' + r.error, 'error');
+      }
+    })
+    .withFailureHandler(function(e) {
+      btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Registro Oficial';
+      btn.disabled = false;
+      toast('Error de conexión: ' + e.message, 'error');
+    })
+    .registrarFaltaDisciplinaria(payload);
+}
+
+function limpiarFormulario() {
+  document.getElementById('form-registro').reset();
+  APP_STATE.nivelActual = null;
+  document.querySelectorAll('.nivel-card').forEach(function(c){ c.classList.remove('seleccionado'); });
+  document.getElementById('sel-conducta').innerHTML = '<option value="">— Primero seleccione el nivel de la falta —</option>';
+  document.getElementById('banner-protocolo').classList.add('oculto');
+  document.getElementById('txt-medida').value = '';
+  cargarInfoUsuario(); // restaurar email
+}
+
+// ────────────────────────────────────────────────────────────
+//  EXPEDIENTES — FILTROS POR TURNO, NIVEL, CURSO Y ESTUDIANTE
+// ────────────────────────────────────────────────────────────
+var _expFiltrosInit = false;
+function inicializarFiltrosExpediente() {
+  if (_expFiltrosInit) return;
+  _expFiltrosInit = true;
+  var selTurno = document.getElementById('exp-turno');
+  if (selTurno) {
+    alCambiarTurnoExpediente(selTurno.value || 'Mañana (TM)');
+  }
+}
+
+function alCambiarTurnoExpediente(turno) {
+  var selNivel = document.getElementById('exp-nivel');
+  if (!selNivel) return;
+  selNivel.innerHTML = '';
+  var dataTurno = CBSC_CURSOS_POR_TURNO[turno] || CBSC_CURSOS_POR_TURNO["Mañana (TM)"];
+  var niveles = Object.keys(dataTurno);
+  niveles.forEach(function(n) {
+    var opt = document.createElement('option');
+    opt.value = n;
+    opt.textContent = n;
+    selNivel.appendChild(opt);
+  });
+  alCambiarNivelExpediente(selNivel.value);
+}
+
+function alCambiarNivelExpediente(nivel) {
+  var selTur = document.getElementById('exp-turno');
+  var turno = selTur ? selTur.value : "Mañana (TM)";
+  var selCurso = document.getElementById('exp-curso');
+  if (!selCurso) return;
+  selCurso.innerHTML = '<option value="">— Seleccionar Curso y Paralelo —</option>';
+
+  var dataTurno = CBSC_CURSOS_POR_TURNO[turno] || CBSC_CURSOS_POR_TURNO["Mañana (TM)"];
+  var cursos = dataTurno[nivel] || [];
+  cursos.forEach(function(cur) {
+    var opt = document.createElement('option');
+    opt.value = cur;
+    opt.textContent = cur;
+    selCurso.appendChild(opt);
+  });
+  alCambiarCursoExpediente('');
+}
+
+function alCambiarCursoExpediente(curso) {
+  var selEst = document.getElementById('exp-estudiante-select');
+  if (!selEst) return;
+  selEst.innerHTML = '<option value="">— Seleccionar Estudiante —</option>';
+  if (!curso) return;
+
+  selEst.innerHTML = '<option value="">Cargando estudiantes de ' + curso + '...</option>';
+  cargarEstudiantesCursoConvivencia(curso, function(lista) {
+    selEst.innerHTML = '<option value="">— Seleccionar Estudiante (' + (lista.length) + ') —</option>';
+    lista.forEach(function(est) {
+      var opt = document.createElement('option');
+      opt.value = est.nombre;
+      opt.textContent = est.nombre + (est.ci ? ' (CI: ' + est.ci + ')' : '');
+      selEst.appendChild(opt);
+    });
+  });
+}
+
+function alSeleccionarEstudianteExpediente(nombre) {
+  if (!nombre) return;
+  var inp = document.getElementById('inp-buscar');
+  if (inp) inp.value = nombre;
+  buscarExpedientePorNombre(nombre);
+}
+
+function buscarExpedientePorNombre(nombre) {
+  if (!nombre || nombre.trim().length < 2) return;
+  var cont = document.getElementById('resultado-expediente');
+  cont.innerHTML = '<div class="empty-state"><div class="spinner" style="border-color:rgba(10,37,64,.2);border-top-color:var(--navy);width:32px;height:32px;margin:0 auto;"></div><p style="margin-top:12px;">Cargando expediente de ' + nombre + '...</p></div>';
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (!r.ok) { toast(r.error, 'error'); cont.innerHTML = '<div class="empty-state"><i class="fa-solid fa-exclamation-triangle"></i><p>' + r.error + '</p></div>'; return; }
+      renderExpediente(r, nombre);
+    })
+    .withFailureHandler(function(e) {
+      toast('Error: ' + e.message, 'error');
+      cont.innerHTML = '<div class="empty-state"><i class="fa-solid fa-wifi"></i><p>Error de conexión</p></div>';
+    })
+    .obtenerExpedienteEstudiante(nombre);
+}
+
+function buscarExpediente() {
+  var q = document.getElementById('inp-buscar').value.trim();
+  if (q.length < 2) { toast('Ingresa al menos 2 caracteres.', 'warning'); return; }
+  buscarExpedientePorNombre(q);
+}
+
+function renderExpediente(data, nombre) {
+  var cont = document.getElementById('resultado-expediente');
+  if (!data || (data.total === 0 && (!data.estudiante || !data.estudiante.nombre))) {
+    cont.innerHTML = '<div class="empty-state"><i class="fa-solid fa-user-slash"></i><p>No se encontraron registros para "<strong>' + _esc(nombre) + '</strong>".</p></div>';
+    return;
+  }
+
+  var est = data.estudiante || {
+    nombre: nombre,
+    ci: '',
+    curso: 'No registrado',
+    paralelo: '',
+    turno: 'No registrado',
+    nivel: 'No registrado',
+    esNeurodivergente: false,
+    detalleAdaptacion: ''
+  };
+
+  var semCls = (data.semaforo || '').toLowerCase();
+  var semEmoji = { verde: '🟢', amarillo: '🟡', naranja: '🟠', rojo: '🔴' }[semCls] || '⬜';
+
+  var html = '<div class="expediente-header-card">';
+
+  // Encabezado con datos del estudiante: Turno, Nivel, Curso
+  var nomEst = est.nombre || nombre || '';
+  var nomSafeJs = encodeURIComponent(nomEst);
+  html += '<div class="expediente-header-top">'
+    + '<div>'
+    + '<h3 style="font-family:\'Cinzel\',serif;font-size:1.25rem;margin:0 0 8px 0;color:var(--navy);">' + _esc(nomEst) + '</h3>'
+    + '<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:0.8rem;">'
+    + (est.ci ? '<span class="badge" style="background:var(--border);padding:3px 8px;border-radius:4px;"><i class="fa-solid fa-id-card"></i> CI: ' + _esc(est.ci) + '</span>' : '')
+    + '<span class="badge" style="background:#EFF6FF;color:#1E40AF;padding:3px 8px;border-radius:4px;font-weight:600;"><i class="fa-solid fa-clock"></i> ' + _esc(est.turno) + '</span>'
+    + '<span class="badge" style="background:#F0FDF4;color:#166534;padding:3px 8px;border-radius:4px;font-weight:600;"><i class="fa-solid fa-layer-group"></i> ' + _esc(est.nivel) + '</span>'
+    + '<span class="badge" style="background:#FEF3C7;color:#92400E;padding:3px 8px;border-radius:4px;font-weight:600;"><i class="fa-solid fa-graduation-cap"></i> ' + _esc(est.curso) + (est.paralelo ? ' ' + _esc(est.paralelo) : '') + '</span>'
+    + '</div>'
+    + '</div>'
+    + '<div class="expediente-header-actions">'
+    + '<span class="semaforo ' + _esc(semCls) + '">' + semEmoji + ' Acompañamiento: ' + _esc(data.semaforo) + '</span>'
+    + '<button class="btn btn-sm btn-gold" onclick="generarInforme(decodeURIComponent(\'' + nomSafeJs + '\'))">'
+    + '<i class="fa-solid fa-file-pdf"></i> Generar Informe PDF</button>'
+    + '</div>'
+    + '</div>';
+
+  // Alerta de neurodivergencia en expediente si aplica
+  if (est.esNeurodivergente) {
+    html += '<div style="margin-bottom:14px;background:linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);border-left:5px solid #D97706;border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:12px;color:#92400E;">'
+      + '<i class="fa-solid fa-brain" style="font-size:1.4rem;color:#D97706;flex-shrink:0;"></i>'
+      + '<div><strong style="font-size:0.9rem;">Condición Neurodivergente / Adaptación Curricular Activa (DUA-NEE):</strong> '
+      + '<span style="font-size:0.86rem;display:block;margin-top:2px;">' + _esc(est.detalleAdaptacion || 'Estudiante bajo seguimiento del Dpto. Psicopedagógico Institucional.') + '</span></div>'
+      + '</div>';
+  }
+
+  html += '<p style="font-size:.85rem;color:var(--text-muted);margin:0 0 14px 0;">Total de situaciones y acuerdos registrados: <strong>' + (parseInt(data.total) || 0) + '</strong></p>';
+
+  // Contadores
+  var conts = data.contadores || {};
+  html += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">'
+    + '<span class="badge-nivel badge-leve">🟡 ' + (conts['LEVE'] || 0) + ' Leve(s)</span>'
+    + '<span class="badge-nivel badge-grave">🟠 ' + (conts['GRAVE'] || 0) + ' Grave(s)</span>'
+    + '<span class="badge-nivel badge-muy-grave">🔴 ' + (conts['MUY GRAVE'] || 0) + ' Muy Grave(s)</span>'
+    + '<span class="badge-nivel badge-gravisima">⚫ ' + (conts['GRAVÍSIMA'] || 0) + ' Gravísima(s)</span>'
+    + '</div>';
+
+  html += '</div>'; // Fin tarjeta resumen
+
+  // Timeline
+  if (data.total === 0) {
+    html += '<div class="empty-state"><i class="fa-solid fa-circle-check" style="color:var(--verde);font-size:2.2rem;margin-bottom:10px;"></i><p>Excelente trayectoria de convivencia armónica. El estudiante no registra situaciones de atención disciplinaria en la presente gestión escolar.</p></div>';
+  } else {
+    html += '<div class="timeline">';
+    (data.incidentes || []).forEach(function(inc) {
+      var clsMap = { 'LEVE':'tl-leve', 'GRAVE':'tl-grave', 'MUY GRAVE':'tl-muy', 'GRAVÍSIMA':'tl-grav' };
+      var badgeMap = { 'LEVE':'badge-leve', 'GRAVE':'badge-grave', 'MUY GRAVE':'badge-muy-grave', 'GRAVÍSIMA':'badge-gravisima' };
+      var cls = clsMap[inc.nivel] || '';
+      var badgeCls = badgeMap[inc.nivel] || '';
+      html += '<div class="timeline-item ' + cls + '">'
+        + '<div class="timeline-dot"></div>'
+        + '<div class="timeline-card">'
+        + '<div class="timeline-header">'
+        + '<span class="badge-nivel ' + badgeCls + '">' + _esc(inc.nivel) + ' — ' + _esc(inc.codigo) + '</span>'
+        + '<span class="timeline-fecha"><i class="fa-regular fa-calendar"></i> ' + _esc(inc.fecha) + '</span>'
+        + '</div>'
+        + '<p style="margin-top:8px;font-size:.9rem;">' + _esc(inc.conducta || '') + '</p>'
+        + (inc.narrativa ? '<p style="font-size:.82rem;color:var(--text-muted);margin-top:4px;">' + _esc(inc.narrativa) + '</p>' : '')
+        + '<div class="timeline-medida"><i class="fa-solid fa-scale-balanced"></i> ' + _esc(inc.medida || '') + '</div>'
+        + '<div style="font-size:.75rem;color:var(--text-muted);margin-top:6px;">'
+        + '<i class="fa-solid fa-chalkboard-user"></i> ' + _esc(inc.docente || '') + ' | '
+        + '<i class="fa-solid fa-graduation-cap"></i> ' + _esc(inc.curso || '') + '</div>'
+        + '</div></div>';
+    });
+    html += '</div>';
+  }
+
+  cont.innerHTML = html;
+}
+
+function generarInforme(nombre) {
+  toast('Generando informe oficial accesible en Google Docs / PDF...', '');
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (r.ok) {
+        toast('✅ Informe oficial generado y listo para consultar/descargar.', 'success');
+        window.open(r.url, '_blank');
+      } else {
+        toast('Error: ' + r.error, 'error');
+      }
+    })
+    .withFailureHandler(function(e) { toast('Error: ' + e.message, 'error'); })
+    .generarInformeExpediente(nombre);
+}
+
+// ────────────────────────────────────────────────────────────
+//  REPORTES
+// ────────────────────────────────────────────────────────────
+function cargarReporte() {
+  var mes = document.getElementById('inp-mes').value || '';
+  document.getElementById('mes-display').textContent = mes || 'Mes Actual';
+  document.getElementById('kpi-total').textContent = '…';
+  document.getElementById('kpi-leve').textContent = '…';
+  document.getElementById('kpi-grave').textContent = '…';
+  document.getElementById('kpi-muy').textContent = '…';
+  document.getElementById('kpi-grav').textContent = '…';
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (!r.ok) { toast(r.error, 'error'); return; }
+      APP_STATE.reporteData = r;
+      renderReporte(r);
+    })
+    .withFailureHandler(function(e) { toast('Error: ' + e.message, 'error'); })
+    .obtenerDatosReporte(mes);
+}
+
+function cargarReporteTodoElAno() {
+  document.getElementById('inp-mes').value = '';
+  document.getElementById('mes-display').textContent = 'Toda la Gestión 2026';
+  document.getElementById('kpi-total').textContent = '…';
+  document.getElementById('kpi-leve').textContent = '…';
+  document.getElementById('kpi-grave').textContent = '…';
+  document.getElementById('kpi-muy').textContent = '…';
+  document.getElementById('kpi-grav').textContent = '…';
+
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (!r.ok) { toast(r.error, 'error'); return; }
+      APP_STATE.reporteData = r;
+      renderReporte(r);
+    })
+    .withFailureHandler(function(e) { toast('Error: ' + e.message, 'error'); })
+    .obtenerDatosReporte('TODOS');
+}
+
+function renderReporte(data) {
+  document.getElementById('mes-display').textContent = data.mes;
+  document.getElementById('kpi-total').textContent = data.total;
+  document.getElementById('kpi-leve').textContent = data.porNivel['LEVE'];
+  document.getElementById('kpi-grave').textContent = data.porNivel['GRAVE'];
+  document.getElementById('kpi-muy').textContent = data.porNivel['MUY GRAVE'];
+  document.getElementById('kpi-grav').textContent = data.porNivel['GRAVÍSIMA'];
+
+  // Top 5 conductas
+  var maxTop5 = Math.max.apply(null, (data.top5Conductas || []).map(function(d){ return d.total; }).concat([1]));
+  var t5html = (data.top5Conductas && data.top5Conductas.length)
+    ? data.top5Conductas.map(function(d){
+        var pct = Math.round(d.total / maxTop5 * 100);
+        var nomCond = d.conducta || '';
+        var nomCondTrunc = nomCond.substring(0,55) + (nomCond.length > 55 ? '...' : '');
+        return '<div>'
+          + '<div class="bar-item-label"><span>' + _esc(nomCondTrunc) + '</span><strong>' + (parseInt(d.total) || 0) + '</strong></div>'
+          + '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>'
+          + '</div>';
+      }).join('')
+    : '<div class="empty-state"><i class="fa-solid fa-check"></i><p>Sin incidentes en este período.</p></div>';
+  document.getElementById('top5-conductas').innerHTML = t5html;
+
+  // Top cursos
+  var maxCursos = Math.max.apply(null, (data.topCursos || []).map(function(d){ return d.total; }).concat([1]));
+  var tcHtml = (data.topCursos && data.topCursos.length)
+    ? data.topCursos.map(function(d){
+        var pct = Math.round(d.total / maxCursos * 100);
+        return '<div>'
+          + '<div class="bar-item-label"><span>' + _esc(d.curso) + '</span><strong>' + (parseInt(d.total) || 0) + '</strong></div>'
+          + '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:var(--navy);"></div></div>'
+          + '</div>';
+      }).join('')
+    : '<div class="empty-state"><i class="fa-solid fa-check"></i><p>Sin datos en este período.</p></div>';
+  document.getElementById('top-cursos').innerHTML = tcHtml;
+
+  // Alertas
+  var alertas = data.alertas || [];
+  document.getElementById('badge-alertas').textContent = alertas.length;
+  var aHtml = alertas.length
+    ? alertas.map(function(a){
+        var cls = a.tipo === 'CRÍTICO' ? 'alerta-critico' : 'alerta-atencion';
+        var icon = a.tipo === 'CRÍTICO' ? 'fa-circle-exclamation' : 'fa-triangle-exclamation';
+        var color = a.tipo === 'CRÍTICO' ? '#EF4444' : '#F59E0B';
+        var safeNom = encodeURIComponent(a.nombre || '');
+        return '<div class="alerta-card ' + cls + '">'
+          + '<i class="fa-solid ' + icon + '" style="color:' + color + ';font-size:1.3rem;flex-shrink:0;margin-top:2px;"></i>'
+          + '<div><strong>' + _esc(a.nombre) + '</strong><br/><span style="font-size:.85rem;">' + _esc(a.razon) + '</span>'
+          + '<div style="margin-top:6px;">'
+          + '<button class="btn btn-sm btn-outline" onclick="document.getElementById(\'inp-buscar\').value=decodeURIComponent(\'' + safeNom + '\'); cambiarPagina(\'expedientes\'); buscarExpediente();">'
+          + '<i class="fa-solid fa-folder-open"></i> Ver Expediente</button>'
+          + '</div></div></div>';
+      }).join('')
+    : '<div class="empty-state"><i class="fa-solid fa-shield-halved" style="color:var(--verde);"></i><p>¡Sin alertas activas en este período! 🎉</p></div>';
+  document.getElementById('contenedor-alertas').innerHTML = aHtml;
+}
+
+function exportarCSV_() {
+  var mes = document.getElementById('inp-mes').value || '';
+  toast('Generando CSV...', '');
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (!r.ok) { toast('Error: ' + r.error, 'error'); return; }
+      var blob = new Blob([r.csv], { type: 'text/csv;charset=utf-8;' });
+      var url  = URL.createObjectURL(blob);
+      var a    = document.createElement('a');
+      a.href   = url;
+      a.download= 'CBSC_Faltas_' + (mes || 'mes') + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('✅ CSV descargado (' + r.total + ' registros)', 'success');
+    })
+    .withFailureHandler(function(e) { toast('Error: ' + e.message, 'error'); })
+    .exportarCSV(mes);
+}
+</script>
+
+  <!-- Botón de Instalación PWA (PC, Android, iOS) -->
+  <?!= include('CBSC_PWA_Install'); ?>
+
+  <!-- CBSC Copilot Universal v2.0 (Exclusivo Escritorio) -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher'); ?>
+
+  <!-- Componente Universal de Ayuda, Tutorial y Declaración Institucional -->
+  <?!= include('CBSC_Help_Tutorial'); ?>
+
+  <!-- Componente Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal'); ?>
+</body>
+</html>

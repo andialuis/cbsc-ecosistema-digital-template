@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Asistencia Móvil • Colegio Británico</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Asistencias Británico">
+  <meta name="theme-color" content="#1a237e">
+  <!-- PWA & Mobile App Icons (Colegio Británico) -->
+  <link rel="apple-touch-icon" sizes="180x180" href="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png">
+  <link rel="apple-touch-icon-precomposed" href="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png">
+  <link rel="shortcut icon" type="image/png" href="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png">
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Asistencia%20Colegio%20Brit%C3%A1nico%22%2C%22short_name%22%3A%22Asistencia%22%2C%22description%22%3A%22Control%20de%20Asistencia%20M%C3%B3vil%20y%20Retrasos%20-%20Colegio%20Brit%C3%A1nico%20Santa%20Cruz%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%231a237e%22%2C%22theme_color%22%3A%22%231a237e%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fcolegiobritanico.edu.bo%2Fwp-content%2Fuploads%2F2024%2F08%2Fcropped-britanico-logo.png%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%2C%22purpose%22%3A%22any%20maskable%22%7D%2C%7B%22src%22%3A%22https%3A%2F%2Fcolegiobritanico.edu.bo%2Fwp-content%2Fuploads%2F2024%2F08%2Fcropped-britanico-logo.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Asistencia Británico">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Metadatos SEO, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <?!= include('CBSC_Design_Tokens'); ?>
+  <?!= include('Stylesheet'); ?>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased flex flex-col min-h-screen">
+
+  <!-- ================================================================= -->
+  <!-- BARRA SUPERIOR (HEADER MÓVIL) -->
+  <!-- ================================================================= -->
+  <header class="bg-gradient-to-r from-[#1a237e] via-[#283593] to-indigo-900 text-white shadow-lg sticky top-0 z-40 safe-top">
+    <div class="px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white/95 p-1 flex items-center justify-center shadow-md border border-white/30">
+          <img src="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png" alt="Logo CBSC" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <h1 class="font-bold text-sm leading-tight tracking-wide">Colegio Británico</h1>
+          <p class="text-[11px] text-blue-200 font-medium">Asistencia Móvil 2026 <span class="bg-amber-400 text-slate-900 text-[9px] px-1.5 py-0.5 rounded-full font-extrabold ml-1">v4.0 Accesible</span></p>
+        </div>
+      </div>
+
+      <!-- Botones de Acción y Accesibilidad -->
+      <div id="cbsc-header-actions" class="flex items-center space-x-1.5 header-actions">
+        <!-- Control de Tamaño de Texto para Docentes -->
+        <button id="btn-toggle-text-size" onclick="alternarTamanoTexto()" title="Cambiar tamaño de texto (Normal / Grande A+)" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 flex items-center gap-1 text-white font-bold text-xs tap-active transition border border-white/20">
+          <i class="fa-solid fa-text-height text-amber-300 text-xs"></i>
+          <span id="label-text-size">A+</span>
+        </button>
+
+        <!-- Control de Modo Claro / Modo Oscuro -->
+        <button id="btn-toggle-theme" onclick="alternarTema()" title="Alternar Fondo Claro / Fondo Oscuro" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 flex items-center justify-center text-white tap-active transition border border-white/20">
+          <i id="icon-theme" class="fa-solid fa-moon text-amber-300 text-xs"></i>
+        </button>
+
+        <!-- Botón Visible de Sincronización a Google Sheets -->
+        <button id="btn-top-subir" onclick="subirBackupsPendientesAHoja(false)" title="Subir cursos guardados a Google Sheets" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 flex items-center gap-1.5 text-white font-bold text-xs shadow tap-active transition">
+          <i class="fa-solid fa-cloud-arrow-up text-amber-300 text-xs"></i>
+          <span>Subir</span>
+          <span id="top-badge-pendientes-count" class="hidden px-1.5 py-0.2 text-[10px] bg-amber-400 text-slate-900 rounded-full font-black">0</span>
+        </button>
+        <!-- Consultar Asistencias Guardadas Localmente en este Celular -->
+        <button id="btn-ver-locales" onclick="abrirModalAsistenciasLocales()" title="Consultar asistencias guardadas en este celular" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 flex items-center justify-center text-amber-300 tap-active transition border border-white/20">
+          <i class="fa-solid fa-hard-drive text-sm"></i>
+        </button>
+        <!-- Lanzador Rápido de Apps CBSC (Waffle) -->
+        <button id="cbsc-waffle-trigger-btn" onclick="abrirLanzadorCBSC()" title="Lanzador de Apps CBSC (Waffle)" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 flex items-center justify-center text-amber-300 tap-active transition border border-white/20 cbsc-waffle-docked">
+          <i class="fa-solid fa-table-cells text-sm"></i>
+        </button>
+        <!-- Tutorial & Declaración de Uso CBSC -->
+        <button onclick="abrirModalTutorialCBSC('declaracion')" title="Tutorial, Declaración de Uso Institucional y Ayuda" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 flex items-center justify-center text-amber-300 tap-active transition border border-white/20">
+          <i class="fa-solid fa-circle-question text-sm"></i>
+        </button>
+        <!-- Selector Multi-Cuenta Google CBSC -->
+        <button type="button" onclick="abrirSelectorCuentaGoogleCBSC()" title="Cambiar cuenta Google activa" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 flex items-center justify-center text-amber-300 tap-active transition border border-white/20">
+          <i class="fa-solid fa-arrows-rotate text-sm"></i>
+        </button>
+        <!-- Botón de Instalación PWA Universal CBSC -->
+        <?!= include('CBSC_PWA_Install'); ?>
+        <button id="btn-fav" onclick="toggleFavorito()" title="Fijar este curso como mi favorito" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-amber-300 tap-active transition">
+          <i id="fav-icon" class="fa-regular fa-star text-sm"></i>
+        </button>
+        <button onclick="abrirModalSelector()" title="Cambiar de curso" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white tap-active transition">
+          <i class="fa-solid fa-layer-group text-sm"></i>
+        </button>
+        <button onclick="abrirModalAcciones()" title="Opciones avanzadas y envíos de correo" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white tap-active transition">
+          <i class="fa-solid fa-ellipsis-vertical text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Selección Rápida de Curso y Fecha -->
+    <div class="px-4 pb-3 pt-1 flex items-center gap-2">
+      <!-- Selector de Curso (Táctil Grande) -->
+      <button onclick="abrirModalSelector()" class="flex-1 bg-white/15 hover:bg-white/25 active:bg-white/30 backdrop-blur-md border border-white/20 rounded-xl px-3 py-2 flex items-center justify-between text-left transition tap-active shadow-sm">
+        <div class="truncate">
+          <span id="badge-ciclo" class="text-[10px] uppercase font-bold tracking-wider text-amber-300 block leading-none mb-0.5">Secundaria TM</span>
+          <span id="label-curso" class="font-bold text-sm text-white truncate block">Cargando cursos...</span>
+        </div>
+        <i class="fa-solid fa-chevron-down text-xs text-blue-200 ml-2"></i>
+      </button>
+
+      <!-- Selector de Fecha -->
+      <div class="relative bg-white/15 hover:bg-white/25 border border-white/20 rounded-xl px-2.5 py-2 flex items-center gap-1.5 tap-active">
+        <i class="fa-regular fa-calendar text-xs text-amber-300"></i>
+        <input type="date" id="input-fecha" onchange="cambiarFecha(this.value)" class="bg-transparent text-white font-bold text-xs outline-none cursor-pointer w-28">
+      </div>
+    </div>
+
+    <!-- NAVEGACIÓN ENTRE LOS 3 MODOS MÓVILES (SEGMENTED CONTROL) -->
+    <div class="px-3 pb-2.5">
+      <div class="bg-black/25 p-1 rounded-xl flex items-center gap-1 border border-white/10">
+        <button id="tab-lista" onclick="cambiarModo('lista')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-[#1a237e] shadow-sm">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Pase Lista</span>
+        </button>
+        <button id="tab-retrasos" onclick="cambiarModo('retrasos')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-blue-100 hover:text-white">
+          <i class="fa-solid fa-bolt text-amber-400"></i>
+          <span>Retrasos</span>
+        </button>
+        <button id="tab-licencias" onclick="cambiarModo('licencias')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-blue-100 hover:text-white">
+          <i class="fa-solid fa-file-signature text-blue-300"></i>
+          <span>Licencias</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER DE ASISTENCIAS PENDIENTES EN EL TELÉFONO -->
+  <div id="banner-pendientes" class="hidden bg-amber-500 text-slate-900 px-4 py-2.5 shadow-md flex items-center justify-between border-b border-amber-600 animate-in slide-in-from-top">
+    <div class="flex items-center gap-2 truncate pr-2 cursor-pointer" onclick="abrirModalAsistenciasLocales()">
+      <i class="fa-solid fa-triangle-exclamation text-slate-900 text-sm"></i>
+      <span id="banner-pendientes-texto" class="text-xs font-bold truncate">Asistencias pendientes de subir en este teléfono</span>
+    </div>
+    <div class="flex items-center gap-1.5 whitespace-nowrap">
+      <button onclick="abrirModalAsistenciasLocales()" title="Consultar lista" class="bg-amber-600/40 text-slate-950 font-bold text-[11px] px-2 py-1.5 rounded-xl hover:bg-amber-600/60 active:scale-95 transition">
+        <i class="fa-solid fa-list-ul"></i> Ver
+      </button>
+      <button onclick="subirBackupsPendientesAHoja()" class="bg-slate-900 text-amber-300 font-extrabold text-[11px] px-3 py-1.5 rounded-xl shadow active:scale-95 transition">
+        ⚡ Subir Ahora
+      </button>
+    </div>
+  </div>
+
+
+  <!-- BANNER DE ESTADO DE RED / SINCRONIZACIÓN ASÍNCRONA -->
+  <div id="sync-banner" class="hidden bg-emerald-600 text-white text-xs py-1.5 px-4 flex items-center justify-between font-medium shadow-inner animate-pulse">
+    <div class="flex items-center gap-2">
+      <i class="fa-solid fa-arrows-rotate fa-spin text-[11px]"></i>
+      <span id="sync-banner-text">Sincronizando con Google Sheets en segundo plano...</span>
+    </div>
+    <span class="text-[10px] bg-black/20 px-2 py-0.5 rounded-full font-mono">EN COLA</span>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- CUERPO PRINCIPAL (CONTENEDOR DE VISTAS) -->
+  <!-- ================================================================= -->
+  <main class="flex-1 p-3.5 max-w-lg mx-auto w-full space-y-3 pb-24">
+
+    <!-- RESUMEN RÁPIDO DE LA SESIÓN (CONTADORES VIVOS) -->
+    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 grid grid-cols-4 gap-2 text-center">
+      <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+        <span class="text-[10px] font-bold text-slate-500 uppercase block">Total</span>
+        <span id="kpi-total" class="text-base font-extrabold text-slate-800">0</span>
+      </div>
+      <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-100">
+        <span class="text-[10px] font-bold text-emerald-700 uppercase block">Presentes</span>
+        <span id="kpi-presentes" class="text-base font-extrabold text-emerald-700">0</span>
+      </div>
+      <div class="bg-red-50 p-2 rounded-xl border border-red-100">
+        <span class="text-[10px] font-bold text-red-700 uppercase block">Faltas</span>
+        <span id="kpi-faltas" class="text-base font-extrabold text-red-700">0</span>
+      </div>
+      <div class="bg-amber-50 p-2 rounded-xl border border-amber-100">
+        <span class="text-[10px] font-bold text-amber-700 uppercase block">Retrasos</span>
+        <span id="kpi-retrasos" class="text-base font-extrabold text-amber-700">0</span>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODO 1: PASE DE LISTA DE AULA              -->
+    <!-- ========================================== -->
+    <section id="view-lista" class="space-y-3">
+      <!-- Barra de Acción Rápida -->
+      <div class="flex items-center gap-2">
+        <button onclick="marcarTodosAsistieron()" class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow hover:from-emerald-500 hover:to-teal-500 active:scale-98 transition flex items-center justify-center gap-1.5 touch-target">
+          <i class="fa-solid fa-check-double text-emerald-200"></i>
+          <span>✨ Marcar Todos Asistieron</span>
+        </button>
+        <button onclick="limpiarTodaLaLista()" class="bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-2.5 rounded-xl hover:bg-slate-300 active:scale-98 transition touch-target" title="Limpiar selección">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+        <button onclick="recargarListaCursoActivo()" class="bg-blue-100 text-[#1a237e] font-bold text-xs py-2.5 px-3 rounded-xl hover:bg-blue-200 active:scale-98 transition touch-target flex items-center gap-1.5 shadow-xs" title="Actualizar datos desde la Hoja de Cálculo">
+          <i class="fa-solid fa-arrows-rotate text-blue-700 text-xs"></i>
+          <span class="text-[11px]">Actualizar</span>
+        </button>
+      </div>
+
+      <!-- Buscador de Alumnos en la Lista -->
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+        <input type="text" id="busqueda-lista" oninput="filtrarListaEstudiantes(this.value)" placeholder="Buscar estudiante en este curso..." class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1a237e] shadow-sm">
+        <button id="btn-clear-search" onclick="limpiarBuscadorLista()" class="hidden absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Lista de Estudiantes con Controles Táctiles -->
+      <div id="contenedor-estudiantes" class="space-y-2">
+        <div class="py-12 text-center text-slate-400">
+          <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 text-[#1a237e]"></i>
+          <p class="text-xs">Cargando lista de estudiantes...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MODO 2: RETRASOS RÁPIDOS (REGENCIA / PUERTA)-->
+    <!-- ========================================== -->
+    <section id="view-retrasos" class="hidden space-y-3">
+      <div class="bg-gradient-to-r from-amber-500 to-orange-600 text-white p-3.5 rounded-2xl shadow-sm">
+        <div class="flex items-center gap-2 mb-1">
+          <i class="fa-solid fa-bolt text-lg"></i>
+          <h2 class="font-bold text-sm">Registro Rápido de Retrasos</h2>
+        </div>
+        <p class="text-[11px] text-amber-100">Escribe el apellido del rezagado y tócalo para registrar su retraso en 1 segundo.</p>
+      </div>
+
+      <!-- Buscador Instantáneo Auto-Focus -->
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-amber-600 text-base"></i>
+        <input type="text" id="input-busqueda-retraso" oninput="buscarParaRetrasoRapido(this.value)" placeholder="Escribe apellido o nombre del alumno..." class="w-full bg-white border-2 border-amber-400 rounded-2xl pl-10 pr-10 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 shadow-md">
+        <button onclick="limpiarBuscadorRetraso()" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 text-sm">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Resultados Instantáneos para Marcar -->
+      <div id="resultados-retraso-rapido" class="space-y-2 max-h-60 overflow-y-auto">
+        <!-- Tarjetas dinámicas inyectadas por JS -->
+      </div>
+
+      <!-- Bandeja de Retrasados de Hoy -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>Retrasados de Hoy (<span id="count-retrasados-hoy">0</span>)</span>
+          </h3>
+          <span class="text-[10px] text-slate-400">Toca ✕ para revertir</span>
+        </div>
+        <div id="bandeja-retrasados-hoy" class="flex flex-wrap gap-1.5">
+          <span class="text-xs text-slate-400 py-3 text-center w-full italic">No hay retrasados registrados hoy</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MODO 3: LICENCIAS RÁPIDAS (PERMISOS)       -->
+    <!-- ========================================== -->
+    <section id="view-licencias" class="hidden space-y-3">
+      <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-3.5 rounded-2xl shadow-sm">
+        <div class="flex items-center gap-2 mb-1">
+          <i class="fa-solid fa-file-signature text-lg"></i>
+          <h2 class="font-bold text-sm">Registro Rápido de Licencias</h2>
+        </div>
+        <p class="text-[11px] text-blue-100">Registra permisos, justificaciones o bajas médicas sin abrir toda la planilla.</p>
+      </div>
+
+      <!-- Buscador de Alumno para Licencia -->
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-blue-600 text-base"></i>
+        <input type="text" id="input-busqueda-licencia" oninput="buscarParaLicenciaRapida(this.value)" placeholder="Escribe nombre del alumno con licencia..." class="w-full bg-white border-2 border-blue-400 rounded-2xl pl-10 pr-10 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-md">
+        <button onclick="limpiarBuscadorLicencia()" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 text-sm">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Resultados Instantáneos para Marcar Licencia -->
+      <div id="resultados-licencia-rapida" class="space-y-2 max-h-60 overflow-y-auto">
+        <!-- Tarjetas dinámicas inyectadas por JS -->
+      </div>
+
+      <!-- Bandeja de Licencias Registradas para la Fecha -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+            <span>Licencias de esta Fecha (<span id="count-licencias-hoy">0</span>)</span>
+          </h3>
+          <span class="text-[10px] text-slate-400">Toca ✕ para anular</span>
+        </div>
+        <div id="bandeja-licencias-hoy" class="flex flex-wrap gap-1.5">
+          <span class="text-xs text-slate-400 py-3 text-center w-full italic">No hay licencias registradas para esta fecha</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================================================================= -->
+  <!-- BARRA FLOTANTE INFERIOR: GUARDAR EN CELULAR + SUBIR A HOJAS       -->
+  <!-- ================================================================= -->
+  <div class="fixed bottom-0 left-0 right-0 p-2.5 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 safe-bottom shadow-2xl">
+    <div class="max-w-lg mx-auto flex items-center gap-2">
+      <!-- Botón 1: Guardar en Celular (Local Instantáneo sin demoras de red) -->
+      <button id="btn-guardar-asistencia" onclick="guardarAsistenciaEnCelular()" class="flex-1 bg-gradient-to-r from-[#1a237e] to-indigo-700 hover:from-[#283593] hover:to-indigo-800 text-white font-bold py-3.5 px-3 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm tap-active transition duration-200">
+        <i id="btn-guardar-icon" class="fa-solid fa-mobile-screen-button text-base text-amber-300"></i>
+        <span id="btn-guardar-texto">Guardar en Celular</span>
+      </button>
+
+      <!-- Botón 2: Subir a Hoja de Cálculo con Contador en Vivo de Cursos Guardados -->
+      <button id="btn-subir-hoja" onclick="subirBackupsPendientesAHoja(false)" title="Enviar cursos guardados a la Hoja de Cálculo" class="bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold py-3.5 px-3.5 sm:px-4 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 text-xs sm:text-sm tap-active transition duration-200 whitespace-nowrap active:scale-95">
+        <i id="btn-subir-icon" class="fa-solid fa-cloud-arrow-up text-amber-300 text-sm"></i>
+        <span id="btn-subir-texto">Subir a Hoja</span>
+        <span id="badge-pendientes-count" class="hidden ml-1 px-2 py-0.5 text-xs bg-amber-400 text-slate-900 rounded-full font-black animate-pulse shadow-sm">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- MODAL: SELECTOR DE CICLO Y CURSO                                 -->
+  <!-- ================================================================= -->
+  <div id="modal-selector" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" style="z-index: 1100;">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-200">
+      
+      <!-- Cabecera Modal -->
+      <div class="p-4 bg-[#1a237e] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-layer-group text-amber-300"></i>
+          <div>
+            <h3 class="font-bold text-sm leading-tight">Seleccionar Curso</h3>
+            <span class="text-[10px] text-blue-200">4 Ciclos disponibles: TM y TT</span>
+          </div>
+        </div>
+        <button onclick="cerrarModalSelector()" class="text-white/80 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Pestañas de Ciclos (Secundaria TM, Primaria TM, Primaria TT, Secundaria TT) -->
+      <div class="grid grid-cols-4 bg-slate-100 p-1.5 gap-1 border-b border-slate-200">
+        <button id="tab-ciclo-sec" onclick="seleccionarCicloTab('SEC_TM')" class="py-2.5 text-[11px] font-bold rounded-xl transition bg-white text-[#1a237e] shadow-sm text-center">
+          Sec TM
+        </button>
+        <button id="tab-ciclo-prim" onclick="seleccionarCicloTab('PRIM_TM')" class="py-2.5 text-[11px] font-bold rounded-xl transition text-slate-600 hover:text-slate-900 text-center">
+          Prim TM
+        </button>
+        <button id="tab-ciclo-tt" onclick="seleccionarCicloTab('PRIM_TT')" class="py-2.5 text-[11px] font-bold rounded-xl transition text-slate-600 hover:text-slate-900 text-center">
+          Prim TT
+        </button>
+        <button id="tab-ciclo-sec-tt" onclick="seleccionarCicloTab('SEC_TT')" class="py-2.5 text-[11px] font-bold rounded-xl transition text-emerald-800 bg-emerald-100/90 border border-emerald-300 hover:bg-emerald-200 text-center shadow-xs">
+          Sec TT ✨
+        </button>
+      </div>
+
+      <!-- Cuadrícula de Cursos -->
+      <div class="p-4 overflow-y-auto flex-1">
+        <div id="grid-cursos-modal" class="grid grid-cols-3 gap-2.5">
+          <!-- Botones inyectados dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Pie con botón fijar favorito -->
+      <div class="p-3 bg-slate-50 border-t border-slate-200 text-center">
+        <p class="text-[11px] text-slate-500">Puedes fijar tu curso con la estrella ⭐ para abrirlo directamente.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICACIÓN FLOTANTE -->
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold backdrop-blur-md transition-all duration-300" style="z-index: 2500 !important; pointer-events: auto;">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-msg">Mensaje</span>
+  </div>
+
+  <script>
+  window.INITIAL_CATALOGOS = <?!= JSON.stringify(getCatalogosCursos().ciclos) ?>;
+</script>
+
+  <!-- MODAL: ACCIONES DE SINCRONIZACIÓN Y FORZADO MANUAL -->
+  <div id="modal-acciones" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" style="z-index: 1100;">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl animate-in slide-in-from-bottom duration-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-up text-[#1a237e] text-lg"></i>
+          <h3 class="font-bold text-sm text-slate-800">Sincronización y Envío Manual</h3>
+        </div>
+        <button onclick="cerrarModalAcciones()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <!-- Botón 0: Consultar Asistencias Guardadas Localmente en este Celular -->
+        <button onclick="abrirModalAsistenciasLocales(); cerrarModalAcciones();" class="w-full bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200 p-3.5 rounded-2xl flex items-center justify-between text-left tap-active transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-amber-300 flex items-center justify-center shadow-sm">
+              <i class="fa-solid fa-hard-drive"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-xs text-indigo-950">Consultar Asistencias en este Celular</h4>
+              <p class="text-[10px] text-indigo-700">Ver cursos guardados en memoria local (pendientes y confirmados)</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs text-indigo-400"></i>
+        </button>
+
+        <!-- Botón 1: Forzar subida de datos pendientes del móvil -->
+        <button onclick="subirBackupsPendientesAHoja(); cerrarModalAcciones();" class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 p-3.5 rounded-2xl flex items-center justify-between text-left tap-active transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-xs text-slate-800">Forzar Subida a Google Sheets</h4>
+              <p class="text-[10px] text-slate-500">Sube inmediatamente asistencias guardadas localmente en el móvil</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+        </button>
+
+        <!-- Botón 2: Forzar entrega reporte Turno Mañana -->
+        <button onclick="forzarEnvioCorreoManual('MANANA'); cerrarModalAcciones();" class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 p-3.5 rounded-2xl flex items-center justify-between text-left tap-active transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-xs text-slate-800">Generar / Entregar Reporte (Turno Mañana)</h4>
+              <p class="text-[10px] text-slate-500">Exporta XLSX y deposita en Google Drive / Email según configuración</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-play text-xs text-blue-600"></i>
+        </button>
+
+        <!-- Botón 3: Forzar entrega reporte Turno Tarde -->
+        <button onclick="forzarEnvioCorreoManual('TARDE'); cerrarModalAcciones();" class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 p-3.5 rounded-2xl flex items-center justify-between text-left tap-active transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-xs text-slate-800">Generar / Entregar Reporte (Turno Tarde)</h4>
+              <p class="text-[10px] text-slate-500">Exporta XLSX y deposita en Google Drive / Email según configuración</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-play text-xs text-orange-600"></i>
+        </button>
+
+        <!-- Botón 4: Forzar entrega reporte semanal de licencias -->
+        <button onclick="forzarEnvioCorreoManual('LICENCIAS'); cerrarModalAcciones();" class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 p-3.5 rounded-2xl flex items-center justify-between text-left tap-active transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+              <i class="fa-solid fa-file-signature"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-xs text-slate-800">Generar Reporte Semanal de Licencias</h4>
+              <p class="text-[10px] text-slate-500">Consolidado de licencias de 48 cursos</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-play text-xs text-indigo-600"></i>
+        </button>
+
+        <!-- Botón 5: Activar disparadores horarios automáticos -->
+        <button onclick="programarDisparadoresDesdeWeb(); cerrarModalAcciones();" class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 p-3.5 rounded-2xl flex items-center justify-between text-left tap-active transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-xs text-slate-800">Activar Programación Automática</h4>
+              <p class="text-[10px] text-slate-500">Sincroniza con los horarios y canal fijados en Super Admin</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-circle-check text-xs text-emerald-600"></i>
+        </button>
+      </div>
+
+      <p class="text-[10px] text-slate-400 text-center pt-2 leading-relaxed">
+        Los reportes se entregan de lunes a viernes según los horarios y canal configurados en la Consola Super Admin (Carpeta fija compartida en Drive o Correo Electrónico).
+      </p>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- MODAL: VISUALIZADOR DE ASISTENCIAS GUARDADAS EN EL CELULAR       -->
+  <!-- ================================================================= -->
+  <div id="modal-asistencias-locales" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" style="z-index: 1100;">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-200">
+      
+      <!-- Cabecera -->
+      <div class="p-4 bg-gradient-to-r from-[#1a237e] to-indigo-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-amber-300">
+            <i class="fa-solid fa-hard-drive"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm leading-tight">Asistencias en este Celular</h3>
+            <span id="subtitulo-asistencias-locales" class="text-[10px] text-blue-200">Memoria Local (localStorage) · Offline & Online</span>
+          </div>
+        </div>
+        <button onclick="cerrarModalAsistenciasLocales()" class="text-white/80 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Resumen de Métricas -->
+      <div class="grid grid-cols-3 bg-slate-100 p-3 gap-2 border-b border-slate-200 text-center">
+        <div class="bg-white p-2 rounded-xl shadow-xs border border-slate-200/60">
+          <span class="block text-[10px] uppercase font-bold text-slate-500">Guardados</span>
+          <span id="stat-local-total" class="text-base font-black text-slate-800">0</span>
+        </div>
+        <div class="bg-amber-50 p-2 rounded-xl shadow-xs border border-amber-200/60">
+          <span class="block text-[10px] uppercase font-bold text-amber-700">Pendientes</span>
+          <span id="stat-local-pendientes" class="text-base font-black text-amber-600">0</span>
+        </div>
+        <div class="bg-emerald-50 p-2 rounded-xl shadow-xs border border-emerald-200/60">
+          <span class="block text-[10px] uppercase font-bold text-emerald-700">En Nube</span>
+          <span id="stat-local-sincronizados" class="text-base font-black text-emerald-600">0</span>
+        </div>
+      </div>
+
+      <!-- Barra de Acciones del Modal -->
+      <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+        <button onclick="subirBackupsPendientesAHoja(); setTimeout(cargarListaAsistenciasLocales, 1500);" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-cloud-arrow-up text-amber-300"></i>
+          <span>Subir Pendientes</span>
+        </button>
+        <button onclick="limpiarBackupsSincronizados()" class="text-slate-500 hover:text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl hover:bg-slate-200 active:scale-95 transition">
+          <i class="fa-solid fa-broom"></i> Limpiar Ya Subidos
+        </button>
+      </div>
+
+      <!-- Lista de Asistencias Locales -->
+      <div id="lista-asistencias-locales" class="p-4 overflow-y-auto flex-1 space-y-2.5">
+        <!-- Renderizado dinámico -->
+        <p class="text-xs text-slate-400 text-center py-8">Cargando registros del celular...</p>
+      </div>
+
+      <!-- Pie del Modal -->
+      <div class="p-3 bg-slate-100 border-t border-slate-200 text-center flex items-center justify-between">
+        <span class="text-[10px] text-slate-500"><i class="fa-solid fa-shield-halved text-emerald-600"></i> Respaldo Seguro CBSC</span>
+        <button onclick="cerrarModalAsistenciasLocales()" class="bg-slate-800 text-white text-xs font-bold px-4 py-1.5 rounded-xl hover:bg-slate-900 transition">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- MODAL: CONFIRMACIÓN EXPLÍCITA DE SINCRONIZACIÓN CON MASTER LEDGER -->
+  <!-- ================================================================= -->
+  <div id="modal-confirmacion-ledger" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4" style="z-index: 1400;">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl animate-in zoom-in-95 duration-200 border border-slate-200">
+      
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-3xl mb-3 shadow-inner">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+
+      <h3 class="text-lg font-black text-slate-900 mb-1">¡Sincronización Confirmada!</h3>
+      <p class="text-xs text-slate-500 mb-4">La asistencia ha sido asentada de forma segura en Google Sheets y en el Master Ledger Institucional.</p>
+
+      <div class="bg-slate-50 rounded-2xl p-3.5 mb-4 text-left border border-slate-200/80 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500">Cursos Sincronizados:</span>
+          <span id="conf-cursos-count" class="font-black text-slate-800">1 curso</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500">Novedades Asentadas:</span>
+          <span id="conf-alumnos-count" class="font-bold text-emerald-600">0 alumnos</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500">Master Ledger:</span>
+          <span class="font-bold text-slate-700 font-mono text-[10px] bg-slate-200 px-1.5 py-0.5 rounded">CBSC_MASTER_2026</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-500">Fecha y Hora SCZ:</span>
+          <span id="conf-timestamp" class="font-medium text-slate-600 font-mono text-[10px]">--:-- SCZ</span>
+        </div>
+        <div class="pt-1 border-t border-slate-200/60 flex items-center gap-1.5 text-[10px] text-emerald-700 font-bold">
+          <i class="fa-solid fa-lock"></i>
+          <span>Doble Escritura Verificada: Hoja de Curso + Master Ledger</span>
+        </div>
+      </div>
+
+      <button onclick="cerrarModalConfirmacionLedger()" class="w-full bg-[#1a237e] hover:bg-[#283593] active:scale-95 text-white font-bold py-3 px-4 rounded-2xl shadow-lg text-sm transition">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <script>
+    window.INITIAL_ACTIVE_ROLE = <?= JSON.stringify(activeRole || '') ?>;
+  </script>
+<!-- Modal Universal de Tutorial & Declaración de Uso CBSC -->
+<?!= include('CBSC_Help_Tutorial'); ?>
+<!-- Modal Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+<?!= include('CBSC_Account_Modal'); ?>
+<?!= include('CBSC_App_Launcher'); ?>
+<?!= include('JavaScript'); ?>
+</body>
+</html>

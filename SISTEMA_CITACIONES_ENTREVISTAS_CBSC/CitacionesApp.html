@@ -1,0 +1,3657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Metadatos SEO, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet"/>
+  <title>CBSC — Portal de Citaciones & Entrevistas Familiares</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <?!= include('CBSC_Design_Tokens'); ?>
+
+  <style>
+    :root {
+      --navy: #0A2540;
+      --navy-dark: #07121E;
+      --navy-light: #16365C;
+      --gold: #D4AF37;
+      --gold-light: #F7E9AA;
+      --white: #FFFFFF;
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(10,37,64,0.06);
+      --shadow: 0 6px 20px rgba(10,37,64,0.08);
+      --shadow-lg: 0 12px 32px rgba(10,37,64,0.12);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+    }
+
+    [data-theme="dark"] {
+      --bg: #07121E;
+      --card-bg: #0A2540;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border: #1E3A5F;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: var(--white);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .topbar-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 1.25rem;
+    }
+    .topbar-title h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      color: var(--white);
+    }
+    .topbar-title p {
+      font-size: 0.75rem;
+      color: var(--gold);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .user-pill {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 0.35rem 0.85rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #E2E8F0;
+    }
+    .user-pill i { color: var(--gold); }
+
+    /* Nav Tabs */
+    .nav-tabs {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      padding: 0.85rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+    .nav-tab:hover {
+      color: var(--navy);
+    }
+    .nav-tab.active {
+      color: var(--navy);
+      border-bottom-color: var(--gold);
+    }
+    [data-theme="dark"] .nav-tab:hover,
+    [data-theme="dark"] .nav-tab.active {
+      color: var(--gold);
+    }
+
+    /* Container */
+    .main-content {
+      flex: 1;
+      padding: 1.5rem;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    [data-theme="dark"] .card-header h2 {
+      color: var(--white);
+    }
+
+    /* Grid & Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      position: relative;
+    }
+    .form-group.col-span-full {
+      grid-column: 1 / -1;
+    }
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-label span.req { color: var(--danger); }
+    .form-control {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      background: var(--card-bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .form-control:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+    textarea.form-control {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    /* Autocomplete dropdown */
+    .autocomplete-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 50;
+      display: none;
+    }
+    .autocomplete-item {
+      padding: 0.65rem 0.85rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .autocomplete-item:hover {
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: var(--white);
+      border: 1px solid var(--gold);
+    }
+    .btn-primary:hover {
+      background: var(--navy-light);
+      box-shadow: 0 4px 12px rgba(10,37,64,0.2);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #D4AF37 0%, #C59B27 100%);
+      color: #0A2540;
+      font-weight: 700;
+    }
+    .btn-gold:hover {
+      background: #E5C158;
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      background: rgba(0,0,0,0.04);
+    }
+    .btn-sm {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-programada { background: #DBEAFE; color: #1E40AF; }
+    .badge-espera { background: #FEF3C7; color: #B45309; border: 1px solid #F59E0B; }
+    .badge-llamando {
+      background: linear-gradient(135deg, #D4AF37, #F59E0B);
+      color: #0A2540;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.65);
+      animation: pulseBadge 1.2s infinite alternate;
+    }
+    .badge-atencion { background: #D1FAE5; color: #047857; border: 1px solid #10B981; }
+    .badge-realizada { background: #E2E8F0; color: #334155; }
+    .badge-cancelada { background: #FEE2E2; color: #991B1B; }
+
+    @keyframes pulseBadge {
+      0% { transform: scale(1); box-shadow: 0 0 6px rgba(212, 175, 55, 0.4); }
+      100% { transform: scale(1.06); box-shadow: 0 0 16px rgba(245, 158, 11, 0.85); }
+    }
+
+    .turno-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--navy);
+      color: var(--gold);
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--gold);
+      letter-spacing: 0.8px;
+    }
+
+    /* =========================================================================
+       PANTALLA DE TURNOS ESTILO BANCO (MODO PROYECCIÓN TV / SALA DE ESPERA)
+       ========================================================================= */
+    #vista-kiosco-tv-banco {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: radial-gradient(circle at top right, #0F294A 0%, #061527 65%, #030B14 100%);
+      color: #FFFFFF;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    }
+    #vista-kiosco-tv-banco.activo {
+      display: flex;
+    }
+    .tv-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: rgba(5, 18, 36, 0.92);
+      border-bottom: 3px solid #D4AF37;
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.5);
+    }
+    .tv-brand {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+    }
+    .tv-brand-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #D4AF37, #B8860B);
+      color: #061527;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 900;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35);
+    }
+    .tv-brand-text h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #FFFFFF;
+      text-transform: uppercase;
+    }
+    .tv-brand-text p {
+      margin: 2px 0 0 0;
+      font-size: 0.92rem;
+      color: #D4AF37;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .tv-clock-box {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .tv-time-display {
+      text-align: right;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.45rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+    .tv-time-big {
+      font-family: 'Courier New', monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #D4AF37;
+      line-height: 1;
+    }
+    .tv-date-sub {
+      font-size: 0.78rem;
+      color: #CBD5E1;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-top: 3px;
+    }
+    .tv-body-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem 2rem;
+      overflow: hidden;
+    }
+    .tv-panel {
+      background: rgba(13, 37, 66, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+    .tv-panel-header {
+      padding: 0.95rem 1.5rem;
+      background: rgba(6, 21, 39, 0.85);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #D4AF37;
+    }
+    .tv-hero-call {
+      margin: 1.25rem 1.5rem 0.75rem 1.5rem;
+      padding: 1.6rem 1.8rem;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(16, 42, 76, 0.95) 100%);
+      border: 2.5px solid #D4AF37;
+      box-shadow: 0 0 35px rgba(212, 175, 55, 0.25);
+      position: relative;
+      transition: all 0.35s ease;
+    }
+    .tv-hero-call.flashing {
+      animation: tvHeroPulse 0.85s infinite alternate;
+    }
+    @keyframes tvHeroPulse {
+      0% {
+        border-color: #D4AF37;
+        box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        transform: scale(1);
+      }
+      100% {
+        border-color: #FBBF24;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.38) 0%, rgba(16, 42, 76, 0.98) 100%);
+        box-shadow: 0 0 50px rgba(251, 191, 36, 0.75);
+        transform: scale(1.012);
+      }
+    }
+    .tv-turn-huge {
+      display: inline-block;
+      background: linear-gradient(135deg, #D4AF37, #F59E0B);
+      color: #051224;
+      font-family: monospace;
+      font-size: 3.4rem;
+      font-weight: 900;
+      padding: 0.25rem 1.4rem;
+      border-radius: 14px;
+      letter-spacing: 2px;
+      line-height: 1.1;
+      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+    }
+    .tv-room-banner {
+      margin-top: 1.1rem;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px solid #10B981;
+      border-radius: 12px;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tv-queue-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 180px 125px;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background 0.2s;
+    }
+    .tv-queue-row:nth-child(even) {
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .tv-ticker-bar {
+      background: #040D1A;
+      border-top: 2px solid #D4AF37;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .tv-ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: tvMarquee 32s linear infinite;
+      font-size: 0.95rem;
+      color: #E2E8F0;
+      font-weight: 600;
+    }
+    @keyframes tvMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Tables */
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .table th {
+      background: var(--navy);
+      color: var(--white);
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    .table tr:hover {
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    /* KPI Stats */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+    .kpi-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .kpi-val { color: var(--gold); }
+    .kpi-lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius-sm);
+      background: var(--navy);
+      color: var(--white);
+      border-left: 4px solid var(--gold);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.9rem;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* Loading state */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: var(--white);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Grids auxiliares responsivos */
+    .turnero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+    .galeria-agendas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    .scanner-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      align-items: start;
+    }
+    .selector-4pasos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+    }
+    .agenda-toolbar-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Barra de navegación inferior nativa para móviles */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 940;
+      background: var(--navy-dark);
+      border-top: 2px solid var(--gold);
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.28);
+      padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+      justify-content: space-around;
+      align-items: center;
+    }
+    .mobile-nav-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #94A3B8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 0.35rem 0.2rem;
+      font-family: inherit;
+      font-size: 0.66rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .mobile-nav-btn i {
+      font-size: 1.05rem;
+    }
+    .mobile-nav-btn.active {
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.14);
+      font-weight: 800;
+    }
+    .mobile-nav-btn.scan-cta i {
+      background: linear-gradient(135deg, #D4AF37, #F59E0B);
+      color: #0A2540;
+      width: 32px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35);
+    }
+
+    /* =========================================================================
+       DISEÑO RESPONSIVO INTEGRAL (TABLETS Y DISPOSITIVOS MÓVILES)
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      .tv-body-grid {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+        padding: 1rem;
+      }
+      #vista-kiosco-tv-banco {
+        overflow-y: auto;
+      }
+      .tv-topbar {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 0.85rem 1rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      html, body {
+        max-width: 100vw;
+        overflow-x: hidden;
+      }
+
+      /* Topbar compacto en móvil */
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.55rem;
+        padding: 0.65rem 0.85rem;
+      }
+      .topbar-brand {
+        gap: 0.65rem;
+      }
+      .topbar-logo {
+        width: 36px;
+        height: 36px;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+      }
+      .topbar-title h1 {
+        font-size: 0.96rem;
+        line-height: 1.2;
+      }
+      .topbar-title p {
+        font-size: 0.65rem;
+        letter-spacing: 0.5px;
+      }
+      .topbar-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.35rem !important;
+        overflow-x: auto;
+        flex-wrap: nowrap !important;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .topbar-actions::-webkit-scrollbar {
+        display: none;
+      }
+      .topbar-actions .hide-text-mobile {
+        display: none;
+      }
+      .user-pill {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.74rem;
+        max-width: 135px;
+        flex-shrink: 0;
+      }
+      .user-pill #userEmail {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 95px;
+        display: inline-block;
+      }
+      #live-clock-citaciones {
+        display: none;
+      }
+
+      /* Pestañas superiores deslizables */
+      .nav-tabs {
+        padding: 0 0.65rem;
+        gap: 0.25rem;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .nav-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .nav-tab {
+        padding: 0.68rem 0.85rem;
+        font-size: 0.8rem;
+      }
+
+      /* Mostrar barra inferior en móviles */
+      .mobile-bottom-nav {
+        display: flex;
+      }
+
+      /* Contenedor principal y tarjetas */
+      .main-content {
+        padding: 0.85rem 0.75rem 5.5rem 0.75rem;
+      }
+      .card {
+        padding: 1rem 0.9rem;
+        margin-bottom: 1rem;
+        border-radius: 10px;
+      }
+      .card-header {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 0.65rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.65rem;
+      }
+      .card-header h2 {
+        font-size: 0.98rem;
+        line-height: 1.3;
+      }
+
+      /* KPIs en cuadrícula 2x2 compacta */
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.55rem;
+        margin-bottom: 1rem;
+      }
+      .kpi-card {
+        padding: 0.75rem;
+        gap: 0.6rem;
+        border-radius: 10px;
+      }
+      .kpi-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+      }
+      .kpi-val {
+        font-size: 1.2rem;
+        line-height: 1.1;
+      }
+      .kpi-lbl {
+        font-size: 0.64rem;
+        line-height: 1.15;
+      }
+
+      /* Barra de herramientas de Agenda y filtros */
+      .agenda-toolbar-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.45rem;
+      }
+      .agenda-toolbar-actions input.form-control {
+        grid-column: 1 / -1;
+        max-width: 100% !important;
+        width: 100%;
+      }
+      .agenda-toolbar-actions .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 0.5rem 0.4rem;
+        font-size: 0.76rem;
+      }
+
+      /* Grids de 1 sola columna en móvil para evitar desborde */
+      .form-grid,
+      .turnero-grid,
+      .galeria-agendas-grid,
+      .scanner-preview-grid,
+      .selector-4pasos-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.85rem;
+      }
+
+      /* Prevenir auto-zoom en iOS Safari / Android Chrome al tocar inputs */
+      .form-control,
+      select.form-control,
+      textarea.form-control {
+        font-size: 16px !important;
+        padding: 0.65rem 0.75rem;
+      }
+
+      /* Conversión de Tablas a Tarjetas Móviles (Mobile Card View) */
+      .table-responsive {
+        border: none;
+        background: transparent;
+        overflow-x: visible;
+      }
+      .table,
+      .table tbody,
+      .table tr,
+      .table td {
+        display: block;
+        width: 100%;
+      }
+      .table thead {
+        display: none;
+      }
+      .table tbody tr {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--gold);
+        border-radius: 12px;
+        margin-bottom: 0.85rem;
+        padding: 0.75rem 0.85rem;
+        box-shadow: var(--shadow-sm);
+      }
+      .table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.45rem 0;
+        border-bottom: 1px dashed var(--border);
+        text-align: right;
+        font-size: 0.84rem;
+      }
+      .table tbody td:last-child {
+        border-bottom: none;
+      }
+      .table tbody td::before {
+        content: attr(data-label);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        letter-spacing: 0.4px;
+        text-align: left;
+        flex-shrink: 0;
+      }
+      .table tbody td.td-full-mobile {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: left;
+        padding-top: 0.6rem;
+      }
+      .table tbody td.td-full-mobile::before {
+        margin-bottom: 0.35rem;
+      }
+      .table tbody td select.form-control {
+        width: 100% !important;
+        max-width: 100% !important;
+        font-size: 0.85rem !important;
+        padding: 0.45rem 0.6rem !important;
+      }
+      .mobile-actions-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.4rem !important;
+        width: 100%;
+      }
+      .mobile-actions-grid .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 0.5rem 0.4rem;
+      }
+
+      /* Tarjetas de Consola Turnero en móvil */
+      .turnero-item-card {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      .turnero-item-actions {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.45rem !important;
+      }
+      .turnero-item-actions select.form-control {
+        grid-column: 1 / -1;
+        width: 100% !important;
+      }
+      .turnero-item-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* Botones de envío de formulario en móvil */
+      .form-actions-bar {
+        flex-direction: column-reverse !important;
+        gap: 0.55rem !important;
+      }
+      .form-actions-bar .btn {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        font-size: 0.95rem;
+      }
+
+      /* Modo Pantalla TV adaptado a pantallas pequeñas */
+      .tv-brand-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 1.3rem;
+      }
+      .tv-brand-text h1 {
+        font-size: 1.05rem;
+      }
+      .tv-brand-text p {
+        font-size: 0.72rem;
+      }
+      .tv-clock-box {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tv-time-big {
+        font-size: 1.35rem;
+      }
+      .tv-hero-call {
+        margin: 0.75rem;
+        padding: 1rem;
+      }
+      .tv-turn-huge {
+        font-size: 2.2rem;
+        padding: 0.2rem 0.9rem;
+      }
+      #tvHeroEstudiante {
+        font-size: 1.35rem !important;
+      }
+      #tvHeroSala {
+        font-size: 1.15rem !important;
+      }
+      .tv-room-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      .tv-queue-row {
+        grid-template-columns: 80px 1fr;
+        gap: 0.5rem;
+        padding: 0.75rem;
+      }
+
+      /* Toast centrado en móvil arriba de la barra inferior */
+      #toast {
+        left: 12px;
+        right: 12px;
+        bottom: 74px;
+        font-size: 0.84rem;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.45rem;
+      }
+      .kpi-card {
+        padding: 0.6rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+      }
+      .kpi-icon {
+        width: 30px;
+        height: 30px;
+        font-size: 0.9rem;
+      }
+    }
+
+    /* Print styling */
+    @media print {
+      .topbar, .nav-tabs, .mobile-bottom-nav, .btn, .no-print { display: none !important; }
+      body, .main-content, .card { background: #fff !important; color: #000 !important; box-shadow: none !important; border: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar CBSC -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">
+        <i class="fa-solid fa-handshake-angle"></i>
+      </div>
+      <div class="topbar-title">
+        <h1>Colegio Británico Santa Cruz</h1>
+        <p>Portal de Citaciones & Entrevistas Familiares 2026</p>
+      </div>
+    </div>
+    <div class="topbar-actions header-actions" id="cbsc-header-actions" style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+      <!-- Botón Directo: Proyectar Pantalla TV Sala de Espera (Estilo Banco) -->
+      <button onclick="abrirModoKioscoTVBanco()" type="button" title="Proyectar Pantalla de Llamado de Turnos (Sala de Espera / TV)" style="background: linear-gradient(135deg, #D4AF37, #B8860B); color: #0A2540; border: none; padding: 0.38rem 0.7rem; border-radius: 6px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 10px rgba(212,175,55,0.35); flex-shrink: 0;">
+        <i class="fa-solid fa-tv"></i> <span class="hide-text-mobile">Pantalla TV</span>
+      </button>
+
+      <!-- Tutorial Institucional -->
+      <button class="cbsc-btn-help" onclick="abrirModalTutorialCBSC('citaciones')" title="Guía de Citaciones y Marco Ley 548" type="button" style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.6rem; border-radius: 6px; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;">
+        <i class="fa-solid fa-circle-question" style="color: var(--gold);"></i> <span class="hide-text-mobile">Guía</span>
+      </button>
+
+      <!-- Control de Tamaño de Letra -->
+      <button id="btn-toggle-size" onclick="alternarTamanoTexto()" type="button" style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.6rem; border-radius: 6px; font-weight: 700; font-size: 0.78rem; cursor: pointer; flex-shrink: 0;" title="Ajustar tamaño de letra">A+</button>
+
+      <!-- Alternar Tema Claro / Oscuro -->
+      <button id="btn-toggle-theme" onclick="alternarTema()" type="button" style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.6rem; border-radius: 6px; font-size: 0.78rem; cursor: pointer; flex-shrink: 0;" title="Modo Claro / Oscuro"><i class="fa-solid fa-moon" style="color: var(--gold);" id="icon-theme"></i></button>
+
+      <!-- Píldora de Usuario Operador -->
+      <div class="user-pill" id="userPill" onclick="abrirSelectorCuentaGoogleCBSC()" style="cursor: pointer;" title="Clic para cambiar cuenta o ver sesión">
+        <i class="fa-solid fa-user-shield"></i>
+        <span id="userEmail">Cargando...</span>
+      </div>
+
+      <!-- Reloj en vivo (Zona Horaria America/La_Paz) -->
+      <div style="font-size: 0.78rem; color: #CBD5E1; font-family: monospace; font-weight: 700; background: rgba(255,255,255,0.08); padding: 0.35rem 0.6rem; border-radius: 6px; flex-shrink: 0;" id="live-clock-citaciones">
+        --:--:--
+      </div>
+
+      <!-- Botón Lanzador Apps CBSC integrado en la barra sin superposición -->
+      <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+        <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Navegación por pestañas -->
+  <nav class="nav-tabs" id="navTabs">
+    <div class="nav-tab active" data-tab="agenda" onclick="cambiarTab('agenda')">
+      <i class="fa-regular fa-calendar-check"></i> Agenda de Citas
+    </div>
+    <div class="nav-tab" data-tab="pantalla" onclick="cambiarTab('pantalla')">
+      <i class="fa-solid fa-tv" style="color:var(--gold);"></i> Turnero & Pantalla TV
+    </div>
+    <div class="nav-tab" data-tab="nueva" onclick="cambiarTab('nueva')">
+      <i class="fa-solid fa-camera-retro" style="color:var(--gold);"></i> Agendar / Escanear
+    </div>
+    <div class="nav-tab" data-tab="archivo-docente" onclick="cambiarTab('archivo-docente')">
+      <i class="fa-solid fa-box-archive"></i> Mi Archivo Docente
+    </div>
+    <div class="nav-tab" data-tab="minuta" onclick="cambiarTab('minuta')">
+      <i class="fa-solid fa-file-signature"></i> Minuta Ley 548
+    </div>
+    <div class="nav-tab" data-tab="historial" onclick="cambiarTab('historial')">
+      <i class="fa-solid fa-folder-tree"></i> File del Estudiante
+    </div>
+    <div class="nav-tab" data-tab="metricas" onclick="cambiarTab('metricas')">
+      <i class="fa-solid fa-chart-pie"></i> Métricas
+    </div>
+  </nav>
+
+  <!-- Barra de Navegación Inferior Móvil (Acceso rápido con una mano) -->
+  <nav class="mobile-bottom-nav no-print" id="mobileBottomNav" aria-label="Navegación móvil">
+    <button type="button" class="mobile-nav-btn active" data-mob-tab="agenda" onclick="cambiarTab('agenda')">
+      <i class="fa-regular fa-calendar-check"></i>
+      <span>Agenda</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mob-tab="pantalla" onclick="cambiarTab('pantalla')">
+      <i class="fa-solid fa-tv"></i>
+      <span>Turnero</span>
+    </button>
+    <button type="button" class="mobile-nav-btn scan-cta" data-mob-tab="nueva" onclick="cambiarTab('nueva')">
+      <i class="fa-solid fa-camera-retro"></i>
+      <span>Escanear</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mob-tab="archivo-docente" onclick="cambiarTab('archivo-docente')">
+      <i class="fa-solid fa-box-archive"></i>
+      <span>Mi Archivo</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mob-tab="historial" onclick="cambiarTab('historial')">
+      <i class="fa-solid fa-folder-tree"></i>
+      <span>File Alumno</span>
+    </button>
+  </nav>
+
+  <!-- Contenedor Principal -->
+  <main class="main-content">
+
+    <!-- KPI Grid -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#EFF6FF;color:#2563EB;">
+          <i class="fa-solid fa-calendar-day"></i>
+        </div>
+        <div>
+          <div class="kpi-val" id="kpiTotal">0</div>
+          <div class="kpi-lbl">Total Citaciones 2026</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#FEF3C7;color:#D97706;">
+          <i class="fa-solid fa-clock"></i>
+        </div>
+        <div>
+          <div class="kpi-val" id="kpiPendientes">0</div>
+          <div class="kpi-lbl">En Espera / Pendientes</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#ECFDF5;color:#059669;">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+          <div class="kpi-val" id="kpiRealizadas">0</div>
+          <div class="kpi-lbl">Entrevistas Concluidas</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#F5F3FF;color:#7C3AED;">
+          <i class="fa-solid fa-book-open-reader"></i>
+        </div>
+        <div>
+          <div class="kpi-val" id="kpiVirtuales">0</div>
+          <div class="kpi-lbl" id="kpiLblCuarto">Agendas Escaneadas / Meet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: AGENDA DE CITAS -->
+    <div class="tab-pane active" id="pane-agenda">
+      <div class="card">
+        <div class="card-header" style="flex-wrap:wrap;gap:0.75rem;">
+          <h2><i class="fa-regular fa-calendar-days" style="color:var(--gold);"></i> Cronograma de Entrevistas & Llamado de Turnos</h2>
+          <div class="agenda-toolbar-actions">
+            <input type="text" id="filtroAgenda" class="form-control" placeholder="Buscar por alumno, turno o curso..." oninput="filtrarAgenda(this.value)" style="max-width:240px;">
+            <button class="btn btn-sm btn-outline" onclick="cambiarTab('nueva')" title="Escanear citación escrita en agenda escolar"><i class="fa-solid fa-camera"></i> Escanear Agenda</button>
+            <button class="btn btn-sm btn-gold" onclick="cambiarTab('pantalla')" title="Ir al Centro de Proyección y Llamado de Turnos"><i class="fa-solid fa-tv"></i> Panel Turnero TV</button>
+            <button class="btn btn-sm btn-primary" onclick="lanzarVentanaProyeccionTV()" title="Abrir ventana limpia lista para arrastrar al 2do monitor o proyector"><i class="fa-solid fa-up-right-from-square"></i> Ventana Proyector</button>
+            <button class="btn btn-sm btn-outline" onclick="cargarDatos()"><i class="fa-solid fa-rotate"></i> Actualizar</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table" id="tablaAgenda">
+            <thead>
+              <tr>
+                <th>Turno</th>
+                <th>Fecha / Hora</th>
+                <th>Estudiante / Curso</th>
+                <th>Sala / Destino</th>
+                <th>Motivo & Origen</th>
+                <th>Tutor / Contacto</th>
+                <th>Estado</th>
+                <th style="text-align:right;">Control de Turno & Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAgenda">
+              <tr>
+                <td colspan="8" style="text-align:center;padding:2rem;color:var(--text-muted);">
+                  <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando citaciones registradas...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1.5: CENTRO DE CONTROL DE TURNERO & PROYECCIÓN EN PANTALLA TV (ESTILO BANCO) -->
+    <div class="tab-pane" id="pane-pantalla">
+      <div class="card" style="border-top: 4px solid var(--gold);">
+        <div class="card-header" style="flex-wrap:wrap;gap:0.75rem;">
+          <div>
+            <h2><i class="fa-solid fa-tv" style="color:var(--gold);"></i> Pantalla de Llamado de Turnos (Sala de Espera · Estilo Banco)</h2>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">Proyecta los turnos en un televisor o monitor secundario con timbre sonoro (Ding-Dong) y anuncio por voz en español.</p>
+          </div>
+          <div class="agenda-toolbar-actions">
+            <button type="button" class="btn btn-gold" onclick="abrirModoKioscoTVBanco()">
+              <i class="fa-solid fa-expand"></i> Proyectar Pantalla TV
+            </button>
+            <button type="button" class="btn btn-primary" onclick="lanzarVentanaProyeccionTV()">
+              <i class="fa-solid fa-window-restore"></i> Ventana 2do Monitor
+            </button>
+            <button type="button" class="btn btn-outline" onclick="probarTimbreYVozBanco()">
+              <i class="fa-solid fa-volume-high"></i> Probar Timbre y Voz
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Enlace Compartible para Smart TV -->
+        <div style="background:rgba(10,37,64,0.04);border:1px dashed var(--gold);border-radius:10px;padding:0.85rem 1rem;margin-bottom:1.25rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;flex:1;min-width:220px;">
+            <div style="width:38px;height:38px;border-radius:10px;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;">
+              <i class="fa-solid fa-share-nodes"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:0.8rem;font-weight:700;color:var(--navy);">Enlace Directo Compartible para Smart TV / Recepción</div>
+              <input type="text" id="inputUrlCompartibleTV" class="form-control" readonly style="margin-top:4px;font-family:monospace;font-size:0.78rem;padding:0.35rem 0.65rem;background:var(--card-bg);width:100%;" value="Cargando enlace de proyección...">
+            </div>
+          </div>
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;width:100%;justify-content:flex-end;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="copiarEnlacePantallaTV()">
+              <i class="fa-solid fa-copy"></i> Copiar Enlace TV
+            </button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="refrescarDatosTurneroTV(true)">
+              <i class="fa-solid fa-rotate"></i> Sincronizar Cola
+            </button>
+          </div>
+        </div>
+
+        <!-- Consola Operativa de Llamado de Turnos -->
+        <div class="turnero-grid">
+          <!-- Columna Izquierda: Llamando Ahora / En Atención -->
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1rem;">
+            <h3 style="font-size:0.92rem;color:var(--navy);margin-bottom:0.85rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+              <span><i class="fa-solid fa-bell" style="color:#D97706;"></i> Turnos en Llamado / En Atención</span>
+              <span class="badge badge-llamando" id="contadorTurnosActivos">0 activos</span>
+            </h3>
+            <div id="contenedorControlActivos" style="display:flex;flex-direction:column;gap:0.75rem;">
+              <div style="padding:1.5rem;text-align:center;color:var(--text-muted);font-size:0.85rem;">Ningún turno en llamado activo en este momento.</div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Cola de Espera y Programados -->
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1rem;">
+            <h3 style="font-size:0.92rem;color:var(--navy);margin-bottom:0.85rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+              <span><i class="fa-solid fa-users-line" style="color:var(--info);"></i> Cola de Espera / Próximas Citas</span>
+              <span class="badge badge-programada" id="contadorTurnosEspera">0 en cola</span>
+            </h3>
+            <div id="contenedorControlEspera" style="display:flex;flex-direction:column;gap:0.75rem;max-height:520px;overflow-y:auto;">
+              <div style="padding:1.5rem;text-align:center;color:var(--text-muted);font-size:0.85rem;">Cargando cola de entrevistas...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: AGENDAR CITACIÓN + ESCÁNER IA DE AGENDA ESCOLAR IMPRESA -->
+    <div class="tab-pane" id="pane-nueva">
+      <div class="card">
+        <div class="card-header" style="flex-wrap:wrap;gap:0.5rem;">
+          <h2><i class="fa-solid fa-user-plus" style="color:var(--gold);"></i> Programar Entrevista & Escáner de Agenda Escolar Impresa</h2>
+          <span style="font-size:0.8rem;color:var(--text-muted);">Ahorro de tiempo docente: Escanea tu nota manuscrita de la agenda y rellena todo automáticamente</span>
+        </div>
+
+        <!-- =====================================================================
+             MÓDULO DE ESCANEO INTELIGENTE DE CITACIÓN EN AGENDA IMPRESA (MANUSCRITO)
+             ===================================================================== -->
+        <div style="background:linear-gradient(135deg, rgba(10,37,64,0.04) 0%, rgba(212,175,55,0.10) 100%);border:2px dashed var(--gold);border-radius:12px;padding:1rem;margin-bottom:1.25rem;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.85rem;">
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;flex:1;min-width:220px;">
+              <div style="width:42px;height:42px;border-radius:10px;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;box-shadow:var(--shadow-sm);">
+                <i class="fa-solid fa-book-open"></i>
+              </div>
+              <div>
+                <div style="font-size:0.92rem;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span>📸 Escanear Citación Escrita a Mano en Agenda</span>
+                  <span style="background:var(--gold);color:var(--navy);font-size:0.66rem;padding:2px 7px;border-radius:10px;font-weight:900;">OCR MANUSCRITO IA</span>
+                </div>
+                <p style="font-size:0.78rem;color:var(--text-muted);margin:3px 0 0 0;">
+                  Toma una foto a la citación anotada en la agenda física del alumno. La IA leerá tu letra manuscrita, rellenará los campos y guardará la copia en tu <strong>Archivo Personal Docente</strong> y en el <strong>File del Estudiante</strong>.
+                </p>
+              </div>
+            </div>
+
+            <div class="agenda-toolbar-actions">
+              <input type="file" id="inputFotoAgendaImpresa" accept="image/*" capture="environment" style="display:none;" onchange="procesarArchivoAgendaImpresa(this)">
+              <input type="file" id="inputGaleriaAgendaImpresa" accept="image/*" style="display:none;" onchange="procesarArchivoAgendaImpresa(this)">
+              <canvas id="canvasCapturaAgenda" style="display:none;"></canvas>
+              <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('inputFotoAgendaImpresa').click()">
+                <i class="fa-solid fa-camera"></i> Foto Celular
+              </button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="abrirCamaraAgendaImpresa()">
+                <i class="fa-solid fa-video"></i> Cámara Web
+              </button>
+              <button type="button" class="btn btn-sm btn-gold" onclick="document.getElementById('inputGaleriaAgendaImpresa').click()">
+                <i class="fa-solid fa-file-image"></i> Subir de Galería
+              </button>
+              <button type="button" id="btnLimpiarEscaneoAgenda" class="btn btn-sm btn-outline" style="display:none;" onclick="limpiarEscaneoAgendaImpresa()">
+                <i class="fa-solid fa-trash-can"></i> Quitar
+              </button>
+            </div>
+          </div>
+
+          <!-- Banner de progreso de lectura IA -->
+          <div id="estadoLecturaAgendaIA" style="display:none;margin-top:0.85rem;background:var(--navy);color:#fff;padding:0.75rem 1rem;border-radius:10px;align-items:center;gap:0.65rem;font-size:0.82rem;border-left:4px solid var(--gold);">
+            <i class="fa-solid fa-wand-magic-sparkles fa-spin" style="color:var(--gold);font-size:1.1rem;"></i>
+            <span id="textoEstadoLecturaIA">Analizando caligrafía de la agenda escolar con Gemini Vision...</span>
+          </div>
+
+          <!-- Banner de vinculación con Padrón Oficial CBSC -->
+          <div id="badgeVinculacionPadronIA" style="display:none;margin-top:0.75rem;padding:0.65rem 0.9rem;border-radius:8px;font-size:0.8rem;"></div>
+
+          <!-- Visor de Cámara en Vivo para Agenda -->
+          <div id="contenedorCamaraAgenda" style="display:none;margin-top:1rem;background:#061527;border-radius:12px;padding:0.85rem;text-align:center;border:2px solid var(--gold);">
+            <div style="font-size:0.8rem;color:#D4AF37;font-weight:700;margin-bottom:0.5rem;">
+              <i class="fa-solid fa-crop-simple"></i> Encuadra la página de la agenda escolar donde escribiste la citación
+            </div>
+            <video id="videoCamaraAgenda" autoplay playsinline muted style="width:100%;max-width:560px;border-radius:10px;border:1px solid rgba(212,175,55,0.5);background:#000;"></video>
+            <div style="margin-top:0.75rem;display:flex;justify-content:center;gap:0.65rem;flex-wrap:wrap;">
+              <button type="button" class="btn btn-gold" onclick="capturarFotoAgendaDesdeVideo()">
+                <i class="fa-solid fa-camera-retro"></i> Capturar Página y Extraer Datos
+              </button>
+              <button type="button" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.3);" onclick="cerrarCamaraAgendaImpresa()">
+                <i class="fa-solid fa-xmark"></i> Cancelar Cámara
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel de Vista Previa y Resultado de Extracción Manuscrita -->
+          <div id="panelResultadoAgendaEscaneada" style="display:none;margin-top:1rem;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:0.9rem;">
+            <div class="scanner-preview-grid">
+              <!-- Miniatura de la página de la agenda -->
+              <div style="text-align:center;">
+                <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">Evidencia Digitalizada de Agenda</div>
+                <img id="imgPreviewAgendaImpresa" src="" alt="Vista previa de agenda" style="max-height:220px;max-width:100%;border-radius:8px;border:2px solid var(--gold);box-shadow:var(--shadow-sm);cursor:pointer;" onclick="verEvidenciaAgendaModal(this.src, 'Evidencia Escaneada de Agenda Escolar')">
+                <div style="margin-top:0.5rem;display:flex;justify-content:center;gap:0.4rem;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-primary" id="btnReanalizarAgendaIA" onclick="ejecutarEscaneoAgendaIA()">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Re-analizar Manuscrito con IA
+                  </button>
+                </div>
+              </div>
+
+              <!-- Transcripción y Metadatos de Archivado -->
+              <div style="display:flex;flex-direction:column;gap:0.65rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">
+                  <span id="badgeEstadoEscaneoAgenda" class="badge badge-programada">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Listo para analizar
+                  </span>
+                  <span id="badgeVinculoPadronAgenda" style="font-size:0.76rem;color:var(--success);font-weight:700;"></span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" style="font-size:0.78rem;"><i class="fa-solid fa-pen-nib" style="color:var(--gold);"></i> Transcripción de la Nota Manuscrita en Agenda (Editable)</label>
+                  <textarea id="citTranscripcionAgenda" class="form-control" style="min-height:74px;font-size:0.84rem;" placeholder="Aquí aparecerá el texto escrito a mano por el docente en la agenda impresa..."></textarea>
+                </div>
+
+                <div class="form-grid" style="align-items:center;">
+                  <div class="form-group">
+                    <label class="form-label" style="font-size:0.76rem;">Estado de Firmas / Sellos en la Agenda Física</label>
+                    <select id="citEstadoFirmaPadres" class="form-control">
+                      <option value="SELLO_O_FIRMA_DOCENTE">✒️ Con Firma / Sello del Maestro (Enviada)</option>
+                      <option value="FIRMADO_ACUSE_PADRES">✅ Firmada por Padres / Tutor (Acuse Recibido)</option>
+                      <option value="PENDIENTE_FIRMA">⏳ Pendiente de Firma</option>
+                    </select>
+                  </div>
+
+                  <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.35);border-radius:8px;padding:0.65rem 0.75rem;font-size:0.78rem;color:var(--text);">
+                    <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:700;color:var(--navy);">
+                      <input type="checkbox" id="chkArchivarDobleAgenda" checked style="margin-top:3px;accent-color:var(--navy);">
+                      <span>Guardar copia en mi <strong>Archivo Personal Docente</strong> y en el <strong>File del Estudiante</strong></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <form id="formCitacion" onsubmit="guardarCitacion(event)">
+          <div class="form-grid">
+
+            <!-- ASIGNAR ESTUDIANTE (ESTÁNDAR CBSC: 1° TURNO, 2° NIVEL, 3° CURSO & PARALELO, 4° ESTUDIANTE) -->
+            <div id="box-estudiante-citaciones" class="form-group col-span-full" style="background: rgba(212, 175, 55, 0.06); border: 1.5px solid var(--gold); border-radius: 10px; padding: 0.95rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem;">
+                <div style="font-size: 0.86rem; font-weight: 700; color: var(--navy);">
+                  <i class="fa-solid fa-graduation-cap" style="color: var(--gold); margin-right: 6px;"></i>
+                  Selección Estándar de Estudiante (Autocompletable con Agenda IA)
+                </div>
+                <button type="button" onclick="limpiarEstudianteCitaciones()" style="background: none; border: none; font-size: 0.78rem; color: var(--text-muted); cursor: pointer; text-decoration: underline;">
+                  <i class="fa-solid fa-eraser"></i> Limpiar selección
+                </button>
+              </div>
+
+              <div class="selector-4pasos-grid">
+                <!-- 1. TURNO -->
+                <div class="form-group">
+                  <label class="form-label" style="font-size: 0.78rem;"><i class="fa-solid fa-clock"></i> 1. Turno <span class="req">*</span></label>
+                  <select id="cit-est-turno" class="form-control" onchange="alCambiarTurnoCitaciones(this.value)">
+                    <option value="Mañana (TM)">Turno Mañana (TM)</option>
+                    <option value="Tarde (TT)">Turno Tarde (TT)</option>
+                  </select>
+                </div>
+
+                <!-- 2. NIVEL -->
+                <div class="form-group">
+                  <label class="form-label" style="font-size: 0.78rem;"><i class="fa-solid fa-layer-group"></i> 2. Nivel <span class="req">*</span></label>
+                  <select id="cit-est-nivel" class="form-control" onchange="alCambiarNivelCitaciones(this.value)">
+                    <!-- Poblado dinámicamente según turno -->
+                  </select>
+                </div>
+
+                <!-- 3. CURSO Y PARALELO -->
+                <div class="form-group">
+                  <label class="form-label" style="font-size: 0.78rem;"><i class="fa-solid fa-school"></i> 3. Curso & Paralelo <span class="req">*</span></label>
+                  <select id="cit-est-curso" class="form-control" onchange="alCambiarCursoCitaciones(this.value)">
+                    <option value="">— Seleccionar —</option>
+                  </select>
+                </div>
+
+                <!-- 4. NOMBRE DEL ESTUDIANTE (BUSCADOR INTELIGENTE PREDICTIVO) -->
+                <div class="form-group" style="position: relative;">
+                  <label class="form-label" style="font-size: 0.78rem;"><i class="fa-solid fa-user"></i> 4. Nombre del Estudiante <span class="req">*</span></label>
+                  <div style="position: relative;">
+                    <input type="text" id="citEstudiante" class="form-control" autocomplete="off"
+                           placeholder="Clic para desplegar o escribe..."
+                           onclick="abrirDropdownEstudiantesCitaciones()"
+                           onfocus="abrirDropdownEstudiantesCitaciones()"
+                           oninput="filtrarDropdownEstudiantesCitaciones(this.value)" required>
+                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;"></i>
+                  </div>
+                  <div id="dropdown-estudiantes-citaciones" class="autocomplete-list" style="display: none;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- DATOS VINCULADOS AUTOCOMPLETADOS -->
+            <div class="form-group">
+              <label class="form-label">Curso Confirmado</label>
+              <input type="text" id="citCurso" class="form-control" placeholder="Autocompletado al seleccionar" readonly style="background: rgba(0,0,0,0.03);">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Código / RUDE / C.I.</label>
+              <input type="text" id="citCi" class="form-control" placeholder="Autocompletado del estudiante" readonly style="background: rgba(0,0,0,0.03);">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Nombre del Tutor</label>
+              <input type="text" id="citTutorNombre" class="form-control" placeholder="Padre, madre o apoderado legal">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Teléfono / WhatsApp Tutor</label>
+              <input type="tel" id="citTutorTelefono" class="form-control" placeholder="Ej: 77012345">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Email Tutor</label>
+              <input type="email" id="citTutorEmail" class="form-control" placeholder="correo@familia.com">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Fecha de la Cita <span class="req">*</span></label>
+              <input type="date" id="citFecha" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Hora Inicio <span class="req">*</span></label>
+              <input type="time" id="citHoraInicio" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Hora Fin</label>
+              <input type="time" id="citHoraFin" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Modalidad de Reunión <span class="req">*</span></label>
+              <select id="citModalidad" class="form-control" required>
+                <option value="Presencial en Campus Escolar">Presencial en Campus Escolar</option>
+                <option value="Virtual por Google Meet">Virtual por Google Meet</option>
+                <option value="Llamada Telefónica Formal">Llamada Telefónica Formal</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Sala / Oficina de Atención (Pantalla TV) <span class="req">*</span></label>
+              <select id="citSalaAtencion" class="form-control" required>
+                <option value="Sala de Entrevistas 1">Sala de Entrevistas 1</option>
+                <option value="Sala de Entrevistas 2">Sala de Entrevistas 2</option>
+                <option value="Gabinete Psicológico">Gabinete Psicológico</option>
+                <option value="Dirección General">Dirección General</option>
+                <option value="Coordinación Primaria">Coordinación Primaria</option>
+                <option value="Coordinación Secundaria">Coordinación Secundaria</option>
+                <option value="Recepción / Secretaría">Recepción / Secretaría</option>
+                <option value="Aula de Tutoría">Aula de Tutoría</option>
+                <option value="Sala Virtual Meet">Sala Virtual Meet</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Motivo / Categoría <span class="req">*</span></label>
+              <select id="citMotivo" class="form-control" required>
+                <option value="Acompañamiento Académico & Avance">Acompañamiento Académico & Avance</option>
+                <option value="Compromiso de Convivencia (Ley 548)">Compromiso de Convivencia (Ley 548)</option>
+                <option value="Orientación Gabinete Psicológico">Orientación Gabinete Psicológico</option>
+                <option value="Felicitación & Destacada Participación">Felicitación & Destacada Participación</option>
+                <option value="Seguimiento de Asistencia / Puntualidad">Seguimiento de Asistencia / Puntualidad</option>
+                <option value="Entrevista a Solicitud de la Familia">Entrevista a Solicitud de la Familia</option>
+              </select>
+            </div>
+
+            <div class="form-group col-span-full">
+              <label class="form-label">Objetivo y Descripción de la Entrevista</label>
+              <textarea id="citDescripcion" class="form-control" placeholder="Indique brevemente los puntos o inquietudes que se abordarán en la sesión..."></textarea>
+            </div>
+
+          </div>
+
+          <div class="form-actions-bar" style="margin-top:1.5rem;display:flex;justify-content:flex-end;gap:0.75rem;">
+            <button type="button" class="btn btn-outline" onclick="limpiarFormCitacion()">Cancelar</button>
+            <button type="submit" class="btn btn-gold" id="btnGuardarCitacion">
+              <i class="fa-solid fa-calendar-check"></i> Confirmar, Agendar y Archivar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 2.5: ARCHIVO PERSONAL DEL MAESTRO (CITACIONES DE AGENDA IMPRESA ESCANEADAS) -->
+    <div class="tab-pane" id="pane-archivo-docente">
+      <div class="card" style="border-top: 4px solid var(--navy);">
+        <div class="card-header" style="flex-wrap:wrap;gap:0.75rem;">
+          <div>
+            <h2><i class="fa-solid fa-box-archive" style="color:var(--gold);"></i> Mi Archivo Personal Docente — Citaciones Escaneadas de Agenda Escolar</h2>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">Respaldo digital personal del maestro con transcripción de manuscritos, sellos criptográficos SHA-256 y enlace a su carpeta en Google Drive.</p>
+          </div>
+          <div class="agenda-toolbar-actions">
+            <input type="text" id="filtroArchivoDocente" class="form-control" placeholder="Filtrar por alumno, curso o motivo..." oninput="filtrarArchivoDocenteUI(this.value)" style="max-width:230px;">
+            <a id="btnAbrirCarpetaDriveDocente" href="#" target="_blank" class="btn btn-sm btn-primary" style="display:none;text-decoration:none;">
+              <i class="fa-brands fa-google-drive"></i> Mi Carpeta Drive
+            </a>
+            <button type="button" class="btn btn-sm btn-gold" onclick="cambiarTab('nueva')">
+              <i class="fa-solid fa-camera"></i> Escanear Nueva Agenda
+            </button>
+            <button type="button" class="btn btn-sm btn-outline no-print" onclick="window.print()">
+              <i class="fa-solid fa-print"></i> Imprimir Portafolio
+            </button>
+          </div>
+        </div>
+
+        <div id="contenedorGaleriaArchivoDocente" class="galeria-agendas-grid">
+          <div style="grid-column:1/-1;padding:2.5rem;text-align:center;color:var(--text-muted);">
+            <i class="fa-solid fa-folder-open" style="font-size:2rem;color:var(--gold);display:block;margin-bottom:8px;"></i>
+            Cargando tu archivo personal de citaciones escaneadas...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: REGISTRO DE MINUTAS Y ACUERDOS (LEY 548) -->
+    <div class="tab-pane" id="pane-minuta">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-stamp" style="color:var(--gold);"></i> Acta Formal de Entrevista & Acuerdos Bilaterales</h2>
+          <span style="font-size:0.8rem;background:rgba(212,175,55,0.15);padding:0.25rem 0.5rem;border-radius:4px;color:var(--navy);font-weight:700;align-self:flex-start;">
+            <i class="fa-solid fa-scale-balanced"></i> Ley 548 C.N.N.A.
+          </span>
+        </div>
+        <form id="formMinuta" onsubmit="guardarMinuta(event)">
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label class="form-label">Citación Vinculada</label>
+              <select id="minIdCitacion" class="form-control" onchange="autocompletarDesdeCitacion(this.value)">
+                <option value="">-- Seleccione una cita programada o cree acta libre --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Fecha de la Reunión <span class="req">*</span></label>
+              <input type="date" id="minFechaReunion" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Estudiante <span class="req">*</span></label>
+              <input type="text" id="minEstudiante" class="form-control" placeholder="Nombre completo" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Curso</label>
+              <input type="text" id="minCurso" class="form-control" placeholder="Ej: 5to Primaria B">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tutores / Familia Presentes <span class="req">*</span></label>
+              <input type="text" id="minAsistieron" class="form-control" placeholder="Nombres de mamá, papá o tutor legal" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Docentes / Directivos Presentes</label>
+              <input type="text" id="minDocentes" class="form-control" placeholder="Personal de la institución">
+            </div>
+
+            <div class="form-group col-span-full">
+              <label class="form-label">Puntos Tratados & Diagnóstico de la Sesión</label>
+              <textarea id="minTemas" class="form-control" placeholder="Resumen del diálogo pedagógico o conductual sostenido..."></textarea>
+            </div>
+
+            <div class="form-group col-span-full">
+              <label class="form-label">Compromisos Asumidos por la Familia <span class="req">*</span></label>
+              <textarea id="minAcuerdosFamilia" class="form-control" placeholder="Ej: Acompañamiento diario de tareas, cumplimiento de horarios, apoyo psicológico externo..." required></textarea>
+            </div>
+
+            <div class="form-group col-span-full">
+              <label class="form-label">Compromisos y Acompañamiento del Colegio</label>
+              <textarea id="minCompromisosColegio" class="form-control" placeholder="Ej: Reportes quincenales, adecuaciones metodológicas DUA, seguimiento en aula..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Fecha de Seguimiento / Próxima Revisión</label>
+              <input type="date" id="minFechaSeguimiento" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Estado del Caso</label>
+              <select id="minEstadoCaso" class="form-control">
+                <option value="CONCLUIDA_CON_ACUERDOS">Concluida con Acuerdos Satisfechos</option>
+                <option value="EN_SEGUIMIENTO">En Seguimiento Activo</option>
+                <option value="DERIVADO_GABINETE">Derivado a Gabinete Psicológico</option>
+                <option value="ELEVADO_DIRECCION">Elevado a Dirección General</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="form-actions-bar" style="margin-top:1.5rem;display:flex;justify-content:flex-end;gap:0.75rem;">
+            <button type="button" class="btn btn-outline" onclick="limpiarFormMinuta()">Limpiar</button>
+            <button type="submit" class="btn btn-primary" id="btnGuardarMinuta">
+              <i class="fa-solid fa-file-contract"></i> Registrar Minuta & Sellar Hash SHA-256
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 4: FILE DIGITAL DEL ESTUDIANTE & HISTORIAL CRONOLÓGICO -->
+    <div class="tab-pane" id="pane-historial">
+      <div class="card">
+        <div class="card-header" style="flex-wrap:wrap;gap:0.5rem;">
+          <div>
+            <h2><i class="fa-solid fa-folder-tree" style="color:var(--gold);"></i> File Digital del Estudiante & Expediente de Entrevistas</h2>
+            <span style="font-size:0.8rem;color:var(--text-muted);">Consulta integral: Citaciones en Agenda Escolar Impresa (Escaneos), Entrevistas y Actas Ley 548</span>
+          </div>
+          <a id="btnAbrirCarpetaDriveEstudiante" href="#" target="_blank" class="btn btn-sm btn-primary" style="display:none;text-decoration:none;">
+            <i class="fa-brands fa-google-drive"></i> Abrir File Drive del Estudiante
+          </a>
+        </div>
+        <div style="display:flex;gap:0.65rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+          <input type="text" id="histBusqueda" class="form-control" style="flex:1;min-width:220px;" placeholder="Buscar por nombre, apellido o CI del estudiante..." onkeydown="if(event.key==='Enter') buscarHistorial();">
+          <button class="btn btn-primary" onclick="buscarHistorial()"><i class="fa-solid fa-magnifying-glass"></i> Consultar File</button>
+        </div>
+
+        <div id="histResultados" style="display:none;">
+          <!-- 1. Evidencias de Agenda Impresa en el File del Estudiante -->
+          <h3 style="font-size:1rem;margin-bottom:0.75rem;color:var(--navy);display:flex;align-items:center;gap:8px;">
+            <i class="fa-solid fa-book-open" style="color:var(--gold);"></i> Evidencias de Agenda Escolar Impresa (File del Estudiante)
+          </h3>
+          <div id="galeriaFileEstudianteAgendas" class="galeria-agendas-grid" style="margin-bottom:1.75rem;"></div>
+
+          <!-- 2. Citaciones Registradas -->
+          <h3 style="font-size:1rem;margin-bottom:0.75rem;color:var(--navy);"><i class="fa-solid fa-calendar-check"></i> Citaciones Registradas</h3>
+          <div class="table-responsive" style="margin-bottom:1.5rem;">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Hora</th>
+                  <th>Modalidad</th>
+                  <th>Motivo</th>
+                  <th>Origen</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyHistCitas"></tbody>
+            </table>
+          </div>
+
+          <!-- 3. Minutas y Acuerdos -->
+          <h3 style="font-size:1rem;margin-bottom:0.75rem;color:var(--navy);"><i class="fa-solid fa-stamp"></i> Minutas y Acuerdos de Compromiso</h3>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Fecha Reunión</th>
+                  <th>Asistieron</th>
+                  <th>Acuerdos de Familia</th>
+                  <th>Compromisos Colegio</th>
+                  <th>Seguimiento</th>
+                  <th>Estado Caso</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyHistMinutas"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: PANEL DE MÉTRICAS -->
+    <div class="tab-pane" id="pane-metricas">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-chart-column" style="color:var(--gold);"></i> Analítica de Interacción con Familias</h2>
+          <button class="btn btn-sm btn-outline no-print" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir Informe</button>
+        </div>
+        <div class="form-grid">
+          <div style="background:var(--bg);padding:1.25rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
+            <h4 style="font-size:0.9rem;margin-bottom:0.75rem;color:var(--navy);"><i class="fa-solid fa-tags"></i> Distribución por Motivo</h4>
+            <div id="metricasMotivos" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.85rem;">
+              Cargando estadísticas...
+            </div>
+          </div>
+          <div style="background:var(--bg);padding:1.25rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
+            <h4 style="font-size:0.9rem;margin-bottom:0.75rem;color:var(--navy);"><i class="fa-solid fa-video"></i> Canales de Atención</h4>
+            <div id="metricasModalidades" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.85rem;">
+              Cargando estadísticas...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal Visor de Evidencia Escaneada de Agenda Escolar -->
+  <div id="modalVisorAgenda" style="display:none;position:fixed;inset:0;z-index:9800;background:rgba(5,18,36,0.88);align-items:center;justify-content:center;padding:1.5rem;" onclick="if(event.target===this) cerrarModalVisorAgenda()">
+    <div style="background:var(--card-bg);border:2px solid var(--gold);border-radius:14px;max-width:780px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow-lg);">
+      <div style="background:var(--navy);color:#fff;padding:0.85rem 1.25rem;display:flex;justify-content:space-between;align-items:center;">
+        <strong id="tituloModalVisorAgenda" style="font-size:0.95rem;"><i class="fa-solid fa-book-open" style="color:var(--gold);margin-right:6px;"></i> Evidencia de Agenda Escolar Impresa</strong>
+        <button type="button" onclick="cerrarModalVisorAgenda()" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div style="padding:1.25rem;overflow-y:auto;text-align:center;background:#0F172A;">
+        <img id="imgModalVisorAgenda" src="" alt="Evidencia de Agenda" style="max-width:100%;max-height:68vh;border-radius:8px;border:1px solid rgba(212,175,55,0.4);">
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PANTALLA COMPLETA DE PROYECCIÓN TV (ESTILO BANCO / SALA DE ESPERA CBSC)
+       ========================================================================= -->
+  <div id="vista-kiosco-tv-banco">
+    <!-- Cabecera Broadcast TV -->
+    <div class="tv-topbar">
+      <div class="tv-brand">
+        <div class="tv-brand-icon">
+          <i class="fa-solid fa-building-columns"></i>
+        </div>
+        <div class="tv-brand-text">
+          <h1>Colegio Británico Santa Cruz</h1>
+          <p><i class="fa-solid fa-bell" style="margin-right:6px;"></i> Sala de Espera &middot; Llamado de Turnos y Atención a Familias</p>
+        </div>
+      </div>
+
+      <div class="tv-clock-box">
+        <div style="display:flex;gap:0.5rem;align-items:center;" class="no-print">
+          <button type="button" id="btnToggleAudioTV" onclick="alternarAudioTVBanco()" style="background:rgba(16,185,129,0.2);color:#34D399;border:1px solid #10B981;padding:0.45rem 0.85rem;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;">
+            <i class="fa-solid fa-volume-high" id="iconoAudioTV"></i> <span id="textoAudioTV">Sonido & Voz Activos</span>
+          </button>
+          <button type="button" onclick=" probarTimbreYVozBanco()" title="Probar altavoces del televisor" style="background:rgba(255,255,255,0.08);color:#E2E8F0;border:1px solid rgba(255,255,255,0.2);padding:0.45rem 0.75rem;border-radius:8px;font-size:0.8rem;cursor:pointer;">
+            <i class="fa-solid fa-bell"></i> Test
+          </button>
+          <button type="button" onclick="copiarEnlacePantallaTV()" title="Copiar enlace directo para Smart TV" style="background:rgba(212,175,55,0.18);color:#D4AF37;border:1px solid #D4AF37;padding:0.45rem 0.75rem;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;">
+            <i class="fa-solid fa-link"></i> Link TV
+          </button>
+          <button type="button" onclick="alternarFullscreenNativoTV()" title="Pantalla Completa F11" style="background:rgba(255,255,255,0.08);color:#FFFFFF;border:1px solid rgba(255,255,255,0.2);padding:0.45rem 0.75rem;border-radius:8px;font-size:0.8rem;cursor:pointer;">
+            <i class="fa-solid fa-expand"></i>
+          </button>
+          <button type="button" onclick="cerrarModoKioscoTVBanco()" title="Volver al Panel Administrativo" style="background:rgba(239,68,68,0.2);color:#FCA5A5;border:1px solid rgba(239,68,68,0.4);padding:0.45rem 0.85rem;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;">
+            <i class="fa-solid fa-xmark"></i> Salir TV
+          </button>
+        </div>
+
+        <div class="tv-time-display">
+          <div class="tv-time-big" id="tvRelojHora">--:--:--</div>
+          <div class="tv-date-sub" id="tvRelojFecha">SANTA CRUZ, BOLIVIA</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cuerpo Principal Dividido: Izquierda (Turno Llamado / En Atención) | Derecha (Cola de Sala de Espera) -->
+    <div class="tv-body-grid">
+      <!-- PANEL IZQUIERDO: LLAMADO PRINCIPAL Y SALAS ACTIVAS -->
+      <div class="tv-panel">
+        <div class="tv-panel-header">
+          <span><i class="fa-solid fa-bullhorn" style="margin-right:8px;"></i> TURNO EN LLAMADO AHORA</span>
+          <span style="font-size:0.78rem;color:#94A3B8;font-weight:600;" id="tvEstadoSincronizacion">● EN VIVO</span>
+        </div>
+
+        <!-- Tarjeta Gigante de Turno Llamado -->
+        <div id="tvHeroCallCard" class="tv-hero-call">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:0.85rem;color:#D4AF37;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;">
+                <i class="fa-solid fa-bell"></i> CÓDIGO DE TURNO
+              </div>
+              <div class="tv-turn-huge" id="tvHeroCodigo">— —</div>
+            </div>
+            <div style="text-align:right;">
+              <span id="tvHeroBadgeEstado" style="background:#D4AF37;color:#051224;font-weight:900;font-size:0.88rem;padding:0.35rem 0.9rem;border-radius:20px;letter-spacing:1px;text-transform:uppercase;">
+                SALA DE ESPERA ACTIVA
+              </span>
+              <div style="margin-top:8px;font-size:0.85rem;color:#CBD5E1;" id="tvHeroHoraLlamado">Aguardando llamado...</div>
+            </div>
+          </div>
+
+          <div style="margin-top:1.25rem;">
+            <div style="font-size:0.8rem;color:#94A3B8;text-transform:uppercase;letter-spacing:1px;font-weight:700;">Familia / Estudiante Citado:</div>
+            <div style="font-size:2.1rem;font-weight:800;color:#FFFFFF;line-height:1.15;margin-top:2px;" id="tvHeroEstudiante">Bienvenidos al Colegio Británico</div>
+            <div style="font-size:1.1rem;color:#D4AF37;font-weight:600;margin-top:4px;" id="tvHeroTutorCurso">Por favor aguarde en Sala de Espera a que su turno aparezca en pantalla</div>
+          </div>
+
+          <div class="tv-room-banner">
+            <div>
+              <div style="font-size:0.76rem;color:#6EE7B7;text-transform:uppercase;letter-spacing:1px;font-weight:800;">DIRIGIRSE A SALA / VENTANILLA / OFICINA:</div>
+              <div style="font-size:1.65rem;font-weight:900;color:#FFFFFF;letter-spacing:0.5px;" id="tvHeroSala">RECEPCIÓN / SALA DE ESPERA</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.75rem;color:#A7F3D0;text-transform:uppercase;">Atiende:</div>
+              <div style="font-size:0.95rem;font-weight:700;color:#FFFFFF;" id="tvHeroDocente">Equipo Docente & Directivo</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-sección: Turnos Actualmente en Atención en Salas -->
+        <div style="padding:0.5rem 1.5rem 1.25rem 1.5rem;flex:1;display:flex;flex-direction:column;overflow:hidden;">
+          <div style="font-size:0.85rem;font-weight:800;color:#34D399;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.65rem;display:flex;align-items:center;gap:8px;">
+            <i class="fa-solid fa-door-open"></i> EN ENTREVISTA / EN ATENCIÓN ACTUALMENTE
+          </div>
+          <div id="tvListaEnAtencion" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:0.75rem;overflow-y:auto;">
+            <!-- Tarjetas de salas ocupadas -->
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL DERECHO: PRÓXIMOS TURNOS EN SALA DE ESPERA -->
+      <div class="tv-panel">
+        <div class="tv-panel-header">
+          <span><i class="fa-solid fa-clock-rotate-left" style="margin-right:8px;"></i> PRÓXIMOS TURNOS / EN SALA DE ESPERA</span>
+          <span id="tvBadgeTotalCola" style="background:rgba(212,175,55,0.2);color:#D4AF37;padding:0.2rem 0.65rem;border-radius:12px;font-size:0.8rem;">0 turnos</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:110px 1fr 180px 125px;gap:0.75rem;padding:0.65rem 1.25rem;background:rgba(0,0,0,0.25);font-size:0.75rem;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid rgba(255,255,255,0.1);">
+          <div>TURNO</div>
+          <div>ESTUDIANTE / FAMILIA</div>
+          <div>SALA DESTINO</div>
+          <div style="text-align:right;">HORA / ESTADO</div>
+        </div>
+
+        <div id="tvTablaColaEspera" style="flex:1;overflow-y:auto;">
+          <!-- Filas de cola estilo banco -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Cintillo / Ticker Inferior Institucional -->
+    <div class="tv-ticker-bar">
+      <span style="background:#D4AF37;color:#051224;font-weight:900;font-size:0.75rem;padding:0.2rem 0.6rem;border-radius:4px;text-transform:uppercase;letter-spacing:0.8px;flex-shrink:0;">
+        AVISO CBSC
+      </span>
+      <div style="flex:1;overflow:hidden;">
+        <div class="tv-ticker-track">
+          BIENVENIDOS AL COLEGIO BRITÁNICO SANTA CRUZ &bull; POR FAVOR ANUNCIE SU LLEGADA EN RECEPCIÓN PARA HABILITAR SU TURNO EN SALA DE ESPERA &bull; AL ESCUCHAR SU CÓDIGO DE TURNO Y NOMBRE EN PANTALLA, DIRÍJASE A LA SALA O GABINETE INDICADO &bull; COMPROMETIDOS CON LA CONVIVENCIA ARMÓNICA Y EL ACOMPAÑAMIENTO FAMILIAR (LEY 548 &amp; ISO 9001)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toastMsg">Operación completada exitosamente</span>
+  </div>
+
+  <script>
+    var MODO_PANTALLA_INICIAL = "<?= typeof modoPantalla !== 'undefined' ? modoPantalla : '' ?>";
+    var TAB_PARAM_INICIAL = "<?= typeof tabParam !== 'undefined' ? tabParam : 'agenda' ?>";
+
+    var APP_DATA = {
+      urlApp: "",
+      usuario: null,
+      citaciones: [],
+      estudiantes: [],
+      cursos: [],
+      salasDisponibles: [
+        "Sala de Entrevistas 1",
+        "Sala de Entrevistas 2",
+        "Gabinete Psicológico",
+        "Dirección General",
+        "Coordinación Primaria",
+        "Coordinación Secundaria",
+        "Recepción / Secretaría",
+        "Aula de Tutoría",
+        "Sala Virtual Meet"
+      ],
+      motivos: [],
+      modalidades: []
+    };
+
+    var TV_STATE = {
+      activo: false,
+      audioHabilitado: true,
+      ultimoTimestampSonado: 0,
+      intervaloPolling: null,
+      canalBroadcast: null
+    };
+
+    window.addEventListener('DOMContentLoaded', function() {
+      inicializarCanalBroadcastTurnos();
+      cargarDatos();
+      iniciarRelojCitaciones();
+      alCambiarTurnoCitaciones('Mañana (TM)');
+
+      // Detectar si se abrió con ?modo=pantalla o ?view=tv o desde el servidor en modo TV
+      var paramsUrl = new URLSearchParams(window.location.search);
+      var pedirPantalla = (MODO_PANTALLA_INICIAL === "1" || TAB_PARAM_INICIAL === "pantalla" || paramsUrl.get("modo") === "pantalla" || paramsUrl.get("view") === "tv" || paramsUrl.get("tv") === "1");
+      if (pedirPantalla) {
+        if (MODO_PANTALLA_INICIAL === "1" || paramsUrl.get("modo") === "pantalla" || paramsUrl.get("view") === "tv" || paramsUrl.get("tv") === "1") {
+          abrirModoKioscoTVBanco();
+        } else {
+          cambiarTab('pantalla');
+        }
+      } else if (TAB_PARAM_INICIAL && TAB_PARAM_INICIAL !== "agenda") {
+        cambiarTab(TAB_PARAM_INICIAL);
+      }
+    });
+
+    function inicializarCanalBroadcastTurnos() {
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          TV_STATE.canalBroadcast = new BroadcastChannel('cbsc_turnero_citaciones_2026');
+          TV_STATE.canalBroadcast.onmessage = function(ev) {
+            if (!ev || !ev.data) return;
+            if (ev.data.tipo === 'LLAMADO_TURNO' && ev.data.eventoLlamado) {
+              procesarNuevoLlamadoEnPantalla(ev.data.eventoLlamado, true);
+              refrescarDatosTurneroTV(false);
+            } else if (ev.data.tipo === 'ACTUALIZAR_COLA') {
+              refrescarDatosTurneroTV(false);
+            }
+          };
+        }
+      } catch(eBc) {}
+    }
+
+    function cambiarTab(tabId) {
+      document.querySelectorAll('.nav-tab').forEach(function(el) {
+        var isActive = el.getAttribute('data-tab') === tabId;
+        el.classList.toggle('active', isActive);
+        if (isActive && el.scrollIntoView) {
+          try { el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch(e) {}
+        }
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach(function(el) {
+        el.classList.toggle('active', el.getAttribute('data-mob-tab') === tabId);
+      });
+      document.querySelectorAll('.tab-pane').forEach(function(el) {
+        el.classList.toggle('active', el.id === 'pane-' + tabId);
+      });
+      if (tabId === 'pantalla') {
+        actualizarUrlCompartibleUI();
+        renderConsolaTurnero(APP_DATA.citaciones || []);
+      } else if (tabId === 'archivo-docente') {
+        renderArchivoDocente(APP_DATA.archivoDocente || []);
+      }
+    }
+
+    function showToast(msg, isError) {
+      var t = document.getElementById('toast');
+      var m = document.getElementById('toastMsg');
+      m.textContent = msg;
+      t.style.borderLeftColor = isError ? 'var(--danger)' : 'var(--gold)';
+      t.style.display = 'flex';
+      setTimeout(function() { t.style.display = 'none'; }, 4000);
+    }
+
+    function obtenerUrlBaseWebApp() {
+      var base = APP_DATA.urlApp || "";
+      if (!base) {
+        try {
+          base = window.location.href.split('?')[0];
+        } catch(e) {}
+      }
+      return base;
+    }
+
+    function actualizarUrlCompartibleUI() {
+      var inp = document.getElementById('inputUrlCompartibleTV');
+      if (!inp) return;
+      var base = obtenerUrlBaseWebApp();
+      inp.value = base + (base.indexOf('?') === -1 ? '?modo=pantalla' : '&modo=pantalla');
+    }
+
+    function copiarEnlacePantallaTV() {
+      actualizarUrlCompartibleUI();
+      var inp = document.getElementById('inputUrlCompartibleTV');
+      var url = inp ? inp.value : (window.location.href.split('?')[0] + '?modo=pantalla');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function() {
+          showToast('🔗 Enlace de Pantalla TV copiado al portapapeles');
+        }).catch(function() {
+          copiarFallbackInput(inp, url);
+        });
+      } else {
+        copiarFallbackInput(inp, url);
+      }
+    }
+
+    function copiarFallbackInput(inp, url) {
+      try {
+        if (inp) {
+          inp.select();
+          document.execCommand('copy');
+          showToast('🔗 Enlace copiado: ' + url);
+        }
+      } catch(e) {
+        prompt('Copie este enlace para abrir la Pantalla de Turnos en el televisor:', url);
+      }
+    }
+
+    function lanzarVentanaProyeccionTV() {
+      actualizarUrlCompartibleUI();
+      var inp = document.getElementById('inputUrlCompartibleTV');
+      var url = inp && inp.value && inp.value.indexOf('http') === 0
+        ? inp.value
+        : (window.location.href.split('?')[0] + '?modo=pantalla');
+      var win = window.open(url, 'CBSC_Turnero_TV_Window', 'popup=yes,width=1360,height=768,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no');
+      if (win) {
+        showToast('🖥️ Ventana de proyección abierta. Arrástrela al 2do monitor o TV y presione F11.');
+      } else {
+        abrirModoKioscoTVBanco();
+        showToast('📺 Modo Pantalla TV activado en esta ventana.');
+      }
+    }
+
+    function abrirModoKioscoTVBanco() {
+      var vista = document.getElementById('vista-kiosco-tv-banco');
+      if (!vista) return;
+      vista.classList.add('activo');
+      TV_STATE.activo = true;
+      renderVistaKioscoTV(APP_DATA.citaciones || [], APP_DATA.ultimoLlamado);
+      refrescarDatosTurneroTV(false);
+      if (!TV_STATE.intervaloPolling) {
+        TV_STATE.intervaloPolling = setInterval(function() {
+          refrescarDatosTurneroTV(false);
+        }, 7000);
+      }
+    }
+
+    function cerrarModoKioscoTVBanco() {
+      var vista = document.getElementById('vista-kiosco-tv-banco');
+      if (vista) vista.classList.remove('activo');
+      TV_STATE.activo = false;
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { document.exitFullscreen(); } catch(e) {}
+      }
+    }
+
+    function alternarFullscreenNativoTV() {
+      var elem = document.getElementById('vista-kiosco-tv-banco') || document.documentElement;
+      if (!document.fullscreenElement) {
+        if (elem.requestFullscreen) elem.requestFullscreen().catch(function(){});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
+      }
+    }
+
+    function alternarAudioTVBanco() {
+      TV_STATE.audioHabilitado = !TV_STATE.audioHabilitado;
+      var btn = document.getElementById('btnToggleAudioTV');
+      var ico = document.getElementById('iconoAudioTV');
+      var txt = document.getElementById('textoAudioTV');
+      if (TV_STATE.audioHabilitado) {
+        if (btn) {
+          btn.style.background = 'rgba(16,185,129,0.2)';
+          btn.style.color = '#34D399';
+          btn.style.borderColor = '#10B981';
+        }
+        if (ico) ico.className = 'fa-solid fa-volume-high';
+        if (txt) txt.textContent = 'Sonido & Voz Activos';
+        reproducirTimbreBanco();
+      } else {
+        if (btn) {
+          btn.style.background = 'rgba(239,68,68,0.2)';
+          btn.style.color = '#FCA5A5';
+          btn.style.borderColor = '#EF4444';
+        }
+        if (ico) ico.className = 'fa-solid fa-volume-xmark';
+        if (txt) txt.textContent = 'Sonido Silenciado';
+      }
+    }
+
+    /**
+     * Genera un timbre armónico de 3 tonos tipo Banco / Aeropuerto (Ding - Dong - Ding) con Web Audio API
+     */
+    function reproducirTimbreBanco(callbackFin) {
+      if (!TV_STATE.audioHabilitado) {
+        if (callbackFin) callbackFin();
+        return;
+      }
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          if (callbackFin) callbackFin();
+          return;
+        }
+        var ctx = new AudioCtx();
+        var notas = [
+          { freq: 783.99, inicio: 0.0, dur: 0.45 },  // Sol 5 (G5)
+          { freq: 659.25, inicio: 0.38, dur: 0.55 }, // Mi 5 (E5)
+          { freq: 1046.50, inicio: 0.82, dur: 0.85 } // Do 6 (C6)
+        ];
+        notas.forEach(function(n) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(n.freq, ctx.currentTime + n.inicio);
+
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + n.inicio);
+          gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + n.inicio + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.inicio + n.dur);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + n.inicio);
+          osc.stop(ctx.currentTime + n.inicio + n.dur + 0.05);
+        });
+        setTimeout(function() {
+          if (callbackFin) callbackFin();
+        }, 1450);
+      } catch(eAud) {
+        if (callbackFin) callbackFin();
+      }
+    }
+
+    /**
+     * Anuncia por voz en español el turno llamado (Web Speech API)
+     */
+    function anunciarTurnoPorVoz(llamado) {
+      if (!TV_STATE.audioHabilitado || !llamado) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          var codigoHablado = String(llamado.codigoTurno || '').replace('-', ' ');
+          var texto = 'Atención por favor. Turno ' + codigoHablado + '. Familia de ' + (llamado.estudiante || '') + ', favor pasar a ' + (llamado.salaAtencion || 'Sala de Entrevistas');
+          var utter = new SpeechSynthesisUtterance(texto);
+          utter.lang = 'es-ES';
+          utter.rate = 0.94;
+          utter.pitch = 1.02;
+          var voces = window.speechSynthesis.getVoices() || [];
+          var vozEsp = voces.find(function(v) { return v.lang && v.lang.toLowerCase().indexOf('es') === 0; });
+          if (vozEsp) utter.voice = vozEsp;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch(eVoz) {}
+    }
+
+    function probarTimbreYVozBanco() {
+      TV_STATE.audioHabilitado = true;
+      var demo = APP_DATA.ultimoLlamado || {
+        codigoTurno: 'A-01',
+        estudiante: 'Estudiante de Prueba CBSC',
+        curso: 'Secundaria',
+        tutorNombre: 'Familia / Apoderado',
+        salaAtencion: 'Sala de Entrevistas 1',
+        docente: 'Equipo Docente',
+        horaLlamado: new Date().toLocaleTimeString('es-BO', { timeZone: 'America/La_Paz' })
+      };
+      procesarNuevoLlamadoEnPantalla(demo, true);
+      showToast('🔊 Reproduciendo timbre bancario y anuncio de voz...');
+    }
+
+    function procesarNuevoLlamadoEnPantalla(llamado, forzarAudio) {
+      if (!llamado) return;
+      var ts = Number(llamado.timestamp || 0);
+      var esNuevo = forzarAudio || (ts > 0 && ts !== TV_STATE.ultimoTimestampSonado);
+      if (ts > 0) TV_STATE.ultimoTimestampSonado = ts;
+      APP_DATA.ultimoLlamado = llamado;
+
+      // Actualizar Hero Card de la TV
+      var heroCard = document.getElementById('tvHeroCallCard');
+      var elCod = document.getElementById('tvHeroCodigo');
+      var elEst = document.getElementById('tvHeroEstudiante');
+      var elTut = document.getElementById('tvHeroTutorCurso');
+      var elSala = document.getElementById('tvHeroSala');
+      var elDoc = document.getElementById('tvHeroDocente');
+      var elHora = document.getElementById('tvHeroHoraLlamado');
+      var elBadge = document.getElementById('tvHeroBadgeEstado');
+
+      if (elCod) elCod.textContent = llamado.codigoTurno || 'T-01';
+      if (elEst) elEst.textContent = llamado.estudiante || 'Familia Citada';
+      if (elTut) elTut.textContent = 'Tutor: ' + (llamado.tutorNombre || 'Apoderado') + (llamado.curso ? '  •  Curso: ' + llamado.curso : '');
+      if (elSala) elSala.textContent = llamado.salaAtencion || 'Sala de Entrevistas 1';
+      if (elDoc) elDoc.textContent = llamado.docente || 'Docente / Coordinación';
+      if (elHora) elHora.textContent = 'Llamado a las ' + (llamado.horaLlamado || 'ahora');
+      if (elBadge) elBadge.textContent = '🔔 LLAMANDO AHORA';
+
+      if (esNuevo) {
+        if (heroCard) {
+          heroCard.classList.add('flashing');
+          setTimeout(function() { heroCard.classList.remove('flashing'); }, 10000);
+        }
+        reproducirTimbreBanco(function() {
+          anunciarTurnoPorVoz(llamado);
+        });
+      }
+    }
+
+    function cargarDatos() {
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        console.warn('Ejecutando en entorno sin google.script.run');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.exito) {
+            showToast('Error cargando datos: ' + (res ? res.error : 'Desconocido'), true);
+            return;
+          }
+          APP_DATA = res;
+          if (res.usuario) {
+            document.getElementById('userEmail').textContent = res.usuario.email;
+          }
+          if (res.fechaHoy) {
+            document.getElementById('citFecha').value = res.fechaHoy;
+            document.getElementById('minFechaReunion').value = res.fechaHoy;
+          }
+          if (res.ultimoLlamado && res.ultimoLlamado.timestamp) {
+            if (TV_STATE.ultimoTimestampSonado === 0) {
+              TV_STATE.ultimoTimestampSonado = Number(res.ultimoLlamado.timestamp);
+            }
+            procesarNuevoLlamadoEnPantalla(res.ultimoLlamado, false);
+          }
+          actualizarUrlCompartibleUI();
+          renderAgenda(res.citaciones || []);
+          renderConsolaTurnero(res.citaciones || []);
+          renderVistaKioscoTV(res.citaciones || [], res.ultimoLlamado);
+          renderArchivoDocente(res.archivoDocente || []);
+          actualizarKPIs(res.citaciones || []);
+          poblarSelectCitaciones(res.citaciones || []);
+          renderMetricas(res.citaciones || []);
+        })
+        .withFailureHandler(function(err) {
+          showToast('Fallo de conexión: ' + err.message, true);
+        })
+        .obtenerDatosIniciales();
+    }
+
+    function refrescarDatosTurneroTV(mostrarNotificacion) {
+      if (typeof google === 'undefined' || !google.script || !google.script.run) return;
+      var ind = document.getElementById('tvEstadoSincronizacion');
+      if (ind) ind.textContent = '↻ SINCRONIZANDO...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (ind) ind.textContent = '● EN VIVO · ' + (res && res.horaServidor ? res.horaServidor : '');
+          if (!res || !res.exito) return;
+          if (res.ultimoLlamado && res.ultimoLlamado.timestamp) {
+            var tsNuevo = Number(res.ultimoLlamado.timestamp);
+            var debeSonar = (TV_STATE.ultimoTimestampSonado > 0 && tsNuevo > TV_STATE.ultimoTimestampSonado);
+            if (TV_STATE.ultimoTimestampSonado === 0) TV_STATE.ultimoTimestampSonado = tsNuevo;
+            procesarNuevoLlamadoEnPantalla(res.ultimoLlamado, debeSonar);
+          }
+          if (res.turnos) {
+            renderVistaKioscoTV(res.turnos, res.ultimoLlamado);
+            renderConsolaTurnero(res.turnos);
+          }
+          if (mostrarNotificacion) {
+            showToast('✅ Pantalla de turnos sincronizada');
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (ind) ind.textContent = '⚠ REINTENTANDO...';
+        })
+        .obtenerEstadoPantallaTurnos("");
+    }
+
+    function obtenerBadgeEstadoHTML(estado) {
+      var est = String(estado || 'PROGRAMADA').toUpperCase();
+      if (est === 'LLAMANDO') return '<span class="badge badge-llamando"><i class="fa-solid fa-bell"></i> LLAMANDO</span>';
+      if (est === 'EN_ATENCION') return '<span class="badge badge-atencion"><i class="fa-solid fa-comments"></i> EN ATENCIÓN</span>';
+      if (est === 'EN_ESPERA') return '<span class="badge badge-espera"><i class="fa-solid fa-hourglass-half"></i> EN SALA DE ESPERA</span>';
+      if (est === 'REALIZADA') return '<span class="badge badge-realizada"><i class="fa-solid fa-check"></i> REALIZADA</span>';
+      if (est === 'CANCELADA') return '<span class="badge badge-cancelada">CANCELADA</span>';
+      return '<span class="badge badge-programada">PROGRAMADA</span>';
+    }
+
+    function construirOpcionesSalasHTML(salaActual) {
+      var salas = APP_DATA.salasDisponibles || [
+        "Sala de Entrevistas 1", "Sala de Entrevistas 2", "Gabinete Psicológico",
+        "Dirección General", "Coordinación Primaria", "Coordinación Secundaria",
+        "Recepción / Secretaría", "Aula de Tutoría", "Sala Virtual Meet"
+      ];
+      return salas.map(function(s) {
+        var sel = (s === salaActual) ? ' selected' : '';
+        return '<option value="' + s + '"' + sel + '>' + s + '</option>';
+      }).join('');
+    }
+
+    function renderAgenda(lista) {
+      var tbody = document.getElementById('tbodyAgenda');
+      if (!lista || lista.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" data-label="Estado" style="text-align:center;padding:2rem;color:var(--text-muted);"><i class="fa-solid fa-inbox"></i> No hay entrevistas registradas aún.</td></tr>';
+        return;
+      }
+      var html = '';
+      lista.forEach(function(c, idx) {
+        var codTurno = c.codigoTurno || ('C-0' + (idx + 1));
+        var salaActual = c.salaAtencion || 'Sala de Entrevistas 1';
+        var meetLink = c.enlaceMeet ? '<br><a href="' + c.enlaceMeet + '" target="_blank" style="color:var(--info);text-decoration:none;font-size:0.76rem;font-weight:700;"><i class="fa-solid fa-video"></i> Abrir Meet</a>' : '';
+        var idSafe = String(c.id || '').replace(/'/g, "\\'");
+        var badgeAgendaEscaneada = '';
+        if (c.origenRegistro === 'AGENDA_IMPRESA_ESCANEADA' || c.urlEvidenciaDrive) {
+          badgeAgendaEscaneada = '<div style="margin-top:3px;"><span style="background:rgba(212,175,55,0.16);color:#92400E;border:1px solid rgba(212,175,55,0.45);padding:1px 6px;border-radius:6px;font-size:0.68rem;font-weight:800;"><i class="fa-solid fa-book-open"></i> Agenda Escaneada</span>' +
+            (c.urlEvidenciaDrive ? ' <a href="' + c.urlEvidenciaDrive + '" target="_blank" style="font-size:0.72rem;font-weight:700;color:var(--navy);text-decoration:underline;margin-left:4px;"><i class="fa-solid fa-image"></i> Ver</a>' : '') +
+            '</div>';
+        }
+
+        html += '<tr>' +
+          '<td data-label="Turno"><span class="turno-pill">' + codTurno + '</span></td>' +
+          '<td data-label="Fecha / Hora"><div><strong>' + (c.fechaCita || '') + '</strong><br><small style="color:var(--text-muted);">' + (c.horaInicio || '') + (c.horaFin ? ' - ' + c.horaFin : '') + '</small></div></td>' +
+          '<td data-label="Estudiante / Curso"><div><strong>' + (c.estudiante || '') + '</strong><br><small style="color:var(--text-muted);">' + (c.curso || '—') + '</small>' + badgeAgendaEscaneada + '</div></td>' +
+          '<td data-label="Sala / Destino" class="td-full-mobile">' +
+            '<select id="sala-ag-' + c.id + '" class="form-control" style="padding:0.25rem 0.45rem;font-size:0.78rem;min-width:155px;">' +
+              construirOpcionesSalasHTML(salaActual) +
+            '</select>' +
+            '<div style="margin-top:3px;"><small style="color:var(--text-muted);font-size:0.72rem;">' + (c.modalidad || '') + '</small>' + meetLink + '</div>' +
+          '</td>' +
+          '<td data-label="Motivo">' + (c.motivo || '') + '</td>' +
+          '<td data-label="Tutor / Contacto"><div>' + (c.tutorNombre || '') + '<br><small style="color:var(--text-muted);">' + (c.tutorTelefono || c.tutorEmail || '—') + '</small></div></td>' +
+          '<td data-label="Estado">' + obtenerBadgeEstadoHTML(c.estado) + '</td>' +
+          '<td data-label="Control de Turno & Acciones" class="td-full-mobile" style="text-align:right;white-space:nowrap;">' +
+            '<div class="mobile-actions-grid" style="display:inline-flex;gap:0.35rem;flex-wrap:wrap;justify-content:flex-end;">' +
+              '<button type="button" class="btn btn-sm btn-gold" onclick="llamarTurnoDesdeUI(\'' + idSafe + '\', \'sala-ag-' + idSafe + '\')" title="Llamar turno en Pantalla TV con timbre y voz"><i class="fa-solid fa-bell"></i> Llamar</button>' +
+              '<button type="button" class="btn btn-sm btn-outline" onclick="cambiarEstadoTurno(\'' + idSafe + '\', \'EN_ESPERA\', false, \'sala-ag-' + idSafe + '\')" title="Marcar familia en Sala de Espera"><i class="fa-solid fa-hourglass-half"></i> Espera</button>' +
+              '<button type="button" class="btn btn-sm btn-outline" onclick="cambiarEstadoTurno(\'' + idSafe + '\', \'EN_ATENCION\', false, \'sala-ag-' + idSafe + '\')" title="Marcar en entrevista activa"><i class="fa-solid fa-door-open"></i> En Sala</button>' +
+              '<button type="button" class="btn btn-sm btn-outline" onclick="iniciarMinutaPara(\'' + idSafe + '\')" title="Redactar Minuta y Concluir"><i class="fa-solid fa-file-pen"></i> Minuta</button>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderConsolaTurnero(lista) {
+      var contActivos = document.getElementById('contenedorControlActivos');
+      var contEspera = document.getElementById('contenedorControlEspera');
+      var badgeAct = document.getElementById('contadorTurnosActivos');
+      var badgeEsp = document.getElementById('contadorTurnosEspera');
+      if (!contActivos || !contEspera) return;
+
+      var activos = (lista || []).filter(function(c) {
+        return c.estado === 'LLAMANDO' || c.estado === 'EN_ATENCION';
+      });
+      var enCola = (lista || []).filter(function(c) {
+        return c.estado === 'EN_ESPERA' || c.estado === 'PROGRAMADA' || !c.estado;
+      });
+
+      if (badgeAct) badgeAct.textContent = activos.length + ' activos';
+      if (badgeEsp) badgeEsp.textContent = enCola.length + ' en cola';
+
+      if (activos.length === 0) {
+        contActivos.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--text-muted);font-size:0.85rem;"><i class="fa-regular fa-bell-slash"></i> No hay turnos en llamado o en sala en este instante. Use el botón <strong>"🔔 Llamar a Pantalla"</strong> de la cola.</div>';
+      } else {
+        contActivos.innerHTML = activos.map(function(c) {
+          var idSafe = String(c.id || '').replace(/'/g, "\\'");
+          return '<div class="turnero-item-card" style="background:var(--card-bg);border:2px solid ' + (c.estado === 'LLAMANDO' ? 'var(--gold)' : '#10B981') + ';border-radius:10px;padding:0.85rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">' +
+            '<div>' +
+              '<div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:4px;flex-wrap:wrap;">' +
+                '<span class="turno-pill">' + (c.codigoTurno || 'T-01') + '</span>' +
+                obtenerBadgeEstadoHTML(c.estado) +
+                '<strong style="color:var(--navy);font-size:0.95rem;">' + (c.estudiante || '') + '</strong>' +
+              '</div>' +
+              '<div style="font-size:0.8rem;color:var(--text-muted);">Tutor: <strong>' + (c.tutorNombre || 'Familia') + '</strong> &middot; Curso: ' + (c.curso || '—') + ' &middot; Sala: <strong style="color:var(--navy);">' + (c.salaAtencion || 'Sala 1') + '</strong></div>' +
+            '</div>' +
+            '<div class="turnero-item-actions" style="display:flex;gap:0.4rem;flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-sm btn-gold" onclick="cambiarEstadoTurno(\'' + idSafe + '\', \'LLAMANDO\', true)"><i class="fa-solid fa-volume-high"></i> Repetir Llamado</button>' +
+              '<button type="button" class="btn btn-sm btn-primary" onclick="cambiarEstadoTurno(\'' + idSafe + '\', \'EN_ATENCION\', false)"><i class="fa-solid fa-comments"></i> Pasar a En Atención</button>' +
+              '<button type="button" class="btn btn-sm btn-outline" onclick="cambiarEstadoTurno(\'' + idSafe + '\', \'REALIZADA\', false)"><i class="fa-solid fa-check"></i> Finalizar</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      if (enCola.length === 0) {
+        contEspera.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--text-muted);font-size:0.85rem;">No hay turnos pendientes en cola.</div>';
+      } else {
+        contEspera.innerHTML = enCola.map(function(c) {
+          var idSafe = String(c.id || '').replace(/'/g, "\\'");
+          var selectId = 'sala-ctrl-' + c.id;
+          return '<div class="turnero-item-card" style="background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:0.8rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">' +
+            '<div style="flex:1;min-width:180px;">' +
+              '<div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:4px;flex-wrap:wrap;">' +
+                '<span class="turno-pill">' + (c.codigoTurno || 'T-01') + '</span>' +
+                '<span style="font-size:0.8rem;font-weight:700;color:var(--text-muted);"><i class="fa-regular fa-clock"></i> ' + (c.horaInicio || '--:--') + '</span>' +
+                obtenerBadgeEstadoHTML(c.estado) +
+              '</div>' +
+              '<div style="font-weight:700;color:var(--navy);">' + (c.estudiante || '') + ' <span style="font-weight:400;color:var(--text-muted);font-size:0.8rem;">(' + (c.curso || '') + ')</span></div>' +
+              '<div style="font-size:0.78rem;color:var(--text-muted);">Tutor: ' + (c.tutorNombre || '—') + '</div>' +
+            '</div>' +
+            '<div class="turnero-item-actions" style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">' +
+              '<select id="' + selectId + '" class="form-control" style="padding:0.3rem 0.5rem;font-size:0.78rem;width:165px;">' +
+                construirOpcionesSalasHTML(c.salaAtencion || 'Sala de Entrevistas 1') +
+              '</select>' +
+              '<button type="button" class="btn btn-sm btn-outline" onclick="cambiarEstadoTurno(\'' + idSafe + '\', \'EN_ESPERA\', false, \'' + selectId + '\')" title="Anunciar llegada a Sala de Espera"><i class="fa-solid fa-user-clock"></i> En Espera</button>' +
+              '<button type="button" class="btn btn-sm btn-gold" onclick="llamarTurnoDesdeUI(\'' + idSafe + '\', \'' + selectId + '\')"><i class="fa-solid fa-bell"></i> Llamar a Pantalla</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    function renderVistaKioscoTV(lista, ultimoLlamado) {
+      var contAtencion = document.getElementById('tvListaEnAtencion');
+      var contCola = document.getElementById('tvTablaColaEspera');
+      var badgeTotal = document.getElementById('tvBadgeTotalCola');
+      if (!contAtencion || !contCola) return;
+
+      var items = lista || [];
+      var llamando = items.filter(function(c) { return c.estado === 'LLAMANDO'; });
+      var enAtencion = items.filter(function(c) { return c.estado === 'EN_ATENCION'; });
+      var enCola = items.filter(function(c) { return c.estado === 'EN_ESPERA' || c.estado === 'PROGRAMADA' || !c.estado; });
+
+      // Si hay un turno en estado LLAMANDO y no había ultimoLlamado cargado, mostrar el primero en el Hero
+      var turnoHero = ultimoLlamado || (llamando.length > 0 ? {
+        codigoTurno: llamando[0].codigoTurno,
+        estudiante: llamando[0].estudiante,
+        curso: llamando[0].curso,
+        tutorNombre: llamando[0].tutorNombre,
+        salaAtencion: llamando[0].salaAtencion,
+        docente: llamando[0].docente,
+        horaLlamado: llamando[0].horaInicio
+      } : null);
+
+      if (turnoHero) {
+        procesarNuevoLlamadoEnPantalla(turnoHero, false);
+      }
+
+      // Renderizar salas en atención activa
+      var salasActivas = llamando.concat(enAtencion);
+      if (salasActivas.length === 0) {
+        contAtencion.innerHTML = '<div style="grid-column:1/-1;padding:1rem;background:rgba(255,255,255,0.03);border-radius:12px;color:#94A3B8;font-size:0.9rem;text-align:center;">Las salas de entrevista se encuentran listas para el siguiente llamado.</div>';
+      } else {
+        contAtencion.innerHTML = salasActivas.map(function(c) {
+          var esLlamando = c.estado === 'LLAMANDO';
+          return '<div style="background:' + (esLlamando ? 'rgba(212,175,55,0.16)' : 'rgba(16,185,129,0.12)') + ';border:1.5px solid ' + (esLlamando ? '#D4AF37' : '#10B981') + ';border-radius:12px;padding:0.8rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:0.6rem;">' +
+            '<div>' +
+              '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<span style="background:' + (esLlamando ? '#D4AF37' : '#10B981') + ';color:#051224;font-family:monospace;font-weight:900;font-size:1.1rem;padding:0.15rem 0.55rem;border-radius:6px;">' + (c.codigoTurno || 'T-01') + '</span>' +
+                '<span style="font-size:0.72rem;font-weight:800;color:' + (esLlamando ? '#FBBF24' : '#34D399') + ';text-transform:uppercase;">' + (esLlamando ? '🔔 LLAMANDO' : '🟢 EN SALA') + '</span>' +
+              '</div>' +
+              '<div style="font-weight:800;font-size:0.98rem;color:#FFFFFF;margin-top:5px;">' + (c.estudiante || '') + '</div>' +
+              '<div style="font-size:0.8rem;color:#CBD5E1;"><i class="fa-solid fa-location-dot" style="color:#D4AF37;"></i> ' + (c.salaAtencion || 'Sala 1') + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      // Renderizar tabla derecha de próximos turnos en espera
+      if (badgeTotal) badgeTotal.textContent = enCola.length + ' en espera';
+      if (enCola.length === 0) {
+        contCola.innerHTML = '<div style="padding:3rem 1.5rem;text-align:center;color:#94A3B8;font-size:1rem;"><i class="fa-regular fa-calendar-check" style="font-size:2rem;color:#D4AF37;display:block;margin-bottom:10px;"></i>No hay turnos pendientes en lista de espera en este momento.</div>';
+      } else {
+        // Priorizar EN_ESPERA arriba y luego PROGRAMADA por hora
+        var ordenados = enCola.slice().sort(function(a, b) {
+          if (a.estado === 'EN_ESPERA' && b.estado !== 'EN_ESPERA') return -1;
+          if (a.estado !== 'EN_ESPERA' && b.estado === 'EN_ESPERA') return 1;
+          return String(a.horaInicio || '99:99').localeCompare(String(b.horaInicio || '99:99'));
+        });
+        contCola.innerHTML = ordenados.map(function(c) {
+          var enSalaEspera = c.estado === 'EN_ESPERA';
+          return '<div class="tv-queue-row" style="' + (enSalaEspera ? 'background:rgba(245,158,11,0.1);border-left:4px solid #F59E0B;' : '') + '">' +
+            '<div><span style="background:rgba(212,175,55,0.18);border:1.5px solid #D4AF37;color:#D4AF37;font-family:monospace;font-size:1.25rem;font-weight:900;padding:0.25rem 0.65rem;border-radius:8px;display:inline-block;">' + (c.codigoTurno || 'C-01') + '</span></div>' +
+            '<div>' +
+              '<div style="font-size:1.05rem;font-weight:800;color:#FFFFFF;">' + (c.estudiante || '') + '</div>' +
+              '<div style="font-size:0.8rem;color:#94A3B8;">Familia: ' + (c.tutorNombre || 'Apoderado') + ' &bull; ' + (c.curso || '') + '</div>' +
+            '</div>' +
+            '<div style="font-size:0.88rem;font-weight:700;color:#E2E8F0;"><i class="fa-solid fa-door-closed" style="color:#D4AF37;margin-right:5px;"></i>' + (c.salaAtencion || 'Sala 1') + '</div>' +
+            '<div style="text-align:right;">' +
+              '<div style="font-family:monospace;font-size:1rem;font-weight:800;color:#FFFFFF;">' + (c.horaInicio || '--:--') + '</div>' +
+              '<span style="font-size:0.7rem;font-weight:800;padding:2px 8px;border-radius:10px;background:' + (enSalaEspera ? 'rgba(245,158,11,0.25);color:#FBBF24;' : 'rgba(59,130,246,0.25);color:#93C5FD;') + '">' +
+                (enSalaEspera ? 'EN SALA DE ESPERA' : 'PROGRAMADO') +
+              '</span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    function llamarTurnoDesdeUI(idCitacion, selectSalaId) {
+      cambiarEstadoTurno(idCitacion, 'LLAMANDO', true, selectSalaId);
+    }
+
+    function cambiarEstadoTurno(idCitacion, nuevoEstado, repetirLlamado, selectSalaId) {
+      var cita = (APP_DATA.citaciones || []).find(function(x) { return String(x.id) === String(idCitacion); });
+      var salaElegida = cita ? cita.salaAtencion : 'Sala de Entrevistas 1';
+      if (selectSalaId) {
+        var elSel = document.getElementById(selectSalaId);
+        if (elSel && elSel.value) salaElegida = elSel.value;
+      }
+
+      // Actualización optimista inmediata en UI y BroadcastChannel
+      if (cita) {
+        cita.estado = nuevoEstado;
+        cita.salaAtencion = salaElegida;
+        if (nuevoEstado === 'LLAMANDO' || repetirLlamado) {
+          var evLocal = {
+            timestamp: Date.now(),
+            idCitacion: cita.id,
+            codigoTurno: cita.codigoTurno || 'C-01',
+            estudiante: cita.estudiante,
+            curso: cita.curso,
+            tutorNombre: cita.tutorNombre,
+            docente: cita.docente,
+            salaAtencion: salaElegida,
+            horaLlamado: new Date().toLocaleTimeString('es-BO', { timeZone: 'America/La_Paz' })
+          };
+          procesarNuevoLlamadoEnPantalla(evLocal, true);
+          if (TV_STATE.canalBroadcast) {
+            try { TV_STATE.canalBroadcast.postMessage({ tipo: 'LLAMADO_TURNO', eventoLlamado: evLocal }); } catch(e) {}
+          }
+        } else if (TV_STATE.canalBroadcast) {
+          try { TV_STATE.canalBroadcast.postMessage({ tipo: 'ACTUALIZAR_COLA' }); } catch(e) {}
+        }
+        renderAgenda(APP_DATA.citaciones);
+        renderConsolaTurnero(APP_DATA.citaciones);
+        renderVistaKioscoTV(APP_DATA.citaciones, APP_DATA.ultimoLlamado);
+        actualizarKPIs(APP_DATA.citaciones);
+      }
+
+      if (typeof google === 'undefined' || !google.script || !google.script.run) return;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.exito) {
+            showToast('Error actualizando turno: ' + (res ? res.error : 'Desconocido'), true);
+            return;
+          }
+          showToast(res.mensaje || 'Turno actualizado');
+        })
+        .withFailureHandler(function(err) {
+          showToast('Error de red al actualizar turno: ' + err.message, true);
+        })
+        .actualizarEstadoTurnoCitacion({
+          idCitacion: idCitacion,
+          nuevoEstado: nuevoEstado,
+          salaAtencion: salaElegida,
+          repetirLlamado: !!repetirLlamado
+        });
+    }
+
+    function filtrarAgenda(q) {
+      var query = (q || '').toLowerCase().trim();
+      var filtrados = APP_DATA.citaciones.filter(function(c) {
+        return (c.estudiante || '').toLowerCase().indexOf(query) !== -1 ||
+               (c.curso || '').toLowerCase().indexOf(query) !== -1 ||
+               (c.codigoTurno || '').toLowerCase().indexOf(query) !== -1 ||
+               (c.motivo || '').toLowerCase().indexOf(query) !== -1;
+      });
+      renderAgenda(filtrados);
+    }
+
+    function actualizarKPIs(lista) {
+      var total = lista.length;
+      var pendientes = 0;
+      var realizadas = 0;
+      var virtuales = 0;
+
+      lista.forEach(function(c) {
+        if (c.estado === 'REALIZADA') realizadas++;
+        else if (c.estado !== 'CANCELADA') pendientes++;
+        if (c.modalidad && c.modalidad.toLowerCase().indexOf('virtual') !== -1) virtuales++;
+      });
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiPendientes').textContent = pendientes;
+      document.getElementById('kpiRealizadas').textContent = realizadas;
+      document.getElementById('kpiVirtuales').textContent = virtuales;
+    }
+
+    function poblarSelectCitaciones(lista) {
+      var sel = document.getElementById('minIdCitacion');
+      sel.innerHTML = '<option value="">-- Seleccione una cita programada o cree acta libre --</option>';
+      lista.forEach(function(c) {
+        var opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = (c.codigoTurno ? '[' + c.codigoTurno + '] ' : '') + c.fechaCita + ' | ' + c.estudiante + ' (' + c.curso + ')';
+        sel.appendChild(opt);
+      });
+    }
+
+    function autocompletarDesdeCitacion(idCita) {
+      if (!idCita) return;
+      var cita = APP_DATA.citaciones.find(function(c) { return c.id === idCita; });
+      if (cita) {
+        document.getElementById('minEstudiante').value = cita.estudiante || '';
+        document.getElementById('minCurso').value = cita.curso || '';
+        document.getElementById('minAsistieron').value = cita.tutorNombre || '';
+        document.getElementById('minTemas').value = cita.motivo + (cita.descripcion ? ' - ' + cita.descripcion : '');
+      }
+    }
+
+    function iniciarMinutaPara(idCita) {
+      cambiarTab('minuta');
+      var sel = document.getElementById('minIdCitacion');
+      sel.value = idCita;
+      autocompletarDesdeCitacion(idCita);
+    }
+
+    // =========================================================================
+    // SELECTOR DE ESTUDIANTE EN 4 PASOS (ESTÁNDAR CBSC: TURNO -> NIVEL -> CURSO -> ESTUDIANTE)
+    // =========================================================================
+    window.ESTUDIANTES_POR_CURSO_CITACIONES = {};
+
+    var CBSC_ESTRUCTURA_ACADEMICA = {
+      "Mañana (TM)": {
+        "Primaria": [
+          "1ro Primaria A", "1ro Primaria B", "1ro Primaria C",
+          "2do Primaria A", "2do Primaria B", "2do Primaria C",
+          "3ro Primaria A", "3ro Primaria B", "3ro Primaria C",
+          "4to Primaria A", "4to Primaria B", "4to Primaria C",
+          "5to Primaria A", "5to Primaria B", "5to Primaria C",
+          "6to Primaria A", "6to Primaria B", "6to Primaria C"
+        ],
+        "Secundaria": [
+          "1ro Secundaria A", "1ro Secundaria B", "1ro Secundaria C",
+          "2do Secundaria A", "2do Secundaria B", "2do Secundaria C",
+          "3ro Secundaria A", "3ro Secundaria B", "3ro Secundaria C",
+          "4to Secundaria A", "4to Secundaria B", "4to Secundaria C",
+          "5to Secundaria A", "5to Secundaria B", "5to Secundaria C",
+          "6to Secundaria A", "6to Secundaria B", "6to Secundaria C"
+        ]
+      },
+      "Tarde (TT)": {
+        "Nivel Inicial": [
+          "Inicial 1A TT", "Inicial 2A TT"
+        ],
+        "Primaria": [
+          "1ro Primaria A TT", "2do Primaria A TT", "3ro Primaria A TT",
+          "4to Primaria A TT", "5to Primaria A TT", "6to Primaria A TT"
+        ],
+        "Secundaria": [
+          "1ro Secundaria A TT", "2do Secundaria A TT", "3ro Secundaria A TT",
+          "4to Secundaria A TT", "5to Secundaria A TT", "6to Secundaria A TT"
+        ]
+      }
+    };
+
+    function alCambiarTurnoCitaciones(turno) {
+      var selNivel = document.getElementById("cit-est-nivel");
+      if (!selNivel) return;
+      selNivel.innerHTML = "";
+      var niveles = Object.keys(CBSC_ESTRUCTURA_ACADEMICA[turno] || CBSC_ESTRUCTURA_ACADEMICA["Mañana (TM)"]);
+      niveles.forEach(function(n) {
+        var opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        selNivel.appendChild(opt);
+      });
+      alCambiarNivelCitaciones(selNivel.value);
+    }
+
+    function alCambiarNivelCitaciones(nivel) {
+      var selTur = document.getElementById("cit-est-turno");
+      var turno = selTur ? selTur.value : "Mañana (TM)";
+      var selCurso = document.getElementById("cit-est-curso");
+      if (!selCurso) return;
+      selCurso.innerHTML = '<option value="">— Seleccionar —</option>';
+      var cursos = (CBSC_ESTRUCTURA_ACADEMICA[turno] && CBSC_ESTRUCTURA_ACADEMICA[turno][nivel]) || [];
+      cursos.forEach(function(cur) {
+        var opt = document.createElement("option");
+        opt.value = cur;
+        opt.textContent = cur;
+        selCurso.appendChild(opt);
+      });
+      alCambiarCursoCitaciones("");
+    }
+
+    function alCambiarCursoCitaciones(curso) {
+      var inp = document.getElementById("citEstudiante");
+      if (inp) inp.value = "";
+      var drop = document.getElementById("dropdown-estudiantes-citaciones");
+      if (drop) drop.style.display = "none";
+
+      var inpCur = document.getElementById("citCurso");
+      if (inpCur) inpCur.value = curso || "";
+      var inpCi = document.getElementById("citCi");
+      if (inpCi) inpCi.value = "";
+      var inpTn = document.getElementById("citTutorNombre");
+      if (inpTn) inpTn.value = "";
+      var inpTt = document.getElementById("citTutorTelefono");
+      if (inpTt) inpTt.value = "";
+      var inpTe = document.getElementById("citTutorEmail");
+      if (inpTe) inpTe.value = "";
+
+      if (curso) {
+        cargarEstudiantesCursoCitaciones(curso);
+      }
+    }
+
+    function cargarEstudiantesCursoCitaciones(curso, callback) {
+      if (!curso) return;
+      if (window.ESTUDIANTES_POR_CURSO_CITACIONES[curso]) {
+        if (callback) callback(window.ESTUDIANTES_POR_CURSO_CITACIONES[curso]);
+        return;
+      }
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && resp.exito && resp.estudiantes) {
+              window.ESTUDIANTES_POR_CURSO_CITACIONES[curso] = resp.estudiantes;
+              if (callback) callback(resp.estudiantes);
+            }
+          })
+          .withFailureHandler(function(err) {
+            console.warn("Error cargando estudiantes del curso: " + err.message);
+          })
+          .obtenerEstudiantesCurso(curso);
+      }
+    }
+
+    function abrirDropdownEstudiantesCitaciones() {
+      var selCurso = document.getElementById("cit-est-curso");
+      var curso = selCurso ? selCurso.value : "";
+      var dropdown = document.getElementById("dropdown-estudiantes-citaciones");
+      if (!dropdown) return;
+
+      if (!curso) {
+        dropdown.innerHTML = '<div style="padding:10px;text-align:center;color:var(--text-muted);font-size:0.85rem;"><i class="fa-solid fa-arrow-up"></i> Selecciona primero un curso arriba</div>';
+        dropdown.style.display = "block";
+        return;
+      }
+
+      dropdown.innerHTML = '<div style="padding:10px;text-align:center;color:var(--text-muted);font-size:0.85rem;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando estudiantes de ' + curso + '...</div>';
+      dropdown.style.display = "block";
+
+      cargarEstudiantesCursoCitaciones(curso, function(lista) {
+        var inp = document.getElementById("citEstudiante");
+        filtrarDropdownEstudiantesCitaciones(inp ? inp.value : "");
+      });
+    }
+
+    function normalizarBusquedaCitaciones(str) {
+      return (str || "").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function filtrarDropdownEstudiantesCitaciones(texto) {
+      var dropdown = document.getElementById("dropdown-estudiantes-citaciones");
+      var selCurso = document.getElementById("cit-est-curso");
+      if (!dropdown || !selCurso) return;
+
+      var curso = selCurso.value;
+      var lista = window.ESTUDIANTES_POR_CURSO_CITACIONES[curso] || [];
+      var q = normalizarBusquedaCitaciones(texto);
+
+      var filtrados = lista.filter(function(e) {
+        if (!q) return true;
+        return normalizarBusquedaCitaciones(e.nombre).indexOf(q) !== -1 || (e.ci && String(e.ci).indexOf(q) !== -1) || (e.codigo && String(e.codigo).indexOf(q) !== -1);
+      });
+
+      if (filtrados.length === 0) {
+        dropdown.innerHTML = '<div style="padding:10px;text-align:center;color:var(--text-muted);font-size:0.85rem;">No se encontraron coincidencias para "' + (texto || '') + '" en este curso.</div>';
+        dropdown.style.display = "block";
+        return;
+      }
+
+      dropdown.innerHTML = "";
+      filtrados.slice(0, 35).forEach(function(est) {
+        var item = document.createElement("div");
+        item.className = "autocomplete-item";
+        var codCi = est.codigo || est.ci || est.id || "";
+        item.innerHTML = 
+          '<div>' +
+            '<strong>' + est.nombre + '</strong>' +
+            (codCi ? '<br><small style="color:var(--text-muted); font-size:0.75rem;">Código / C.I.: ' + codCi + '</small>' : '') +
+            (est.tutorNombre ? '<br><small style="color:var(--gold); font-size:0.75rem;"><i class="fa-solid fa-user-shield"></i> ' + est.tutorNombre + (est.tutorTelefono ? ' · ' + est.tutorTelefono : '') + '</small>' : '') +
+          '</div>' +
+          '<i class="fa-solid fa-check" style="color:var(--gold);"></i>';
+
+        item.onmousedown = function(ev) {
+          ev.preventDefault();
+          seleccionarEstudianteCitaciones(est);
+        };
+        dropdown.appendChild(item);
+      });
+      dropdown.style.display = "block";
+    }
+
+    function seleccionarEstudianteCitaciones(est) {
+      var inpEst = document.getElementById("citEstudiante");
+      if (inpEst) inpEst.value = est.nombre || "";
+
+      var selCurso = document.getElementById("cit-est-curso");
+      var cursoConfirmado = (est.curso || (selCurso ? selCurso.value : ""));
+      var inpCur = document.getElementById("citCurso");
+      if (inpCur) inpCur.value = cursoConfirmado;
+
+      var codCi = est.codigo || est.ci || est.id || "";
+      var inpCi = document.getElementById("citCi");
+      if (inpCi) inpCi.value = codCi;
+
+      var inpTn = document.getElementById("citTutorNombre");
+      if (inpTn) inpTn.value = est.tutorNombre || est.tutor || "";
+
+      var inpTt = document.getElementById("citTutorTelefono");
+      if (inpTt) inpTt.value = est.tutorTelefono || est.telefono || "";
+
+      var inpTe = document.getElementById("citTutorEmail");
+      if (inpTe) inpTe.value = est.tutorEmail || est.email || "";
+
+      var dropdown = document.getElementById("dropdown-estudiantes-citaciones");
+      if (dropdown) dropdown.style.display = "none";
+    }
+
+    function limpiarEstudianteCitaciones() {
+      var inpEst = document.getElementById("citEstudiante");
+      if (inpEst) inpEst.value = "";
+      var inpCur = document.getElementById("citCurso");
+      if (inpCur) inpCur.value = "";
+      var inpCi = document.getElementById("citCi");
+      if (inpCi) inpCi.value = "";
+      var inpTn = document.getElementById("citTutorNombre");
+      if (inpTn) inpTn.value = "";
+      var inpTt = document.getElementById("citTutorTelefono");
+      if (inpTt) inpTt.value = "";
+      var inpTe = document.getElementById("citTutorEmail");
+      if (inpTe) inpTe.value = "";
+      var selCurso = document.getElementById("cit-est-curso");
+      if (selCurso) selCurso.value = "";
+      var drop = document.getElementById("dropdown-estudiantes-citaciones");
+      if (drop) drop.style.display = "none";
+    }
+
+    function iniciarRelojCitaciones() {
+      function tick() {
+        var ahora = new Date();
+        var horaStr = ahora.toLocaleTimeString("es-BO", { timeZone: "America/La_Paz", hour12: false });
+        var fechaStr = ahora.toLocaleDateString("es-BO", { timeZone: "America/La_Paz", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        var el = document.getElementById("live-clock-citaciones");
+        if (el) el.textContent = horaStr + " (SCZ)";
+        var elTvHora = document.getElementById("tvRelojHora");
+        if (elTvHora) elTvHora.textContent = horaStr;
+        var elTvFecha = document.getElementById("tvRelojFecha");
+        if (elTvFecha) elTvFecha.textContent = fechaStr.toUpperCase();
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    // Cerrar dropdown al hacer clic fuera
+    document.addEventListener("click", function(ev) {
+      var drop = document.getElementById("dropdown-estudiantes-citaciones");
+      var inp = document.getElementById("citEstudiante");
+      if (drop && inp && !drop.contains(ev.target) && ev.target !== inp) {
+        drop.style.display = "none";
+      }
+    });
+
+    // =========================================================================
+    // ESCÁNER IA DE CITACIONES MANUSCRITAS EN AGENDA ESCOLAR IMPRESA
+    // =========================================================================
+    var AGENDA_SCAN_STATE = {
+      imagenBase64: '',
+      miniaturaBase64: '',
+      mimeType: 'image/jpeg',
+      esDeAgendaImpresa: false,
+      streamCamara: null
+    };
+
+    function abrirCamaraAgendaImpresa() {
+      var cont = document.getElementById('contenedorCamaraAgenda');
+      var video = document.getElementById('videoCamaraAgenda');
+      if (!cont || !video) return;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Abriendo cámara nativa de su dispositivo móvil...', false);
+        var inpF = document.getElementById('inputFotoAgendaImpresa') || document.getElementById('inputGaleriaAgendaImpresa');
+        if (inpF) inpF.click();
+        return;
+      }
+
+      navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false
+      }).then(function(stream) {
+        AGENDA_SCAN_STATE.streamCamara = stream;
+        video.srcObject = stream;
+        cont.style.display = 'block';
+        video.play().catch(function(){});
+      }).catch(function(err) {
+        showToast('Abriendo selector de cámara/foto del dispositivo...', false);
+        var inpF = document.getElementById('inputFotoAgendaImpresa') || document.getElementById('inputGaleriaAgendaImpresa');
+        if (inpF) inpF.click();
+      });
+    }
+
+    function cerrarCamaraAgendaImpresa() {
+      if (AGENDA_SCAN_STATE.streamCamara) {
+        try {
+          AGENDA_SCAN_STATE.streamCamara.getTracks().forEach(function(t) { t.stop(); });
+        } catch(e) {}
+        AGENDA_SCAN_STATE.streamCamara = null;
+      }
+      var video = document.getElementById('videoCamaraAgenda');
+      if (video) video.srcObject = null;
+      var cont = document.getElementById('contenedorCamaraAgenda');
+      if (cont) cont.style.display = 'none';
+    }
+
+    function capturarFotoAgendaDesdeVideo() {
+      var video = document.getElementById('videoCamaraAgenda');
+      var canvas = document.getElementById('canvasCapturaAgenda');
+      if (!video || !canvas) return;
+
+      var w = video.videoWidth || 1024;
+      var h = video.videoHeight || 768;
+      var maxDim = 1150;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round(h * (maxDim / w));
+          w = maxDim;
+        } else {
+          w = Math.round(w * (maxDim / h));
+          h = maxDim;
+        }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, w, h);
+      var dataUrlFull = canvas.toDataURL('image/jpeg', 0.84);
+
+      // Generar miniatura liviana para vista rápida en tarjetas
+      var canvasThumb = document.createElement('canvas');
+      var tw = 340;
+      var th = Math.round(h * (340 / w));
+      canvasThumb.width = tw;
+      canvasThumb.height = th;
+      canvasThumb.getContext('2d').drawImage(video, 0, 0, tw, th);
+      var dataUrlThumb = canvasThumb.toDataURL('image/jpeg', 0.68);
+
+      cerrarCamaraAgendaImpresa();
+      cargarPrevisualizacionAgendaEscaneada(dataUrlFull, dataUrlThumb, 'image/jpeg');
+      ejecutarEscaneoAgendaIA();
+    }
+
+    function procesarArchivoAgendaImpresa(inputEl) {
+      if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+      var file = inputEl.files[0];
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var rawDataUrl = ev.target.result;
+        var img = new Image();
+        img.onload = function() {
+          var w = img.width || 1024;
+          var h = img.height || 768;
+          var maxDim = 1150;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round(h * (maxDim / w));
+              w = maxDim;
+            } else {
+              w = Math.round(w * (maxDim / h));
+              h = maxDim;
+            }
+          }
+          var canvas = document.getElementById('canvasCapturaAgenda') || document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          var dataUrlFull = canvas.toDataURL('image/jpeg', 0.84);
+
+          var canvasThumb = document.createElement('canvas');
+          var tw = 340;
+          var th = Math.round(h * (340 / w));
+          canvasThumb.width = tw;
+          canvasThumb.height = th;
+          canvasThumb.getContext('2d').drawImage(img, 0, 0, tw, th);
+          var dataUrlThumb = canvasThumb.toDataURL('image/jpeg', 0.68);
+
+          cargarPrevisualizacionAgendaEscaneada(dataUrlFull, dataUrlThumb, 'image/jpeg');
+          ejecutarEscaneoAgendaIA();
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function cargarPrevisualizacionAgendaEscaneada(dataUrlFull, dataUrlThumb, mimeType) {
+      AGENDA_SCAN_STATE.imagenBase64 = dataUrlFull;
+      AGENDA_SCAN_STATE.miniaturaBase64 = dataUrlThumb || dataUrlFull;
+      AGENDA_SCAN_STATE.mimeType = mimeType || 'image/jpeg';
+      AGENDA_SCAN_STATE.esDeAgendaImpresa = true;
+
+      var panel = document.getElementById('panelResultadoAgendaEscaneada');
+      if (panel) panel.style.display = 'block';
+      var imgPrev = document.getElementById('imgPreviewAgendaImpresa');
+      if (imgPrev) imgPrev.src = dataUrlFull;
+      var btnLimpiar = document.getElementById('btnLimpiarEscaneoAgenda');
+      if (btnLimpiar) btnLimpiar.style.display = 'inline-flex';
+      var chkDoble = document.getElementById('chkArchivarDobleAgenda');
+      if (chkDoble) chkDoble.checked = true;
+    }
+
+    function ejecutarEscaneoAgendaIA() {
+      if (!AGENDA_SCAN_STATE.imagenBase64) {
+        showToast('Primero capture o suba una foto de la citación en la agenda.', true);
+        return;
+      }
+      var statusBanner = document.getElementById('estadoLecturaAgendaIA');
+      var txtBanner = document.getElementById('textoEstadoLecturaIA');
+      if (statusBanner) statusBanner.style.display = 'flex';
+      if (txtBanner) txtBanner.textContent = 'Analizando caligrafía de la agenda escolar con Gemini Vision y cruzando con el Padrón Oficial CBSC...';
+
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        if (statusBanner) statusBanner.style.display = 'none';
+        showToast('Modo local sin conexión a Apps Script.', true);
+        return;
+      }
+
+      var textoApoyo = document.getElementById('citTranscripcionAgenda') ? document.getElementById('citTranscripcionAgenda').value : '';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (statusBanner) statusBanner.style.display = 'none';
+          if (!res || !res.exito) {
+            showToast('No se pudo completar la lectura automática: ' + (res ? res.error : 'Error desconocido'), true);
+            return;
+          }
+          aplicarDatosEscaneadosAlFormulario(res);
+          showToast(res.mensaje || '✅ Citación manuscrita leída y formulario autocompletado');
+        })
+        .withFailureHandler(function(err) {
+          if (statusBanner) statusBanner.style.display = 'none';
+          showToast('Error al analizar la agenda con IA: ' + err.message, true);
+        })
+        .escanearCitacionAgendaImpresa({
+          imagenBase64: AGENDA_SCAN_STATE.imagenBase64,
+          mimeType: AGENDA_SCAN_STATE.mimeType,
+          textoManualApoyo: textoApoyo
+        });
+    }
+
+    function aplicarDatosEscaneadosAlFormulario(res) {
+      var ext = res.datosExtraidos || {};
+      var vinc = res.estudianteVinculado || null;
+
+      // 1. Transcripción manuscrita y estado de firma
+      var inpTrans = document.getElementById('citTranscripcionAgenda');
+      if (inpTrans && ext.transcripcionManuscrito) {
+        inpTrans.value = ext.transcripcionManuscrito;
+      }
+      var selFirma = document.getElementById('citEstadoFirmaPadres');
+      if (selFirma && ext.estadoFirmaPadres) {
+        selFirma.value = ext.estadoFirmaPadres;
+      }
+
+      // 2. Si el estudiante fue vinculado en el Padrón Oficial CBSC, sincronizar los 4 pasos y datos de familia
+      var badgePadron = document.getElementById('badgeVinculacionPadronIA');
+      if (vinc && vinc.nombre) {
+        if (vinc.turno) {
+          var selTur = document.getElementById('cit-est-turno');
+          if (selTur) {
+            selTur.value = vinc.turno;
+            alCambiarTurnoCitaciones(vinc.turno);
+          }
+        }
+        if (vinc.nivel) {
+          var selNiv = document.getElementById('cit-est-nivel');
+          if (selNiv) {
+            selNiv.value = vinc.nivel;
+            alCambiarNivelCitaciones(vinc.nivel);
+          }
+        }
+        if (vinc.curso) {
+          var selCur = document.getElementById('cit-est-curso');
+          if (selCur) {
+            // Verificar si existe la opción en el select, si no agregarla
+            var existeOpt = Array.prototype.some.call(selCur.options, function(o) { return o.value === vinc.curso; });
+            if (!existeOpt) {
+              var optNueva = document.createElement('option');
+              optNueva.value = vinc.curso;
+              optNueva.textContent = vinc.curso;
+              selCur.appendChild(optNueva);
+            }
+            selCur.value = vinc.curso;
+          }
+        }
+        seleccionarEstudianteCitaciones(vinc);
+        // Si la nota manuscrita menciona el nombre de un tutor y el padrón estaba vacío, preservarlo
+        var inpTutor = document.getElementById('citTutorNombre');
+        if (inpTutor && !inpTutor.value && ext.tutorNombre) {
+          inpTutor.value = ext.tutorNombre;
+        }
+        if (badgePadron) {
+          badgePadron.style.display = 'block';
+          badgePadron.style.background = 'rgba(16,185,129,0.12)';
+          badgePadron.style.border = '1px solid rgba(16,185,129,0.4)';
+          badgePadron.style.color = '#065F46';
+          badgePadron.innerHTML = '<i class="fa-solid fa-circle-check"></i> <strong>Vinculado al Padrón CBSC:</strong> ' + vinc.nombre + ' (' + (vinc.curso || '—') + ') · C.I.: ' + (vinc.ci || 'S/D') + (vinc.tutorNombre ? ' · Tutor: ' + vinc.tutorNombre : '');
+        }
+      } else {
+        // Completar con los nombres leídos directamente del manuscrito
+        if (ext.estudiante) {
+          var inpEst = document.getElementById('citEstudiante');
+          if (inpEst) inpEst.value = ext.estudiante;
+        }
+        if (ext.curso) {
+          var inpCur = document.getElementById('citCurso');
+          if (inpCur) inpCur.value = ext.curso;
+        }
+        if (ext.tutorNombre) {
+          var inpTut = document.getElementById('citTutorNombre');
+          if (inpTut) inpTut.value = ext.tutorNombre;
+        }
+        if (badgePadron) {
+          badgePadron.style.display = 'block';
+          badgePadron.style.background = 'rgba(245,158,11,0.14)';
+          badgePadron.style.border = '1px solid rgba(245,158,11,0.4)';
+          badgePadron.style.color = '#92400E';
+          badgePadron.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> <strong>Lectura manuscrita aplicada:</strong> Verifique o seleccione al estudiante en el buscador superior para vincular teléfono y correo del tutor.';
+        }
+      }
+
+      // 3. Fecha, Hora, Modalidad, Sala, Motivo y Descripción
+      if (ext.fechaCita && /^\d{4}-\d{2}-\d{2}$/.test(ext.fechaCita)) {
+        var inpF = document.getElementById('citFecha');
+        if (inpF) inpF.value = ext.fechaCita;
+      }
+      if (ext.horaInicio && /^\d{2}:\d{2}$/.test(ext.horaInicio)) {
+        var inpHi = document.getElementById('citHoraInicio');
+        if (inpHi) inpHi.value = ext.horaInicio;
+      }
+      if (ext.horaFin && /^\d{2}:\d{2}$/.test(ext.horaFin)) {
+        var inpHf = document.getElementById('citHoraFin');
+        if (inpHf) inpHf.value = ext.horaFin;
+      }
+      if (ext.modalidad) {
+        var selMod = document.getElementById('citModalidad');
+        if (selMod) selMod.value = ext.modalidad;
+      }
+      if (ext.salaAtencion) {
+        var selSala = document.getElementById('citSalaAtencion');
+        if (selSala) {
+          var existeSala = Array.prototype.some.call(selSala.options, function(o) { return o.value === ext.salaAtencion; });
+          if (existeSala) selSala.value = ext.salaAtencion;
+        }
+      }
+      if (ext.motivoCategoria) {
+        var selMot = document.getElementById('citMotivo');
+        if (selMot) {
+          var existeMot = Array.prototype.some.call(selMot.options, function(o) { return o.value === ext.motivoCategoria; });
+          if (existeMot) selMot.value = ext.motivoCategoria;
+        }
+      }
+      var inpDesc = document.getElementById('citDescripcion');
+      if (inpDesc) {
+        inpDesc.value = ext.resumenObjetivo || ext.transcripcionManuscrito || inpDesc.value;
+      }
+    }
+
+    function limpiarEscaneoAgendaImpresa() {
+      cerrarCamaraAgendaImpresa();
+      AGENDA_SCAN_STATE.imagenBase64 = '';
+      AGENDA_SCAN_STATE.miniaturaBase64 = '';
+      AGENDA_SCAN_STATE.esDeAgendaImpresa = false;
+
+      var panel = document.getElementById('panelResultadoAgendaEscaneada');
+      if (panel) panel.style.display = 'none';
+      var imgPrev = document.getElementById('imgPreviewAgendaImpresa');
+      if (imgPrev) imgPrev.src = '';
+      var inpTrans = document.getElementById('citTranscripcionAgenda');
+      if (inpTrans) inpTrans.value = '';
+      var badgePadron = document.getElementById('badgeVinculacionPadronIA');
+      if (badgePadron) badgePadron.style.display = 'none';
+      var btnLimpiar = document.getElementById('btnLimpiarEscaneoAgenda');
+      if (btnLimpiar) btnLimpiar.style.display = 'none';
+      var inpFoto = document.getElementById('inputFotoAgendaImpresa');
+      if (inpFoto) inpFoto.value = '';
+      var inpGal = document.getElementById('inputGaleriaAgendaImpresa');
+      if (inpGal) inpGal.value = '';
+    }
+
+    // Guardar Citación (con soporte de Doble Archivo: Archivo Personal Docente + File del Estudiante)
+    function guardarCitacion(ev) {
+      ev.preventDefault();
+      var btn = document.getElementById('btnGuardarCitacion');
+      btn.disabled = true;
+      var chkDoble = document.getElementById('chkArchivarDobleAgenda');
+      var archivarDoble = AGENDA_SCAN_STATE.esDeAgendaImpresa && (!chkDoble || chkDoble.checked);
+
+      btn.innerHTML = '<span class="spinner"></span> ' + (archivarDoble ? 'Agendando y Archivando en File & Carpeta Docente...' : 'Registrando...');
+
+      var payload = {
+        estudiante: document.getElementById('citEstudiante').value,
+        curso: document.getElementById('citCurso').value,
+        ci: document.getElementById('citCi').value,
+        tutorNombre: document.getElementById('citTutorNombre').value,
+        tutorTelefono: document.getElementById('citTutorTelefono').value,
+        tutorEmail: document.getElementById('citTutorEmail').value,
+        fechaCita: document.getElementById('citFecha').value,
+        horaInicio: document.getElementById('citHoraInicio').value,
+        horaFin: document.getElementById('citHoraFin').value,
+        modalidad: document.getElementById('citModalidad').value,
+        salaAtencion: document.getElementById('citSalaAtencion') ? document.getElementById('citSalaAtencion').value : 'Sala de Entrevistas 1',
+        motivo: document.getElementById('citMotivo').value,
+        descripcion: document.getElementById('citDescripcion').value,
+        // Datos de Agenda Impresa Escaneada y Doble Archivo
+        esDeAgendaImpresa: AGENDA_SCAN_STATE.esDeAgendaImpresa,
+        archivarEnFileYDocente: archivarDoble,
+        imagenAgendaBase64: AGENDA_SCAN_STATE.imagenBase64 || '',
+        miniaturaAgendaBase64: AGENDA_SCAN_STATE.miniaturaBase64 || '',
+        mimeTypeAgenda: AGENDA_SCAN_STATE.mimeType || 'image/jpeg',
+        transcripcionAgenda: document.getElementById('citTranscripcionAgenda') ? document.getElementById('citTranscripcionAgenda').value : '',
+        estadoFirmaPadres: document.getElementById('citEstadoFirmaPadres') ? document.getElementById('citEstadoFirmaPadres').value : 'SIN_FIRMA_AUN'
+      };
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Confirmar, Agendar y Archivar';
+          if (!res || !res.exito) {
+            showToast('Error al agendar: ' + (res ? res.error : 'Desconocido'), true);
+            return;
+          }
+          showToast(res.mensaje || 'Citación agendada con éxito');
+          if (TV_STATE.canalBroadcast) {
+            try { TV_STATE.canalBroadcast.postMessage({ tipo: 'ACTUALIZAR_COLA' }); } catch(e) {}
+          }
+          limpiarFormCitacion();
+          cargarDatos();
+          cambiarTab('agenda');
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Confirmar, Agendar y Archivar';
+          showToast('Error de servidor: ' + err.message, true);
+        })
+        .agendarCitacion(payload);
+    }
+
+    function limpiarFormCitacion() {
+      document.getElementById('formCitacion').reset();
+      if (APP_DATA.fechaHoy) document.getElementById('citFecha').value = APP_DATA.fechaHoy;
+      limpiarEstudianteCitaciones();
+      limpiarEscaneoAgendaImpresa();
+      alCambiarTurnoCitaciones('Mañana (TM)');
+    }
+
+    // =========================================================================
+    // ARCHIVO PERSONAL DEL MAESTRO (CITACIONES DE AGENDA ESCANEADAS)
+    // =========================================================================
+    function renderArchivoDocente(lista) {
+      var cont = document.getElementById('contenedorGaleriaArchivoDocente');
+      var badgeTot = document.getElementById('badgeTotalArchivoDocente');
+      var btnDrive = document.getElementById('btnAbrirCarpetaDriveDocente');
+      if (!cont) return;
+
+      var items = lista || [];
+      if (badgeTot) badgeTot.textContent = items.length + (items.length === 1 ? ' citación archivada' : ' citaciones archivadas');
+
+      // Mostrar botón a la carpeta Drive del docente si existe URL
+      var primeraConCarpeta = items.find(function(x) { return x.urlCarpetaDocente; });
+      if (btnDrive) {
+        if (primeraConCarpeta && primeraConCarpeta.urlCarpetaDocente) {
+          btnDrive.href = primeraConCarpeta.urlCarpetaDocente;
+          btnDrive.style.display = 'inline-flex';
+        } else {
+          btnDrive.style.display = 'none';
+        }
+      }
+
+      if (items.length === 0) {
+        cont.innerHTML = '<div style="grid-column:1/-1;padding:2.5rem;text-align:center;color:var(--text-muted);background:var(--bg);border:1px dashed var(--border);border-radius:12px;">' +
+          '<i class="fa-solid fa-book-open-reader" style="font-size:2.2rem;color:var(--gold);display:block;margin-bottom:0.6rem;"></i>' +
+          '<strong>Aún no tiene citaciones manuscritas escaneadas en su Archivo Personal.</strong><br>' +
+          '<span style="font-size:0.83rem;">Vaya a la pestaña <strong>"Agendar / Escanear"</strong> y use el botón <strong>"Foto Celular / Subir de Galería"</strong> para digitalizar y archivar automáticamente sus notas de agenda.</span>' +
+        '</div>';
+        return;
+      }
+
+      cont.innerHTML = items.map(function(item) {
+        var imgSrc = item.miniaturaBase64 || '';
+        var firmaColor = item.estadoFirmaPadres === 'FIRMADO_POR_PADRES' ? '#10B981' : '#F59E0B';
+        var firmaTexto = item.estadoFirmaPadres === 'FIRMADO_POR_PADRES' ? '✍️ Firmado por Padres' : '⏳ Pendiente Firma';
+        var tituloModal = (item.estudiante || 'Estudiante') + ' (' + (item.curso || '') + ') · Cita: ' + (item.fechaCita || '');
+        var imgSafe = String(imgSrc || '').replace(/'/g, "\\'");
+        var titSafe = String(tituloModal || '').replace(/'/g, "\\'");
+
+        return '<div class="card" style="margin:0;padding:1rem;border:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;gap:0.75rem;background:var(--card-bg);">' +
+          '<div>' +
+            '<div style="display:flex;gap:0.75rem;align-items:flex-start;">' +
+              (imgSrc
+                ? '<img src="' + imgSrc + '" alt="Agenda" onclick="verEvidenciaAgendaModal(\'' + imgSafe + '\', \'' + titSafe + '\')" style="width:92px;height:115px;object-fit:cover;border-radius:8px;border:2px solid var(--gold);cursor:zoom-in;flex-shrink:0;" title="Clic para ampliar">'
+                : '<div style="width:92px;height:115px;border-radius:8px;background:rgba(212,175,55,0.12);border:1px dashed var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:1.6rem;flex-shrink:0;"><i class="fa-solid fa-file-signature"></i></div>') +
+              '<div style="flex:1;min-width:0;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:4px;">' +
+                  '<span style="font-size:0.7rem;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(15,37,55,0.08);color:var(--navy);">' + (item.idCitacion || item.idArchivo) + '</span>' +
+                  '<span style="font-size:0.7rem;font-weight:800;color:' + firmaColor + ';">' + firmaTexto + '</span>' +
+                '</div>' +
+                '<div style="font-weight:800;font-size:0.95rem;color:var(--navy);line-height:1.25;">' + (item.estudiante || 'Estudiante') + '</div>' +
+                '<div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Curso: <strong>' + (item.curso || '—') + '</strong> &middot; Tutor: ' + (item.tutorNombre || '—') + '</div>' +
+                '<div style="font-size:0.78rem;color:var(--navy);margin-top:4px;"><i class="fa-regular fa-calendar"></i> Cita: <strong>' + (item.fechaCita || '—') + '</strong> (' + (item.horaCita || '--:--') + ')</div>' +
+                '<div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;"><i class="fa-solid fa-tag"></i> ' + (item.motivoCategoria || 'General') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="margin-top:0.65rem;padding:0.55rem 0.7rem;background:var(--bg);border-left:3px solid var(--gold);border-radius:6px;font-size:0.8rem;color:var(--text);font-style:italic;max-height:85px;overflow-y:auto;">' +
+              '"' + (item.transcripcionManuscrito || 'Sin transcripción registrada') + '"' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:0.5rem;border-top:1px solid var(--border);font-size:0.74rem;color:var(--text-muted);flex-wrap:wrap;gap:0.4rem;">' +
+            '<span><i class="fa-solid fa-user-pen"></i> ' + (item.docenteNombre || item.docenteEmail || 'Docente') + '</span>' +
+            '<div style="display:flex;gap:0.4rem;">' +
+              (imgSrc ? '<button type="button" class="btn btn-sm btn-outline" onclick="verEvidenciaAgendaModal(\'' + imgSafe + '\', \'' + titSafe + '\')"><i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar</button>' : '') +
+              (item.urlImagenDrive ? '<a href="' + item.urlImagenDrive + '" target="_blank" class="btn btn-sm btn-gold" style="text-decoration:none;"><i class="fa-brands fa-google-drive"></i> Drive</a>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function filtrarArchivoDocenteUI(q) {
+      var query = (q || '').toLowerCase().trim();
+      var base = APP_DATA.archivoDocente || [];
+      if (!query) {
+        renderArchivoDocente(base);
+        return;
+      }
+      var filtrados = base.filter(function(item) {
+        return (item.estudiante || '').toLowerCase().indexOf(query) !== -1 ||
+               (item.curso || '').toLowerCase().indexOf(query) !== -1 ||
+               (item.motivoCategoria || '').toLowerCase().indexOf(query) !== -1 ||
+               (item.transcripcionManuscrito || '').toLowerCase().indexOf(query) !== -1 ||
+               (item.fechaCita || '').toLowerCase().indexOf(query) !== -1;
+      });
+      renderArchivoDocente(filtrados);
+    }
+
+    function verEvidenciaAgendaModal(src, titulo) {
+      var modal = document.getElementById('modalVisorAgenda');
+      var img = document.getElementById('imgModalVisorAgenda');
+      var tit = document.getElementById('tituloModalVisorAgenda');
+      if (!modal || !img) return;
+      img.src = src;
+      if (tit) tit.textContent = titulo || 'Evidencia de Agenda Escolar';
+      modal.style.display = 'flex';
+    }
+
+    function cerrarModalVisorAgenda() {
+      var modal = document.getElementById('modalVisorAgenda');
+      if (modal) modal.style.display = 'none';
+    }
+
+    // Guardar Minuta de Acuerdos
+    function guardarMinuta(ev) {
+      ev.preventDefault();
+      var btn = document.getElementById('btnGuardarMinuta');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Firmando Minuta...';
+
+      var payload = {
+        idCitacion: document.getElementById('minIdCitacion').value || ('LIBRE-' + Date.now()),
+        fechaReunion: document.getElementById('minFechaReunion').value,
+        estudiante: document.getElementById('minEstudiante').value,
+        curso: document.getElementById('minCurso').value,
+        asistieronTutores: document.getElementById('minAsistieron').value,
+        docentesPresentes: document.getElementById('minDocentes').value,
+        temasTratados: document.getElementById('minTemas').value,
+        acuerdosFamilia: document.getElementById('minAcuerdosFamilia').value,
+        compromisosColegio: document.getElementById('minCompromisosColegio').value,
+        fechaSeguimiento: document.getElementById('minFechaSeguimiento').value,
+        estadoCaso: document.getElementById('minEstadoCaso').value
+      };
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-file-contract"></i> Registrar Minuta & Sellar Hash SHA-256';
+          if (!res || !res.exito) {
+            showToast('Error registrando acta: ' + (res ? res.error : 'Desconocido'), true);
+            return;
+          }
+          showToast(res.mensaje + ' (Hash: ' + (res.hash || '').substring(0, 10) + '...)');
+          if (TV_STATE.canalBroadcast) {
+            try { TV_STATE.canalBroadcast.postMessage({ tipo: 'ACTUALIZAR_COLA' }); } catch(e) {}
+          }
+          limpiarFormMinuta();
+          cargarDatos();
+          cambiarTab('agenda');
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-file-contract"></i> Registrar Minuta & Sellar Hash SHA-256';
+          showToast('Error de servidor: ' + err.message, true);
+        })
+        .registrarMinutaAcuerdos(payload);
+    }
+
+    function limpiarFormMinuta() {
+      document.getElementById('formMinuta').reset();
+      if (APP_DATA.fechaHoy) document.getElementById('minFechaReunion').value = APP_DATA.fechaHoy;
+    }
+
+    // Consultar File del Estudiante & Historial
+    function buscarHistorial() {
+      var q = document.getElementById('histBusqueda').value;
+      if (!q || q.trim().length < 2) {
+        showToast('Ingrese al menos 2 caracteres para buscar.', true);
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.exito) {
+            showToast('Error consultando historial: ' + (res ? res.error : 'Sin datos'), true);
+            return;
+          }
+          var divRes = document.getElementById('histResultados');
+          divRes.style.display = 'block';
+
+          // Botón a carpeta Drive del File del Estudiante
+          var btnCarpetaEst = document.getElementById('btnAbrirCarpetaDriveEstudiante');
+          if (btnCarpetaEst) {
+            if (res.urlCarpetaEstudiante) {
+              btnCarpetaEst.href = res.urlCarpetaEstudiante;
+              btnCarpetaEst.style.display = 'inline-flex';
+            } else {
+              btnCarpetaEst.style.display = 'none';
+            }
+          }
+
+          // 1. Galería de Evidencias de Agenda Impresa en el File del Estudiante
+          var galEst = document.getElementById('galeriaFileEstudianteAgendas');
+          if (galEst) {
+            var evids = res.evidenciasAgenda || [];
+            if (evids.length === 0) {
+              galEst.innerHTML = '<div style="grid-column:1/-1;padding:1rem;background:var(--bg);border:1px dashed var(--border);border-radius:8px;color:var(--text-muted);font-size:0.84rem;text-align:center;">No se registran citaciones manuscritas escaneadas en el File Digital de este estudiante.</div>';
+            } else {
+              galEst.innerHTML = evids.map(function(ev) {
+                var imgSrc = ev.miniaturaBase64 || '';
+                var imgSafe = String(imgSrc || '').replace(/'/g, "\\'");
+                var titSafe = String((ev.estudiante || '') + ' · ' + (ev.fechaCitacion || '')).replace(/'/g, "\\'");
+                return '<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:0.75rem;display:flex;gap:0.75rem;align-items:flex-start;">' +
+                  (imgSrc
+                    ? '<img src="' + imgSrc + '" alt="Agenda" onclick="verEvidenciaAgendaModal(\'' + imgSafe + '\', \'' + titSafe + '\')" style="width:76px;height:96px;object-fit:cover;border-radius:6px;border:2px solid var(--gold);cursor:zoom-in;flex-shrink:0;">'
+                    : '<div style="width:76px;height:96px;border-radius:6px;background:rgba(212,175,55,0.12);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:1.3rem;flex-shrink:0;"><i class="fa-solid fa-book-open"></i></div>') +
+                  '<div style="flex:1;min-width:0;">' +
+                    '<div style="font-weight:800;font-size:0.86rem;color:var(--navy);">' + (ev.estudiante || '') + ' <span style="font-weight:600;color:var(--text-muted);">(' + (ev.curso || '') + ')</span></div>' +
+                    '<div style="font-size:0.76rem;color:var(--text-muted);">Cita: <strong>' + (ev.fechaCitacion || '—') + ' ' + (ev.horaCitacion || '') + '</strong> &middot; Emitida por: ' + (ev.docenteEmisor || 'Docente') + '</div>' +
+                    '<div style="font-size:0.78rem;color:var(--text);font-style:italic;margin-top:4px;background:var(--card-bg);padding:4px 7px;border-radius:5px;border-left:2px solid var(--gold);">"' + (ev.transcripcionManuscrito || '') + '"</div>' +
+                    '<div style="margin-top:6px;display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">' +
+                      '<span style="font-size:0.7rem;font-weight:700;color:var(--navy);">' + (ev.estadoFirmaPadres || '') + '</span>' +
+                      (ev.urlEvidenciaDrive ? '<a href="' + ev.urlEvidenciaDrive + '" target="_blank" style="font-size:0.74rem;font-weight:800;color:var(--gold);text-decoration:none;margin-left:auto;"><i class="fa-brands fa-google-drive"></i> Ver Original en Drive</a>' : '') +
+                    '</div>' +
+                  '</div>' +
+                '</div>';
+              }).join('');
+            }
+          }
+
+          // 2. Citas
+          var tbodyCitas = document.getElementById('tbodyHistCitas');
+          if (res.citas && res.citas.length > 0) {
+            tbodyCitas.innerHTML = res.citas.map(function(c) {
+              var esAgenda = c.origenRegistro === 'AGENDA_IMPRESA_ESCANEADA';
+              var badgeOrig = esAgenda
+                ? '<span style="font-size:0.7rem;background:rgba(212,175,55,0.18);color:#92400E;padding:2px 6px;border-radius:6px;font-weight:800;"><i class="fa-solid fa-book-open"></i> Agenda Escaneada</span>'
+                : '<span style="font-size:0.7rem;color:var(--text-muted);">Sistema Web</span>';
+              return '<tr>' +
+                '<td data-label="Fecha">' + (c.fecha || '—') + '</td>' +
+                '<td data-label="Hora">' + (c.hora || '—') + '</td>' +
+                '<td data-label="Modalidad">' + (c.modalidad || '—') + '</td>' +
+                '<td data-label="Motivo">' + (c.motivo || '—') + '</td>' +
+                '<td data-label="Origen">' + badgeOrig + '</td>' +
+                '<td data-label="Estado">' + obtenerBadgeEstadoHTML(c.estado) + '</td>' +
+              '</tr>';
+            }).join('');
+          } else {
+            tbodyCitas.innerHTML = '<tr><td colspan="6" data-label="Historial" style="text-align:center;color:var(--text-muted);">Sin citaciones previas.</td></tr>';
+          }
+
+          // 3. Minutas
+          var tbodyMin = document.getElementById('tbodyHistMinutas');
+          if (res.minutas && res.minutas.length > 0) {
+            tbodyMin.innerHTML = res.minutas.map(function(m) {
+              return '<tr>' +
+                '<td data-label="Fecha Reunión">' + (m.fecha || '—') + '</td>' +
+                '<td data-label="Asistieron">' + (m.asistieron || '—') + '</td>' +
+                '<td data-label="Acuerdos Familia" class="td-full-mobile">' + (m.acuerdos || '—') + '</td>' +
+                '<td data-label="Compromisos Colegio" class="td-full-mobile">' + (m.compromisos || '—') + '</td>' +
+                '<td data-label="Seguimiento">' + (m.seguimiento || '—') + '</td>' +
+                '<td data-label="Estado Caso">' + (m.estado || '—') + '</td>' +
+              '</tr>';
+            }).join('');
+          } else {
+            tbodyMin.innerHTML = '<tr><td colspan="6" data-label="Minutas" style="text-align:center;color:var(--text-muted);">Sin actas ni compromisos registrados.</td></tr>';
+          }
+        })
+        .withFailureHandler(function(err) {
+          showToast('Error al consultar: ' + err.message, true);
+        })
+        .consultarHistorialEstudiante(q);
+    }
+
+    // Render Métricas
+    function renderMetricas(lista) {
+      var cMotivos = {};
+      var cModalidades = {};
+
+      lista.forEach(function(c) {
+        var m = c.motivo || 'Otros';
+        cMotivos[m] = (cMotivos[m] || 0) + 1;
+        var mod = c.modalidad || 'Presencial';
+        cModalidades[mod] = (cModalidades[mod] || 0) + 1;
+      });
+
+      var divMot = document.getElementById('metricasMotivos');
+      var htmlMot = '';
+      for (var k in cMotivos) {
+        htmlMot += '<div style="display:flex;justify-content:space-between;padding:0.35rem 0;border-bottom:1px solid var(--border);">' +
+          '<span>' + k + '</span><strong>' + cMotivos[k] + '</strong>' +
+        '</div>';
+      }
+      divMot.innerHTML = htmlMot || 'Sin datos suficientes';
+
+      var divMod = document.getElementById('metricasModalidades');
+      var htmlMod = '';
+      for (var modk in cModalidades) {
+        htmlMod += '<div style="display:flex;justify-content:space-between;padding:0.35rem 0;border-bottom:1px solid var(--border);">' +
+          '<span>' + modk + '</span><strong>' + cModalidades[modk] + '</strong>' +
+        '</div>';
+      }
+      divMod.innerHTML = htmlMod || 'Sin datos suficientes';
+    }
+  </script>
+
+  <!-- CBSC Componentes Universales -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+  <?!= include('CBSC_App_Launcher'); ?>
+  <?!= include('CBSC_Help_Tutorial'); ?>
+  <?!= include('CBSC_Account_Modal'); ?>
+  <?!= include('CBSC_PWA_Install'); ?>
+</body>
+</html>

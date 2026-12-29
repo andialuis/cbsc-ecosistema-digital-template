@@ -1,0 +1,969 @@
+<!-- ============================================================================
+     🏛️ COLEGIO BRITÁNICO SANTA CRUZ (CBSC) — GESTIÓN 2026
+     COMPONENTE UNIVERSAL: LANZADOR RÁPIDO DE APLICACIONES (WAFFLE CBSC)
+     Archivo: CBSC_App_Launcher.html
+     ============================================================================
+     Permite navegar de forma instantánea entre todas las 19 aplicaciones del
+     ecosistema desde cualquier módulo.
+     Diseño: British Modern (Azul Marino #0A2540, Dorado #D4AF37).
+     Totalmente responsivo: Dropdown en escritorio, Bottom-Sheet en móviles.
+     ============================================================================ -->
+
+<style>
+  /* Botón Lanzador Waffle CBSC — Integrado e inline por defecto para coincidir con la cabecera */
+  .cbsc-waffle-btn-trigger {
+    background: linear-gradient(135deg, #0A2540 0%, #16385C 100%);
+    color: #D4AF37;
+    border: 1.5px solid rgba(212, 175, 55, 0.5);
+    border-radius: 8px;
+    height: 34px;
+    padding: 0.35rem 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    user-select: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: none;
+    flex-shrink: 0;
+    position: static;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  .cbsc-waffle-btn-trigger:hover {
+    background: linear-gradient(135deg, #16385C 0%, #1e40af 100%);
+    color: #FBBF24;
+    border-color: #FBBF24;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+  .cbsc-waffle-btn-trigger i {
+    font-size: 0.95rem;
+  }
+  .cbsc-waffle-btn-text {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  /* Estado acoplado en cabecera institucional (elimina posición fija y colisiones) */
+  .cbsc-waffle-btn-trigger.cbsc-waffle-docked {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    z-index: auto !important;
+    box-shadow: none !important;
+    height: 34px !important;
+    padding: 0.35rem 0.65rem !important;
+    border-radius: 8px !important;
+    font-size: 0.8rem !important;
+    align-self: center !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+  }
+  .cbsc-waffle-btn-trigger.cbsc-waffle-docked:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  /* Estado flotante de contingencia (SOLO si NO se detectó cabecera en toda la página) */
+  .cbsc-waffle-btn-trigger.cbsc-waffle-floating {
+    position: fixed !important;
+    bottom: 20px !important;
+    right: 20px !important;
+    top: auto !important;
+    left: auto !important;
+    z-index: 99990 !important;
+    border-radius: 12px !important;
+    padding: 8px 12px !important;
+    box-shadow: 0 4px 15px rgba(10, 37, 64, 0.35) !important;
+    display: inline-flex !important;
+  }
+
+  /* Overlay y Modal */
+  .cbsc-waffle-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 37, 64, 0.65);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    animation: cbscFadeIn 0.18s ease-out;
+  }
+  .cbsc-waffle-overlay.active {
+    display: flex !important;
+  }
+
+  @keyframes cbscFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes cbscSlideUp {
+    from { transform: scale(0.95) translateY(12px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .cbsc-waffle-panel {
+    background: #FFFFFF;
+    width: 100%;
+    max-width: 660px;
+    max-height: 88vh;
+    border-radius: 20px;
+    box-shadow: 0 25px 50px -12px rgba(10, 37, 64, 0.5), 0 0 0 1px rgba(212, 175, 55, 0.3);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: cbscSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Cabecera del Panel */
+  .cbsc-waffle-header {
+    background: linear-gradient(135deg, #0A2540 0%, #16385C 100%);
+    color: #FFFFFF;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #D4AF37;
+  }
+  .cbsc-waffle-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cbsc-waffle-brand-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #D4AF37 0%, #F59E0B 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0A2540;
+    font-size: 1.2rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .cbsc-waffle-brand-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    line-height: 1.2;
+  }
+  .cbsc-waffle-brand-sub {
+    font-size: 0.72rem;
+    color: #93C5FD;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .cbsc-waffle-close-btn {
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: #FFFFFF;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: background 0.15s;
+  }
+  .cbsc-waffle-close-btn:hover {
+    background: rgba(239, 68, 68, 0.8);
+    color: #fff;
+  }
+
+  /* Barra de Búsqueda y Filtros */
+  .cbsc-waffle-controls {
+    padding: 14px 20px;
+    background: #F8FAFC;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  .cbsc-waffle-search-box {
+    position: relative;
+    margin-bottom: 10px;
+  }
+  .cbsc-waffle-search-box i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94A3B8;
+    font-size: 0.9rem;
+  }
+  .cbsc-waffle-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px 9px 36px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    color: #1E293B;
+    background: #FFFFFF;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .cbsc-waffle-search-input:focus {
+    border-color: #0A2540;
+    box-shadow: 0 0 0 3px rgba(10, 37, 64, 0.12);
+  }
+
+  .cbsc-waffle-categories {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .cbsc-waffle-cat-chip {
+    background: #E2E8F0;
+    color: #475569;
+    border: none;
+    border-radius: 9999px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .cbsc-waffle-cat-chip:hover {
+    background: #CBD5E1;
+    color: #0F172A;
+  }
+  .cbsc-waffle-cat-chip.active {
+    background: #0A2540;
+    color: #D4AF37;
+  }
+
+  /* Botón interactivo de Estrella de Favorito en el Lanzador */
+  .cbsc-waffle-fav-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 3px;
+    color: #CBD5E1;
+    font-size: 0.95rem;
+    transition: all 0.18s;
+    line-height: 1;
+    z-index: 5;
+    border-radius: 4px;
+  }
+  .cbsc-waffle-fav-btn:hover {
+    color: #F59E0B;
+    transform: scale(1.22);
+    background: rgba(245, 158, 11, 0.12);
+  }
+  .cbsc-waffle-fav-btn.active {
+    color: #F59E0B;
+  }
+
+  /* Grid de Aplicaciones */
+  .cbsc-waffle-body {
+    padding: 16px 20px;
+    overflow-y: auto;
+    max-height: calc(88vh - 190px);
+  }
+  .cbsc-waffle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+  }
+  .cbsc-waffle-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 14px 8px;
+    border-radius: 14px;
+    border: 1px solid #F1F5F9;
+    background: #FFFFFF;
+    text-decoration: none;
+    color: #1E293B;
+    transition: all 0.18s ease;
+    cursor: pointer;
+    position: relative;
+  }
+  .cbsc-waffle-card:hover {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(10, 37, 64, 0.08);
+  }
+  .cbsc-waffle-card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 1.25rem;
+    margin-bottom: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+  }
+  .cbsc-waffle-card-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1E293B;
+    line-height: 1.25;
+    margin-bottom: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .cbsc-waffle-card-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #F1F5F9;
+    color: #64748B;
+  }
+
+  /* Pie del Modal */
+  .cbsc-waffle-footer {
+    padding: 10px 20px;
+    background: #F8FAFC;
+    border-top: 1px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: #64748B;
+  }
+  .cbsc-waffle-footer a {
+    color: #0A2540;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .cbsc-waffle-footer a:hover {
+    color: #2563EB;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 640px) {
+    .cbsc-waffle-panel {
+      max-height: 90vh;
+      border-radius: 20px 20px 0 0;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 100%;
+    }
+    .cbsc-waffle-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .cbsc-waffle-card {
+      padding: 10px 4px;
+    }
+    .cbsc-waffle-card-icon {
+      width: 38px;
+      height: 38px;
+      font-size: 1.1rem;
+    }
+    .cbsc-waffle-card-title {
+      font-size: 0.72rem;
+    }
+    .cbsc-waffle-btn-text {
+      display: none;
+    }
+    .cbsc-waffle-btn-trigger:not(.cbsc-waffle-docked) {
+      top: 10px;
+      right: 10px;
+      padding: 7px;
+    }
+  }
+</style>
+
+<!-- Botón Gatillo Universal CBSC (Integrado a cabecera o flotante seguro) -->
+<button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger" type="button" onclick="abrirLanzadorCBSC()" title="Lanzador Rápido de Aplicaciones CBSC (Alt + A)" style="display: none;">
+  <i class="fa-solid fa-table-cells"></i>
+  <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+</button>
+
+<!-- Modal Overlay con Catálogo de Aplicaciones -->
+<div id="cbsc-waffle-modal-overlay" class="cbsc-waffle-overlay" onclick="cerrarLanzadorCBSCSiBackdrop(event)">
+  <div class="cbsc-waffle-panel" onclick="event.stopPropagation()">
+    <!-- Cabecera -->
+    <div class="cbsc-waffle-header">
+      <div class="cbsc-waffle-brand">
+        <div class="cbsc-waffle-brand-icon">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <div class="cbsc-waffle-brand-title">Ecosistema Digital CBSC</div>
+          <div class="cbsc-waffle-brand-sub">Colegio Británico Santa Cruz • 2026</div>
+        </div>
+      </div>
+      <button class="cbsc-waffle-close-btn" onclick="cerrarLanzadorCBSC()" title="Cerrar (Esc)">&times;</button>
+    </div>
+
+    <!-- Controles de Búsqueda y Filtros -->
+    <div class="cbsc-waffle-controls">
+      <div class="cbsc-waffle-search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="cbsc-waffle-search" class="cbsc-waffle-search-input" placeholder="Buscar aplicación institucional..." oninput="filtrarLanzadorCBSC(this.value)" autocomplete="off">
+      </div>
+      <div class="cbsc-waffle-categories">
+        <button class="cbsc-waffle-cat-chip active" onclick="filtrarCategoriaLanzador('todas', this)">Todas</button>
+        <button class="cbsc-waffle-cat-chip" onclick="filtrarCategoriaLanzador('favoritos', this)"><i class="fa-solid fa-star" style="color: #F59E0B; margin-right: 3px;"></i> Favoritos</button>
+        <button class="cbsc-waffle-cat-chip" onclick="filtrarCategoriaLanzador('asistencia', this)">Asistencias</button>
+        <button class="cbsc-waffle-cat-chip" onclick="filtrarCategoriaLanzador('convivencia', this)">Convivencia y Bienestar</button>
+        <button class="cbsc-waffle-cat-chip" onclick="filtrarCategoriaLanzador('gestion', this)">Gestión ISO</button>
+        <button class="cbsc-waffle-cat-chip" onclick="filtrarCategoriaLanzador('admin', this)">Gobernanza</button>
+      </div>
+    </div>
+
+    <!-- Lista / Grid de Apps -->
+    <div class="cbsc-waffle-body">
+      <div id="cbsc-waffle-items-grid" class="cbsc-waffle-grid">
+        <!-- Generado dinámicamente -->
+      </div>
+      <div id="cbsc-waffle-empty" style="display:none; text-align:center; padding:30px 10px; color:#94A3B8; font-size:0.85rem;">
+        <i class="fa-solid fa-magnifying-glass" style="font-size:2rem; margin-bottom:10px; display:block; opacity:0.4;"></i>
+        No se encontraron aplicaciones con ese término.
+      </div>
+    </div>
+
+    <!-- Pie -->
+    <div class="cbsc-waffle-footer">
+      <span>22 Herramientas Conectadas</span>
+      <a href="https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec" target="_top">Ir al Hub Central &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Catálogo Oficial CBSC 2026 de las 22 aplicaciones del ecosistema
+  window.CBSC_CATALOGO_APPS = [
+    {
+      id: "hub",
+      nombre: "Hub Central CBSC",
+      categoria: "admin",
+      icono: "fa-house",
+      gradiente: "linear-gradient(135deg, #0A2540 0%, #1e40af 100%)",
+      badge: "Portal Maestro",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "superadmin",
+      nombre: "Consola Super Administrador",
+      categoria: "admin",
+      icono: "fa-crown",
+      gradiente: "linear-gradient(135deg, #DC2626 0%, #991B1B 100%)",
+      badge: "Gobernanza",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "padron_estudiantes",
+      nombre: "Gestor de Padrón y Novedades",
+      categoria: "admin",
+      icono: "fa-users-line",
+      gradiente: "linear-gradient(135deg, #059669 0%, #047857 100%)",
+      badge: "Matrícula",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "asistencia_movil",
+      nombre: "Asistencia Móvil Docente",
+      categoria: "asistencia",
+      icono: "fa-mobile-screen-button",
+      gradiente: "linear-gradient(135deg, #10B981 0%, #059669 100%)",
+      badge: "Aula",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "asistencia_primaria_tm",
+      nombre: "Asistencias Primaria TM",
+      categoria: "asistencia",
+      icono: "fa-calendar-day",
+      gradiente: "linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)",
+      badge: "Mañana",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "asistencia_secundaria_tm",
+      nombre: "Asistencias Secundaria TM",
+      categoria: "asistencia",
+      icono: "fa-calendar-check",
+      gradiente: "linear-gradient(135deg, #6366F1 0%, #4338CA 100%)",
+      badge: "Mañana",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "asistencia_primaria_tt",
+      nombre: "Asistencias Pri/Ini TT",
+      categoria: "asistencia",
+      icono: "fa-cloud-sun",
+      gradiente: "linear-gradient(135deg, #F97316 0%, #EA580C 100%)",
+      badge: "Tarde",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "asistencia_secundaria_tt",
+      nombre: "Asistencias Secundaria TT",
+      categoria: "asistencia",
+      icono: "fa-sun",
+      gradiente: "linear-gradient(135deg, #EA580C 0%, #C2410C 100%)",
+      badge: "Tarde",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "pase_pasillo",
+      nombre: "Pase de Pasillo Digital",
+      categoria: "convivencia",
+      icono: "fa-person-walking-arrow-right",
+      gradiente: "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)",
+      badge: "Circulación",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "app_sociogramas",
+      nombre: "Sociometría ARS & Convivencia",
+      categoria: "convivencia",
+      icono: "fa-project-diagram",
+      gradiente: "linear-gradient(135deg, #14B8A6 0%, #0F766E 100%)",
+      badge: "Gemini AI",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "convivencia_faltas",
+      nombre: "Convivencia y Disciplina",
+      categoria: "convivencia",
+      icono: "fa-gavel",
+      gradiente: "linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%)",
+      badge: "Reglamento",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "citaciones_entrevistas",
+      nombre: "Citaciones & Entrevistas",
+      categoria: "convivencia",
+      icono: "fa-handshake-angle",
+      gradiente: "linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%)",
+      badge: "Familias",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "enfermeria",
+      nombre: "Enfermería CBSC Care",
+      categoria: "convivencia",
+      icono: "fa-heart-pulse",
+      gradiente: "linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)",
+      badge: "Salud",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "trazabilidad_holistica",
+      nombre: "Trazabilidad Holística",
+      categoria: "admin",
+      icono: "fa-chart-pie",
+      gradiente: "linear-gradient(135deg, #4F46E5 0%, #4338CA 100%)",
+      badge: "Pedagogía",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "trazabilidad_inicial",
+      nombre: "Trazabilidad Nivel Inicial",
+      categoria: "admin",
+      icono: "fa-shapes",
+      gradiente: "linear-gradient(135deg, #EC4899 0%, #BE185D 100%)",
+      badge: "Inicial",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "aulas_virtuales",
+      nombre: "Gestión de Aulas Virtuales",
+      categoria: "asistencia",
+      icono: "fa-chalkboard-user",
+      gradiente: "linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)",
+      badge: "Classroom",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "control_ingreso_porteria",
+      nombre: "Control Portería & Garita",
+      categoria: "gestion",
+      icono: "fa-shield-halved",
+      gradiente: "linear-gradient(135deg, #0284C7 0%, #0369A1 100%)",
+      badge: "Seguridad",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "helpdesk_infraestructura",
+      nombre: "Mesa de Ayuda & Soporte TIC",
+      categoria: "gestion",
+      icono: "fa-headset",
+      gradiente: "linear-gradient(135deg, #0284C7 0%, #0369A1 100%)",
+      badge: "Soporte",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "gestion_documentos_docentes",
+      nombre: "Entrega Documentos ISO",
+      categoria: "gestion",
+      icono: "fa-file-circle-check",
+      gradiente: "linear-gradient(135deg, #0D9488 0%, #0F766E 100%)",
+      badge: "ISO 9001",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "circulares_comunicaciones",
+      nombre: "Circulares y Comunicados ISO",
+      categoria: "gestion",
+      icono: "fa-scroll",
+      gradiente: "linear-gradient(135deg, #D4AF37 0%, #B45309 100%)",
+      badge: "ISO 15489",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "banco_de_medios",
+      nombre: "Banco de Medios & CDN",
+      categoria: "gestion",
+      icono: "fa-photo-film",
+      gradiente: "linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%)",
+      badge: "Activos",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    },
+    {
+      id: "app_admisiones",
+      nombre: "Admisiones CBSC 2027",
+      categoria: "gestion",
+      icono: "fa-door-open",
+      gradiente: "linear-gradient(135deg, #D97706 0%, #B45309 100%)",
+      badge: "Admisiones",
+      url: "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec"
+    }
+  ];
+
+  window._cbscWaffleCategoriaActiva = 'todas';
+
+  function navegarAppCBSC(url, event) {
+    if (event) {
+      try { event.preventDefault(); } catch(e) {}
+    }
+    try {
+      if (window.top !== window) {
+        window.open(url, '_blank');
+      } else {
+        window.location.href = url;
+      }
+    } catch(e) {
+      window.open(url, '_blank');
+    }
+  }
+
+  function obtenerFavoritosLanzador() {
+    if (typeof APP_STATE !== "undefined" && APP_STATE && Array.isArray(APP_STATE.favoritos)) {
+      return APP_STATE.favoritos.slice();
+    }
+    if (Array.isArray(window._cbscFavoritosCache)) {
+      return window._cbscFavoritosCache.slice();
+    }
+    try {
+      var raw = localStorage.getItem("cbsc_hub_favoritos");
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch(e) { return []; }
+  }
+
+  function toggleFavoritoLanzador(appId, event) {
+    if (event) {
+      try {
+        event.preventDefault();
+        event.stopPropagation();
+      } catch(e) {}
+    }
+    var favs = obtenerFavoritosLanzador();
+    var idx = favs.indexOf(appId);
+    if (idx === -1) {
+      favs.push(appId);
+    } else {
+      favs.splice(idx, 1);
+    }
+    window._cbscFavoritosCache = favs.slice();
+    if (typeof APP_STATE !== "undefined" && APP_STATE) {
+      APP_STATE.favoritos = favs.slice();
+    }
+    try {
+      localStorage.setItem("cbsc_hub_favoritos", JSON.stringify(favs));
+    } catch(e) {}
+    if (typeof sincronizarFavoritosConServidor === "function") {
+      try { sincronizarFavoritosConServidor(favs, true); } catch(eSync) {}
+    }
+    if (typeof renderizarCategorias === "function" && typeof renderizarHerramientas === "function") {
+      try {
+        renderizarCategorias();
+        renderizarHerramientas();
+      } catch(eRender) {}
+    }
+    var searchInput = document.getElementById("cbsc-waffle-search");
+    var q = searchInput ? searchInput.value : "";
+    filtrarLanzadorCBSC(q);
+  }
+
+  function renderizarLanzadorCBSC(lista) {
+    var container = document.getElementById("cbsc-waffle-items-grid");
+    var emptyMsg = document.getElementById("cbsc-waffle-empty");
+    if (!container) return;
+
+    if (!lista || lista.length === 0) {
+      container.innerHTML = "";
+      if (emptyMsg) {
+        emptyMsg.style.display = "block";
+        if (window._cbscWaffleCategoriaActiva === 'favoritos') {
+          emptyMsg.innerHTML = '<i class="fa-solid fa-star" style="font-size:2rem; margin-bottom:10px; display:block; color:#F59E0B; opacity:0.6;"></i>No tienes aplicaciones marcadas como favoritas todavía.<br><span style="font-size:0.75rem; color:#64748B;">Haz clic en la estrella de cualquier app para fijarla en favoritos.</span>';
+        } else {
+          emptyMsg.innerHTML = '<i class="fa-solid fa-magnifying-glass" style="font-size:2rem; margin-bottom:10px; display:block; opacity:0.4;"></i>No se encontraron aplicaciones con ese término.';
+        }
+      }
+      return;
+    }
+
+    if (emptyMsg) emptyMsg.style.display = "none";
+    var favs = obtenerFavoritosLanzador();
+    var setFav = {};
+    favs.forEach(function(id) { setFav[id] = true; });
+
+    // Ordenar favoritos arriba si estamos en 'todas'
+    var copia = lista.slice();
+    if (window._cbscWaffleCategoriaActiva === 'todas') {
+      copia.sort(function(a, b) {
+        var favA = setFav[a.id] ? 1 : 0;
+        var favB = setFav[b.id] ? 1 : 0;
+        return favB - favA;
+      });
+    }
+
+    var html = "";
+    copia.forEach(function(app) {
+      var esFav = !!setFav[app.id];
+      html += '<div style="position:relative;">'
+            + '  <button type="button" class="cbsc-waffle-fav-btn ' + (esFav ? "active" : "") + '" onclick="toggleFavoritoLanzador(\'' + app.id + '\', event)" title="' + (esFav ? "Quitar de favoritos" : "Fijar como favorita") + '" aria-label="' + (esFav ? "Quitar de favoritos" : "Marcar como favorita") + '">'
+            + '    <i class="fa-' + (esFav ? "solid" : "regular") + ' fa-star"></i>'
+            + '  </button>'
+            + '  <a href="' + app.url + '" onclick="navegarAppCBSC(\'' + app.url + '\', event)" class="cbsc-waffle-card" title="' + app.nombre + '">'
+            + '    <div class="cbsc-waffle-card-icon" style="background:' + app.gradiente + ';">'
+            + '      <i class="fa-solid ' + app.icono + '"></i>'
+            + '    </div>'
+            + '    <div class="cbsc-waffle-card-title">' + app.nombre + '</div>'
+            + '    <span class="cbsc-waffle-card-badge">' + app.badge + '</span>'
+            + '  </a>'
+            + '</div>';
+    });
+    container.innerHTML = html;
+  }
+
+  function abrirLanzadorCBSC() {
+    var overlay = document.getElementById("cbsc-waffle-modal-overlay");
+    if (!overlay) {
+      console.warn("Lanzador CBSC: No se encontró #cbsc-waffle-modal-overlay");
+      return;
+    }
+    overlay.classList.add("active");
+    overlay.style.display = "flex";
+    var searchInput = document.getElementById("cbsc-waffle-search");
+    if (searchInput) {
+      searchInput.value = "";
+      setTimeout(function() { searchInput.focus(); }, 150);
+    }
+    window._cbscWaffleCategoriaActiva = 'todas';
+    document.querySelectorAll('.cbsc-waffle-cat-chip').forEach(function(c, i) {
+      c.classList.toggle('active', i === 0);
+    });
+    renderizarLanzadorCBSC(window.CBSC_CATALOGO_APPS);
+  }
+
+  function cerrarLanzadorCBSC() {
+    var overlay = document.getElementById("cbsc-waffle-modal-overlay");
+    if (overlay) {
+      overlay.classList.remove("active");
+      overlay.style.display = "none";
+    }
+  }
+
+  function cerrarLanzadorCBSCSiBackdrop(event) {
+    if (event.target.id === "cbsc-waffle-modal-overlay") {
+      cerrarLanzadorCBSC();
+    }
+  }
+
+  function filtrarLanzadorCBSC(termino) {
+    var q = (termino || "").toLowerCase().trim();
+    var favs = obtenerFavoritosLanzador();
+    var setFav = {};
+    favs.forEach(function(id) { setFav[id] = true; });
+
+    var filtrados = window.CBSC_CATALOGO_APPS.filter(function(app) {
+      var coincideCat = false;
+      if (window._cbscWaffleCategoriaActiva === 'todas') {
+        coincideCat = true;
+      } else if (window._cbscWaffleCategoriaActiva === 'favoritos') {
+        coincideCat = !!setFav[app.id];
+      } else {
+        coincideCat = app.categoria === window._cbscWaffleCategoriaActiva;
+      }
+      var coincideTexto = !q || app.nombre.toLowerCase().indexOf(q) !== -1 || app.badge.toLowerCase().indexOf(q) !== -1;
+      return coincideCat && coincideTexto;
+    });
+    renderizarLanzadorCBSC(filtrados);
+  }
+
+  function filtrarCategoriaLanzador(cat, btn) {
+    window._cbscWaffleCategoriaActiva = cat;
+    document.querySelectorAll('.cbsc-waffle-cat-chip').forEach(function(c) {
+      c.classList.remove('active');
+    });
+    if (btn) btn.classList.add('active');
+    var searchInput = document.getElementById("cbsc-waffle-search");
+    var q = searchInput ? searchInput.value : "";
+    filtrarLanzadorCBSC(q);
+  }
+
+  // Atajos de Teclado (Esc para cerrar, Alt + A para alternar)
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+      cerrarLanzadorCBSC();
+    } else if (e.altKey && (e.key === "a" || e.key === "A")) {
+      var overlay = document.getElementById("cbsc-waffle-modal-overlay");
+      if (overlay && overlay.classList.contains("active")) {
+        cerrarLanzadorCBSC();
+      } else {
+        abrirLanzadorCBSC();
+      }
+    }
+  });
+
+  /**
+   * Acopla inteligentemente el botón gatillo del lanzador dentro de la cabecera
+   * o barra de acciones de la aplicación anfitriona para evitar que flote encima
+   * de los controles de usuario, reloj o perfiles.
+   */
+  function autoUbicarBotonLanzador() {
+    try {
+      var botones = document.querySelectorAll("#cbsc-waffle-trigger-btn, .cbsc-waffle-btn-trigger");
+      if (botones.length > 1) {
+        for (var b = 1; b < botones.length; b++) {
+          botones[b].remove();
+        }
+      }
+      var btn = document.getElementById("cbsc-waffle-trigger-btn") || document.querySelector(".cbsc-waffle-btn-trigger");
+      if (!btn) return;
+
+      // Selectores prioritarios de contenedores de acciones de cabecera en el ecosistema CBSC
+      var selectoresHeader = [
+        "#cbsc-header-actions",
+        ".header-actions",
+        ".topbar-actions",
+        ".admin-meta-group",
+        ".header-accessibility-bar",
+        ".navbar-institucional .d-flex.align-items-center.ms-auto",
+        ".navbar-institucional .ms-auto",
+        ".navbar .ms-auto",
+        "header .flex.items-center.gap-2",
+        "header .flex.items-center.gap-3",
+        "header .flex.items-center.space-x-1\\.5",
+        "header .flex.items-center.space-x-2",
+        ".topbar-right",
+        ".header-right",
+        ".header-tools"
+      ];
+
+      var contenedor = null;
+      for (var i = 0; i < selectoresHeader.length; i++) {
+        var el = document.querySelector(selectoresHeader[i]);
+        if (el) {
+          contenedor = el;
+          break;
+        }
+      }
+
+      // Si no se encontró por selectores específicos, buscar en cualquier header el último flex
+      if (!contenedor) {
+        var header = document.querySelector("header, .header-institucional, .admin-header, .topbar, nav.navbar");
+        if (header) {
+          var flexChildren = header.querySelectorAll("div");
+          for (var j = flexChildren.length - 1; j >= 0; j--) {
+            var cStyle = window.getComputedStyle(flexChildren[j]);
+            if (cStyle.display === "flex") {
+              contenedor = flexChildren[j];
+              break;
+            }
+          }
+        }
+      }
+
+      if (contenedor) {
+        // Si el botón ya está adentro de este contenedor, solo asegurar visibilidad
+        if (btn.parentElement === contenedor) {
+          btn.classList.add("cbsc-waffle-docked");
+          btn.classList.remove("cbsc-waffle-floating");
+          btn.style.display = "inline-flex";
+          return;
+        }
+
+        // Si la cabecera ya incluye su propio botón nativo para abrir el lanzador, ocultamos el flotante
+        var yaExiste = contenedor.querySelector("[onclick*='abrirLanzador'], [onclick*='abrirWaffle'], [title*='Lanzador'], [title*='Explorador']");
+        if (yaExiste && yaExiste !== btn) {
+          btn.style.display = "none";
+          return;
+        }
+        btn.classList.add("cbsc-waffle-docked");
+        btn.classList.remove("cbsc-waffle-floating");
+        btn.style.display = "inline-flex";
+        contenedor.appendChild(btn);
+      } else {
+        // Modo flotante seguro abajo a la derecha si no existe cabecera alguna
+        btn.classList.remove("cbsc-waffle-docked");
+        btn.classList.add("cbsc-waffle-floating");
+        btn.style.display = "inline-flex";
+      }
+    } catch(errDock) {
+      console.warn("Auto-docking lanzador CBSC:", errDock);
+    }
+  }
+
+  // Render inicial al cargar
+  function _iniciarLanzador() {
+    autoUbicarBotonLanzador();
+    renderizarLanzadorCBSC(window.CBSC_CATALOGO_APPS);
+  }
+
+  // Ejecución inmediata síncrona
+  autoUbicarBotonLanzador();
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", _iniciarLanzador);
+  } else {
+    _iniciarLanzador();
+  }
+
+  // Re-verificar acoplamiento por si la cabecera se genera dinámicamente
+  setTimeout(autoUbicarBotonLanzador, 100);
+  setTimeout(autoUbicarBotonLanzador, 300);
+  setTimeout(autoUbicarBotonLanzador, 1000);
+
+  // Alias universales institucionales para compatibilidad en todo el ecosistema
+  window.abrirLanzadorCBSC = abrirLanzadorCBSC;
+  window.abrirLanzadorApps = abrirLanzadorCBSC;
+  window.abrirWaffleCBSC = abrirLanzadorCBSC;
+  window.cerrarLanzadorCBSC = cerrarLanzadorCBSC;
+</script>

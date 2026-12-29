@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>CBSC — Control de Ingreso y Visitas (Portería)</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+  <?!= include('CBSC_Design_Tokens'); ?>
+  <?!= include('CBSC_Padron_Client'); ?>
+  
+  <!-- Zero-FOUC Theme & Text Size Initializer -->
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('cbsc_theme') || 'light';
+        var savedSize = localStorage.getItem('cbsc_text_size') || 'normal';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.documentElement.setAttribute('data-text-size', savedSize);
+      } catch(e) {}
+    })();
+  </script>
+
+  <style>
+    /**
+     * ===================================================================
+     * 🏛️ COLEGIO BRITÁNICO SANTA CRUZ (CBSC)
+     * SEDE INSTITUCIONAL: Santa Cruz de la Sierra, Bolivia (UTC-4)
+     * CONTROL DE INGRESO Y VISITAS — ESTILOS INSTITUCIONALES ACCESIBLES
+     * Archivo: CBSC_Porteria_Index.html
+     * ===================================================================
+     */
+    :root {
+      --cbsc-navy: #0A2540;
+      --cbsc-navy-light: #16385C;
+      --cbsc-gold: #D4AF37;
+      --cbsc-bg: #F8FAFC;
+      --cbsc-border: #E2E8F0;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --font-base: 15px;
+    }
+
+    /* Modo Oscuro Institucional CBSC */
+    [data-theme="dark"] {
+      --cbsc-navy: #4B90D8;
+      --cbsc-navy-light: #60A5FA;
+      --cbsc-gold: #F3C853;
+      --cbsc-bg: #07121E;
+      --cbsc-border: #1C3857;
+    }
+    [data-theme="dark"] body {
+      background: #07121E;
+      color: #F1F5F9;
+    }
+    [data-theme="dark"] .card {
+      background: #0D1F33;
+      border-color: #1C3857;
+      color: #F1F5F9;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    [data-theme="dark"] .card h2 {
+      color: #F1F5F9 !important;
+    }
+    [data-theme="dark"] .input-box {
+      background: #091929;
+      border-color: #1C3857;
+      color: #F1F5F9;
+    }
+    [data-theme="dark"] .input-box:focus {
+      border-color: var(--cbsc-gold);
+    }
+    [data-theme="dark"] table th {
+      background: #122842;
+      color: #FDE68A;
+      border-color: #1C3857;
+    }
+    [data-theme="dark"] table td {
+      border-color: #1C3857;
+      color: #F1F5F9;
+    }
+    [data-theme="dark"] .gafete-chip {
+      background: rgba(243, 200, 83, 0.2);
+      color: #FDE68A;
+      border: 1px solid rgba(243, 200, 83, 0.4);
+    }
+    [data-theme="dark"] footer {
+      background: #06121E;
+      border-color: #1C3857;
+      color: #94A3B8;
+    }
+
+    /* Modo Texto Grande Accesible A+ */
+    [data-text-size="large"] body {
+      font-size: 17.5px;
+    }
+    [data-text-size="large"] .input-box {
+      font-size: 1.05rem;
+      padding: 0.85rem;
+    }
+    [data-text-size="large"] .btn-register,
+    [data-text-size="large"] .btn-salida {
+      font-size: 1rem;
+      min-height: 48px;
+    }
+    [data-text-size="large"] table th,
+    [data-text-size="large"] table td {
+      font-size: 0.95rem;
+      padding: 0.85rem;
+    }
+
+    /* Validación Visual de Entrada */
+    .input-box.is-valid {
+      border-color: #10B981 !important;
+      background-color: rgba(16, 185, 129, 0.05);
+    }
+    .input-box.is-invalid {
+      border-color: #EF4444 !important;
+      background-color: rgba(239, 68, 68, 0.05);
+    }
+
+    /* Toast Notification */
+    #cbsc-toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #0D1F33;
+      color: #F1F5F9;
+      border: 1px solid var(--cbsc-gold);
+      border-left: 5px solid #10B981;
+      padding: 0.85rem 1.25rem;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      z-index: var(--cbsc-z-toast, 2500) !important;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateY(100px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #cbsc-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #cbsc-toast.error {
+      border-left-color: #EF4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--cbsc-bg); color: #0F172A; min-height: 100vh; display: flex; flex-direction: column; }
+    header { background: linear-gradient(135deg, var(--cbsc-navy) 0%, var(--cbsc-navy-light) 100%); color: white; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--cbsc-gold); }
+    .main-wrap { max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; width: 100%; flex: 1; }
+    .card { background: white; border-radius: var(--radius-md); border: 1px solid var(--cbsc-border); padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .input-box { width: 100%; padding: 0.65rem; border: 1px solid #CBD5E1; border-radius: var(--radius-sm); font-size: 0.9rem; transition: border-color 0.2s; }
+    .btn-register { background: var(--cbsc-navy); color: white; font-weight: 700; border: none; padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: background 0.2s; min-height: 44px; }
+    .btn-register:hover { background: #16385C; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
+    th { background: #F8FAFC; padding: 0.75rem; border-bottom: 2px solid var(--cbsc-border); color: #475569; font-weight: 700; }
+    td { padding: 0.75rem; border-bottom: 1px solid var(--cbsc-border); }
+    .btn-salida { background: #EF4444; color: white; border: none; padding: 0.4rem 0.85rem; border-radius: 6px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 38px; }
+    .btn-salida:hover { background: #DC2626; }
+    .gafete-chip { background: #FEF3C7; color: #92400E; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; font-family: monospace; }
+    footer { text-align: center; padding: 1.25rem; font-size: 0.8rem; color: #64748B; background: white; border-top: 1px solid var(--cbsc-border); margin-top: auto; }
+
+    .btn-scan-ai {
+      background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+      color: white;
+      font-weight: 700;
+      border: none;
+      padding: 0.55rem 1.1rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+    .btn-scan-ai:hover {
+      background: linear-gradient(135deg, #4338CA 0%, #6D28D9 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.45);
+    }
+    .btn-scan-ai:active {
+      transform: translateY(0);
+    }
+
+    /* Estándar Universal CBSC: Dropdown Predictivo de Estudiantes */
+    .cbsc-dropdown-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1.5px solid var(--cbsc-gold);
+      border-radius: var(--radius-sm);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 1050;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+    [data-theme="dark"] .cbsc-dropdown-list {
+      background: #0D1F33;
+      border-color: var(--cbsc-gold);
+    }
+    .cbsc-dropdown-item {
+      padding: 9px 14px;
+      border-bottom: 1px solid #E2E8F0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: #1E293B;
+      transition: background 0.15s ease;
+    }
+    [data-theme="dark"] .cbsc-dropdown-item {
+      border-color: #1C3857;
+      color: #F1F5F9;
+    }
+    .cbsc-dropdown-item:hover, .cbsc-dropdown-item:focus {
+      background: rgba(212, 175, 55, 0.15);
+      color: #0A2540;
+    }
+    [data-theme="dark"] .cbsc-dropdown-item:hover {
+      background: rgba(212, 175, 55, 0.25);
+      color: #FDE68A;
+    }
+
+    /* Responsive Design (Computadora, Tablet, Teléfono) */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.6rem;
+        padding: 0.75rem 0.85rem;
+      }
+      header h1 {
+        font-size: 1.02rem !important;
+        line-height: 1.25;
+      }
+      header p {
+        font-size: 0.72rem !important;
+      }
+      header > div:last-child,
+      .header-actions {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.35rem !important;
+      }
+      .cbsc-btn-help span,
+      .cbsc-waffle-btn-text {
+        display: none;
+      }
+      .main-wrap {
+        padding: 0 0.55rem;
+        margin: 0.75rem auto;
+      }
+      .card {
+        padding: 0.95rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+      }
+      .porteria-cam-actions {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem !important;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+      }
+      #box-estudiante-porteria {
+        padding: 0.8rem !important;
+      }
+      #grid-estudiante-porteria,
+      #box-estudiante-porteria .grid-inputs-estudiante,
+      #box-estudiante-porteria > div:last-child {
+        grid-template-columns: 1fr !important;
+        gap: 0.65rem !important;
+      }
+      .input-box {
+        font-size: 16px; /* Prevents auto-zoom on iOS */
+        padding: 0.7rem 0.85rem;
+        min-height: 46px;
+      }
+      .cbsc-dropdown-list {
+        max-height: 240px;
+      }
+      .cbsc-dropdown-item {
+        padding: 12px 14px;
+        font-size: 0.92rem;
+      }
+      .btn-register, .btn-scan-ai {
+        width: 100%;
+        justify-content: center;
+        min-height: 46px;
+        font-size: 0.88rem;
+        padding: 0.6rem 0.75rem;
+      }
+      #cbsc-toast {
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        padding: 0.75rem 1rem;
+      }
+      table th, table td {
+        padding: 0.6rem 0.5rem;
+        font-size: 0.82rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      #live-clock-porteria {
+        display: none;
+      }
+      .porteria-cam-actions {
+        grid-template-columns: 1fr;
+      }
+      .btn-rapido-enfermeria-porteria {
+        width: 100%;
+        justify-content: center;
+        padding: 6px 10px !important;
+        font-size: 0.78rem !important;
+        margin-bottom: 4px;
+      }
+      #card-historial-salidas > div:first-child > div:last-child {
+        width: 100%;
+      }
+      #filtro-fecha-historial {
+        flex: 1 1 auto;
+      }
+      table thead {
+        display: none;
+      }
+      table, table tbody, table tr, table td {
+        display: block;
+        width: 100%;
+      }
+      table tbody tr {
+        background: var(--cbsc-card, #FFFFFF);
+        border: 1px solid var(--cbsc-border);
+        border-radius: 10px;
+        padding: 0.75rem 0.85rem;
+        margin-bottom: 0.65rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      }
+      [data-theme="dark"] table tbody tr {
+        background: #0D1F33;
+        border-color: #1C3857;
+      }
+      table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.4rem 0;
+        border-bottom: 1px dashed rgba(148, 163, 184, 0.25);
+        text-align: right !important;
+        font-size: 0.82rem;
+      }
+      table tbody td:last-child {
+        border-bottom: none;
+        padding-top: 0.55rem;
+      }
+      table tbody td[colspan] {
+        display: block;
+        text-align: center !important;
+        border-bottom: none;
+        padding: 1.25rem 0.5rem;
+      }
+      table tbody td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        font-size: 0.72rem;
+        color: #64748B;
+        text-transform: uppercase;
+        text-align: left;
+        flex-shrink: 0;
+      }
+      [data-theme="dark"] table tbody td::before {
+        color: #94A3B8;
+      }
+      .btn-salida {
+        width: 100%;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        min-height: 42px;
+        font-size: 0.88rem;
+      }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .cbsc-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 37, 64, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .badge-aut-dir {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    [data-theme="dark"] .badge-aut-dir {
+      background: rgba(245, 158, 11, 0.2);
+      color: #FBBF24;
+      border-color: #F59E0B;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 style="font-size: 1.15rem; font-weight: 700;">
+        <i class="fa-solid fa-shield-halved" style="color: var(--cbsc-gold);"></i> Portería CBSC &middot; Control de Ingreso y Visitas
+      </h1>
+      <p style="font-size: 0.75rem; color: #94A3B8;">
+        Registro digital de garita, gafetes y control vehicular &middot; 
+        <span style="color: var(--cbsc-gold); font-weight: 600;">Santa Cruz de la Sierra, Bolivia</span>
+      </p>
+    </div>
+    <div class="header-actions" id="cbsc-header-actions" style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+      <!-- Botón de Instalación PWA (PC, Android, iOS) -->
+      <?!= include('CBSC_PWA_Install'); ?>
+
+      <button class="cbsc-btn-help" onclick="abrirModalTutorialCBSC('declaracion')" title="Guía de Uso & Marco Institucional" type="button">
+        <i class="fa-solid fa-circle-question"></i> <span>Tutorial & Uso</span>
+      </button>
+      <button id="btn-toggle-size" onclick="alternarTamanoTexto()" type="button" style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.65rem; border-radius: 6px; font-weight: 700; font-size: 0.8rem; cursor: pointer;" title="Aumentar tamaño de letra">A+</button>
+      <button id="btn-toggle-theme" onclick="alternarTema()" type="button" style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer;" title="Modo Claro / Oscuro"><i class="fa-solid fa-moon" style="color: var(--cbsc-gold);" id="icon-theme"></i></button>
+      <div style="font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 0.35rem 0.75rem; border-radius: 9999px; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; gap: 0.35rem;" id="lbl-operador" onclick="abrirSelectorCuentaGoogleCBSC()" title="Clic para cambiar cuenta Google de operador">
+        <i class="fa-solid fa-arrows-rotate" style="font-size: 0.7rem; color: var(--cbsc-gold);"></i>
+        <span>Garita Principal</span>
+      </div>
+      <div style="font-size: 0.8rem; color: #CBD5E1; font-family: monospace; font-weight: 700; background: rgba(255,255,255,0.08); padding: 0.35rem 0.65rem; border-radius: 6px;" id="live-clock-porteria">
+        --:--:--
+      </div>
+      <!-- Botón Lanzador Apps CBSC integrado en la barra sin superposición -->
+      <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+        <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- Registrar Visitante -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+        <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--cbsc-navy); margin: 0;">
+          <i class="fa-solid fa-id-card" style="color: var(--cbsc-gold);"></i> Registrar Ingreso de Visita
+        </h2>
+        <div class="porteria-cam-actions" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+          <input type="file" id="input-camara-carnet" accept="image/*" multiple style="display: none;" onchange="procesarFotoCarnetIA(this, false)">
+          <input type="file" id="input-camara-carnet-reverso" accept="image/*" capture="environment" style="display: none;" onchange="procesarFotoCarnetIA(this, true)">
+          <button type="button" id="btn-scan-ia" onclick="document.getElementById('input-camara-carnet').click()" class="btn-scan-ai" title="Escanear Cédula de Identidad de Bolivia (admite los 3 modelos SEGIP: Nuevo con MRZ/QR, Intermedio con QR en anverso, y Clásico con código de barras; puedes subir 1 o las 2 caras)">
+            <i class="fa-solid fa-id-card"></i> <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Escanear C.I. (Todos los Modelos)</span>
+          </button>
+          <button type="button" id="btn-scan-reverso-ia" onclick="document.getElementById('input-camara-carnet-reverso').click()" class="btn-scan-ai" style="display: none; background: linear-gradient(135deg, #D97706 0%, #B45309 100%);" title="Escanear la otra cara del carnet (Reverso o Anverso) para fusionar Nombre y Número de C.I.">
+            <i class="fa-solid fa-rotate"></i> <span>+ Escanear Reverso / Otra Cara</span>
+          </button>
+          <input type="file" id="input-camara-visitante" accept="image/*" capture="user" style="display: none;" onchange="procesarFotoVisitante(this)">
+          <button type="button" id="btn-foto-visitante" onclick="document.getElementById('input-camara-visitante').click()" class="btn-scan-ai" style="background: linear-gradient(135deg, #0A2540 0%, #16385C 100%); border-color: var(--cbsc-gold);" title="Capturar fotografía de respaldo del visitante (se guardará en Google Drive)">
+            <i class="fa-solid fa-camera"></i> <span>Foto Visitante (Drive)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview de Foto de Respaldo Capturada -->
+      <div id="preview-foto-container" style="display: none; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; padding: 0.5rem 0.85rem; background: #ECFDF5; border: 1.5px solid #10B981; border-radius: var(--radius-sm);">
+        <img id="preview-foto-img" src="" alt="Foto Visitante" style="width: 44px; height: 44px; border-radius: 6px; object-fit: cover; border: 1px solid #10B981;">
+        <div style="flex: 1;">
+          <div style="font-size: 0.8rem; font-weight: 700; color: #065F46;"><i class="fa-solid fa-circle-check"></i> Foto de Respaldo Lista</div>
+          <div style="font-size: 0.72rem; color: #047857;">Se archivará en Google Drive institucional vinculada al registro.</div>
+        </div>
+        <button type="button" onclick="eliminarFotoVisitante()" style="background: none; border: none; color: #DC2626; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
+          <i class="fa-solid fa-trash"></i> Quitar
+        </button>
+      </div>
+
+      <!-- AI Status Banner / Indicator -->
+      <div id="ai-scan-status" style="display: none; margin-bottom: 0.75rem; padding: 0.65rem 0.95rem; border-radius: 8px; font-size: 0.85rem; background: rgba(79, 70, 229, 0.08); border: 1px solid #6366F1; color: var(--cbsc-navy);">
+        <i class="fa-solid fa-spinner fa-spin" id="ai-scan-icon" style="color: #6366F1; margin-right: 0.5rem;"></i>
+        <span id="ai-scan-text" style="font-weight: 600;">Procesando cédula boliviana (SEGIP)...</span>
+      </div>
+
+      <!-- Tarjeta de Verificación de Documento Escaneado (Multimodelo SEGIP Bolivia) -->
+      <div id="card-resultado-ci-porteria" style="display: none; margin-bottom: 0.85rem; padding: 0.75rem 0.95rem; border-radius: 10px; background: #F8FAFC; border: 1.5px solid #CBD5E1; font-size: 0.82rem;">
+      </div>
+
+      <div class="cbsc-info-box">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span><strong>Protocolo Institucional de Ingreso:</strong> Todo visitante debe registrarse con cédula oficial y portar el gafete asignado. Si retira a un estudiante, verifique la autorización previa.</span>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">
+            Nombre y Apellidos *
+            <span class="cbsc-info-icon" title="Nombre completo del visitante tal como figura en su documento de identidad.">i</span>
+          </label>
+          <input type="text" id="vis-nombre" class="input-box" placeholder="Ej. Roberto Camacho" oninput="validarTextoInput(this, 3)">
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">Cédula de Identidad (CI) *</label>
+          <input type="text" id="vis-ci" class="input-box" placeholder="Ej. 7845123 SC" oninput="validarTextoInput(this, 4)">
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">Puerta de Acceso / Garita *</label>
+          <select id="vis-puerta" class="input-box">
+            <option value="Puerta principal (Los cusis - estacionamiento)">Puerta principal (Los cusis - estacionamiento)</option>
+            <option value="Puerta Secundaria (C/cupesi)">Puerta Secundaria (C/cupesi)</option>
+            <option value="Puerta Nivel Inicial">Puerta Nivel Inicial</option>
+            <option value="Puerta peatonal primaria (C/Bibosi)">Puerta peatonal primaria (C/Bibosi)</option>
+            <option value="Puerta polideportivo/ Cancha">Puerta polideportivo/ Cancha</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">Motivo de Visita *</label>
+          <select id="vis-motivo" class="input-box" onchange="alCambiarMotivoPorteria(this.value)">
+            <option value="Reunión con Dirección / Coordinación">Reunión con Dirección / Coordinación</option>
+            <option value="Entrevista con Psicología / Convivencia">Entrevista con Gabinete Psicológico</option>
+            <option value="Retiro de Estudiante">Retiro de Estudiante (Obligatorio verificar Dirección)</option>
+            <option value="Visita / Requerimiento a Estudiante">Visita / Requerimiento a Estudiante (Obligatorio verificar Dirección)</option>
+            <option value="Atención / Retiro en Enfermería CBSC Care">🩺 Atención / Retiro en Enfermería CBSC Care</option>
+            <option value="Trámite Administrativo / Secretaría">Trámite Administrativo / Secretaría</option>
+            <option value="Proveedor / Entrega de Material">Proveedor / Entrega de Material</option>
+            <option value="Admisiones y Recorrido del Campus">Admisiones y Recorrido del Campus</option>
+            <option value="Otro">Otro Motivo</option>
+          </select>
+        </div>
+
+        <!-- ASIGNAR ESTUDIANTE DE REFERENCIA (ESTÁNDAR: 1° TURNO, 2° NIVEL, 3° CURSO & PARALELO, 4° ESTUDIANTE) -->
+        <div id="box-estudiante-porteria" style="grid-column: 1 / -1; background: rgba(212, 175, 55, 0.07); border: 1.5px solid var(--cbsc-gold); border-radius: 8px; padding: 0.9rem; margin-top: 0.25rem; transition: all 0.25s ease;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <div style="font-size: 0.85rem; font-weight: 700; color: var(--cbsc-navy);">
+                <i class="fa-solid fa-user-graduate" style="color: var(--cbsc-gold); margin-right: 4px;"></i>
+                Estudiante Vinculado / Alumno de Referencia
+              </div>
+              <span id="badge-estudiante-modo" style="font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 9999px; background: #E2E8F0; color: #475569; display: inline-flex; align-items: center; gap: 4px;">
+                Opcional para este trámite
+              </span>
+            </div>
+            <button type="button" onclick="limpiarEstudianteReferenciaPorteria()" style="background: none; border: none; font-size: 0.75rem; color: #64748B; cursor: pointer; text-decoration: underline;">
+              <i class="fa-solid fa-eraser"></i> Limpiar selección
+            </button>
+          </div>
+          <div id="txt-subtitulo-estudiante" style="font-size: 0.75rem; color: #64748B; margin-bottom: 0.65rem;">
+            Opcional: Si este trámite o reunión institucional involucra a un estudiante en particular, puede seleccionarlo a continuación.
+          </div>
+          <div id="grid-estudiante-porteria" class="grid-inputs-estudiante" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem;">
+            <!-- 1. TURNO -->
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--cbsc-navy);">
+                <i class="fa-solid fa-clock"></i> 1. Turno <span id="req-star-turno" class="req-star-estudiante" style="display: none; color: #DC2626;">*</span>
+              </label>
+              <select id="vis-est-turno" class="input-box" onchange="alCambiarTurnoPorteria(this.value)">
+                <option value="Mañana (TM)">Turno Mañana (TM)</option>
+                <option value="Tarde (TT)">Turno Tarde (TT)</option>
+              </select>
+            </div>
+
+            <!-- 2. NIVEL -->
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--cbsc-navy);">
+                <i class="fa-solid fa-layer-group"></i> 2. Nivel <span id="req-star-nivel" class="req-star-estudiante" style="display: none; color: #DC2626;">*</span>
+              </label>
+              <select id="vis-est-nivel" class="input-box" onchange="alCambiarNivelPorteria(this.value)">
+                <!-- Poblado dinámicamente según turno -->
+              </select>
+            </div>
+
+            <!-- 3. CURSO Y PARALELO -->
+            <div>
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--cbsc-navy);">
+                <i class="fa-solid fa-graduation-cap"></i> 3. Curso & Paralelo <span id="req-star-curso" class="req-star-estudiante" style="display: none; color: #DC2626;">*</span>
+              </label>
+              <select id="vis-est-curso" class="input-box" onchange="alCambiarCursoPorteria(this.value)">
+                <option value="">— Seleccionar —</option>
+              </select>
+            </div>
+
+            <!-- 4. NOMBRE DEL ESTUDIANTE (PREDICTIVO) -->
+            <div style="position: relative;">
+              <label style="font-size: 0.78rem; font-weight: 700; color: var(--cbsc-navy);">
+                <i class="fa-solid fa-user"></i> 4. Nombre del Estudiante <span id="req-star-nombre" class="req-star-estudiante" style="display: none; color: #DC2626;">*</span>
+              </label>
+              <div style="position: relative;">
+                <input type="text" id="vis-est-nombre" class="input-box" autocomplete="off"
+                       placeholder="Clic para desplegar o escribe..."
+                       onclick="abrirDropdownEstudiantesPorteria()"
+                       onfocus="abrirDropdownEstudiantesPorteria()"
+                       oninput="filtrarDropdownEstudiantesPorteria(this.value)">
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8; pointer-events: none;"></i>
+              </div>
+              <div id="dropdown-estudiantes-porteria" class="cbsc-dropdown-list" style="display: none;"></div>
+            </div>
+          </div>
+
+          <!-- RECOMENDACIÓN Y VERIFICACIÓN DE AUTORIZACIÓN DE DIRECCIÓN -->
+          <div id="box-alerta-autorizacion-direccion" style="display: none; margin-top: 0.85rem; padding: 0.85rem; border-radius: 8px; background: #FFFBEB; border: 1.5px solid #F59E0B; animation: fadeIn 0.25s ease;">
+            <div style="display: flex; gap: 10px; align-items: flex-start;">
+              <div style="width: 32px; height: 32px; border-radius: 50%; background: #FDE68A; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #B45309; font-size: 1rem;">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                  <div style="font-weight: 800; color: #92400E; font-size: 0.83rem;">
+                    Control de Protección del Menor · Verificación de Dirección
+                  </div>
+                  <span style="background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D; font-size: 0.68rem; font-weight: 800; padding: 1px 6px; border-radius: 4px;">
+                    PROTOCOLO CBSC
+                  </span>
+                </div>
+                <p style="font-size: 0.77rem; color: #78350F; margin: 4px 0 8px 0; line-height: 1.35;">
+                  <strong>Recomendación al Operador:</strong> Todo retiro o visita a un estudiante durante el horario escolar <u>debe contar con autorización previa verificada de Dirección o Coordinación Académica</u> (o pase médico de Enfermería CBSC Care). No permita la salida del alumno sin esta confirmación.
+                </p>
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px dashed #FCD34D;">
+                  <label style="display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 0.78rem; color: #92400E; cursor: pointer; user-select: none;">
+                    <input type="checkbox" id="chk-autorizacion-direccion" style="width: 16px; height: 16px; accent-color: #D97706; cursor: pointer;">
+                    <span>Autorización de Dirección / Coordinación verificada</span>
+                  </label>
+                  <button type="button" id="btn-consultar-enfermeria-rapido" onclick="consultarAutorizacionEnfermeriaRapida()" style="background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; padding: 3px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="Verificar si Enfermería registró salida médica hoy">
+                    <i class="fa-solid fa-stethoscope"></i> Consultar Retiro en Enfermería
+                  </button>
+                </div>
+                <div id="resultado-enfermeria-consulta" style="display: none; margin-top: 6px; font-size: 0.75rem; padding: 6px 8px; border-radius: 6px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTÓN Y BANNER EXCLUSIVO: ¿EL ESTUDIANTE SIGUE EN ENFERMERÍA? -->
+          <div id="box-consulta-sigue-enfermeria" style="display: none; margin-top: 0.85rem; padding: 0.85rem; border-radius: 8px; background: #F0FDF4; border: 1.5px solid #22C55E; animation: fadeIn 0.25s ease;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: #DCFCE7; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #15803D; font-size: 1rem;">
+                  <i class="fa-solid fa-bed-pulse"></i>
+                </div>
+                <div>
+                  <div style="font-weight: 800; color: #166534; font-size: 0.83rem;">
+                    Control de Recojo en Enfermería CBSC Care
+                  </div>
+                  <div style="font-size: 0.74rem; color: #15803D;">
+                    Verifique el estado en camilla del estudiante antes de autorizar el ingreso del familiar.
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="btn-consultar-sigue-enfermeria" onclick="consultarSiEstudianteSigueEnfermeria()" style="background: #16A34A; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 5px rgba(22, 163, 74, 0.25); transition: all 0.2s ease;">
+                <i class="fa-solid fa-stethoscope"></i> ¿El estudiante sigue en Enfermería?
+              </button>
+            </div>
+            <div id="resultado-sigue-enfermeria" style="display: none; margin-top: 0.65rem; padding: 0.65rem 0.85rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600;"></div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; gap: 6px; flex-wrap: wrap;">
+            <label style="font-size: 0.8rem; font-weight: 600;">Oficina / Persona de Destino</label>
+            <button type="button" class="btn-rapido-enfermeria-porteria" onclick="seleccionarDestinoRapidoEnfermeriaPorteria()" style="background: #FEE2E2; color: #B91C1C; border: 1px solid #EF4444; padding: 2px 8px; border-radius: 9999px; font-size: 0.72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="Asignar destino a Enfermería CBSC Care y activar alerta en vivo">
+              <i class="fa-solid fa-heart-pulse"></i> Va a Enfermería (Alerta en Vivo)
+            </button>
+          </div>
+          <input type="text" id="vis-destino" class="input-box" list="dl-departamentos" placeholder="Ej. Enfermería CBSC Care o Dirección General">
+          <datalist id="dl-departamentos"></datalist>
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">Número de Gafete Asignado</label>
+          <input type="text" id="vis-gafete" class="input-box" placeholder="Ej. G-12">
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; font-weight: 600;">Placa Vehicular (Opcional)</label>
+          <input type="text" id="vis-placa" class="input-box" placeholder="Ej. 4521-XDA o Peatonal">
+        </div>
+        <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end;">
+          <button class="btn-register" id="btn-registrar-visita">
+            <i class="fa-solid fa-person-circle-check"></i> Autorizar Ingreso
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visitas Actualmente en Campus -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--cbsc-navy);">
+          <i class="fa-solid fa-building-user" style="color: #475569;"></i> Visitantes Dentro del Campus (<span id="cont-visitas">0</span>)
+        </h2>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Ingreso</th>
+              <th>Visitante / CI</th>
+              <th>Destino &middot; Motivo</th>
+              <th>Gafete</th>
+              <th>Vehículo</th>
+              <th style="text-align: right;">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-visitas">
+            <tr><td colspan="6" style="text-align: center; color: #94A3B8; padding: 2rem;">No hay visitantes externos en campus en este momento.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Historial de Salidas / Visitantes Retirados con Consulta por Fecha -->
+    <div class="card" id="card-historial-salidas">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--cbsc-navy); margin: 0;">
+            <i class="fa-solid fa-clock-rotate-left" style="color: var(--cbsc-gold);"></i> Historial de Salidas y Visitas Concluidas (<span id="cont-historial">0</span>)
+          </h2>
+          <p style="font-size: 0.75rem; color: #64748B; margin-top: 2px;">
+            Bitácora de visitantes que salieron del campus &middot; Filtro por fecha e historial permanente
+          </p>
+        </div>
+
+        <!-- Filtro interactivo por fecha -->
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <label for="filtro-fecha-historial" style="font-size: 0.8rem; font-weight: 700; color: #475569;">
+            <i class="fa-solid fa-calendar-day"></i> Fecha:
+          </label>
+          <input type="date" id="filtro-fecha-historial" class="input-box" style="padding: 0.35rem 0.65rem; font-size: 0.82rem; min-height: 36px; width: auto;" onchange="consultarHistorialPorFecha(this.value)">
+          <button type="button" onclick="consultarHistorialHoy()" style="background: var(--cbsc-navy); color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="Ver las salidas de hoy">
+            <i class="fa-solid fa-calendar-check"></i> Hoy
+          </button>
+          <button type="button" onclick="consultarHistorialTodas()" style="background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;" title="Ver todas las visitas archivadas">
+            Ver Todas
+          </button>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Horarios & Estadía</th>
+              <th>Visitante / CI</th>
+              <th>Destino &middot; Motivo &middot; Ref. Estudiante</th>
+              <th>Gafete / Placa</th>
+              <th style="text-align: right;">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-historial">
+            <tr><td colspan="6" style="text-align: center; color: #94A3B8; padding: 2rem;">No hay salidas registradas para la fecha seleccionada.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Colegio Británico Santa Cruz &middot; Santa Cruz de la Sierra, Bolivia &middot; Seguridad y Portería</p>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div id="cbsc-toast">
+    <i class="fa-solid fa-circle-check" id="cbsc-toast-icon" style="color: #10B981; font-size: 1.2rem;"></i>
+    <div>
+      <div id="cbsc-toast-title" style="font-weight: 700; font-size: 0.85rem;">Éxito</div>
+      <div id="cbsc-toast-msg" style="font-size: 0.8rem; color: #94A3B8;">Operación completada</div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==============================================================
+     * CONTROLADOR FRONTEND — CONTROL DE VISITAS PORTERÍA ACCESIBLE
+     * ==============================================================
+     */
+    function inicializarPreferenciasUI() {
+      var savedTheme = localStorage.getItem('cbsc_theme') || 'light';
+      var savedSize = localStorage.getItem('cbsc_text_size') || 'normal';
+      aplicarTema(savedTheme);
+      aplicarTamanoTexto(savedSize);
+    }
+
+    function aplicarTema(tema) {
+      document.documentElement.setAttribute('data-theme', tema);
+      localStorage.setItem('cbsc_theme', tema);
+      var icon = document.getElementById('icon-theme');
+      if (icon) {
+        icon.className = tema === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      }
+    }
+
+    function alternarTema() {
+      var actual = document.documentElement.getAttribute('data-theme') || 'light';
+      aplicarTema(actual === 'dark' ? 'light' : 'dark');
+    }
+
+    function aplicarTamanoTexto(tamano) {
+      document.documentElement.setAttribute('data-text-size', tamano);
+      localStorage.setItem('cbsc_text_size', tamano);
+      var btn = document.getElementById('btn-toggle-size');
+      if (btn) {
+        btn.textContent = tamano === 'large' ? 'A (Normal)' : 'A+';
+      }
+    }
+
+    function alternarTamanoTexto() {
+      var actual = document.documentElement.getAttribute('data-text-size') || 'normal';
+      aplicarTamanoTexto(actual === 'large' ? 'normal' : 'large');
+    }
+
+    function obtenerTimestampSantaCruz() {
+      try {
+        return new Intl.DateTimeFormat('es-BO', {
+          timeZone: 'America/La_Paz',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        }).format(new Date());
+      } catch(e) {
+        var d = new Date();
+        return d.toTimeString().split(' ')[0];
+      }
+    }
+
+    function showToast(titulo, mensaje, isError) {
+      var toast = document.getElementById('cbsc-toast');
+      if (!toast) return;
+      var icon = document.getElementById('cbsc-toast-icon');
+      var tTitle = document.getElementById('cbsc-toast-title');
+      var tMsg = document.getElementById('cbsc-toast-msg');
+      var hora = obtenerTimestampSantaCruz();
+
+      tTitle.textContent = titulo + ' (' + hora + ')';
+      tMsg.textContent = mensaje;
+
+      if (isError) {
+        toast.className = 'error show';
+        if (icon) {
+          icon.className = 'fa-solid fa-circle-exclamation';
+          icon.style.color = '#EF4444';
+        }
+      } else {
+        toast.className = 'show';
+        if (icon) {
+          icon.className = 'fa-solid fa-circle-check';
+          icon.style.color = '#10B981';
+        }
+      }
+
+      setTimeout(function() {
+        toast.classList.remove('show');
+      }, 4500);
+    }
+
+    // Variables de estado del Padrón en Portería
+    window.ESTUDIANTES_POR_CURSO_PORTERIA = {};
+
+    var CBSC_ESTRUCTURA_ACADEMICA = {
+      "Mañana (TM)": {
+        "Primaria": [
+          "1ro Primaria A", "1ro Primaria B", "1ro Primaria C",
+          "2do Primaria A", "2do Primaria B", "2do Primaria C",
+          "3ro Primaria A", "3ro Primaria B", "3ro Primaria C",
+          "4to Primaria A", "4to Primaria B", "4to Primaria C",
+          "5to Primaria A", "5to Primaria B", "5to Primaria C",
+          "6to Primaria A", "6to Primaria B", "6to Primaria C"
+        ],
+        "Secundaria": [
+          "1ro Secundaria A", "1ro Secundaria B", "1ro Secundaria C",
+          "2do Secundaria A", "2do Secundaria B", "2do Secundaria C",
+          "3ro Secundaria A", "3ro Secundaria B", "3ro Secundaria C",
+          "4to Secundaria A", "4to Secundaria B", "4to Secundaria C",
+          "5to Secundaria A", "5to Secundaria B", "5to Secundaria C",
+          "6to Secundaria A", "6to Secundaria B", "6to Secundaria C"
+        ]
+      },
+      "Tarde (TT)": {
+        "Nivel Inicial": [
+          "Inicial 1A TT", "Inicial 2A TT"
+        ],
+        "Primaria": [
+          "1ro Primaria A TT", "2do Primaria A TT", "3ro Primaria A TT",
+          "4to Primaria A TT", "5to Primaria A TT", "6to Primaria A TT"
+        ],
+        "Secundaria": [
+          "1ro Secundaria A TT", "2do Secundaria A TT", "3ro Secundaria A TT",
+          "4to Secundaria A TT", "5to Secundaria A TT", "6to Secundaria A TT"
+        ]
+      }
+    };
+
+    /**
+     * 1. Al cambiar Turno: actualiza opciones del selector de Nivel
+     */
+    function alCambiarTurnoPorteria(turno) {
+      var selNivel = document.getElementById("vis-est-nivel");
+      if (!selNivel) return;
+      selNivel.innerHTML = "";
+
+      var niveles = Object.keys(CBSC_ESTRUCTURA_ACADEMICA[turno] || CBSC_ESTRUCTURA_ACADEMICA["Mañana (TM)"]);
+      niveles.forEach(function(n) {
+        var opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        selNivel.appendChild(opt);
+      });
+
+      alCambiarNivelPorteria(selNivel.value);
+    }
+
+    /**
+     * 2. Al cambiar Nivel: actualiza opciones del selector de Curso & Paralelo
+     */
+    function alCambiarNivelPorteria(nivel) {
+      var selTur = document.getElementById("vis-est-turno");
+      var turno = selTur ? selTur.value : "Mañana (TM)";
+      var selCurso = document.getElementById("vis-est-curso");
+      if (!selCurso) return;
+      selCurso.innerHTML = '<option value="">— Seleccionar —</option>';
+
+      var cursos = (CBSC_ESTRUCTURA_ACADEMICA[turno] && CBSC_ESTRUCTURA_ACADEMICA[turno][nivel]) || [];
+      cursos.forEach(function(cur) {
+        var opt = document.createElement("option");
+        opt.value = cur;
+        opt.textContent = cur;
+        selCurso.appendChild(opt);
+      });
+
+      alCambiarCursoPorteria("");
+    }
+
+    /**
+     * 3. Al cambiar Curso: limpia buscador y precarga nómina
+     */
+    function alCambiarCursoPorteria(curso) {
+      var inp = document.getElementById("vis-est-nombre");
+      if (inp) {
+        inp.value = "";
+        inp.classList.remove("is-valid", "is-invalid");
+      }
+      var drop = document.getElementById("dropdown-estudiantes-porteria");
+      if (drop) drop.style.display = "none";
+
+      if (curso) {
+        cargarEstudiantesCursoPorteria(curso);
+      }
+    }
+
+    function esMotivoRequiereEstudiante(motivo) {
+      if (!motivo) return false;
+      var m = String(motivo).toLowerCase();
+      return m.indexOf("retiro") !== -1 ||
+             (m.indexOf("visita") !== -1 && (m.indexOf("estudiant") !== -1 || m.indexOf("alumno") !== -1 || m.indexOf("requerimiento") !== -1)) ||
+             m.indexOf("estudiante") !== -1;
+    }
+
+    function limpiarEstudianteReferenciaPorteria() {
+      var inp = document.getElementById("vis-est-nombre");
+      if (inp) {
+        inp.value = "";
+        inp.classList.remove("is-valid", "is-invalid");
+      }
+      var selCurso = document.getElementById("vis-est-curso");
+      if (selCurso) {
+        selCurso.value = "";
+        selCurso.classList.remove("is-valid", "is-invalid");
+      }
+      var drop = document.getElementById("dropdown-estudiantes-porteria");
+      if (drop) drop.style.display = "none";
+      var chk = document.getElementById("chk-autorizacion-direccion");
+      if (chk) chk.checked = false;
+      var resDiv = document.getElementById("resultado-enfermeria-consulta");
+      if (resDiv) {
+        resDiv.style.display = "none";
+        resDiv.innerHTML = "";
+      }
+      var resSigue = document.getElementById("resultado-sigue-enfermeria");
+      if (resSigue) {
+        resSigue.style.display = "none";
+        resSigue.innerHTML = "";
+      }
+      var boxSigue = document.getElementById("box-consulta-sigue-enfermeria");
+      if (boxSigue && (destActual.indexOf("enfermer") !== -1 || motActual.indexOf("enfermer") !== -1)) {
+        boxSigue.style.display = "block";
+      }
+      showToast("Referencia", "Estudiante de referencia limpiado.", false);
+    }
+
+    function alCambiarMotivoPorteria(motivo) {
+      var mNorm = (motivo || "").toLowerCase();
+      var esReq = esMotivoRequiereEstudiante(motivo);
+      
+      var boxEst = document.getElementById("box-estudiante-porteria");
+      var badgeModo = document.getElementById("badge-estudiante-modo");
+      var txtSub = document.getElementById("txt-subtitulo-estudiante");
+      var alertaDir = document.getElementById("box-alerta-autorizacion-direccion");
+      var boxSigueEnf = document.getElementById("box-consulta-sigue-enfermeria");
+      var reqStars = document.querySelectorAll(".req-star-estudiante");
+      var inpDest = document.getElementById("vis-destino");
+      var estNom = document.getElementById("vis-est-nombre") ? document.getElementById("vis-est-nombre").value.trim() : "";
+      var estCur = document.getElementById("vis-est-curso") ? document.getElementById("vis-est-curso").value.trim() : "";
+
+      var esMotivoEnfermeria = mNorm.indexOf("enfermer") !== -1 || mNorm.indexOf("cbsc care") !== -1;
+      if (boxSigueEnf) {
+        boxSigueEnf.style.display = esMotivoEnfermeria ? "block" : "none";
+      }
+
+      if (esReq) {
+        if (boxEst) {
+          boxEst.style.border = "2px solid #D97706";
+          boxEst.style.background = "rgba(245, 158, 11, 0.08)";
+        }
+        if (badgeModo) {
+          badgeModo.style.background = "#DC2626";
+          badgeModo.style.color = "#FFFFFF";
+          badgeModo.innerHTML = '<i class="fa-solid fa-asterisk" style="font-size: 0.65rem;"></i> OBLIGATORIO PARA ESTE MOTIVO';
+        }
+        if (txtSub) {
+          txtSub.innerHTML = '<span style="color: #B91C1C; font-weight: 700;"><i class="fa-solid fa-triangle-exclamation"></i> Al retirar o visitar a un estudiante es estrictamente obligatorio registrar Turno, Curso y Nombre del alumno.</span>';
+        }
+        if (alertaDir) alertaDir.style.display = "block";
+        reqStars.forEach(function(s) { s.style.display = "inline"; });
+
+        if (inpDest && (!inpDest.value || inpDest.value === "Dirección / Secretaría" || inpDest.value.indexOf("Retiro de:") === 0 || inpDest.value.indexOf("Visita a:") === 0 || inpDest.value.indexOf("Enfermería") === 0)) {
+          if (esMotivoEnfermeria) {
+            inpDest.value = estNom ? "Enfermería CBSC Care — Ref: " + estNom + (estCur ? " (" + estCur + ")" : "") : "Enfermería CBSC Care";
+          } else if (mNorm.indexOf("visita") !== -1) {
+            inpDest.value = estNom ? "Visita a: " + estNom + (estCur ? " (" + estCur + ")" : "") : "Visita a Estudiante";
+          } else {
+            inpDest.value = estNom ? "Retiro de: " + estNom + (estCur ? " (" + estCur + ")" : "") : "Retiro de Estudiante";
+          }
+        }
+      } else {
+        if (boxEst) {
+          boxEst.style.border = "1.5px solid var(--cbsc-gold)";
+          boxEst.style.background = "rgba(212, 175, 55, 0.07)";
+        }
+        if (badgeModo) {
+          badgeModo.style.background = "#E2E8F0";
+          badgeModo.style.color = "#475569";
+          badgeModo.textContent = "Opcional para este trámite";
+        }
+        if (txtSub) {
+          txtSub.innerHTML = 'Opcional: Si este trámite o reunión institucional involucra a un estudiante en particular, puede seleccionarlo a continuación.';
+        }
+        if (alertaDir) alertaDir.style.display = "none";
+        reqStars.forEach(function(s) { s.style.display = "none"; });
+        var chk = document.getElementById("chk-autorizacion-direccion");
+        if (chk) chk.checked = false;
+      }
+    }
+
+    function seleccionarDestinoRapidoEnfermeriaPorteria() {
+      var inpDest = document.getElementById("vis-destino");
+      var selMot = document.getElementById("vis-motivo");
+      var boxSigueEnf = document.getElementById("box-consulta-sigue-enfermeria");
+      var estNom = document.getElementById("vis-est-nombre") ? document.getElementById("vis-est-nombre").value.trim() : "";
+      var estCur = document.getElementById("vis-est-curso") ? document.getElementById("vis-est-curso").value.trim() : "";
+      if (inpDest) {
+        inpDest.value = estNom
+          ? "Enfermería CBSC Care — Ref: " + estNom + (estCur ? " (" + estCur + ")" : "")
+          : "Enfermería CBSC Care";
+      }
+      if (selMot) {
+        for (var i = 0; i < selMot.options.length; i++) {
+          if (selMot.options[i].value.toLowerCase().indexOf("enfermer") !== -1) {
+            selMot.selectedIndex = i;
+            break;
+          }
+        }
+        alCambiarMotivoPorteria(selMot.value);
+      }
+      if (boxSigueEnf) boxSigueEnf.style.display = "block";
+      showToast("🩺 Destino: Enfermería CBSC Care", "Al autorizar el ingreso se enviará una alerta en vivo a Enfermería.", false);
+    }
+
+    function consultarAutorizacionEnfermeriaRapida() {
+      var estNom = document.getElementById("vis-est-nombre") ? document.getElementById("vis-est-nombre").value.trim() : "";
+      var resDiv = document.getElementById("resultado-enfermeria-consulta");
+      if (!resDiv) return;
+
+      resDiv.style.display = "block";
+      resDiv.style.background = "#EFF6FF";
+      resDiv.style.border = "1px solid #BFDBFE";
+      resDiv.style.color = "#1E40AF";
+      resDiv.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Consultando registros de hoy en Enfermería CBSC Care...';
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && resp.exito && resp.autorizaciones && resp.autorizaciones.length > 0) {
+              var aut = resp.autorizaciones[0];
+              resDiv.style.background = "#ECFDF5";
+              resDiv.style.border = "1px solid #A7F3D0";
+              resDiv.style.color = "#065F46";
+              resDiv.innerHTML = '<i class="fa-solid fa-circle-check"></i> <strong>Pase Médico Confirmado:</strong> Retiro autorizado por <strong>' + (aut.enfermero || "Enfermería CBSC Care") + '</strong> a horas <strong>' + (aut.horaSalida || aut.horaIngreso || "hoy") + '</strong> para <em>' + aut.estudiante + ' (' + aut.curso + ')</em>. Motivo: ' + (aut.motivo || "Atención médica");
+              var chk = document.getElementById("chk-autorizacion-direccion");
+              if (chk) chk.checked = true;
+              showToast("🩺 Retiro Médico Verificado", "Enfermería CBSC Care confirmó el pase de salida médica para este alumno.", false);
+            } else {
+              resDiv.style.background = "#FFFBEB";
+              resDiv.style.border = "1px solid #FCD34D";
+              resDiv.style.color = "#92400E";
+              resDiv.innerHTML = '<i class="fa-solid fa-circle-info"></i> No se encontró pase médico de retiro registrado hoy en Enfermería para "' + (estNom || "este criterio") + '". Si es retiro por otros motivos (familiar, permiso), verifique con <strong>Dirección o Coordinación</strong>.';
+            }
+          })
+          .withFailureHandler(function(err) {
+            resDiv.style.background = "#FEF2F2";
+            resDiv.style.border = "1px solid #FECACA";
+            resDiv.style.color = "#991B1B";
+            resDiv.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> No se pudo consultar la hoja de Enfermería: ' + (err.message || err);
+          })
+          .consultarAutorizacionesRetiroHoy(estNom);
+      } else {
+        resDiv.innerHTML = '<i class="fa-solid fa-circle-info"></i> Modo local: verificación simulada.';
+      }
+    }
+
+    function consultarSiEstudianteSigueEnfermeria() {
+      var inpEst = document.getElementById("vis-est-nombre");
+      var estNom = inpEst ? inpEst.value.trim() : "";
+      var inpCur = document.getElementById("vis-est-curso");
+      var estCur = inpCur ? inpCur.value.trim() : "";
+      var resDiv = document.getElementById("resultado-sigue-enfermeria");
+      if (!resDiv) return;
+
+      if (!estNom) {
+        resDiv.style.display = "block";
+        resDiv.style.background = "#FEF3C7";
+        resDiv.style.border = "1px solid #FCD34D";
+        resDiv.style.color = "#92400E";
+        resDiv.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Por favor selecciona primero al estudiante en la casilla de referencia para consultar si continúa en Enfermería.';
+        if (inpEst) {
+          inpEst.focus();
+          inpEst.classList.add("is-invalid");
+        }
+        return;
+      }
+
+      var btn = document.getElementById("btn-consultar-sigue-enfermeria");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Consultando Enfermería...';
+      }
+
+      resDiv.style.display = "block";
+      resDiv.style.background = "#EFF6FF";
+      resDiv.style.border = "1px solid #BFDBFE";
+      resDiv.style.color = "#1E40AF";
+      resDiv.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando estancia en vivo de <strong>' + estNom + '</strong> en la Enfermería CBSC Care...';
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (btn) {
+              btn.disabled = false;
+              btn.innerHTML = '<i class="fa-solid fa-stethoscope"></i> ¿El estudiante sigue en Enfermería?';
+            }
+            if (!resp || !resp.exito) {
+              resDiv.style.background = "#FEF2F2";
+              resDiv.style.border = "1px solid #FECACA";
+              resDiv.style.color = "#991B1B";
+              resDiv.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> No se pudo consultar con Enfermería: ' + (resp ? resp.error : "Sin respuesta");
+              return;
+            }
+
+            if (!resp.encontrado) {
+              resDiv.style.background = "#EFF6FF";
+              resDiv.style.border = "1.5px solid #93C5FD";
+              resDiv.style.color = "#1E40AF";
+              resDiv.innerHTML = '<div style="display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-circle-info" style="font-size: 1.1rem; color: #2563EB;"></i><div><strong>Sin registro de atención hoy:</strong> El estudiante <em>' + estNom + '</em> no figura en los registros de ingreso a Enfermería el día de hoy. Por favor verifique con <strong>Dirección o Coordinación</strong> antes de permitir el retiro.</div></div>';
+              showToast("Enfermería CBSC Care", "No se registra atención médica hoy para " + estNom + ".", false);
+              return;
+            }
+
+            if (resp.sigueEnEnfermeria) {
+              resDiv.style.background = "#ECFDF5";
+              resDiv.style.border = "1.5px solid #10B981";
+              resDiv.style.color = "#065F46";
+              resDiv.innerHTML = 
+                '<div style="display:flex; align-items:center; gap:8px;">' +
+                  '<span style="width:12px; height:12px; border-radius:50%; background:#10B981; display:inline-block; box-shadow:0 0 0 3px rgba(16,185,129,0.3); flex-shrink:0;"></span>' +
+                  '<div><strong style="color: #065F46;">CONFIRMADO · SIGUE EN ENFERMERÍA:</strong> El alumno <strong>' + resp.estudiante + '</strong> (' + (resp.curso || estCur) + ') continúa en reposo en camilla desde las <strong>' + (resp.horaIngreso || '--:--') + '</strong>. Estado: <em>' + (resp.destinoFinal || 'En camilla') + '</em> (Atendido por ' + (resp.enfermero || 'Enfermería') + ').</div>' +
+                '</div>';
+              var chk = document.getElementById("chk-autorizacion-direccion");
+              if (chk) chk.checked = true;
+              showToast("🛏️ Estudiante en Enfermería", resp.estudiante + " continúa en camilla en Enfermería.", false);
+            } else {
+              resDiv.style.background = "#FFFBEB";
+              resDiv.style.border = "1.5px solid #F59E0B";
+              resDiv.style.color = "#92400E";
+              resDiv.innerHTML = 
+                '<div style="display:flex; align-items:center; gap:8px;">' +
+                  '<i class="fa-solid fa-person-walking-arrow-right" style="font-size:1.15rem; color:#D97706; flex-shrink:0;"></i>' +
+                  '<div><strong style="color: #92400E;">AVISO · YA NO ESTÁ EN ENFERMERÍA:</strong> El alumno <strong>' + resp.estudiante + '</strong> fue dado de alta y salió de Enfermería a las <strong>' + (resp.horaSalida || '--:--') + '</strong> con destino a: <em>' + (resp.destinoFinal || 'Regresó al aula') + '</em>. No se encuentra en camilla.</div>' +
+                '</div>';
+              showToast("🏃 Ya Salió de Enfermería", resp.estudiante + " ya fue dado de alta a las " + (resp.horaSalida || '--:--'), true);
+            }
+          })
+          .withFailureHandler(function(err) {
+            if (btn) {
+              btn.disabled = false;
+              btn.innerHTML = '<i class="fa-solid fa-stethoscope"></i> ¿El estudiante sigue en Enfermería?';
+            }
+            resDiv.style.background = "#FEF2F2";
+            resDiv.style.border = "1px solid #FECACA";
+            resDiv.style.color = "#991B1B";
+            resDiv.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Error al conectar con Enfermería: ' + (err.message || err);
+          })
+          .consultarEstudianteSigueEnEnfermeria(estNom, estCur);
+      } else {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-stethoscope"></i> ¿El estudiante sigue en Enfermería?';
+        }
+        resDiv.innerHTML = '<i class="fa-solid fa-circle-info"></i> Modo local de prueba.';
+      }
+    }
+
+    function cargarEstudiantesCursoPorteria(curso, callback) {
+      if (!curso) return;
+      if (typeof CBSC_PadronLocal !== "undefined") {
+        var listaLocal = CBSC_PadronLocal.obtenerEstudiantes(curso);
+        if (listaLocal && listaLocal.length > 0) {
+          window.ESTUDIANTES_POR_CURSO_PORTERIA[curso] = listaLocal;
+          if (callback) callback(listaLocal);
+          return;
+        }
+      }
+
+      if (window.ESTUDIANTES_POR_CURSO_PORTERIA[curso]) {
+        if (callback) callback(window.ESTUDIANTES_POR_CURSO_PORTERIA[curso]);
+        return;
+      }
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && resp.exito && resp.estudiantes) {
+              window.ESTUDIANTES_POR_CURSO_PORTERIA[curso] = resp.estudiantes;
+              if (callback) callback(resp.estudiantes);
+            }
+          })
+          .withFailureHandler(function(err) {
+            console.warn("Error cargando estudiantes del curso en portería:", err);
+          })
+          .obtenerEstudiantesCurso(curso);
+      }
+    }
+
+    function abrirDropdownEstudiantesPorteria() {
+      var selCurso = document.getElementById("vis-est-curso");
+      var curso = selCurso ? selCurso.value : "";
+      var dropdown = document.getElementById("dropdown-estudiantes-porteria");
+      var inp = document.getElementById("vis-est-nombre");
+      if (!dropdown) return;
+
+      if (!curso) {
+        var textoActual = inp ? inp.value.trim() : "";
+        if (textoActual.length >= 2) {
+          filtrarDropdownEstudiantesPorteria(textoActual);
+          return;
+        }
+        dropdown.innerHTML = '<div style="padding: 12px; color: #64748B; text-align: center; font-size: 0.85rem;"><i class="fa-solid fa-magnifying-glass" style="margin-right:6px; color:var(--cbsc-gold);"></i> Escribe el nombre o carnet para búsqueda en todo el colegio, o selecciona un curso arriba</div>';
+        dropdown.style.display = "block";
+        return;
+      }
+
+      if (typeof CBSC_PadronLocal !== "undefined" && CBSC_PadronLocal.obtenerEstudiantes(curso).length > 0) {
+        filtrarDropdownEstudiantesPorteria(inp ? inp.value : "");
+        return;
+      }
+
+      dropdown.innerHTML = '<div style="padding: 12px; color: #64748B; text-align: center; font-size: 0.85rem;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando estudiantes de ' + curso + '...</div>';
+      dropdown.style.display = "block";
+
+      cargarEstudiantesCursoPorteria(curso, function(lista) {
+        filtrarDropdownEstudiantesPorteria(inp ? inp.value : "");
+      });
+    }
+
+    function normalizarBusquedaPorteria(str) {
+      if (typeof CBSC_PadronLocal !== "undefined") {
+        return CBSC_PadronLocal.normalizar(str);
+      }
+      return (str || "").toString().toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function filtrarDropdownEstudiantesPorteria(texto) {
+      var dropdown = document.getElementById("dropdown-estudiantes-porteria");
+      var selCurso = document.getElementById("vis-est-curso");
+      if (!dropdown) return;
+
+      var curso = selCurso ? selCurso.value : "";
+      var q = normalizarBusquedaPorteria(texto);
+      var filtrados = [];
+
+      if (typeof CBSC_PadronLocal !== "undefined") {
+        filtrados = CBSC_PadronLocal.buscar(texto, curso || null, 35);
+      } else {
+        var lista = (curso && window.ESTUDIANTES_POR_CURSO_PORTERIA[curso]) ? window.ESTUDIANTES_POR_CURSO_PORTERIA[curso] : [];
+        filtrados = lista.filter(function(e) {
+          if (!q) return true;
+          return normalizarBusquedaPorteria(e.nombre).indexOf(q) !== -1 || (e.ci && e.ci.indexOf(q) !== -1);
+        });
+      }
+
+      if (filtrados.length === 0) {
+        var msgNo = curso ?
+          ('No se encontraron coincidencias para "' + (texto || '') + '" en este curso.') :
+          ('No se encontraron estudiantes con "' + (texto || '') + '" en el colegio.');
+        dropdown.innerHTML = '<div style="padding: 12px; color: #94A3B8; text-align: center; font-size: 0.85rem;">' + msgNo + '</div>';
+        dropdown.style.display = "block";
+        return;
+      }
+
+      dropdown.innerHTML = "";
+      filtrados.slice(0, 35).forEach(function(est) {
+        var item = document.createElement("div");
+        item.className = "cbsc-dropdown-item";
+        item.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:9px 12px; cursor:pointer; border-bottom:1px solid #F1F5F9;";
+        
+        var badgeCursoHtml = est.curso ? ('<span style="display:inline-block; font-size:0.72rem; padding:2px 7px; border-radius:4px; background:#EEF2F6; color:#1E3A8A; font-weight:700; margin-left:8px;">' + est.curso + '</span>') : '';
+        var ciHtml = est.ci ? ('<span style="font-size:0.75rem; color:#64748B; margin-left:8px;">C.I. ' + est.ci + '</span>') : '';
+
+        item.innerHTML = 
+          '<div>' +
+            '<strong>' + est.nombre + '</strong>' +
+            badgeCursoHtml +
+            ciHtml +
+          '</div>' +
+          '<i class="fa-solid fa-angle-right" style="color: var(--cbsc-gold); font-size: 0.75rem;"></i>';
+
+        item.onmousedown = function(ev) {
+          ev.preventDefault();
+          seleccionarEstudiantePorteria(est.nombre, est.curso);
+        };
+        dropdown.appendChild(item);
+      });
+      dropdown.style.display = "block";
+    }
+
+    function seleccionarEstudiantePorteria(nombre, curso) {
+      var inpEst = document.getElementById("vis-est-nombre");
+      var dropdown = document.getElementById("dropdown-estudiantes-porteria");
+      if (inpEst) {
+        inpEst.value = nombre;
+        inpEst.classList.add("is-valid");
+        inpEst.classList.remove("is-invalid");
+      }
+      var selCurso = document.getElementById("vis-est-curso");
+      if (selCurso) {
+        if (curso && (!selCurso.value || selCurso.value !== curso)) {
+          var encontrado = false;
+          for (var optIdx = 0; optIdx < selCurso.options.length; optIdx++) {
+            var optVal = selCurso.options[optIdx].value;
+            if (optVal === curso || (typeof CBSC_PadronLocal !== 'undefined' && CBSC_PadronLocal.normalizar(optVal) === CBSC_PadronLocal.normalizar(curso))) {
+              selCurso.selectedIndex = optIdx;
+              encontrado = true;
+              break;
+            }
+          }
+          if (!encontrado && curso) {
+            var nuevaOpt = document.createElement("option");
+            nuevaOpt.value = curso;
+            nuevaOpt.textContent = curso;
+            nuevaOpt.selected = true;
+            selCurso.appendChild(nuevaOpt);
+          }
+        }
+        selCurso.classList.remove("is-invalid");
+      }
+      if (dropdown) dropdown.style.display = "none";
+
+      var inpDest = document.getElementById("vis-destino");
+      var selMot = document.getElementById("vis-motivo");
+      var destActual = inpDest ? inpDest.value.toLowerCase() : "";
+      var motActual = selMot ? selMot.value.toLowerCase() : "";
+      if (inpDest) {
+        if (destActual.indexOf("enfermer") !== -1 || motActual.indexOf("enfermer") !== -1) {
+          inpDest.value = "Enfermería CBSC Care — Ref: " + nombre + " (" + (curso || "") + ")";
+        } else if (motActual.indexOf("visita") !== -1) {
+          inpDest.value = "Visita a: " + nombre + " (" + (curso || "") + ")";
+        } else {
+          inpDest.value = "Retiro de: " + nombre + " (" + (curso || "") + ")";
+        }
+      }
+
+      var resDiv = document.getElementById("resultado-enfermeria-consulta");
+      if (resDiv) {
+        resDiv.style.display = "none";
+        resDiv.innerHTML = "";
+      }
+      var resSigue = document.getElementById("resultado-sigue-enfermeria");
+      if (resSigue) {
+        resSigue.style.display = "none";
+        resSigue.innerHTML = "";
+      }
+      var boxSigue = document.getElementById("box-consulta-sigue-enfermeria");
+      if (boxSigue && (destActual.indexOf("enfermer") !== -1 || motActual.indexOf("enfermer") !== -1)) {
+        boxSigue.style.display = "block";
+      }
+    }
+
+    // Cerrar dropdown al hacer clic fuera
+    document.addEventListener("click", function(e) {
+      var drop = document.getElementById("dropdown-estudiantes-porteria");
+      var inp = document.getElementById("vis-est-nombre");
+      if (drop && inp && !drop.contains(e.target) && e.target !== inp) {
+        drop.style.display = "none";
+      }
+    });
+
+    function validarTextoInput(elem, minLen) {
+      if (!elem) return;
+      if (elem.value.trim().length >= minLen) {
+        elem.classList.add('is-valid');
+        elem.classList.remove('is-invalid');
+      } else {
+        elem.classList.remove('is-valid');
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      // ⚡ Inicializar motor de nómina estudiantil en memoria local (0 ms / SWR)
+      if (typeof CBSC_PadronLocal !== "undefined") {
+        CBSC_PadronLocal.init({
+          onReady: function(est) {
+            for (var c in est.estudiantesPorCurso) {
+              window.ESTUDIANTES_POR_CURSO_PORTERIA[c] = est.estudiantesPorCurso[c];
+            }
+          },
+          onUpdate: function(est) {
+            for (var c in est.estudiantesPorCurso) {
+              window.ESTUDIANTES_POR_CURSO_PORTERIA[c] = est.estudiantesPorCurso[c];
+            }
+          }
+        });
+      }
+
+      inicializarPreferenciasUI();
+      iniciarReloj();
+      cargarEstado();
+
+      var btnOp = document.getElementById("lbl-operador");
+      if (btnOp) {
+        btnOp.addEventListener("click", function() {
+          var actual = localStorage.getItem("cbsc_active_user") || localStorage.getItem("cbsc_porteria_user") || "";
+          var nuevo = prompt("Cambiar cuenta de operador o garita (@britanico.edu.bo):", actual);
+          if (nuevo !== null && nuevo.trim()) {
+            try {
+              localStorage.setItem("cbsc_porteria_user", nuevo.trim());
+              localStorage.setItem("cbsc_active_user", nuevo.trim());
+            } catch(e) {}
+            cargarEstado(nuevo.trim());
+          }
+        });
+      }
+
+      setInterval(function() {
+        if (!document.hidden) {
+          cargarEstado();
+        }
+      }, 35000);
+
+      document.addEventListener("visibilitychange", function() {
+        if (!document.hidden) {
+          cargarEstado();
+        }
+      });
+
+      document.getElementById("btn-registrar-visita").addEventListener("click", registrarVisitaClick);
+
+      // Inicializar Turno y Cursos según Estándar CBSC (1° Turno, 2° Curso & Paralelo)
+      var selTur = document.getElementById("vis-est-turno");
+      if (selTur) {
+        alCambiarTurnoPorteria(selTur.value || "Mañana (TM)");
+      }
+
+      // Procesar parámetros de URL (Enlaces desde Hub Central, Enfermería o Trazabilidad)
+      try {
+        var pPage = "<?= paramPage ?>".toLowerCase();
+        var pMot = "<?= paramMotivo ?>";
+        var pEst = "<?= paramEstudiante ?>";
+        var pCur = "<?= paramCurso ?>";
+
+        if (pPage === "retrasos" || pPage === "retraso" || pMot.toLowerCase().indexOf("retiro") !== -1 || pMot.toLowerCase().indexOf("estudiante") !== -1) {
+          var selMot = document.getElementById("vis-motivo");
+          if (selMot) {
+            selMot.value = "Retiro de Estudiante";
+            alCambiarMotivoPorteria("Retiro de Estudiante");
+          }
+        }
+        if (pEst) {
+          var inpNom = document.getElementById("vis-est-nombre");
+          if (inpNom) inpNom.value = pEst;
+        }
+        if (pCur) {
+          var selCur = document.getElementById("vis-est-curso");
+          if (selCur) selCur.value = pCur;
+        }
+        if (pPage === "historial" || pPage === "salidas") {
+          var elHist = document.getElementById("card-historial-salidas");
+          if (elHist) elHist.scrollIntoView({ behavior: "smooth" });
+        } else if (pPage === "vehiculos") {
+          var inpPlaca = document.getElementById("vis-gafete");
+          if (inpPlaca) inpPlaca.focus();
+        }
+      } catch(eParam) {}
+    });
+
+    function iniciarReloj() {
+      function tick() {
+        var el = document.getElementById("live-clock-porteria");
+        if (el) {
+          el.textContent = new Date().toLocaleTimeString("es-BO", { timeZone: "America/La_Paz" }) + " (UTC-4)";
+        }
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function cargarEstado(emailForzado) {
+      var email = emailForzado || "";
+      if (!email) {
+        try {
+          email = localStorage.getItem("cbsc_active_user") || localStorage.getItem("cbsc_porteria_user") || "";
+        } catch(e) {}
+      }
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && resp.exito) {
+              document.getElementById("lbl-operador").innerHTML = '<i class="fa-solid fa-id-badge" style="margin-right: 4px;"></i> ' + (resp.operador || "Garita Principal") + ' <i class="fa-solid fa-arrows-rotate" style="font-size: 0.7rem; color: var(--cbsc-gold); margin-left: 4px;"></i>';
+              if (resp.puertas && Array.isArray(resp.puertas) && resp.puertas.length > 0) {
+                actualizarSelectPuertas(resp.puertas);
+              }
+              if (resp.motivos && Array.isArray(resp.motivos) && resp.motivos.length > 0) {
+                actualizarSelectMotivos(resp.motivos);
+              }
+              if (resp.departamentos && Array.isArray(resp.departamentos) && resp.departamentos.length > 0) {
+                actualizarDatalistDepartamentos(resp.departamentos);
+              }
+              renderizarVisitas(resp.visitasActivas || []);
+              if (resp.historialSalidasHoy) {
+                renderizarHistorial(resp.historialSalidasHoy);
+              }
+              if (resp.fechaHoy) {
+                var inpFiltro = document.getElementById("filtro-fecha-historial");
+                if (inpFiltro && !inpFiltro.value) inpFiltro.value = resp.fechaHoy;
+              }
+            }
+          })
+          .withFailureHandler(function(err) {
+            console.warn("Error cargando estado de portería:", err);
+          })
+          .obtenerEstadoVisitas(email);
+      }
+    }
+
+    function actualizarSelectPuertas(puertas) {
+      var sel = document.getElementById("vis-puerta");
+      if (!sel) return;
+      var valorActual = sel.value;
+      sel.innerHTML = "";
+      puertas.forEach(function(p) {
+        var opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        if (p === valorActual) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      if (!sel.value && puertas.length > 0) sel.value = puertas[0];
+    }
+
+    function actualizarSelectMotivos(motivos) {
+      var sel = document.getElementById("vis-motivo");
+      if (!sel) return;
+      var valorActual = sel.value;
+      sel.innerHTML = "";
+      motivos.forEach(function(m) {
+        var opt = document.createElement("option");
+        opt.value = m;
+        opt.textContent = m;
+        if (m === valorActual) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      if (!sel.value && motivos.length > 0) sel.value = motivos[0];
+      alCambiarMotivoPorteria(sel.value);
+    }
+
+    function actualizarDatalistDepartamentos(departamentos) {
+      var dl = document.getElementById("dl-departamentos");
+      if (!dl) return;
+      dl.innerHTML = "";
+      departamentos.forEach(function(d) {
+        var opt = document.createElement("option");
+        opt.value = d;
+        dl.appendChild(opt);
+      });
+    }
+
+    window.FOTO_VISITANTE_BASE64 = null;
+
+    function procesarFotoVisitante(input) {
+      if (!input || !input.files || input.files.length === 0) return;
+      var file = input.files[0];
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        window.FOTO_VISITANTE_BASE64 = e.target.result;
+        var img = document.getElementById("preview-foto-img");
+        var box = document.getElementById("preview-foto-container");
+        if (img) img.src = e.target.result;
+        if (box) box.style.display = "flex";
+        showToast("Fotografía Capturada", "Foto de visitante lista para archivarse en Google Drive.", false);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function eliminarFotoVisitante() {
+      window.FOTO_VISITANTE_BASE64 = null;
+      var inp = document.getElementById("input-camara-visitante");
+      if (inp) inp.value = "";
+      var box = document.getElementById("preview-foto-container");
+      if (box) box.style.display = "none";
+    }
+
+    function registrarVisitaClick() {
+      var inpNom = document.getElementById("vis-nombre");
+      var inpCi = document.getElementById("vis-ci");
+      var nom = inpNom.value.trim();
+      var ci = inpCi.value.trim();
+      var pue = document.getElementById("vis-puerta") ? document.getElementById("vis-puerta").value : "Puerta principal (Los cusis - estacionamiento)";
+      var selMot = document.getElementById("vis-motivo");
+      var mot = selMot ? selMot.value : "Reunión con Dirección / Coordinación";
+      var des = document.getElementById("vis-destino").value.trim();
+      var gaf = document.getElementById("vis-gafete").value.trim();
+      var pla = document.getElementById("vis-placa").value.trim();
+
+      if (!nom || !ci) {
+        if (!nom) inpNom.classList.add("is-invalid");
+        if (!ci) inpCi.classList.add("is-invalid");
+        showToast("Campos Requeridos", "Nombre y Cédula de Identidad son obligatorios.", true);
+        return;
+      }
+
+      var estNom = document.getElementById("vis-est-nombre") ? document.getElementById("vis-est-nombre").value.trim() : "";
+      var estCur = document.getElementById("vis-est-curso") ? document.getElementById("vis-est-curso").value.trim() : "";
+      var estNiv = document.getElementById("vis-est-nivel") ? document.getElementById("vis-est-nivel").value.trim() : "";
+      var estTur = document.getElementById("vis-est-turno") ? document.getElementById("vis-est-turno").value.trim() : "";
+
+      var esEstudianteRequerido = esMotivoRequiereEstudiante(mot);
+
+      // Si el visitante viene a retirar o ver a un estudiante, sus datos son OBLIGATORIOS
+      if (esEstudianteRequerido) {
+        var faltaEstudiante = false;
+        var selCur = document.getElementById("vis-est-curso");
+        var inpEst = document.getElementById("vis-est-nombre");
+
+        if (!estCur) {
+          if (selCur) selCur.classList.add("is-invalid");
+          faltaEstudiante = true;
+        } else {
+          if (selCur) selCur.classList.remove("is-invalid");
+        }
+
+        if (!estNom) {
+          if (inpEst) inpEst.classList.add("is-invalid");
+          faltaEstudiante = true;
+        } else {
+          if (inpEst) inpEst.classList.remove("is-invalid");
+        }
+
+        if (faltaEstudiante) {
+          showToast("Estudiante Requerido", "Para " + mot + ", es OBLIGATORIO registrar el Curso y Nombre del estudiante.", true);
+          var boxEst = document.getElementById("box-estudiante-porteria");
+          if (boxEst) boxEst.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (!estCur && selCur) selCur.focus();
+          else if (!estNom && inpEst) inpEst.focus();
+          return;
+        }
+
+        // Recomendación y Verificación de Autorización de Dirección / Coordinación
+        var chkAut = document.getElementById("chk-autorizacion-direccion");
+        if (chkAut && !chkAut.checked) {
+          abrirModalAutorizacionDireccion(nom, mot, estNom, estCur);
+          return;
+        }
+      }
+
+      ejecutarRegistroVisitaServidor({
+        nombre: nom,
+        ci: ci,
+        puerta: pue,
+        motivo: mot,
+        destino: des,
+        gafete: gaf,
+        placa: pla,
+        fotoBase64: window.FOTO_VISITANTE_BASE64 || "",
+        estudianteReferencia: estNom,
+        cursoReferencia: estCur,
+        nivelReferencia: estNiv,
+        turnoReferencia: estTur,
+        autorizacionDireccion: document.getElementById("chk-autorizacion-direccion") ? document.getElementById("chk-autorizacion-direccion").checked : false
+      });
+    }
+
+    function abrirModalAutorizacionDireccion(nom, mot, estNom, estCur) {
+      var vNom = document.getElementById("modal-aut-visitante");
+      var vMot = document.getElementById("modal-aut-motivo");
+      var vEst = document.getElementById("modal-aut-estudiante");
+      var vCur = document.getElementById("modal-aut-curso");
+      if (vNom) vNom.textContent = nom;
+      if (vMot) vMot.textContent = mot;
+      if (vEst) vEst.textContent = estNom;
+      if (vCur) vCur.textContent = estCur || "Curso sin especificar";
+      var m = document.getElementById("modal-confirmar-autorizacion");
+      if (m) m.style.display = "flex";
+    }
+
+    function cerrarModalAutorizacionDireccion() {
+      var m = document.getElementById("modal-confirmar-autorizacion");
+      if (m) m.style.display = "none";
+      showToast("Verificación Pendiente", "Consulte con Dirección o Coordinación antes de autorizar el ingreso.", false);
+    }
+
+    function confirmarAutorizacionDireccionModal() {
+      var chk = document.getElementById("chk-autorizacion-direccion");
+      if (chk) chk.checked = true;
+      var m = document.getElementById("modal-confirmar-autorizacion");
+      if (m) m.style.display = "none";
+      registrarVisitaClick();
+    }
+
+    function ejecutarRegistroVisitaServidor(datos) {
+      var btn = document.getElementById("btn-registrar-visita");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registrando...';
+      }
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (btn) {
+              btn.disabled = false;
+              btn.innerHTML = '<i class="fa-solid fa-person-circle-check"></i> Autorizar Ingreso';
+            }
+            if (resp && resp.exito) {
+              var inpNom = document.getElementById("vis-nombre");
+              var inpCi = document.getElementById("vis-ci");
+              if (inpNom) { inpNom.value = ""; inpNom.classList.remove("is-valid", "is-invalid"); }
+              if (inpCi) { inpCi.value = ""; inpCi.classList.remove("is-valid", "is-invalid"); }
+              document.getElementById("vis-destino").value = "";
+              document.getElementById("vis-gafete").value = "";
+              document.getElementById("vis-placa").value = "";
+              eliminarFotoVisitante();
+              limpiarEscaneoCarnetPorteria();
+              limpiarEstudianteReferenciaPorteria();
+              renderizarVisitas(resp.visitasActivas || []);
+              if (resp.alertaEnfermeriaEnviada) {
+                showToast("🩺 Alerta Enviada a Enfermería", "Enfermería CBSC Care fue alertada en vivo del ingreso de " + datos.nombre + ".", false);
+              } else {
+                showToast("Ingreso Autorizado", "Visita " + datos.nombre + " autorizada con éxito (" + (datos.autorizacionDireccion ? "Con verificación de Dirección" : "Ingreso institucional") + ").", false);
+              }
+            } else {
+              showToast("Error", resp ? resp.error : "No se pudo registrar la visita.", true);
+            }
+          })
+          .withFailureHandler(function(err) {
+            if (btn) {
+              btn.disabled = false;
+              btn.innerHTML = '<i class="fa-solid fa-person-circle-check"></i> Autorizar Ingreso';
+            }
+            showToast("Error de Conexión", err.message || "Error al registrar ingreso.", true);
+          })
+          .registrarIngreso(datos);
+      } else {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-person-circle-check"></i> Autorizar Ingreso';
+        }
+        showToast("Simulación Local", "Visita registrada para " + datos.nombre, false);
+      }
+    }
+
+    function renderizarVisitas(lista) {
+      var tbody = document.getElementById("tbody-visitas");
+      document.getElementById("cont-visitas").textContent = lista.length;
+      tbody.innerHTML = "";
+
+      if (lista.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #94A3B8; padding: 2rem;">No hay visitantes externos en campus en este momento.</td></tr>';
+        return;
+      }
+
+      lista.forEach(function(v) {
+        var tr = document.createElement("tr");
+        var refEstudianteHtml = v.estudianteReferencia
+          ? '<br><span style="font-size: 0.74rem; color: #7C3AED; font-weight: 600;"><i class="fa-solid fa-graduation-cap"></i> Ref: ' + v.estudianteReferencia + (v.cursoReferencia ? ' &middot; ' + v.cursoReferencia : '') + '</span>'
+          : '';
+
+        var autBadgeHtml = v.autorizacionDireccion
+          ? ' <span class="badge-aut-dir" title="Autorización verificada con Dirección / Coordinación"><i class="fa-solid fa-shield-check"></i> Aut. Dirección</span>'
+          : '';
+
+        var esEnfermeria = v.vaAEnfermeria || ((v.destino || "") + " " + (v.motivo || "")).toLowerCase().indexOf("enfermer") !== -1;
+        var badgeEnfHtml = esEnfermeria
+          ? ' <span style="display:inline-flex;align-items:center;gap:3px;background:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5;padding:1px 6px;border-radius:9999px;font-size:0.68rem;font-weight:700;"><i class="fa-solid fa-heart-pulse"></i> Alerta Enfermería</span>'
+          : '';
+
+        var fotoHtml = v.fotoUrl
+          ? ' <a href="' + v.fotoUrl + '" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 3px; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; text-decoration: none; margin-top: 3px;" title="Ver fotografía guardada en Google Drive"><i class="fa-solid fa-camera"></i> Foto Drive</a>'
+          : '';
+
+        tr.innerHTML = 
+          '<td data-label="Ingreso"><div><code style="font-weight: 700;">' + v.horaIngresoLegible + '</code> (' + v.minutosEstadia + ' min)</div></td>' +
+          '<td data-label="Visitante / CI"><div><strong>' + v.nombre + '</strong>' + autBadgeHtml + '<br><span style="font-size: 0.75rem; color: #64748B;">CI: ' + v.ci + '</span>' + refEstudianteHtml + (fotoHtml ? '<br>' + fotoHtml : '') + '</div></td>' +
+          '<td data-label="Destino / Motivo"><div>' + v.destino + badgeEnfHtml + '<br><span style="font-size: 0.75rem; color: #64748B;">' + v.motivo + (v.puerta ? " &middot; " + v.puerta : "") + '</span></div></td>' +
+          '<td data-label="Gafete"><span class="gafete-chip">' + (v.gafete || "G-X") + '</span></td>' +
+          '<td data-label="Vehículo">' + (v.placa || "Peatonal") + '</td>' +
+          '<td data-label="Acción" style="text-align: right;"><button class="btn-salida" onclick="salidaVisita(\'' + v.id + '\', \'' + v.nombre.replace(/'/g, "\\'") + '\')"><i class="fa-solid fa-arrow-right-from-bracket"></i> Salida</button></td>';
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function salidaVisita(id, nombre) {
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && resp.exito) {
+              renderizarVisitas(resp.visitasActivas || []);
+              if (resp.historial) {
+                renderizarHistorial(resp.historial);
+              } else {
+                consultarHistorialHoy();
+              }
+              showToast("Salida Registrada", (nombre || "El visitante") + " ha salido del campus.", false);
+            } else {
+              showToast("Error", resp.error || "No se pudo registrar salida.", true);
+            }
+          })
+          .withFailureHandler(function(err) {
+            showToast("Error de Conexión", err.message, true);
+          })
+          .registrarSalida(id);
+      }
+    }
+
+    /**
+     * Renderiza la tabla de historial de visitas y salidas concluidas
+     */
+    function renderizarHistorial(lista, etiquetaFecha) {
+      var tbody = document.getElementById("tbody-historial");
+      var cont = document.getElementById("cont-historial");
+      if (cont) cont.textContent = lista ? lista.length : 0;
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      if (!lista || lista.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #94A3B8; padding: 2rem;"><i class="fa-solid fa-inbox" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem; opacity: 0.5;"></i>No se encontraron salidas registradas ' + (etiquetaFecha ? 'para ' + etiquetaFecha : 'para la fecha seleccionada') + '.</td></tr>';
+        return;
+      }
+
+      lista.forEach(function(v) {
+        var tr = document.createElement("tr");
+        var refEstudianteHtml = v.estudianteReferencia && v.estudianteReferencia !== "No aplica"
+          ? '<br><span style="font-size: 0.74rem; color: #7C3AED; font-weight: 600;"><i class="fa-solid fa-graduation-cap"></i> Ref: ' + v.estudianteReferencia + (v.cursoReferencia ? ' &middot; ' + v.cursoReferencia : '') + '</span>'
+          : '';
+
+        var fotoHistHtml = v.fotoUrl
+          ? ' <a href="' + v.fotoUrl + '" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 3px; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; text-decoration: none; margin-top: 3px;" title="Ver fotografía guardada en Google Drive"><i class="fa-solid fa-camera"></i> Foto Drive</a>'
+          : '';
+
+        var estadiaHtml = v.duracionMinutos !== undefined
+          ? ' <span style="background: #E2E8F0; color: #334155; font-size: 0.72rem; padding: 1px 6px; border-radius: 4px; font-weight: 700;">' + v.duracionMinutos + ' min</span>'
+          : '';
+
+        var autHistBadgeHtml = (v.autorizacionDireccion || (v.estado && v.estado.indexOf("Aut. Dirección") !== -1))
+          ? ' <span class="badge-aut-dir" title="Autorización verificada con Dirección / Coordinación"><i class="fa-solid fa-shield-check"></i> Aut. Dirección</span>'
+          : '';
+
+        tr.innerHTML = 
+          '<td data-label="Fecha"><strong>' + (v.fechaLegible || v.fecha || "Hoy") + '</strong></td>' +
+          '<td data-label="Horarios">' +
+            '<div style="font-size: 0.8rem; font-family: monospace;">' +
+              '<span style="color: #166534;"><i class="fa-solid fa-arrow-right-to-bracket"></i> In: ' + (v.horaIngresoLegible || v.horaIngreso || "--:--") + '</span><br>' +
+              '<span style="color: #991B1B;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Out: ' + (v.horaSalidaLegible || v.horaSalida || "--:--") + '</span>' +
+              estadiaHtml +
+            '</div>' +
+          '</td>' +
+          '<td data-label="Visitante / CI"><div><strong>' + v.nombre + '</strong>' + autHistBadgeHtml + '<br><span style="font-size: 0.75rem; color: #64748B;">CI: ' + v.ci + '</span>' + refEstudianteHtml + (fotoHistHtml ? '<br>' + fotoHistHtml : '') + '</div></td>' +
+          '<td data-label="Destino / Motivo"><div>' + (v.destino || "Dirección") + '<br><span style="font-size: 0.75rem; color: #64748B;">' + (v.motivo || "") + (v.puerta ? " &middot; " + v.puerta : "") + '</span></div></td>' +
+          '<td data-label="Gafete / Placa"><div><span class="gafete-chip">' + (v.gafete || "G-X") + '</span><br><span style="font-size: 0.72rem; color: #64748B;">' + (v.placa || "Peatonal") + '</span></div></td>' +
+          '<td data-label="Estado" style="text-align: right;"><span style="background: #DCFCE7; color: #166534; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-circle-check"></i> Salida</span></td>';
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    /**
+     * Consulta el historial filtrando por la fecha seleccionada en el input date
+     */
+    function consultarHistorialPorFecha(fecha) {
+      if (!fecha) return;
+      var tbody = document.getElementById("tbody-historial");
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #64748B; padding: 1.5rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando historial para ' + fecha + '...</td></tr>';
+      }
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && resp.exito && resp.historial) {
+              renderizarHistorial(resp.historial, fecha);
+            } else {
+              renderizarHistorial([], fecha);
+            }
+          })
+          .withFailureHandler(function(err) {
+            showToast("Error", err.message || "Error al consultar historial.", true);
+          })
+          .obtenerHistorialVisitas(fecha);
+      }
+    }
+
+    /**
+     * Consulta las salidas del día actual
+     */
+    function consultarHistorialHoy() {
+      var hoy = new Date().toLocaleDateString("en-CA"); // Formato YYYY-MM-DD
+      var inpFiltro = document.getElementById("filtro-fecha-historial");
+      if (inpFiltro) inpFiltro.value = hoy;
+      consultarHistorialPorFecha(hoy);
+    }
+
+    /**
+     * Consulta todas las visitas archivadas sin filtro de fecha
+     */
+    function consultarHistorialTodas() {
+      var inpFiltro = document.getElementById("filtro-fecha-historial");
+      if (inpFiltro) inpFiltro.value = "";
+      var tbody = document.getElementById("tbody-historial");
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #64748B; padding: 1.5rem;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando todo el historial...</td></tr>';
+      }
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(resp) {
+            if (resp && resp.exito && resp.historial) {
+              renderizarHistorial(resp.historial, "Todas las fechas");
+            } else {
+              renderizarHistorial([], "Todas las fechas");
+            }
+          })
+          .withFailureHandler(function(err) {
+            showToast("Error", err.message || "Error al consultar historial.", true);
+          })
+          .obtenerHistorialVisitas("TODAS");
+      }
+    }
+
+    /**
+     * ======================================================================
+     * 🪪 MOTOR MULTIMODELO DE LECTURA DE CÉDULA DE IDENTIDAD DE BOLIVIA (SEGIP)
+     * ======================================================================
+     * Reconoce los 3 formatos oficiales del SEGIP:
+     * 1. Modelo Nuevo Bicentenario / Policarbonato con MRZ y QR (2023+)
+     * 2. Modelo Intermedio con Código QR en el Anverso (2019-2023)
+     * 3. Modelo Clásico con Código de Barras 1D en el Anverso (Pre-2020)
+     * Soporta escaneo de 1 cara, de las 2 caras juntas en una sola imagen,
+     * o fusión secuencial de Anverso + Reverso.
+     */
+    window.ULTIMO_ESCANEO_CI_PORTERIA = null;
+
+    function limpiarEscaneoCarnetPorteria() {
+      window.ULTIMO_ESCANEO_CI_PORTERIA = null;
+      var cardDiag = document.getElementById("card-resultado-ci-porteria");
+      if (cardDiag) {
+        cardDiag.style.display = "none";
+        cardDiag.innerHTML = "";
+      }
+      var btnRev = document.getElementById("btn-scan-reverso-ia");
+      if (btnRev) btnRev.style.display = "none";
+    }
+
+    /**
+     * Escanea un canvas en múltiples regiones (imagen completa y cuadrantes donde se ubica el QR en los modelos 1 y 3)
+     */
+    function detectarQRMultiRegionCanvas(canvas) {
+      if (typeof jsQR !== "function" || !canvas) return "";
+      var w = canvas.width;
+      var h = canvas.height;
+      if (!w || !h) return "";
+
+      var regiones = [
+        { x: 0, y: 0, rw: w, rh: h },
+        { x: 0, y: 0, rw: Math.floor(w * 0.55), rh: Math.floor(h * 0.55) },
+        { x: 0, y: Math.floor(h * 0.35), rw: Math.floor(w * 0.55), rh: Math.floor(h * 0.65) },
+        { x: 0, y: 0, rw: w, rh: Math.floor(h * 0.55) },
+        { x: 0, y: Math.floor(h * 0.45), rw: w, rh: Math.floor(h * 0.55) }
+      ];
+
+      var ctx = canvas.getContext("2d");
+      for (var i = 0; i < regiones.length; i++) {
+        try {
+          var r = regiones[i];
+          if (r.rw < 40 || r.rh < 40) continue;
+          var imgData = ctx.getImageData(r.x, r.y, r.rw, r.rh);
+          var code = jsQR(imgData.data, r.rw, r.rh, { inversionAttempts: "attemptBoth" });
+          if (code && code.data && String(code.data).trim().length > 2) {
+            return String(code.data).trim();
+          }
+        } catch (eQr) {}
+      }
+      return "";
+    }
+
+    /**
+     * Carga 1 o 2 archivos de imagen, los optimiza en un Canvas de alta nitidez (máx 1600px)
+     * y si son 2 imágenes (Anverso + Reverso), las une verticalmente en una sola imagen compuesta.
+     */
+    function optimizarYCombinarImagenesCarnet(files, callback) {
+      var listaArchivos = Array.prototype.slice.call(files, 0, 2);
+      var imagenesCargadas = [];
+      var procesados = 0;
+
+      listaArchivos.forEach(function(file, idx) {
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+          var img = new Image();
+          img.onload = function() {
+            imagenesCargadas[idx] = img;
+            procesados++;
+            if (procesados === listaArchivos.length) {
+              construirCanvasCompuesto(imagenesCargadas, callback);
+            }
+          };
+          img.onerror = function() {
+            procesados++;
+            if (procesados === listaArchivos.length) {
+              construirCanvasCompuesto(imagenesCargadas.filter(Boolean), callback);
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.onerror = function() {
+          procesados++;
+          if (procesados === listaArchivos.length) {
+            construirCanvasCompuesto(imagenesCargadas.filter(Boolean), callback);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function construirCanvasCompuesto(imgs, cb) {
+        if (!imgs || imgs.length === 0) {
+          cb(null, "", "");
+          return;
+        }
+        var maxAncho = 1500;
+        var canvas = document.createElement("canvas");
+        var ctx = canvas.getContext("2d");
+
+        if (imgs.length === 1) {
+          var im = imgs[0];
+          var escala = Math.min(1, maxAncho / Math.max(im.width, im.height));
+          // Asegurar buena resolución para OCR si la imagen es muy pequeña
+          if (Math.max(im.width, im.height) < 900) {
+            escala = Math.min(2, 1200 / Math.max(im.width, im.height));
+          }
+          canvas.width = Math.round(im.width * escala);
+          canvas.height = Math.round(im.height * escala);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
+        } else {
+          var w1 = Math.min(maxAncho, imgs[0].width);
+          var h1 = Math.round(imgs[0].height * (w1 / imgs[0].width));
+          var w2 = w1;
+          var h2 = Math.round(imgs[1].height * (w2 / imgs[1].width));
+          canvas.width = w1;
+          canvas.height = h1 + h2 + 16;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(imgs[0], 0, 0, w1, h1);
+          ctx.drawImage(imgs[1], 0, h1 + 16, w2, h2);
+        }
+
+        var textoQr = detectarQRMultiRegionCanvas(canvas);
+        var dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+        cb(canvas, dataUrl, textoQr);
+      }
+    }
+
+    /**
+     * Parser Determinístico Multimodelo en Cliente (espejo exacto del backend para respaldo con Tesseract.js o QR)
+     */
+    function mapearSiglaDepartamentoBoliviaCliente(texto) {
+      if (!texto) return "";
+      var t = String(texto).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+      if (/\b(SANTA\s*CRUZ|STA\.?\s*CRUZ|ANDRES\s*IBANEZ|SCZ)\b/.test(t) || t === "SC") return "SC";
+      if (/\b(LA\s*PAZ|MURILLO|EL\s*ALTO|NUESTRA\s*SENORA\s*DE\s*LA\s*PAZ|LPZ)\b/.test(t) || t === "LP") return "LP";
+      if (/\b(COCHABAMBA|CBBA|CERCADO\s*CBBA|QUILLACOLLO|SACABA|CBB)\b/.test(t) || t === "CB") return "CB";
+      if (/\b(ORURO|ORU)\b/.test(t) || t === "OR") return "OR";
+      if (/\b(POTOSI|TOMAS\s*FRIAS|VILLAZON|UYUNI|PTS)\b/.test(t) || t === "PT") return "PT";
+      if (/\b(TARIJA|YACUIBA|BERMEJO|TJA)\b/.test(t) || t === "TJ") return "TJ";
+      if (/\b(CHUQUISACA|SUCRE|OROPEZA|CHQ)\b/.test(t) || t === "CH") return "CH";
+      if (/\b(BENI|TRINIDAD|RIBERALTA|GUAYARAMERIN|BNI)\b/.test(t) || t === "BE") return "BE";
+      if (/\b(PANDO|COBIJA|PND)\b/.test(t) || t === "PA") return "PA";
+      return "";
+    }
+
+    function limpiarNombreExtraidoSegipCliente(raw) {
+      if (!raw) return "";
+      var s = String(raw).toUpperCase()
+        .replace(/\bDOCUMENTOS\s+REGISTRADOS\b/gi, " ")
+        .replace(/\bESTADO\s+PLURINACIONAL(\s+DE\s+BOLIVIA)?\b/gi, " ")
+        .replace(/\bCEDULA\s+DE\s+IDENTIDAD\b/gi, " ")
+        .replace(/\bSERVICIO\s+GENERAL(\s+DE\s+IDENTIFICACION\s+PERSONAL)?\b/gi, " ")
+        .replace(/\bFIRMA\s+DEL\s+(TITULAR|INTERESADO)\b/gi, " ")
+        .replace(/^\s*A\s*[:\.\-;]\s*/i, "")
+        .replace(/\b(NOMBRES?|APELLIDOS?)\s*[:\.]?\s*/gi, "")
+        .replace(/\b(CN|LM|BIO)\b/g, " ")
+        .replace(/[0-9@#$%^&*()_+=\[\]{};:"\\|<>\/?~`]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      s = s.replace(/^[\-\.\s]+|[\-\.\s]+$/g, "").trim();
+      var u = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (u.length < 3) return "";
+      if (/ESTADO\s*PLURINACIONAL|SERVICIO\s*GENERAL|IDENTIFICACION\s*PERSONAL|CEDULA\s*DE\s*IDENTIDAD|CERTIFICA|FIRMA\s*DEL|IMPRESION\s*PERTENECE|DOCUMENTOS\s*REGISTRADOS|DIRECTOR|EJECUTIV|PATRICIA\s*PAMELA\s*HERMOSA|HERMOSA\s*GUTIERREZ|FEDERICO\s*ALEJANDRO\s*ORTEGA|ORTEGA\s*ZEBALLOS|LUGAR\s*DE\s*NACIMIENTO|FECHA\s*DE|ESTADO\s*CIVIL|GRUPO\s*SANGUINEO|PROFESION|DOMICILIO|VALIDA\s*HASTA|EMITIDA\s*EL|EXPIRA\s*EL|NACIDO\s*EL|CAMSCANNER/.test(u)) {
+        return "";
+      }
+      return s;
+    }
+
+    function parsearTextoCarnetBoliviaCliente(textoCrudo, textoQr) {
+      var texto = String(textoCrudo || "") + (textoQr ? "\n" + String(textoQr) : "");
+      var textoSinAcentos = texto.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      var lineas = texto.split(/\r?\n/).map(function(l) { return l.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+
+      var resultado = {
+        nombres: "",
+        apellidos: "",
+        nombreCompleto: "",
+        numeroCarnet: "",
+        expedido: "",
+        carnetCompleto: "",
+        fechaNacimiento: "",
+        fechaExpiracion: "",
+        grupoSanguineo: "",
+        formato: "SEGIP_CLASICO_BARRAS",
+        etiquetaFormato: "SEGIP Modelo Clásico (Código de Barras)",
+        caraDetectada: "SOLO_ANVERSO",
+        requiereReversoParaNombre: false,
+        requiereAnversoParaCI: false,
+        confianza: "MEDIA"
+      };
+
+      var numerosExcluidos = {};
+      function excluir(n) {
+        if (!n) return;
+        var d = String(n).replace(/\D/g, "");
+        if (d) {
+          numerosExcluidos[d] = true;
+          numerosExcluidos[d.replace(/^0+/, "")] = true;
+        }
+      }
+
+      var mSS, regSS = /\b(?:SERIE|SECCI[OÓ]N)\s*[:\.]?\s*(\d{4,6})\b/gi;
+      while ((mSS = regSS.exec(textoSinAcentos)) !== null) excluir(mSS[1]);
+      for (var i = 0; i < lineas.length - 1; i++) {
+        var lu = lineas[i].toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        if (/^(SERIE|SECCION)\s*[:\.]?$/.test(lu)) {
+          var mn = lineas[i + 1].match(/^(\d{4,6})\b/);
+          if (mn) excluir(mn[1]);
+        }
+      }
+
+      var mTal, regTal = /\b0?(\d{5,8})\s+[0-9A-Z]{2}\s*-\s*[0-9A-Z]{2}\b/gi;
+      while ((mTal = regTal.exec(textoSinAcentos)) !== null) excluir(mTal[1]);
+
+      var mSerN, regSerN = /\b(0{2,}\d{1,6})\s*-\s*[A-Z]{2}\b/gi;
+      while ((mSerN = regSerN.exec(textoSinAcentos)) !== null) excluir(mSerN[1]);
+
+      var mBar, regBar = /\b[A-Za-z0-9]{6,12}-(\d{5,8})\b/g;
+      while ((mBar = regBar.exec(texto)) !== null) excluir(mBar[1]);
+
+      var mCtrl, regCtrl = /\b\d\s+(\d{3})\s+(\d{3})\s+[0-9A-Z]{2}\s*-\s*[0-9A-Z]{2}\b/gi;
+      while ((mCtrl = regCtrl.exec(textoSinAcentos)) !== null) excluir(mCtrl[1] + mCtrl[2]);
+
+      var tieneMRZ = false, ciDesdeMRZ = "", nombresDesdeMRZ = "", apellidosDesdeMRZ = "";
+      lineas.forEach(function(l) {
+        var lm = l.toUpperCase().replace(/\s+/g, "");
+        var mm1 = lm.match(/I[D0O]B[O0]L([0-9O]{5,9})([<‹«]+([0-9A-Z]{1,2}))?/);
+        if (mm1) {
+          tieneMRZ = true;
+          ciDesdeMRZ = mm1[1].replace(/O/g, "0");
+          if (mm1[3] && /^[0-9][A-Z]$/.test(mm1[3])) ciDesdeMRZ += "-" + mm1[3];
+        }
+        if ((lm.indexOf("<<") !== -1 || lm.indexOf("‹‹") !== -1) && !/I[D0O]B[O0]L/.test(lm) && !/^[0-9O]{6}[0-9][MF<]/.test(lm)) {
+          var nm3 = lm.replace(/[‹«]/g, "<");
+          if (/^[A-ZÑ<]{12,34}$/.test(nm3)) {
+            var p = nm3.split("<<");
+            if (p.length >= 2) {
+              var ap = p[0].replace(/<+/g, " ").trim();
+              var no = p.slice(1).join(" ").replace(/<+/g, " ").trim();
+              var tks = no.split(/\s+/);
+              if (tks.length > 1 && tks[tks.length - 1].length === 1 && nm3.indexOf("<<<") !== -1) {
+                tks.pop();
+                no = tks.join(" ");
+              }
+              if (ap.length >= 2 && no.length >= 2) {
+                tieneMRZ = true;
+                apellidosDesdeMRZ = ap;
+                nombresDesdeMRZ = no;
+              }
+            }
+          }
+        }
+      });
+
+      var tieneEtiquetasNuevoAnverso = false;
+      var tieneCertificaReverso = /CERTIFICA\s*[:\.]?\s*QUE\s*LA\s*FIRMA|IMPRESION\s*PERTENECE/i.test(textoSinAcentos);
+      var nombresNuevo = "", apellidosNuevo = "";
+
+      for (var nIdx = 0; nIdx < lineas.length; nIdx++) {
+        var lNorm = lineas[nIdx].toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        var mNom = lNorm.match(/(?:^|\b)NOMBRES?\s*[:\.]\s*(.*)$/);
+        if (mNom || /^NOMBRES?\s*[:\.]?$/.test(lNorm)) {
+          tieneEtiquetasNuevoAnverso = true;
+          var rN = mNom && mNom[1] ? limpiarNombreExtraidoSegipCliente(mNom[1]) : "";
+          if (rN && !/^APELLIDOS?/i.test(rN)) nombresNuevo = rN;
+          else if (nIdx + 1 < lineas.length) {
+            var sN = limpiarNombreExtraidoSegipCliente(lineas[nIdx + 1]);
+            if (sN && !/^APELLIDOS?/i.test(sN)) nombresNuevo = sN;
+          }
+        }
+        var mAp = lNorm.match(/(?:^|\b)APELLIDOS?\s*[:\.]\s*(.*)$/);
+        if (mAp || /^APELLIDOS?\s*[:\.]?$/.test(lNorm)) {
+          tieneEtiquetasNuevoAnverso = true;
+          var rA = mAp && mAp[1] ? limpiarNombreExtraidoSegipCliente(mAp[1]) : "";
+          if (rA && !/^FECHA/i.test(rA)) apellidosNuevo = rA;
+          else if (nIdx + 1 < lineas.length) {
+            var sA = limpiarNombreExtraidoSegipCliente(lineas[nIdx + 1]);
+            if (sA && !/^FECHA/i.test(sA)) apellidosNuevo = sA;
+          }
+        }
+      }
+
+      if (nombresNuevo || apellidosNuevo) {
+        resultado.nombres = nombresNuevo;
+        resultado.apellidos = apellidosNuevo;
+        resultado.nombreCompleto = (nombresNuevo + " " + apellidosNuevo).replace(/\s+/g, " ").trim();
+      }
+
+      if (!resultado.nombreCompleto) {
+        var nombreReverso = "";
+        for (var rIdx = 0; rIdx < lineas.length; rIdx++) {
+          var mA = lineas[rIdx].match(/^\s*A\s*[:\.;]\s*(.*)$/i);
+          if (mA) {
+            var cA = limpiarNombreExtraidoSegipCliente(mA[1]);
+            if (cA && cA.split(/\s+/).length >= 2) { nombreReverso = cA; break; }
+            else if (rIdx + 1 < lineas.length) {
+              var cNext = limpiarNombreExtraidoSegipCliente(lineas[rIdx + 1]);
+              if (cNext && cNext.split(/\s+/).length >= 2) { nombreReverso = cNext; break; }
+            }
+          }
+        }
+        if (!nombreReverso) {
+          var idxPert = -1, idxNac = -1;
+          for (var k = 0; k < lineas.length; k++) {
+            var lk = lineas[k].toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            if (/IMPRESION\s*PERTENECE|FOTOGRAFIA\s*E\s*IMPRESION|CERTIFICA/.test(lk)) idxPert = k;
+            if (/^NACIDO\s+EL\b/.test(lk)) { idxNac = k; break; }
+          }
+          if (idxNac > 0) {
+            var ini = idxPert !== -1 ? idxPert + 1 : Math.max(0, idxNac - 3);
+            for (var b = ini; b < idxNac; b++) {
+              var cE = limpiarNombreExtraidoSegipCliente(lineas[b]);
+              if (cE && cE.split(/\s+/).length >= 2) { nombreReverso = cE; break; }
+            }
+          }
+        }
+        if (nombreReverso) resultado.nombreCompleto = nombreReverso;
+      }
+
+      if (!resultado.nombreCompleto && (nombresDesdeMRZ || apellidosDesdeMRZ)) {
+        resultado.nombreCompleto = (nombresDesdeMRZ + " " + apellidosDesdeMRZ).replace(/\s+/g, " ").trim();
+      }
+
+      var ciEncontrado = "", expEncontrado = "";
+      for (var cIdx = 0; cIdx < lineas.length; cIdx++) {
+        var lc = lineas[cIdx].toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        if (/\b(DOMICILIO|CALLE|AVENIDA|ZONA|VILLA|BARRIO|URB|C\/|C\.\s*[A-Z])\b/.test(lc)) continue;
+        var mExp = lc.match(/(?:^|\b)(?:N\s*[°ºO\.\*]?|NO\.?|NRO\.?|NUMERO)\s*[:\.]?\s*(\d{6,9}(?:\s*-\s*[0-9A-Z]{1,2})?)\b(?:\s*DE\s+([A-Z\s]{2,20}))?/);
+        if (mExp) {
+          var cn = mExp[1].replace(/\s+/g, "");
+          if (!numerosExcluidos[cn.split("-")[0]]) {
+            ciEncontrado = cn;
+            if (mExp[2]) expEncontrado = mapearSiglaDepartamentoBoliviaCliente(mExp[2]);
+            break;
+          }
+        }
+        var mDe = lc.match(/\b(\d{6,9}(?:-[0-9A-Z]{1,2})?)\s+DE\s+(LA\s+PAZ|SANTA\s+CRUZ|COCHABAMBA|CBBA|ORURO|POTOSI|TARIJA|CHUQUISACA|SUCRE|BENI|PANDO)\b/);
+        if (mDe && !numerosExcluidos[mDe[1].split("-")[0]]) {
+          ciEncontrado = mDe[1];
+          expEncontrado = mapearSiglaDepartamentoBoliviaCliente(mDe[2]);
+          break;
+        }
+      }
+
+      if (!ciEncontrado && ciDesdeMRZ) ciEncontrado = ciDesdeMRZ;
+
+      if (!ciEncontrado && tieneCertificaReverso) {
+        for (var r2 = 0; r2 < lineas.length; r2++) {
+          var lr2 = lineas[r2].toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          if (/^NACIDO\s+EL\b|^ESTADO\s+CIVIL\b|^DOMICILIO\b/.test(lr2)) break;
+          var mNums = lr2.match(/\b(\d{6,9})\b/g);
+          if (mNums) {
+            for (var mn2 = 0; mn2 < mNums.length; mn2++) {
+              if (!numerosExcluidos[mNums[mn2]] && !numerosExcluidos[mNums[mn2].replace(/^0+/, "")]) {
+                ciEncontrado = mNums[mn2];
+                break;
+              }
+            }
+          }
+          if (ciEncontrado) break;
+        }
+      }
+
+      if (!expEncontrado) {
+        for (var lIdx = 0; lIdx < lineas.length; lIdx++) {
+          var ll = lineas[lIdx].toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          if (/LUGAR\s+DE\s+NACIMIENTO/.test(ll)) {
+            var tLug = ll.replace(/.*LUGAR\s+DE\s+NACIMIENTO\s*[:\.]?\s*/, "").trim() || (lineas[lIdx + 1] || "");
+            expEncontrado = mapearSiglaDepartamentoBoliviaCliente(tLug);
+            if (expEncontrado) break;
+          }
+          var mEn = ll.match(/^EN\s+([A-Z\s]+?)(?:\s*-\s*|$)/);
+          if (mEn) {
+            expEncontrado = mapearSiglaDepartamentoBoliviaCliente(mEn[1]);
+            if (expEncontrado) break;
+          }
+        }
+      }
+
+      var tieneAnv = tieneEtiquetasNuevoAnverso || /\b(CEDULA\s+DE\s+IDENTIDAD|VALIDA\s+HASTA\s+EL|EMITIDA\s+EL|EXPIRA\s+EL|FIRMA\s+DEL)\b/.test(textoSinAcentos);
+      var tieneRev = tieneMRZ || tieneCertificaReverso || /\b(LUGAR\s+DE\s+NACIMIENTO|NACIDO\s+EL|DOMICILIO)\b/.test(textoSinAcentos);
+
+      if (tieneEtiquetasNuevoAnverso || tieneMRZ || /GRUPO\s+SANGUINEO/.test(textoSinAcentos)) {
+        resultado.formato = "SEGIP_NUEVO_MRZ_QR";
+        resultado.etiquetaFormato = "SEGIP Nuevo Formato (Policarbonato / MRZ / QR)";
+      } else if (/EMITIDA\s+EL|EXPIRA\s+EL/.test(textoSinAcentos) || textoQr) {
+        resultado.formato = "SEGIP_INTERMEDIO_QR";
+        resultado.etiquetaFormato = "SEGIP Modelo Intermedio (QR en Anverso)";
+      } else {
+        resultado.formato = "SEGIP_CLASICO_BARRAS";
+        resultado.etiquetaFormato = "SEGIP Modelo Clásico (Código de Barras)";
+      }
+
+      resultado.caraDetectada = (tieneAnv && tieneRev) ? "AMBAS_CARAS" : (tieneRev ? "SOLO_REVERSO" : "SOLO_ANVERSO");
+      resultado.numeroCarnet = ciEncontrado;
+      resultado.expedido = expEncontrado;
+      resultado.carnetCompleto = ciEncontrado ? (ciEncontrado + (expEncontrado ? " " + expEncontrado : "")) : "";
+      resultado.requiereReversoParaNombre = !!(resultado.numeroCarnet && !resultado.nombreCompleto);
+      resultado.requiereAnversoParaCI = !!(resultado.nombreCompleto && !resultado.numeroCarnet);
+      return resultado;
+    }
+
+    function fusionarDatosCarnetBoliviaCliente(base, comp) {
+      if (!base) return comp;
+      if (!comp) return base;
+      var res = Object.assign({}, base, comp);
+      res.nombreCompleto = (comp.nombreCompleto && comp.nombreCompleto.length > (base.nombreCompleto || "").length)
+        ? comp.nombreCompleto
+        : (base.nombreCompleto || comp.nombreCompleto || "");
+      var ciB = String(base.numeroCarnet || "").trim();
+      var ciC = String(comp.numeroCarnet || "").trim();
+      if (ciB && ciC) {
+        if (ciB.length >= 7 && ciC.length < 7) res.numeroCarnet = ciB;
+        else if (ciC.length >= 7 && ciB.length < 7) res.numeroCarnet = ciC;
+        else res.numeroCarnet = ciB;
+      } else {
+        res.numeroCarnet = ciB || ciC || "";
+      }
+      res.expedido = base.expedido || comp.expedido || "";
+      res.carnetCompleto = res.numeroCarnet ? (res.numeroCarnet + (res.expedido ? " " + res.expedido : "")) : "";
+      if ((base.caraDetectada === "SOLO_ANVERSO" && comp.caraDetectada === "SOLO_REVERSO") ||
+          (base.caraDetectada === "SOLO_REVERSO" && comp.caraDetectada === "SOLO_ANVERSO")) {
+        res.caraDetectada = "AMBAS_CARAS";
+      }
+      res.requiereReversoParaNombre = !!(res.numeroCarnet && !res.nombreCompleto);
+      res.requiereAnversoParaCI = !!(res.nombreCompleto && !res.numeroCarnet);
+      return res;
+    }
+
+    /**
+     * Renderiza la tarjeta de verificación del documento escaneado y aplica los valores a los inputs
+     */
+    function aplicarResultadoEscaneoCarnetUI(d, modoMotor) {
+      if (!d) return;
+      window.ULTIMO_ESCANEO_CI_PORTERIA = d;
+
+      var inpNom = document.getElementById("vis-nombre");
+      var inpCi = document.getElementById("vis-ci");
+      var btnRev = document.getElementById("btn-scan-reverso-ia");
+      var cardDiag = document.getElementById("card-resultado-ci-porteria");
+
+      if (d.nombreCompleto && inpNom) {
+        inpNom.value = d.nombreCompleto;
+        validarTextoInput(inpNom, 3);
+      }
+      if (d.carnetCompleto && inpCi) {
+        inpCi.value = d.carnetCompleto;
+        validarTextoInput(inpCi, 4);
+      } else if (d.numeroCarnet && inpCi) {
+        inpCi.value = d.numeroCarnet + (d.expedido ? " " + d.expedido : "");
+        validarTextoInput(inpCi, 4);
+      }
+
+      if (btnRev) {
+        btnRev.style.display = "inline-flex";
+      }
+
+      if (cardDiag) {
+        var etqModelo = d.etiquetaFormato || (
+          d.formato === "SEGIP_NUEVO_MRZ_QR" ? "SEGIP Nuevo Formato (Policarbonato / MRZ / QR)" :
+          (d.formato === "SEGIP_INTERMEDIO_QR" ? "SEGIP Modelo Intermedio (QR en Anverso)" : "SEGIP Modelo Clásico (Código de Barras)")
+        );
+        var etqCara = d.caraDetectada === "AMBAS_CARAS" ? "Anverso + Reverso" : (d.caraDetectada === "SOLO_REVERSO" ? "Solo Reverso" : "Solo Anverso");
+        var incompleto = d.requiereReversoParaNombre || d.requiereAnversoParaCI || !d.nombreCompleto || !d.numeroCarnet;
+
+        var avisoComplementoHtml = "";
+        if (d.requiereReversoParaNombre || (!d.nombreCompleto && d.numeroCarnet)) {
+          avisoComplementoHtml =
+            '<div style="margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #FFFBEB; border: 1px solid #F59E0B; color: #92400E; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">' +
+              '<span><i class="fa-solid fa-circle-info"></i> <strong>Nota de modelo SEGIP:</strong> En este formato el nombre del titular se encuentra impreso en el <b>Reverso ("A: ...")</b>. Se capturó el C.I. <b>' + (d.carnetCompleto || d.numeroCarnet) + '</b> del anverso.</span>' +
+              '<button type="button" onclick="document.getElementById(\'input-camara-carnet-reverso\').click()" style="background: #D97706; color: white; border: none; padding: 5px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer;"><i class="fa-solid fa-camera-rotate"></i> Escanear Reverso para Completar Nombre</button>' +
+            '</div>';
+        } else if (d.requiereAnversoParaCI || (d.nombreCompleto && !d.numeroCarnet)) {
+          avisoComplementoHtml =
+            '<div style="margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #FFFBEB; border: 1px solid #F59E0B; color: #92400E; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">' +
+              '<span><i class="fa-solid fa-circle-info"></i> Se extrajo el nombre <b>' + d.nombreCompleto + '</b>. Escanee el <b>Anverso</b> para capturar el número de C.I. con máxima nitidez.</span>' +
+              '<button type="button" onclick="document.getElementById(\'input-camara-carnet-reverso\').click()" style="background: #D97706; color: white; border: none; padding: 5px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer;"><i class="fa-solid fa-camera-rotate"></i> Escanear Anverso (C.I.)</button>' +
+            '</div>';
+        }
+
+        var metaChips = [];
+        if (d.fechaNacimiento) metaChips.push('<span><b>Nac.:</b> ' + d.fechaNacimiento + '</span>');
+        if (d.fechaExpiracion) metaChips.push('<span><b>Expira:</b> ' + d.fechaExpiracion + '</span>');
+        if (d.grupoSanguineo) metaChips.push('<span><b>Grupo Sang.:</b> ' + d.grupoSanguineo + '</span>');
+
+        cardDiag.style.display = "block";
+        cardDiag.style.background = incompleto ? "#FFFBEB" : "#ECFDF5";
+        cardDiag.style.borderColor = incompleto ? "#F59E0B" : "#10B981";
+        cardDiag.innerHTML =
+          '<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">' +
+            '<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">' +
+              '<span style="background: #0A2540; color: #FFFFFF; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;"><i class="fa-solid fa-id-card"></i> ' + etqModelo + '</span>' +
+              '<span style="background: #E2E8F0; color: #1E293B; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;">' + etqCara + '</span>' +
+              (metaChips.length ? '<span style="font-size: 0.74rem; color: #475569; margin-left: 4px;">' + metaChips.join(' &middot; ') + '</span>' : '') +
+            '</div>' +
+            '<div style="display: flex; align-items: center; gap: 6px;">' +
+              '<button type="button" onclick="document.getElementById(\'input-camara-carnet-reverso\').click()" style="background: #FFFFFF; color: #0A2540; border: 1px solid #CBD5E1; padding: 3px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 700; cursor: pointer;" title="Fusionar con la otra cara del carnet"><i class="fa-solid fa-plus"></i> Fusionar otra cara</button>' +
+              '<button type="button" onclick="limpiarEscaneoCarnetPorteria()" style="background: none; border: none; color: #64748B; font-size: 0.75rem; cursor: pointer;" title="Limpiar diagnóstico"><i class="fa-solid fa-xmark"></i></button>' +
+            '</div>' +
+          '</div>' +
+          avisoComplementoHtml;
+      }
+    }
+
+    /**
+     * Respaldo OCR 100% en navegador con Tesseract.js (si el servidor no pudo conectar o en modo local)
+     */
+    function ejecutarOcrClienteRespaldo(dataUrl, textoQr, fusionarConPrevio, callbackFinal) {
+      function correrTesseract() {
+        if (typeof Tesseract === "undefined") {
+          callbackFinal(null);
+          return;
+        }
+        Tesseract.recognize(dataUrl, "spa")
+          .then(function(resOcr) {
+            var txt = (resOcr && resOcr.data && resOcr.data.text) ? resOcr.data.text : "";
+            var parsed = parsearTextoCarnetBoliviaCliente(txt, textoQr);
+            if (fusionarConPrevio && window.ULTIMO_ESCANEO_CI_PORTERIA) {
+              parsed = fusionarDatosCarnetBoliviaCliente(window.ULTIMO_ESCANEO_CI_PORTERIA, parsed);
+            }
+            callbackFinal(parsed, txt);
+          })
+          .catch(function() {
+            callbackFinal(null);
+          });
+      }
+
+      if (typeof Tesseract !== "undefined") {
+        correrTesseract();
+      } else {
+        var sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        sc.onload = correrTesseract;
+        sc.onerror = function() { callbackFinal(null); };
+        document.head.appendChild(sc);
+      }
+    }
+
+    /**
+     * Procesamiento multimodelo de Cédula de Identidad de Bolivia (1 o 2 caras, o fusión Anverso + Reverso)
+     */
+    function procesarFotoCarnetIA(input, fusionarConPrevio) {
+      if (!input || !input.files || input.files.length === 0) return;
+      var files = input.files;
+      var statusDiv = document.getElementById("ai-scan-status");
+      var statusText = document.getElementById("ai-scan-text");
+      var statusIcon = document.getElementById("ai-scan-icon");
+      var btnScan = document.getElementById("btn-scan-ia");
+
+      if (!fusionarConPrevio) {
+        window.ULTIMO_ESCANEO_CI_PORTERIA = null;
+      }
+
+      if (statusDiv) {
+        statusDiv.style.display = "flex";
+        statusDiv.style.alignItems = "center";
+        statusDiv.style.gap = "0.5rem";
+        statusIcon.className = "fa-solid fa-spinner fa-spin";
+        statusIcon.style.color = "#6366F1";
+        statusText.textContent = files.length > 1
+          ? "Uniendo ambas caras del carnet y extrayendo datos SEGIP..."
+          : (fusionarConPrevio ? "Escaneando segunda cara del carnet y fusionando datos..." : "Analizando Cédula de Identidad de Bolivia (Anverso / Reverso / QR / MRZ)...");
+      }
+      if (btnScan) {
+        btnScan.disabled = true;
+        btnScan.style.opacity = "0.6";
+      }
+
+      optimizarYCombinarImagenesCarnet(files, function(canvas, dataUrlOptimizado, textoQrDetectado) {
+        input.value = "";
+        if (!dataUrlOptimizado) {
+          if (btnScan) { btnScan.disabled = false; btnScan.style.opacity = "1"; }
+          if (statusDiv) statusDiv.style.display = "none";
+          showToast("Error de Imagen", "No se pudo procesar el archivo seleccionado.", true);
+          return;
+        }
+
+        var opcionesCliente = {
+          textoQr: textoQrDetectado || "",
+          datosPrevios: fusionarConPrevio ? window.ULTIMO_ESCANEO_CI_PORTERIA : null
+        };
+
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(function(resp) {
+              if (resp && resp.exito && resp.datos && (resp.datos.nombreCompleto || resp.datos.numeroCarnet)) {
+                if (btnScan) { btnScan.disabled = false; btnScan.style.opacity = "1"; }
+                var d = resp.datos;
+                aplicarResultadoEscaneoCarnetUI(d, resp.modo);
+
+                if (statusDiv) {
+                  statusIcon.className = "fa-solid fa-circle-check";
+                  statusIcon.style.color = "#10B981";
+                  statusText.textContent = "¡Carnet Procesado! " + (d.nombreCompleto || "(Pendiente Reverso)") + " · C.I. " + (d.carnetCompleto || d.numeroCarnet || "(Pendiente Anverso)");
+                  setTimeout(function() { statusDiv.style.display = "none"; }, 6000);
+                }
+
+                showToast(
+                  "Lectura SEGIP Exitosa",
+                  (d.nombreCompleto ? d.nombreCompleto + " · " : "") + (d.carnetCompleto || d.numeroCarnet || ""),
+                  false
+                );
+              } else {
+                // Respaldo automático con OCR en navegador (Tesseract.js)
+                if (statusText) statusText.textContent = "Verificando con motor OCR local para carnets de Bolivia...";
+                ejecutarOcrClienteRespaldo(dataUrlOptimizado, textoQrDetectado, fusionarConPrevio, function(datosLocal) {
+                  if (btnScan) { btnScan.disabled = false; btnScan.style.opacity = "1"; }
+                  if (datosLocal && (datosLocal.nombreCompleto || datosLocal.numeroCarnet)) {
+                    aplicarResultadoEscaneoCarnetUI(datosLocal, "OCR_LOCAL_SEGIP");
+                    if (statusDiv) {
+                      statusIcon.className = "fa-solid fa-circle-check";
+                      statusIcon.style.color = "#10B981";
+                      statusText.textContent = "¡Carnet Reconocido! " + (datosLocal.nombreCompleto || "") + " (" + (datosLocal.carnetCompleto || "") + ")";
+                      setTimeout(function() { statusDiv.style.display = "none"; }, 6000);
+                    }
+                    showToast("Carnet Reconocido", (datosLocal.nombreCompleto || "C.I. Detectado") + " " + (datosLocal.carnetCompleto || ""), false);
+                  } else {
+                    if (statusDiv) {
+                      statusIcon.className = "fa-solid fa-triangle-exclamation";
+                      statusIcon.style.color = "#EF4444";
+                      statusText.textContent = "No se lograron distinguir los datos del carnet. Intente con mejor enfoque o iluminación.";
+                      setTimeout(function() { statusDiv.style.display = "none"; }, 5000);
+                    }
+                    showToast("Aviso OCR", "No se detectó texto nítido en el carnet. Intente acercar la cámara.", true);
+                  }
+                });
+              }
+            })
+            .withFailureHandler(function(err) {
+              ejecutarOcrClienteRespaldo(dataUrlOptimizado, textoQrDetectado, fusionarConPrevio, function(datosLocal) {
+                if (btnScan) { btnScan.disabled = false; btnScan.style.opacity = "1"; }
+                if (datosLocal && (datosLocal.nombreCompleto || datosLocal.numeroCarnet)) {
+                  aplicarResultadoEscaneoCarnetUI(datosLocal, "OCR_LOCAL_SEGIP");
+                  if (statusDiv) statusDiv.style.display = "none";
+                  showToast("Carnet Reconocido (Modo Local)", (datosLocal.nombreCompleto || "") + " " + (datosLocal.carnetCompleto || ""), false);
+                } else {
+                  if (statusDiv) statusDiv.style.display = "none";
+                  showToast("Error de Escaneo", (err && err.message) || "Error al procesar el carnet.", true);
+                }
+              });
+            })
+            .escanearCarnetIdentidadIA(dataUrlOptimizado, "image/jpeg", opcionesCliente);
+        } else {
+          // Modo local / fuera de Apps Script: usar OCR real en navegador (Tesseract.js)
+          ejecutarOcrClienteRespaldo(dataUrlOptimizado, textoQrDetectado, fusionarConPrevio, function(datosLocal) {
+            if (btnScan) { btnScan.disabled = false; btnScan.style.opacity = "1"; }
+            if (statusDiv) statusDiv.style.display = "none";
+            if (datosLocal && (datosLocal.nombreCompleto || datosLocal.numeroCarnet)) {
+              aplicarResultadoEscaneoCarnetUI(datosLocal, "OCR_LOCAL_SEGIP");
+              showToast("Lectura OCR Completada", (datosLocal.nombreCompleto || "") + " - " + (datosLocal.carnetCompleto || ""), false);
+            } else {
+              showToast("Aviso OCR", "No se pudo extraer texto del carnet.", true);
+            }
+          });
+        }
+      });
+    }
+  </script>
+
+  <!-- Modal de Confirmación y Recomendación de Autorización de Dirección -->
+  <div id="modal-confirmar-autorizacion" class="cbsc-modal-overlay" style="display: none;">
+    <div style="background: #FFFFFF; border-radius: 12px; max-width: 500px; width: 100%; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25); overflow: hidden; border: 1.5px solid #F59E0B; animation: zoomIn 0.2s ease;">
+      <div style="background: #FFFBEB; border-bottom: 1.5px solid #FCD34D; padding: 1rem 1.25rem; display: flex; align-items: center; gap: 10px;">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: #FEF3C7; display: flex; align-items: center; justify-content: center; color: #D97706; font-size: 1.2rem; flex-shrink: 0;">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 style="font-size: 0.95rem; font-weight: 800; color: #92400E; margin: 0;">Verificación de Protocolo Institucional</h3>
+          <p style="font-size: 0.75rem; color: #B45309; margin: 0;">Control de Salida / Visita a Estudiante</p>
+        </div>
+      </div>
+      <div style="padding: 1.25rem;">
+        <p style="font-size: 0.85rem; color: #334155; margin-bottom: 10px; line-height: 1.45;">
+          El visitante <strong id="modal-aut-visitante"></strong> se registrará para:
+          <span id="modal-aut-motivo" style="display: inline-block; background: #EFF6FF; color: #1D4ED8; font-weight: 700; padding: 1px 7px; border-radius: 4px; font-size: 0.78rem;"></span>
+          del estudiante <strong id="modal-aut-estudiante"></strong> (<span id="modal-aut-curso"></span>).
+        </p>
+        <div style="background: #FEF3C7; border: 1px solid #FCD34D; border-radius: 8px; padding: 10px 12px; font-size: 0.78rem; color: #92400E; line-height: 1.4; margin-bottom: 12px;">
+          <i class="fa-solid fa-shield-halved" style="margin-right: 4px;"></i>
+          <strong>Recomendación Institucional:</strong> Recuerde que por resguardo del menor y normativa interna del Colegio Británico Santa Cruz, ningún alumno puede retirarse o recibir visitas durante el horario escolar sin autorización previa de Dirección General o Coordinación de Nivel.
+        </div>
+        <p style="font-size: 0.82rem; color: #1E293B; font-weight: 600; margin: 0;">
+          ¿Confirma que este retiro o visita cuenta con la debida autorización oficial?
+        </p>
+      </div>
+      <div style="background: #F8FAFC; border-top: 1px solid #E2E8F0; padding: 0.85rem 1.25rem; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+        <button type="button" onclick="cerrarModalAutorizacionDireccion()" style="background: #FFFFFF; border: 1.5px solid #CBD5E1; color: #475569; padding: 8px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
+          <i class="fa-solid fa-xmark"></i> Verificar primero (Pausar)
+        </button>
+        <button type="button" onclick="confirmarAutorizacionDireccionModal()" style="background: #D97706; border: none; color: #FFFFFF; padding: 8px 16px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+          <i class="fa-solid fa-check-double"></i> Sí, Autorización Verificada
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CBSC Copilot Universal v2.0 (Exclusivo Escritorio) -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher'); ?>
+
+  <!-- Componente Universal de Ayuda, Tutorial y Declaración Institucional -->
+  <?!= include('CBSC_Help_Tutorial'); ?>
+
+  <!-- Componente Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal'); ?>
+</body>
+</html>

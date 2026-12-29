@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta') ?>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Portal de Informes - Colegio Británico Santa Cruz</title>
+
+  <!-- Zero-FOUC Theme & Accessibility Initialization -->
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('cbsc_traz_inicial_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        var size = localStorage.getItem('cbsc_traz_inicial_text_size') || 'normal';
+        document.documentElement.setAttribute('data-text-size', size);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Fonts & FontAwesome 6.5.1 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Tokens de Diseño CBSC 2026 -->
+  <?!= include('CBSC_Design_Tokens') ?>
+
+  <style>
+    :root {
+      /* CBSC British Modern Palette */
+      --cbsc-navy: #0A2540;
+      --cbsc-navy-dark: #07121E;
+      --cbsc-gold: #D4AF37;
+      --cbsc-gold-light: #F3C853;
+      --cbsc-crimson: #C8102E;
+
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0A2540;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-light: #eff6ff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body { 
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+      background: var(--bg);
+      background-image: radial-gradient(circle at 1px 1px, rgba(15,23,42,0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+      display: flex; 
+      justify-content: center; 
+      align-items: flex-start; 
+      min-height: 100vh; 
+      padding: 24px 16px; 
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    .app-container { 
+      width: 100%; 
+      max-width: 520px; 
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card { 
+      background: var(--card); 
+      border-radius: 16px; 
+      box-shadow: var(--shadow-lg); 
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    
+    .card-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(to bottom, #ffffff, #f8fafc);
+    }
+
+    .school-logo { height: 48px; width: 48px; object-fit: contain; }
+    
+    .header-text h1 { 
+      font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 2px;
+    }
+    
+    .header-text p { 
+      color: var(--muted); font-size: 13px; font-weight: 500; 
+    }
+
+    .user-bar {
+      padding: 12px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .user-email {
+      color: var(--muted);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-admin { background: #dbeafe; color: #1e40af; }
+    .badge-direccion { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+    .badge-docente { background: #d1fae5; color: #065f46; }
+    .badge-padres { background: #fef3c7; color: #92400e; }
+
+    .card-body { padding: 24px; }
+
+    .field-group { margin-bottom: 24px; }
+    
+    label { 
+      font-size: 12px; font-weight: 600; color: var(--muted); 
+      text-transform: uppercase; letter-spacing: 0.5px; 
+      display: block; margin-bottom: 8px; 
+    }
+    
+    .select-wrapper { position: relative; }
+    
+    select { 
+      width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); 
+      border-radius: var(--radius); font-size: 15px; font-weight: 500;
+      color: var(--text); background-color: #fff; 
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 40px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    
+    select:focus { 
+      outline: none; border-color: var(--accent); 
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); 
+    }
+    
+    select:disabled { background-color: #f8fafc; cursor: not-allowed; color: var(--muted); }
+
+    .search-select {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    .search-select:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .search-input-wrapper {
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      background: #fafafa;
+    }
+
+    .search-icon { color: var(--muted); margin-right: 10px; display: flex; }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 14px 0;
+      font-size: 15px;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .dropdown-list {
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .dropdown-list::-webkit-scrollbar { width: 6px; }
+    .dropdown-list::-webkit-scrollbar-track { background: transparent; }
+    .dropdown-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+    .student-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 2px;
+      position: relative;
+    }
+
+    .student-item:hover { background: var(--accent-light); }
+    .student-item.selected { background: var(--accent-light); border-left: 3px solid var(--accent); padding-left: 9px; }
+    .student-item.selected .student-name { font-weight: 600; color: var(--accent); }
+
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%; margin-right: 12px; flex-shrink: 0;
+    }
+
+    .status-verde .status-dot { background: var(--success); box-shadow: 0 0 6px rgba(16,185,129,0.4); }
+    .status-amarillo .status-dot { background: var(--warning); box-shadow: 0 0 6px rgba(245,158,11,0.4); }
+    .status-rojo .status-dot { background: var(--danger); box-shadow: 0 0 6px rgba(239,68,68,0.4); animation: pulse-red 2s infinite; }
+
+    @keyframes pulse-red {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+      70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .student-name {
+      flex: 1; font-size: 14.5px; color: var(--text); font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .alert-badge {
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+      text-transform: uppercase; letter-spacing: 0.5px; margin-left: 8px;
+    }
+
+    .badge-alert-red { background: #fee2e2; color: #991b1b; }
+    .badge-alert-yellow { background: #fef3c7; color: #92400e; }
+
+    .empty-state {
+      padding: 24px; text-align: center; color: var(--muted); font-size: 13px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+      border-radius: 6px;
+      height: 48px;
+      margin-bottom: 8px;
+    }
+
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .btn-primary { 
+      background: var(--primary); color: white; border: none; 
+      padding: 16px; width: 100%; border-radius: var(--radius); 
+      font-size: 15px; font-weight: 600; cursor: pointer; 
+      transition: all 0.2s; display: flex; justify-content: center; align-items: center; gap: 10px;
+      box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.2);
+    }
+    
+    .btn-primary:hover:not(:disabled) { 
+      background: #000; transform: translateY(-1px); 
+      box-shadow: 0 6px 12px -2px rgba(15, 23, 42, 0.3); 
+    }
+    
+    .btn-primary:disabled { 
+      background: #cbd5e1; cursor: not-allowed; color: #94a3b8; box-shadow: none; transform: none; 
+    }
+
+    .btn-primary.loading { background: var(--accent); }
+
+    .alert {
+      padding: 16px; border-radius: var(--radius); margin-bottom: 20px;
+      display: flex; gap: 12px; align-items: flex-start;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .alert-icon { font-size: 20px; line-height: 1; flex-shrink: 0; margin-top: 2px; }
+    .alert-content { flex: 1; }
+    .alert-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .alert-text { font-size: 13px; line-height: 1.5; opacity: 0.9; }
+    
+    .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .alert-domain { background: #0f172a; color: #fff; border: 1px solid #1e293b; }
+    .alert-domain .alert-text { color: #cbd5e1; }
+    .alert-domain .highlight-box { 
+      background: rgba(255,255,255,0.1); padding: 8px 12px; border-radius: 6px; 
+      margin-top: 8px; font-family: monospace; font-size: 13px; color: #fff; text-align: center;
+    }
+
+    .transition-screen {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.95);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      z-index: 1000; color: white; animation: fadeIn 0.3s;
+    }
+
+    .spinner {
+      width: 48px; height: 48px; border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 1s linear infinite; margin-bottom: 24px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none !important; }
+    
+    /* Estilos específicos para Libretas Ministerio */
+    .libretas-bar {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: all 0.2s ease;
+    }
+
+    .libretas-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .libretas-icon {
+      font-size: 22px;
+      width: 42px;
+      height: 42px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .libretas-titles {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .libretas-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1e293b;
+      letter-spacing: -0.2px;
+    }
+
+    .libretas-sub {
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.35;
+    }
+
+    .libretas-tri-selector {
+      margin-bottom: 12px;
+      background: #ffffff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .libretas-tri-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      display: block;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .libretas-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .lib-pill {
+      flex: 1;
+      padding: 7px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .lib-pill:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .lib-pill.active {
+      background: #4338ca;
+      color: #ffffff;
+      border-color: #4338ca;
+      box-shadow: 0 2px 6px rgba(67, 56, 202, 0.25);
+    }
+
+    .btn-libretas {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #4338ca;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 2px 4px rgba(67, 56, 202, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-libretas:hover:not(:disabled) {
+      background: #3730a3;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(67, 56, 202, 0.3);
+    }
+
+    .btn-libretas:disabled {
+      background: #a5b4fc;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .libretas-status {
+      display: none;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #1e1b4b;
+      padding: 10px 12px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+
+    .libretas-status a {
+      color: #4338ca;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* Soporte modo oscuro para Libretas Ministerio */
+    [data-theme="dark"] .libretas-bar {
+      background: #0f1d2f;
+      border-color: #1e334d;
+    }
+    [data-theme="dark"] .libretas-icon {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    [data-theme="dark"] .libretas-title {
+      color: #f1f5f9;
+    }
+    [data-theme="dark"] .libretas-sub {
+      color: #94a3b8;
+    }
+    [data-theme="dark"] .libretas-tri-selector {
+      background: #111e30;
+      border-color: #1e334d;
+    }
+    [data-theme="dark"] .libretas-tri-label {
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .lib-pill {
+      background: #162a45;
+      color: #cbd5e1;
+      border-color: #1e334d;
+    }
+    [data-theme="dark"] .lib-pill:hover {
+      background: #1e3a5f;
+    }
+    [data-theme="dark"] .lib-pill.active {
+      background: #6366f1;
+      color: #ffffff;
+      border-color: #6366f1;
+    }
+    [data-theme="dark"] .libretas-status {
+      background: #1e1b4b;
+      color: #e0e7ff;
+      border-color: #3730a3;
+    }
+    [data-theme="dark"] .libretas-status a {
+      color: #a5b4fc;
+    }
+
+    /* ===== ESTÁNDAR CBSC BRITISH MODERN: MODO OSCURO, ACCESIBILIDAD Y TOASTS ===== */
+    [data-theme="dark"] {
+      --bg: #07121E;
+      --card: #0F1D2F;
+      --primary: #F3C853;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --accent-light: #162a45;
+      --border: #1E334D;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="dark"] body {
+      background: var(--bg);
+      background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0);
+      color: var(--text);
+    }
+
+    [data-theme="dark"] .card {
+      background: var(--card);
+      border-color: var(--border);
+    }
+
+    [data-theme="dark"] .card-header {
+      background: linear-gradient(135deg, #0A2540 0%, #0F1D2F 100%);
+      border-bottom-color: var(--border);
+    }
+
+    [data-theme="dark"] .header-text h1 {
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .user-bar {
+      background: #07121E;
+      border-bottom-color: var(--border);
+    }
+
+    [data-theme="dark"] select,
+    [data-theme="dark"] .search-select {
+      background-color: #16263B;
+      border-color: var(--border);
+      color: #F1F5F9;
+    }
+
+    [data-theme="dark"] .search-input-wrapper {
+      background: #111e30;
+      border-bottom-color: var(--border);
+    }
+
+    [data-theme="dark"] .search-input {
+      color: #F1F5F9;
+    }
+
+    [data-theme="dark"] .student-item:hover {
+      background: #1E334D;
+    }
+
+    [data-theme="dark"] .student-item.selected {
+      background: #1E334D;
+      border-left-color: var(--cbsc-gold);
+    }
+
+    [data-theme="dark"] .student-item.selected .student-name {
+      color: var(--cbsc-gold-light);
+    }
+
+    [data-theme="dark"] .student-name {
+      color: #F1F5F9;
+    }
+
+    [data-theme="dark"] .btn-primary {
+      background: linear-gradient(135deg, var(--cbsc-gold) 0%, #b89127 100%);
+      color: #07121E;
+      font-weight: 700;
+    }
+
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #F3C853 0%, #D4AF37 100%);
+      box-shadow: 0 6px 16px rgba(212, 175, 55, 0.35);
+    }
+
+    /* Accessibility Toolbar Styles */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-branding {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-clock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(10, 37, 64, 0.08);
+      border: 1px solid rgba(10, 37, 64, 0.15);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0A2540;
+      font-family: 'Outfit', monospace, sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    [data-theme="dark"] .live-clock-badge {
+      background: rgba(243, 200, 83, 0.12);
+      border-color: rgba(243, 200, 83, 0.3);
+      color: #F3C853;
+    }
+
+    .tag-scz {
+      background: #0A2540;
+      color: #F3C853;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    [data-theme="dark"] .tag-scz {
+      background: #F3C853;
+      color: #07121E;
+    }
+
+    .btn-header-tool {
+      background: rgba(10, 37, 64, 0.06);
+      border: 1px solid rgba(10, 37, 64, 0.12);
+      color: #0A2540;
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-header-tool:hover {
+      background: rgba(10, 37, 64, 0.12);
+      transform: translateY(-1px);
+    }
+
+    [data-theme="dark"] .btn-header-tool {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #F1F5F9;
+    }
+
+    [data-theme="dark"] .btn-header-tool:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Text scale A+ */
+    [data-text-size="large"] {
+      font-size: 115%;
+    }
+    [data-text-size="large"] .card-header .header-text h1 {
+      font-size: 22px;
+    }
+    [data-text-size="large"] select,
+    [data-text-size="large"] .search-input,
+    [data-text-size="large"] .btn-primary {
+      font-size: 17px;
+      min-height: 48px;
+    }
+
+    /* Toast Styles */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 400px;
+      pointer-events: none;
+    }
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.25);
+      font-size: 13.5px;
+      background: #ffffff;
+      color: #0f172a;
+      border-left: 5px solid;
+      pointer-events: auto;
+      animation: toastIn 0.3s ease;
+    }
+    [data-theme="dark"] .toast {
+      background: #111e30;
+      color: #f1f5f9;
+    }
+    .toast-success { border-color: #10b981; }
+    .toast-danger { border-color: #ef4444; }
+    .toast-warning { border-color: #f59e0b; }
+    .toast-info { border-color: #0284c7; }
+    .toast-icon { font-size: 18px; }
+    .toast-success .toast-icon { color: #10b981; }
+    .toast-danger .toast-icon { color: #ef4444; }
+    .toast-warning .toast-icon { color: #f59e0b; }
+    .toast-info .toast-icon { color: #0284c7; }
+    .toast-body { flex: 1; }
+    .toast-title { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+    .toast-time { font-size: 11px; opacity: 0.7; font-family: monospace; }
+    .toast-message { font-size: 12.5px; opacity: 0.9; }
+    .toast-close { background: none; border: none; font-size: 18px; color: inherit; cursor: pointer; opacity: 0.5; padding: 0 4px; }
+    .toast-close:hover { opacity: 1; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 0; background: #fff; }
+      .app-container { max-width: 100%; }
+      .card { border-radius: 0; border: none; box-shadow: none; min-height: 100vh; }
+      .card-header { padding: 20px 16px; }
+      .card-body { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="card">
+      <div class="card-header">
+        <div class="header-branding">
+          <img src="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png" alt="Logo Colegio Británico" class="school-logo">
+          <div class="header-text">
+            <h1>Portal de Informes</h1>
+            <p>Colegio Británico Santa Cruz · Inicial 2026</p>
+          </div>
+        </div>
+        <div id="cbsc-header-actions" class="header-toolbar header-actions">
+          <div class="live-clock-badge" title="Hora Oficial de Santa Cruz de la Sierra (UTC-4)">
+            <i class="fas fa-clock"></i> <span id="relojSantaCruz">--:--:--</span>
+            <span class="tag-scz">SCZ</span>
+          </div>
+          <? if (typeof userInfo !== 'undefined' && (userInfo.rol === 'ADMIN' || userInfo.rol === 'DIRECCION' || userInfo.esSuperAdmin)) { ?>
+          <button type="button" class="btn-header-tool" id="btnGobernanzaTrimestres" onclick="abrirModalGobernanzaTrimestres()" title="Gobernanza y Cierre de Trimestres (Administración)" style="color: #0A2540; font-weight: 700;">
+            <i class="fa-solid fa-lock"></i>
+          </button>
+          <? } ?>
+          <button type="button" class="btn-header-tool" onclick="abrirModalSelectorCuenta()" title="Cambiar o vincular cuenta Google">
+            <i class="fa-solid fa-user-circle"></i>
+          </button>
+          <button type="button" class="btn-header-tool" onclick="abrirModalTutorial()" title="Ayuda y Tutorial">
+            <i class="fa-solid fa-circle-question"></i>
+          </button>
+          <!-- Botón Waffle Inline Oficial -->
+          <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+            <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+          </button>
+          <button type="button" class="btn-header-tool" id="themeToggleBtn" onclick="alternarTema()" title="Cambiar tema claro/oscuro">
+            <i id="themeIcon" class="fas fa-moon"></i>
+          </button>
+          <button type="button" class="btn-header-tool" id="textSizeBtn" onclick="alternarTamanoTexto()" title="Aumentar tamaño de letra (Accesibilidad)">
+            <i class="fas fa-font"></i> A+
+          </button>
+          <!-- Botón de Instalación PWA Universal CBSC -->
+          <?!= include('CBSC_PWA_Install') ?>
+        </div>
+      </div>
+
+      <div id="userBar" class="user-bar hidden" onclick="abrirModalSelectorCuenta()" style="cursor: pointer;" title="Clic para cambiar cuenta Google">
+        <span class="user-email">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          <span id="userEmailText"></span>
+        </span>
+        <span id="userRolBadge" class="badge"></span>
+      </div>
+
+      <div class="card-body">
+        <div id="messageContainer"></div>
+
+        <div id="formContainer" class="hidden">
+          <div class="field-group">
+            <label for="curso">1. Curso / Nivel</label>
+            <div class="select-wrapper">
+              <select id="curso" disabled>
+                <option value="">Cargando cursos...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>2. Estudiante</label>
+            <div class="search-select" id="searchSelectContainer">
+              <div class="search-input-wrapper">
+                <span class="search-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </span>
+                <input type="text" id="searchInput" class="search-input" placeholder="Escribe para buscar..." disabled autocomplete="off">
+              </div>
+              <div class="dropdown-list" id="studentList">
+                <div class="skeleton"></div>
+                <div class="skeleton"></div>
+                <div class="skeleton"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="trimestre">3. Período / Vista</label>
+            <div class="select-wrapper">
+              <select id="trimestre" disabled>
+                <option value="1">1er Trimestre (1T)<?= typeof estadosConsolidacion !== 'undefined' && estadosConsolidacion['1'] && estadosConsolidacion['1'].cerrado ? ' 🔒 (Consolidado)' : '' ?></option>
+                <option value="2">2do Trimestre (2T)<?= typeof estadosConsolidacion !== 'undefined' && estadosConsolidacion['2'] && estadosConsolidacion['2'].cerrado ? ' 🔒 (Consolidado)' : '' ?></option>
+                <option value="3">3er Trimestre (3T)<?= typeof estadosConsolidacion !== 'undefined' && estadosConsolidacion['3'] && estadosConsolidacion['3'].cerrado ? ' 🔒 (Consolidado)' : '' ?></option>
+                <option value="anual">⭐ Consolidado Anual</option>
+                <option value="traz">📋 Historial de Trazabilidad</option>
+                <option value="informes">📄 Informes y Exportación PDF</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="actionBtn" class="btn-primary" disabled>
+            <span id="btnText">Selecciona un curso</span>
+          </button>
+
+          <!-- Barra Libretas Ministerio Oficial (Sincronizada con Período) -->
+          <div id="libretasBar" class="libretas-bar">
+            <div class="libretas-header">
+              <div class="libretas-icon">📋</div>
+              <div class="libretas-titles">
+                <span class="libretas-title">Libretas Oficiales del Ministerio</span>
+                <span class="libretas-sub">4.ª propuesta de redacción cualitativa con IA (máx. 300 caracteres)</span>
+              </div>
+            </div>
+
+            <div class="libretas-tri-selector">
+              <span class="libretas-tri-label">Trimestre seleccionado para libretas:</span>
+              <div class="libretas-pills" id="libretasTriPills" role="radiogroup" aria-label="Trimestre para libretas">
+                <button type="button" class="lib-pill active" data-tri="1" title="Generar para 1er Trimestre">1er Trimestre (1T)</button>
+                <button type="button" class="lib-pill" data-tri="2" title="Generar para 2do Trimestre">2do Trimestre (2T)</button>
+                <button type="button" class="lib-pill" data-tri="3" title="Generar para 3er Trimestre">3er Trimestre (3T)</button>
+              </div>
+            </div>
+
+            <button id="btnLibretasMin" type="button" class="btn-libretas">
+              📋 Generar PDF Libretas Ministerio · 1ER TRIMESTRE
+            </button>
+            <div id="libretasStatus" class="libretas-status"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    // ============================================================================
+    // ESTÁNDAR CBSC BRITISH MODERN: TEMA, ACCESIBILIDAD Y RELOJ SANTA CRUZ
+    // ============================================================================
+
+    function inicializarPreferenciasUI() {
+      try {
+        var savedTheme = localStorage.getItem('cbsc_traz_inicial_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        actualizarIconoTema(savedTheme);
+
+        var savedSize = localStorage.getItem('cbsc_traz_inicial_text_size') || 'normal';
+        document.documentElement.setAttribute('data-text-size', savedSize);
+        actualizarBotonTamanoTexto(savedSize);
+      } catch (e) {
+        console.warn('No se pudo acceder a localStorage para preferencias UI:', e);
+      }
+    }
+
+    function alternarTema() {
+      var actual = document.documentElement.getAttribute('data-theme') || 'light';
+      var nuevo = (actual === 'dark') ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', nuevo);
+      try { localStorage.setItem('cbsc_traz_inicial_theme', nuevo); } catch (e) {}
+      actualizarIconoTema(nuevo);
+      mostrarToast('Modo ' + (nuevo === 'dark' ? 'Oscuro institucional' : 'Claro') + ' activado', 'info');
+    }
+
+    function actualizarIconoTema(tema) {
+      var icon = document.getElementById('themeIcon');
+      if (icon) {
+        icon.className = (tema === 'dark') ? 'fas fa-sun' : 'fas fa-moon';
+      }
+    }
+
+    function alternarTamanoTexto() {
+      var actual = document.documentElement.getAttribute('data-text-size') || 'normal';
+      var nuevo = (actual === 'large') ? 'normal' : 'large';
+      document.documentElement.setAttribute('data-text-size', nuevo);
+      try { localStorage.setItem('cbsc_traz_inicial_text_size', nuevo); } catch (e) {}
+      actualizarBotonTamanoTexto(nuevo);
+      mostrarToast('Tamaño de texto: ' + (nuevo === 'large' ? 'Grande (Accesibilidad A+)' : 'Estándar'), 'info');
+    }
+
+    function actualizarBotonTamanoTexto(tamano) {
+      var btn = document.getElementById('textSizeBtn');
+      if (btn) {
+        btn.innerHTML = (tamano === 'large') ? '<i class="fas fa-font"></i> A-' : '<i class="fas fa-font"></i> A+';
+        btn.title = (tamano === 'large') ? 'Reducir tamaño de fuente' : 'Aumentar tamaño de fuente';
+      }
+    }
+
+    function inicializarRelojSantaCruz() {
+      function actualizar() {
+        var el = document.getElementById('relojSantaCruz');
+        if (!el) return;
+        var now = new Date();
+        var str = now.toLocaleTimeString('es-BO', {
+          timeZone: 'America/La_Paz',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+        el.textContent = str;
+      }
+      actualizar();
+      setInterval(actualizar, 1000);
+    }
+
+    function obtenerHoraSantaCruz() {
+      var now = new Date();
+      return now.toLocaleTimeString('es-BO', {
+        timeZone: 'America/La_Paz',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+    }
+
+    function mostrarToast(mensaje, tipo, titulo) {
+      var container = document.getElementById('toastContainer');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'toastContainer';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+      }
+      tipo = tipo || 'info';
+      var icono = 'fa-info-circle';
+      var tituloDefault = 'CBSC Trazabilidad Inicial';
+      if (tipo === 'success') {
+        icono = 'fa-check-circle';
+        tituloDefault = 'Operación Exitosa';
+      } else if (tipo === 'danger' || tipo === 'error') {
+        tipo = 'danger';
+        icono = 'fa-exclamation-circle';
+        tituloDefault = 'Atención';
+      } else if (tipo === 'warning') {
+        icono = 'fa-exclamation-triangle';
+        tituloDefault = 'Aviso';
+      }
+      var hora = obtenerHoraSantaCruz();
+
+      var toast = document.createElement('div');
+      toast.className = 'toast toast-' + tipo;
+      toast.innerHTML = 
+        '<i class="fas ' + icono + ' toast-icon"></i>' +
+        '<div class="toast-body">' +
+          '<div class="toast-title">' + (titulo || tituloDefault) + ' <span class="toast-time">[' + hora + ']</span></div>' +
+          '<div class="toast-message">' + mensaje + '</div>' +
+        '</div>' +
+        '<button type="button" class="toast-close" onclick="this.parentElement.remove()" aria-label="Cerrar">&times;</button>';
+
+      container.appendChild(toast);
+
+      setTimeout(function() {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(function() {
+          if (toast.parentElement) toast.remove();
+        }, 300);
+      }, 4500);
+    }
+
+    // ============================================================================
+    // STATE & CACHE MANAGEMENT
+    // ============================================================================
+    const State = {
+      urlBase: "<?= getAppUrl() ?>",
+      userInfo: null,
+      cursos: [],
+      estudiantes: [],
+      selectedCurso: '',
+      selectedEstudiante: '',
+      selectedTri: '1',
+      isLoading: false
+    };
+
+    const Storage = {
+      get: (k) => { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ''; } catch(e) { return ''; } },
+      set: (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} },
+      remove: (k) => { try { localStorage.removeItem(k); } catch(e) {} }
+    };
+
+    const Cache = {
+      get: (k) => {
+        try {
+          const raw = sessionStorage.getItem(k);
+          if (!raw) return null;
+          const item = JSON.parse(raw);
+          if (Date.now() > item.expiry) { sessionStorage.removeItem(k); return null; }
+          return item.data;
+        } catch(e) { return null; }
+      },
+      set: (k, v, ttl = 300) => {
+        try { sessionStorage.setItem(k, JSON.stringify({ data: v, expiry: Date.now() + (ttl * 1000) })); } catch(e) {}
+      }
+    };
+
+    // ============================================================================
+    // INITIALIZATION
+    // ============================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      inicializarPreferenciasUI();
+      inicializarRelojSantaCruz();
+
+      const cachedUrl = Cache.get('cb_app_url');
+      if (cachedUrl) { State.urlBase = cachedUrl; checkReady(); }
+      else if (State.urlBase) { checkReady(); }
+
+      google.script.run
+        .withSuccessHandler(url => { State.urlBase = url; Cache.set('cb_app_url', url, 3600); checkReady(); })
+        .withFailureHandler(err => showAlert('error', 'Error de Red', 'No se pudo conectar con el servidor.'))
+        .getAppUrl();
+      
+      var serverInfo = null;
+      try {
+        serverInfo = <?!= JSON.stringify(typeof userInfo !== 'undefined' ? userInfo : null) ?>;
+      } catch(e) {}
+
+      if (serverInfo && serverInfo.autenticado) {
+        State.userInfo = serverInfo;
+        processUser(serverInfo);
+      } else {
+        google.script.run
+          .withSuccessHandler(info => { State.userInfo = info; processUser(info); })
+          .withFailureHandler(err => showAlert('error', 'Error de Autenticación', 'No se pudo verificar tu identidad.'))
+          .obtenerInfoUsuario();
+      }
+
+      initLibretasMinisterio();
+    });
+
+    function processUser(info) {
+      if (!info) return showAlert('error', 'Error', 'No se recibieron datos de usuario.');
+
+      if (info.rol === 'DOMINIO_INVALIDO') return showDomainError(info.email);
+      if (!info.autenticado) return showAlert('error', 'Acceso Denegado', 'Tu correo no está registrado en el sistema.');
+
+      document.getElementById('userEmailText').textContent = info.email;
+      const badge = document.getElementById('userRolBadge');
+      badge.textContent = info.rol;
+      badge.className = `badge badge-${info.rol.toLowerCase()}`;
+      document.getElementById('userBar').classList.remove('hidden');
+
+      if (info.rol === 'NO_AUTORIZADO') return showAlert('error', 'Sin Permisos', 'Tu cuenta no tiene cursos asignados.');
+      if (info.rol === 'PADRES') return handleParentAccess(info);
+
+      document.getElementById('formContainer').classList.remove('hidden');
+      loadCursos();
+    }
+
+    function handleParentAccess(info) {
+      if (!info.estudiante) return showAlert('warning', 'Sin Estudiante', 'Tu cuenta no tiene un código vinculado.');
+
+      showTransitionScreen('Verificando estado de cuenta...');
+
+      google.script.run
+        .withSuccessHandler(estadoPago => {
+          if (!estadoPago.alDia) {
+            hideTransitionScreen();
+            showAlert('warning', 'Acceso Suspendido', 'El acceso se encuentra suspendido por cuotas pendientes.', estadoPago.observaciones || `Estado: ${estadoPago.estado}`);
+            return;
+          }
+          showTransitionScreen('Preparando expediente holístico...');
+          google.script.run
+            .withSuccessHandler(res => {
+              if (!res.encontrado) { hideTransitionScreen(); return showAlert('error', 'No Encontrado', 'No se ubicó al estudiante.'); }
+              const currentBase = State.urlBase || "<?= getAppUrl() ?>";
+              const url = `${currentBase}?curso=${encodeURIComponent(res.curso)}&fila=${res.fila}&tri=${res.tri || '1'}`;
+              setTimeout(() => {
+                try {
+                  if (window.top && window.top !== window) {
+                    window.top.location.href = url;
+                    return;
+                  }
+                } catch(e) {}
+                window.location.href = url;
+              }, 800);
+            })
+            .withFailureHandler(() => { hideTransitionScreen(); showAlert('error', 'Error', 'Fallo al buscar estudiante.'); })
+            .buscarEstudiantePorCodigo(info.estudiante);
+        })
+        .withFailureHandler(() => { hideTransitionScreen(); showAlert('error', 'Error', 'Fallo al verificar pagos.'); })
+        .verificarEstadoPago(info.estudiante);
+    }
+
+    function loadCursos() {
+      const select = document.getElementById('curso');
+      const cached = Cache.get('cb_cursos');
+      
+      if (cached && cached.length > 0) {
+        renderCursos(cached);
+      }
+
+      google.script.run
+        .withSuccessHandler(cursos => {
+          State.cursos = cursos || [];
+          Cache.set('cb_cursos', State.cursos, 600);
+          renderCursos(State.cursos);
+        })
+        .withFailureHandler(() => showAlert('error', 'Error', 'No se pudieron cargar los cursos.'))
+        .obtenerCursosDisponibles();
+    }
+
+    function renderCursos(cursos) {
+      const select = document.getElementById('curso');
+      select.innerHTML = '<option value="">-- Selecciona un curso --</option>';
+      
+      cursos.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c; opt.textContent = c;
+        select.appendChild(opt);
+      });
+
+      select.disabled = false;
+      document.getElementById('trimestre').disabled = false;
+
+      var urlTri = "<?= typeof triInicial !== 'undefined' ? triInicial : '' ?>";
+      if (urlTri) {
+        document.getElementById('trimestre').value = urlTri;
+        State.selectedTri = urlTri;
+        Storage.set('cb_last_tri', urlTri);
+      } else {
+        const savedTri = Storage.get('cb_last_tri');
+        if (savedTri && ['1', '2', '3', 'anual', 'traz', 'informes'].includes(savedTri)) {
+          document.getElementById('trimestre').value = savedTri;
+          State.selectedTri = savedTri;
+        } else {
+          State.selectedTri = document.getElementById('trimestre').value || '1';
+        }
+      }
+
+      const savedCurso = Storage.get('cb_last_curso');
+      if (savedCurso && cursos.includes(savedCurso)) {
+        select.value = savedCurso;
+        State.selectedCurso = savedCurso;
+        loadEstudiantes(savedCurso, Storage.get('cb_last_est'));
+      } else if (State.userInfo.rol === 'DOCENTE' && cursos.length === 1) {
+        select.value = cursos[0];
+        State.selectedCurso = cursos[0];
+        loadEstudiantes(cursos[0]);
+      }
+      
+      updateButtonState();
+    }
+
+    function loadEstudiantes(curso, preselect = '') {
+      const list = document.getElementById('studentList');
+      const input = document.getElementById('searchInput');
+      
+      list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+      input.disabled = true;
+
+      const currentTri = (document.getElementById('trimestre') && document.getElementById('trimestre').value) || State.selectedTri || '1';
+      const triForAlerts = ['1', '2', '3'].includes(currentTri) ? currentTri : '1';
+      const cacheKey = `cb_est_${curso}_${triForAlerts}`;
+
+      const cached = Cache.get(cacheKey);
+      if (cached && cached.length > 0) {
+        State.estudiantes = cached;
+        renderEstudiantes(State.estudiantes);
+        input.disabled = false;
+        if (preselect) selectEstudiante(preselect);
+      }
+
+      google.script.run
+        .withSuccessHandler(res => {
+          State.estudiantes = res || [];
+          Cache.set(cacheKey, State.estudiantes, 300);
+          renderEstudiantes(State.estudiantes);
+          input.disabled = false;
+          if (preselect) selectEstudiante(preselect);
+          updateButtonState();
+        })
+        .withFailureHandler(() => {
+          list.innerHTML = '<div class="empty-state">Error al cargar estudiantes</div>';
+        })
+        .getEstudiantesPorCurso(curso, triForAlerts);
+    }
+
+    function renderEstudiantes(lista) {
+      const list = document.getElementById('studentList');
+      list.innerHTML = '';
+
+      if (!lista || lista.length === 0) {
+        list.innerHTML = '<div class="empty-state"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>Sin estudiantes en este curso</div>';
+        return;
+      }
+
+      lista.forEach(est => {
+        const item = document.createElement('div');
+        const statusClass = (est.nivelAlerta || 'VERDE').toLowerCase();
+        item.className = `student-item status-${statusClass}`;
+        item.dataset.fila = est.fila;
+        item.tabIndex = 0;
+
+        let badgeHtml = '';
+        if (statusClass === 'rojo') badgeHtml = '<span class="alert-badge badge-alert-red">Gabinete</span>';
+        else if (statusClass === 'amarillo') badgeHtml = '<span class="alert-badge badge-alert-yellow">Atención</span>';
+
+        item.innerHTML = `
+          <span class="status-dot"></span>
+          <span class="student-name">${escapeHtml(est.nombre)}</span>
+          ${badgeHtml}
+        `;
+        
+        if (est.motivoAlerta) item.title = est.motivoAlerta;
+
+        item.addEventListener('click', () => selectEstudiante(est.fila));
+        item.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectEstudiante(est.fila); }
+        });
+
+        list.appendChild(item);
+      });
+    }
+
+    function selectEstudiante(fila) {
+      document.querySelectorAll('.student-item.selected').forEach(el => el.classList.remove('selected'));
+      const el = document.querySelector(`.student-item[data-fila="${fila}"]`);
+      if (el) {
+        el.classList.add('selected');
+        el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      State.selectedEstudiante = fila;
+      Storage.set('cb_last_est', fila);
+      updateButtonState();
+    }
+
+    // ============================================================================
+    // LIBRETAS MINISTERIO (NUEVA FUNCIONALIDAD SINCRONIZADA CON PERÍODO)
+    // ============================================================================
+    function initLibretasMinisterio() {
+      const bar = document.getElementById('libretasBar');
+      const btn = document.getElementById('btnLibretasMin');
+      const status = document.getElementById('libretasStatus');
+      const selCurso = document.getElementById('curso');
+      const selTri = document.getElementById('trimestre');
+      const pills = document.querySelectorAll('.lib-pill');
+      if (!bar || !btn) return;
+
+      let selectedTriLibretas = '1';
+
+      function getTriTexto(tri) {
+        if (tri === '2') return '2DO TRIMESTRE';
+        if (tri === '3') return '3ER TRIMESTRE';
+        return '1ER TRIMESTRE';
+      }
+
+      function sincronizarPills(tri) {
+        if (['1', '2', '3'].includes(tri)) {
+          selectedTriLibretas = tri;
+        }
+        pills.forEach(p => {
+          if (p.getAttribute('data-tri') === selectedTriLibretas) {
+            p.classList.add('active');
+          } else {
+            p.classList.remove('active');
+          }
+        });
+      }
+
+      function actualizarBar() {
+        const c = selCurso ? selCurso.value : '';
+        bar.style.display = c ? 'block' : 'none';
+
+        // Sincronizar con el valor del selector Período si es 1, 2 o 3
+        const triActual = selTri ? selTri.value : '1';
+        if (['1', '2', '3'].includes(triActual)) {
+          selectedTriLibretas = triActual;
+        }
+        sincronizarPills(selectedTriLibretas);
+
+        let n = 0;
+        const lista = document.getElementById('studentList');
+        if (lista) {
+          const items = lista.querySelectorAll('.student-item');
+          n = items.length;
+        }
+
+        const triLabel = getTriTexto(selectedTriLibretas);
+        btn.textContent = `📋 Generar PDF Libretas Ministerio · ${triLabel}` + (n ? ` (${n} estudiantes)` : '');
+        btn.disabled = !c;
+      }
+
+      // Event listeners para los botones de trimestre (pills)
+      pills.forEach(pill => {
+        pill.addEventListener('click', (e) => {
+          e.preventDefault();
+          const t = pill.getAttribute('data-tri') || '1';
+          selectedTriLibretas = t;
+          sincronizarPills(t);
+
+          // Si el selector de período está en un trimestre (1, 2 o 3) y difiere, actualizarlo
+          if (selTri && ['1', '2', '3'].includes(selTri.value) && selTri.value !== t) {
+            selTri.value = t;
+            State.selectedTri = t;
+            Storage.set('cb_last_tri', t);
+            if (State.selectedCurso) {
+              loadEstudiantes(State.selectedCurso, State.selectedEstudiante);
+            }
+          }
+          actualizarBar();
+        });
+      });
+
+      if (selCurso) selCurso.addEventListener('change', actualizarBar);
+      if (selTri) selTri.addEventListener('change', actualizarBar);
+
+      const lista = document.getElementById('studentList');
+      if (lista && window.MutationObserver) {
+        new MutationObserver(() => { setTimeout(actualizarBar, 120); }).observe(lista, { childList: true, subtree: true });
+      }
+
+      actualizarBar();
+
+      btn.addEventListener('click', () => {
+        const c = selCurso ? selCurso.value : '';
+        const t = selectedTriLibretas || (selTri && ['1', '2', '3'].includes(selTri.value) ? selTri.value : '1');
+
+        if (!c) {
+          showAlert('warning', 'Curso no seleccionado', 'Por favor selecciona un curso para generar las libretas.');
+          return;
+        }
+
+        const triLabel = getTriTexto(t);
+        btn.disabled = true;
+        const origText = btn.textContent;
+        btn.textContent = `⏳ Generando libretas con IA (${triLabel})… puede tardar 1–2 min`;
+
+        if (status) {
+          status.style.display = 'block';
+          status.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 16px;">⏳</span>
+              <div>
+                <strong>Procesando lote de estudiantes para ${triLabel}…</strong><br>
+                <span style="font-size: 11px; opacity: 0.85;">Analizando criterios evaluativos y redactando las 4.ª propuestas oficiales con Gemini AI.</span>
+              </div>
+            </div>`;
+        }
+
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false;
+            btn.textContent = origText;
+            if (res && res.success) {
+              const resTriLabel = res.trimestreTexto || triLabel;
+              if (status) {
+                status.innerHTML = `
+                  <div style="font-weight: 800; color: #065f46; margin-bottom: 8px; font-size: 13px;">
+                    ✅ ${res.cantidad} libretas listas para ${resTriLabel}
+                  </div>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <a target="_blank" href="${res.urlPdf}" style="background: #4338ca; color: #fff; padding: 7px 14px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 4px rgba(67,56,202,0.2);">
+                      <span>📄</span> Abrir PDF Oficial
+                    </a>
+                    <a target="_blank" href="${res.urlTxt}" style="background: #0f766e; color: #fff; padding: 7px 14px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 4px rgba(15,118,110,0.2);">
+                      <span>📝</span> Abrir TXT (Copiar/Pegar)
+                    </a>
+                  </div>`;
+              }
+              try { window.open(res.urlPdf, '_blank'); } catch (e) {}
+              showAlert('success', 'Libretas Generadas', `Se generaron exitosamente las libretas para ${resTriLabel} (${res.cantidad} estudiantes).`);
+            } else {
+              if (status) {
+                status.innerHTML = `<span style="color: #b91c1c; font-weight: 700;">❌ Error: ${escapeHtml(res ? res.message : 'Error al generar libretas')}</span>`;
+              }
+              showAlert('error', 'Error al generar libretas', res ? res.message : 'Ocurrió un error inesperado');
+            }
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false;
+            btn.textContent = origText;
+            if (status) {
+              status.innerHTML = `<span style="color: #b91c1c; font-weight: 700;">❌ Error de conexión: ${escapeHtml(err.message || 'Error de conexión')}</span>`;
+            }
+            showAlert('error', 'Error de conexión', err.message || 'No se pudo conectar con el servidor.');
+          })
+          .generarPDFLibretasMinisterio(c, t);
+      });
+    }
+
+    // ============================================================================
+    // EVENT LISTENERS
+    // ============================================================================
+    document.getElementById('curso').addEventListener('change', (e) => {
+      State.selectedCurso = e.target.value;
+      State.selectedEstudiante = '';
+      Storage.set('cb_last_curso', State.selectedCurso);
+      Storage.remove('cb_last_est');
+      
+      if (State.selectedCurso) {
+        loadEstudiantes(State.selectedCurso);
+      } else {
+        document.getElementById('studentList').innerHTML = '<div class="empty-state">Selecciona un curso</div>';
+        document.getElementById('searchInput').disabled = true;
+      }
+      updateButtonState();
+    });
+
+    document.getElementById('trimestre').addEventListener('change', (e) => {
+      State.selectedTri = e.target.value;
+      Storage.set('cb_last_tri', State.selectedTri);
+      if (State.selectedCurso) {
+        loadEstudiantes(State.selectedCurso, State.selectedEstudiante);
+      }
+      updateButtonState();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const term = e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const filtered = State.estudiantes.filter(est => 
+        est.nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(term)
+      );
+      renderEstudiantes(filtered);
+    });
+
+    document.getElementById('actionBtn').addEventListener('click', () => {
+      if (State.isLoading) return;
+      State.isLoading = true;
+      const btn = document.getElementById('actionBtn');
+      const btnText = document.getElementById('btnText');
+      
+      btn.classList.add('loading');
+      btn.disabled = true;
+      btnText.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg> Abriendo...';
+
+      const currentTri = (document.getElementById('trimestre') && document.getElementById('trimestre').value) || State.selectedTri || '1';
+      State.selectedTri = currentTri;
+      Storage.set('cb_last_tri', currentTri);
+
+      const baseUrl = State.urlBase || "<?= getAppUrl() ?>";
+      const url = `${baseUrl}?curso=${encodeURIComponent(State.selectedCurso)}&fila=${State.selectedEstudiante}&tri=${encodeURIComponent(currentTri)}`;
+      setTimeout(() => {
+        try {
+          if (window.top && window.top !== window) {
+            window.top.location.href = url;
+            return;
+          }
+        } catch(e) {}
+        window.location.href = url;
+      }, 300);
+    });
+
+    // ============================================================================
+    // UTILS & UI HELPERS
+    // ============================================================================
+    function updateButtonState() {
+      const btn = document.getElementById('actionBtn');
+      const btnText = document.getElementById('btnText');
+
+      if (!State.selectedCurso) {
+        btn.disabled = true; btnText.textContent = 'Selecciona un curso';
+      } else if (!State.selectedEstudiante) {
+        btn.disabled = true; btnText.textContent = 'Busca y selecciona un estudiante';
+      } else {
+        btn.disabled = false; 
+        btnText.innerHTML = 'Abrir Informe Holístico <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>';
+      }
+    }
+
+    function checkReady() {
+      if (State.urlBase && State.userInfo) updateButtonState();
+    }
+
+    function showAlert(type, title, text, detail = '') {
+      const container = document.getElementById('messageContainer');
+      const icon = type === 'error' ? '⚠️' : type === 'warning' ? '⏸️' : 'ℹ️';
+      container.innerHTML = `
+        <div class="alert alert-${type}" role="alert">
+          <span class="alert-icon">${icon}</span>
+          <div class="alert-content">
+            <div class="alert-title">${title}</div>
+            <div class="alert-text">${text}</div>
+            ${detail ? `<div class="alert-text" style="margin-top:6px; font-weight:600;">${detail}</div>` : ''}
+          </div>
+        </div>
+      `;
+      mostrarToast(text + (detail ? ' (' + detail + ')' : ''), type === 'error' ? 'danger' : type, title);
+    }
+
+    function showDomainError(email) {
+      const container = document.getElementById('messageContainer');
+      container.innerHTML = `
+        <div class="alert alert-domain" role="alert">
+          <span class="alert-icon">🔐</span>
+          <div class="alert-content">
+            <div class="alert-title">Acceso Restringido</div>
+            <div class="alert-text">Debes acceder únicamente con tu cuenta institucional.</div>
+            <div class="highlight-box">@colegiobritanico.edu.bo</div>
+            <div class="alert-text" style="margin-top:12px; font-size:12px; color:#94a3b8;">Sesión actual: ${email || 'No detectada'}</div>
+            <div style="margin-top:16px;">
+              <button onclick="abrirModalSelectorCuenta()" style="padding:10px 18px; background:#0A2540; color:#D4AF37; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-size:13px; display:inline-flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-user-circle"></i> Cambiar de Cuenta Google
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showTransitionScreen(msg) {
+      const div = document.createElement('div');
+      div.id = 'transitionScreen';
+      div.className = 'transition-screen';
+      div.innerHTML = `<div class="spinner"></div><p style="font-size:16px; font-weight:500;">${msg}</p>`;
+      document.body.appendChild(div);
+    }
+
+    function hideTransitionScreen() {
+      const el = document.getElementById('transitionScreen');
+      if (el) el.remove();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // --- Gobernanza Institucional de Cierre de Trimestres (Super Admin / Dirección) ---
+    window.ESTADOS_CONSOLIDACION = <?!= JSON.stringify(typeof estadosConsolidacion !== 'undefined' ? estadosConsolidacion : {}) ?>;
+
+    function abrirModalGobernanzaTrimestres() {
+      const modal = document.getElementById('modalGobernanzaTrimestres');
+      if (!modal) return;
+      renderizarEstadoGobernanzaTrimestres();
+      modal.style.display = 'flex';
+    }
+
+    function cerrarModalGobernanzaTrimestres() {
+      const modal = document.getElementById('modalGobernanzaTrimestres');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function renderizarEstadoGobernanzaTrimestres() {
+      const cont = document.getElementById('cuerpoGobernanzaTrimestres');
+      if (!cont) return;
+      const estados = window.ESTADOS_CONSOLIDACION || {};
+      let html = '<div style="display: flex; flex-direction: column; gap: 14px;">';
+      
+      ['1', '2', '3'].forEach(tri => {
+        const est = estados[tri] || { cerrado: false };
+        const estaCerrado = !!est.cerrado;
+        const color = estaCerrado ? '#dc2626' : '#16a34a';
+        const bg = estaCerrado ? '#fef2f2' : '#f0fdf4';
+        const border = estaCerrado ? '#fca5a5' : '#bbf7d0';
+        const label = tri + '° Trimestre';
+
+        html += `
+          <div style="padding: 14px 16px; border-radius: 12px; background: ${bg}; border: 1px solid ${border}; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <div>
+              <div style="font-weight: 700; font-size: 14px; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                <span>${label}</span>
+                <span style="font-size: 11px; padding: 2px 8px; border-radius: 99px; background: ${color}; color: white; font-weight: 600;">
+                  ${estaCerrado ? '🔒 Consolidado (Cerrado)' : '🔓 Abierto para Edición'}
+                </span>
+              </div>
+              <div style="font-size: 11px; color: #64748b; margin-top: 4px;">
+                ${estaCerrado 
+                  ? `Cerrado el ${est.fecha || 'N/D'} por <b>${est.admin || 'Dirección'}</b>${est.motivo ? ` · "${est.motivo}"` : ''}` 
+                  : 'Los docentes pueden editar indicadores, asistencia y notas holísticas libremente.'}
+              </div>
+            </div>
+            <div>
+              ${estaCerrado ? `
+                <button type="button" onclick="alternarConsolidacionPortal('${tri}', false)" style="padding: 6px 12px; border-radius: 6px; background: #ffffff; border: 1px solid #16a34a; color: #16a34a; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                  <i class="fa-solid fa-lock-open"></i> Reabrir
+                </button>
+              ` : `
+                <button type="button" onclick="alternarConsolidacionPortal('${tri}', true)" style="padding: 6px 12px; border-radius: 6px; background: #dc2626; border: 1px solid #dc2626; color: #ffffff; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                  <i class="fa-solid fa-lock"></i> Consolidar
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      });
+
+      html += '</div>';
+      cont.innerHTML = html;
+    }
+
+    function alternarConsolidacionPortal(tri, cerrar) {
+      const esTodos = (tri === 'todos');
+      const nombreTarget = esTodos ? 'TODOS los trimestres (1T, 2T y 3T)' : (tri + '° Trimestre');
+      const accion = cerrar ? 'BLOQUEAR / CONSOLIDAR' : 'HABILITAR para edición docente';
+      const motivoDefault = cerrar ? 'Cierre de sistema por fin de trimestre' : 'Habilitación autorizada por Dirección para edición docente';
+      const promptMsg = cerrar 
+        ? `¿Estás seguro de ${accion} ${nombreTarget}?\n\nNingún docente podrá modificar notas ni criterios mientras esté cerrado.\n\nEscribe el motivo institucional de cierre:`
+        : `¿Estás seguro de ${accion} ${nombreTarget}?\n\nLos docentes podrán editar nuevamente.\n\nEscribe el motivo de habilitación:`;
+      
+      const motivo = window.prompt(promptMsg, motivoDefault);
+      if (motivo === null) return;
+
+      showTransitionScreen(`${cerrar ? 'Bloqueando' : 'Habilitando'} ${nombreTarget}...`);
+      google.script.run
+        .withSuccessHandler(function(res) {
+          hideTransitionScreen();
+          if (res && res.success) {
+            window.ESTADOS_CONSOLIDACION = res.estados || {};
+            renderizarEstadoGobernanzaTrimestres();
+            const selTri = document.getElementById('trimestre');
+            if (selTri) {
+              for (let i = 0; i < selTri.options.length; i++) {
+                const opt = selTri.options[i];
+                if (['1', '2', '3'].includes(opt.value)) {
+                  const est = window.ESTADOS_CONSOLIDACION[opt.value];
+                  const labelBase = opt.value === '1' ? '1er Trimestre (1T)' : opt.value === '2' ? '2do Trimestre (2T)' : '3er Trimestre (3T)';
+                  opt.textContent = labelBase + (est && est.cerrado ? ' 🔒 (Consolidado)' : '');
+                }
+              }
+            }
+            mostrarToast(res.mensaje || 'Estado de consolidación actualizado', 'success', 'Gobernanza');
+          } else {
+            showAlert('error', 'Error de Gobernanza', (res && (res.mensaje || res.message || res.error)) || 'No se pudo actualizar el estado.');
+          }
+        })
+        .withFailureHandler(function(err) {
+          hideTransitionScreen();
+          showAlert('error', 'Error de Conexión', err ? (err.message || err.toString()) : 'Error desconocido al contactar el servidor.');
+        })
+        .alternarConsolidacionTrimestre(tri, cerrar, motivo);
+    }
+  </script>
+
+  <!-- Modal Gobernanza y Consolidación de Trimestres (Super Admin / Dirección) -->
+  <div id="modalGobernanzaTrimestres" class="modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(7, 18, 30, 0.7); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: var(--surface, #ffffff); border-radius: 16px; max-width: 560px; width: 100%; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); overflow: hidden; border: 1px solid var(--border, #e2e8f0); animation: modalIn 0.2s ease-out;">
+      <div style="background: linear-gradient(135deg, #0A2540 0%, #1e3a5f 100%); color: white; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(212,175,55,0.2); border: 1px solid rgba(212,175,55,0.4); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #D4AF37;">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div>
+            <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #ffffff;">Gestión y Habilitación de Trimestres</h3>
+            <p style="margin: 2px 0 0; font-size: 12px; color: #cbd5e1;">Control Institucional de Edición Docente · Inicial 2026</p>
+          </div>
+        </div>
+        <button type="button" onclick="cerrarModalGobernanzaTrimestres()" style="background: transparent; border: none; color: #cbd5e1; font-size: 24px; cursor: pointer; padding: 4px; line-height: 1;">&times;</button>
+      </div>
+
+      <div style="padding: 20px 24px;">
+        <!-- Acciones Masivas Globales -->
+        <div style="display: flex; gap: 10px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0;">
+          <button type="button" onclick="alternarConsolidacionPortal('todos', false)" style="flex: 1; padding: 9px 12px; border-radius: 8px; background: #16a34a; border: none; color: #ffffff; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <i class="fa-solid fa-lock-open"></i> Habilitar Todos (1T, 2T, 3T)
+          </button>
+          <button type="button" onclick="alternarConsolidacionPortal('todos', true)" style="flex: 1; padding: 9px 12px; border-radius: 8px; background: #dc2626; border: none; color: #ffffff; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <i class="fa-solid fa-lock"></i> Bloquear Todos (1T, 2T, 3T)
+          </button>
+        </div>
+
+        <div id="cuerpoGobernanzaTrimestres">
+          <!-- Renderizado dinámico de los 3 trimestres -->
+        </div>
+      </div>
+
+      <div style="padding: 14px 24px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 11px; color: #64748b;">Los cambios se aplican de inmediato en la base de datos.</span>
+        <button type="button" onclick="cerrarModalGobernanzaTrimestres()" style="padding: 8px 18px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-weight: 600; cursor: pointer; font-size: 13px;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Universal de Tutorial & Declaración de Uso CBSC -->
+  <?!= include('CBSC_Help_Tutorial') ?>
+
+  <!-- Modal Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal') ?>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher') ?>
+</body>
+</html>

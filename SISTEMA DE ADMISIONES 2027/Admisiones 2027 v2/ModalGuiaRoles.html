@@ -1,0 +1,316 @@
+<!-- ModalGuiaRoles.html • GUÍA Y TUTORIAL INTEGRAL (Google Calendar, Citas, Finanzas y Matriz SoD) -->
+<div class="modal fade modal-inst" id="modalGuiaRoles" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header modal-header-institucional py-2">
+        <h5 class="modal-title d-flex align-items-center gap-2">
+          <i class="fas fa-book-open text-warning"></i>
+          <span>Guía y Tutorial Integral • Admisiones 2027</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body p-0">
+        <!-- Navegación de pestañas de la guía -->
+        <ul class="nav nav-tabs nav-fill bg-light px-3 pt-2 border-bottom" id="guiaNavTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-semibold small" id="btn-tab-guia-cal" data-bs-toggle="tab" data-bs-target="#tab-guia-cal" type="button" role="tab">
+              <i class="fas fa-calendar-alt text-primary me-1"></i> 1. Google Calendar (Paso a Paso)
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold small" id="btn-tab-guia-citas" data-bs-toggle="tab" data-bs-target="#tab-guia-citas" type="button" role="tab">
+              <i class="fas fa-user-check text-success me-1"></i> 2. Citas, Asistencia y Roles
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold small" id="btn-tab-guia-finanzas" data-bs-toggle="tab" data-bs-target="#tab-guia-finanzas" type="button" role="tab">
+              <i class="fas fa-coins text-warning me-1"></i> 3. Finanzas y Turnos (Paralelo D)
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold small" id="btn-tab-guia-sod" data-bs-toggle="tab" data-bs-target="#tab-guia-sod" type="button" role="tab">
+              <i class="fas fa-users-cog text-info me-1"></i> 4. Matriz SoD (Permisos)
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold small" id="btn-tab-guia-ia" data-bs-toggle="tab" data-bs-target="#tab-guia-ia" type="button" role="tab">
+              <i class="fas fa-robot text-purple-rec me-1"></i> 5. Asistente IA (Gemini)
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content p-3 p-md-4" id="guiaTabContent">
+          <!-- TAB 1: TUTORIAL GOOGLE CALENDAR -->
+          <div class="tab-pane fade show active" id="tab-guia-cal" role="tabpanel">
+            <div class="alert alert-info py-2 small mb-3">
+              <i class="fas fa-lightbulb me-1"></i>
+              <strong>¿Por qué en Agenda dice "Calendario no configurado" a pesar de haberlo agregado?</strong><br>
+              Esto ocurre típicamente por dos motivos: (1) Se probó la conexión pero <strong>no se pulsó el botón "Guardar Toda la Configuración"</strong> al pie de la pestaña Configuración, o (2) El calendario en Google Calendar <strong>no tiene habilitado el permiso de lectura pública u organizacional</strong>, impidiendo que Google permita incrustar la grilla en el marco web.
+            </div>
+
+            <h6 class="fw-bold text-institucional mb-3"><i class="fas fa-clipboard-list text-primary me-2"></i>Pasos para configurar e integrar Google Calendar:</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="card h-100 border-start border-primary border-4 shadow-none bg-light">
+                  <div class="card-body">
+                    <h6 class="fw-bold text-primary mb-2">Paso 1. Obtener el ID del Calendario</h6>
+                    <ol class="small text-muted mb-0 ps-3">
+                      <li class="mb-1">Entra a <strong>calendar.google.com</strong> con la cuenta del colegio.</li>
+                      <li class="mb-1">En el menú izquierdo, busca el calendario bajo <em>"Mis calendarios"</em> o <em>"Otros calendarios"</em>.</li>
+                      <li class="mb-1">Haz clic en los tres puntos verticales <code>⋮</code> y selecciona <strong>"Configuración y uso compartido"</strong>.</li>
+                      <li class="mb-1">Desplázate hacia abajo hasta la sección <strong>"Integrar el calendario"</strong>.</li>
+                      <li>Copia el texto del campo <strong>"ID del calendario"</strong> (ej: <code>calendario-institucional@group.calendar.google.com</code> o el correo de la cuenta).</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="card h-100 border-start border-success border-4 shadow-none bg-light">
+                  <div class="card-body">
+                    <h6 class="fw-bold text-success mb-2">Paso 2. Configurar Permisos de Acceso</h6>
+                    <ol class="small text-muted mb-0 ps-3">
+                      <li class="mb-1">En la misma pantalla de configuración del calendario, busca <strong>"Permisos de acceso a los eventos"</strong>.</li>
+                      <li class="mb-1">Marca la casilla <strong>"Poner a disposición para [Tu Organización/Colegio]"</strong> o <strong>"Compartir públicamente"</strong> (con nivel <em>"Ver todos los detalles del evento"</em>) para que el marco web pueda renderizarlo sin requerir inicio de sesión individual a cada usuario.</li>
+                      <li class="mb-1">En <strong>"Compartir con determinadas personas"</strong>, agrega la cuenta de correo del sistema con permisos de <em>"Realizar cambios en eventos"</em> para que el agendador automático cree eventos.</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-12">
+                <div class="card border-start border-warning border-4 shadow-none bg-light">
+                  <div class="card-body">
+                    <h6 class="fw-bold text-dark mb-2">Paso 3. Vincular y Guardar en el Sistema de Admisiones</h6>
+                    <div class="row g-2 small text-muted">
+                      <div class="col-md-4">
+                        <strong>1. Pegar ID:</strong> En la pestaña <em>Configuración</em> de esta app, ve a <em>"Calendario Centralizado"</em> y pega el ID en el campo <code>ID Calendario</code>.
+                      </div>
+                      <div class="col-md-4">
+                        <strong>2. Activar interruptor:</strong> Asegúrate de que <code>Usar calendario institucional centralizado</code> esté marcado en <strong>SÍ</strong>.
+                      </div>
+                      <div class="col-md-4">
+                        <strong>3. ¡Guardar Cambios!:</strong> Haz clic en <strong>Probar</strong> y luego pulsa el botón azul <strong>"Guardar Toda la Configuración"</strong> al final de la página. Luego ve a la pestaña <em>Agenda</em> y presiona <strong>"Actualizar"</strong>.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: CITAS Y ASISTENCIA -->
+          <div class="tab-pane fade" id="tab-guia-citas" role="tabpanel">
+            <div class="alert alert-success py-2 small mb-3">
+              <i class="fas fa-check-circle me-1"></i>
+              <strong>Aclaración Operativa Oficial:</strong> El estado <strong>"Asistió" / "Ausente"</strong> se refiere estrictamente a la <strong>Cita de Entrevista Familiar</strong>, no a la entrega de documentos.
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="p-3 border rounded bg-white h-100">
+                  <h6 class="fw-bold text-institucional"><i class="fas fa-user-edit text-primary me-2"></i>Rol Secretaría vs Entrevistador</h6>
+                  <ul class="small text-muted ps-3 mb-0">
+                    <li class="mb-2"><strong>Secretaría (Recepción):</strong> Revisa la documentación (Completos, Parciales, Pendientes) y agenda la citación inicial acordada con los padres de familia. <em>Secretaría no marca asistencia a la entrevista</em>.</li>
+                    <li class="mb-2"><strong>Entrevistador (Asistencia y Evaluación):</strong> Recibe presencialmente o virtualmente a la familia en la sala de citación. <strong>Es el profesional responsable de pulsar "Marcar Asistió" o "Marcar Ausente"</strong>.</li>
+                    <li><strong>Transición Automática de Estados:</strong>
+                      <div class="mt-1">
+                        <span class="badge bg-success me-1">Asistió</span> Postulante pasa a <code>ENTREVISTA_EN_PROCESO</code> y la cita queda <code>COMPLETADA</code>.<br>
+                        <span class="badge bg-danger me-1">Ausente</span> Postulante pasa a <code>AUSENTE_ENTREVISTA</code> y la cita queda <code>AUSENTE</code>.
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="p-3 border rounded bg-white h-100">
+                  <h6 class="fw-bold text-institucional"><i class="fas fa-calendar-plus text-success me-2"></i>Agendamiento y Postergación por el Entrevistador</h6>
+                  <p class="small text-muted">
+                    Si por alguna razón la secretaría no agendó la cita previa, o si la familia se comunica para reprogramar la fecha/hora por fuerza mayor:
+                  </p>
+                  <ul class="small text-muted ps-3 mb-3">
+                    <li class="mb-1">El <strong>Entrevistador</strong> tiene acceso directo al botón <strong>"📅 Agendar / Postergar Cita"</strong> desde su propia pestaña de Entrevista.</li>
+                    <li class="mb-1">Puede fijar nueva fecha, horario, aula y registrar la justificación en la bitácora auditable.</li>
+                    <li>Si la integración está activa, el evento se actualiza automáticamente en Google Calendar.</li>
+                  </ul>
+                  <div class="p-2 bg-light rounded small text-dark border mb-2">
+                    <i class="fas fa-shield-alt text-success me-1"></i> Cumple con el estándar de <strong>Segregación de Funciones (SoD)</strong>: la secretaría custodia el ingreso documental y el entrevistador custodia la presencia evaluativa.
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="p-3 border rounded bg-white">
+                  <h6 class="fw-bold text-institucional"><i class="fas fa-clock text-warning me-2"></i>Reglas de Citación, Bloques de 45 Min y Franjas Semanales de 90 Min</h6>
+                  <div class="row g-2 small text-muted">
+                    <div class="col-md-4">
+                      <strong>1. Citas cada 45 minutos en simultáneo:</strong> La entrevista con los padres y la prueba diagnóstica del postulante se realizan en la misma hora (mientras los padres están en entrevista, el estudiante rinde pruebas).
+                    </div>
+                    <div class="col-md-4">
+                      <strong>2. Límite de 2 familias por turno:</strong> Para resguardar la calidad formativa, cada entrevistador solo puede agendar un máximo de <strong>2 familias por turno (Mañana o Tarde) por día</strong>. El sistema bloquea citas excedentes.
+                    </div>
+                    <div class="col-md-4">
+                      <strong>3. Franja semanal de 90 min (L-V):</strong> Cada entrevistador fija su hora de inicio de atención con duración de 90 min en el botón superior <strong>"Mi Franja"</strong>.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: FINANZAS Y TURNO TARDE -->
+          <div class="tab-pane fade" id="tab-guia-finanzas" role="tabpanel">
+            <div class="alert alert-warning py-2 small mb-3 text-dark">
+              <i class="fas fa-coins me-1"></i>
+              <strong>Estructura Tarifaria:</strong> Los aranceles de matrícula se diferencian por <strong>Nivel Educativo</strong> (Inicial, Primaria, Secundaria) y por <strong>Turno</strong> (Mañana vs Tarde).
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="p-3 border rounded bg-white h-100">
+                  <h6 class="fw-bold text-institucional"><i class="fas fa-clock text-warning me-2"></i>Regla de Turno Tarde (Paralelo D)</h6>
+                  <p class="small text-muted mb-2">
+                    En la estructura pedagógica institucional:
+                  </p>
+                  <ul class="small text-muted ps-3 mb-3">
+                    <li class="mb-1"><strong>Turno Mañana:</strong> Agrupa los <strong>Paralelos A, B y C</strong> en todos los grados.</li>
+                    <li class="mb-1"><strong>Turno Tarde:</strong> Corresponde exclusivamente al <strong>Paralelo D</strong> (ejemplo: <em>Prekínder D, 1ro Primaria D, 1ro Secundaria D</em>).</li>
+                    <li>El motor financiero identifica de manera desatendida a cualquier postulante con paralelo asignado "D" y aplica el arancel reducido o diferenciado correspondiente al Turno Tarde.</li>
+                  </ul>
+                  <div class="table-responsive">
+                    <table class="table table-sm table-bordered small text-center mb-0">
+                      <thead class="table-light"><tr><th>Nivel</th><th>Turno Mañana</th><th>Turno Tarde (Paralelo D)</th></tr></thead>
+                      <tbody>
+                        <tr><td>Inicial</td><td>Bs. 1.800</td><td>Bs. 1.500</td></tr>
+                        <tr><td>Primaria</td><td>Bs. 2.100</td><td>Bs. 1.800</td></tr>
+                        <tr><td>Secundaria</td><td>Bs. 2.400</td><td>Bs. 2.000</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="p-3 border rounded bg-white h-100">
+                  <h6 class="fw-bold text-institucional"><i class="fas fa-graduation-cap text-primary me-2"></i>Políticas de Descuentos y Becas</h6>
+                  <ul class="small text-muted ps-3 mb-0">
+                    <li class="mb-2"><strong>Beca Tercer Hermano (100% de descuento):</strong>
+                      <div class="text-muted">Aplica cuando la familia cuenta con <strong>al menos 2 hermanos matriculados/activos</strong> en el colegio y el postulante ingresa como el 3er hermano. Si solo tiene 1 hermano activo o postulando (total 2), son dos y no califica para beca.</div>
+                    </li>
+                    <li class="mb-2"><strong>Hijo de Personal (50% de descuento):</strong>
+                      <div class="text-muted">Aplica a postulantes que son hijos directos de personal docente o administrativo de la institución.</div>
+                    </li>
+                    <li><strong>Monitoreo y Proyección:</strong>
+                      <div class="text-muted">El widget financiero calcula en tiempo real la recaudación efectiva, el monto de reservas pendientes (con plazo de gracia de 5 días hábiles) y la recaudación segregada por Turno Mañana vs Tarde.</div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: MATRIZ SoD -->
+          <div class="tab-pane fade" id="tab-guia-sod" role="tabpanel">
+            <div class="alert alert-info py-2 small mb-3">
+              <i class="fas fa-shield-alt me-1"></i>
+              Matriz de Responsabilidades y Segregación de Funciones (SoD) para evitar conflictos de interés.
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-hover table-bordered small align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Rol</th>
+                    <th>Responsabilidades Principales</th>
+                    <th>Límites / Restricciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge bg-danger">SUPERADMIN</span></td>
+                    <td>Infraestructura Drive, credenciales Gemini, calendarios, catálogos, migraciones y simulación.</td>
+                    <td>Última instancia técnica global.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge bg-primary">ADMIN</span></td>
+                    <td>Auditoría forense, analítica SLA, cupos por aula, revisión de decisiones y finanzas.</td>
+                    <td>Supervisión estratégica integral.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge bg-secondary">SECRETARIA</span></td>
+                    <td>Recepción documental, verificación de requisitos, programación inicial de cita, matrículas y renuncias.</td>
+                    <td><strong>No registra asistencia a entrevistas</strong> ni evalúa académicamente.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge bg-info text-dark">ENTREVISTADOR</span></td>
+                    <td><strong>Registra Asistencia/Ausencia a la cita</strong>, evaluación formativa familiar, agendamiento y postergación de citas.</td>
+                    <td>No decide cupos finales ni asigna paralelos.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge bg-secondary">DOCENTE_EVALUADOR</span></td>
+                    <td>Aplicación de pruebas diagnósticas por área según el nivel, con exención DUA para Inicial.</td>
+                    <td>No modifica documentos ni citas.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge bg-secondary">PSICOLOGO</span></td>
+                    <td><strong>Entrevista familiar</strong>, evaluación psicológica, valoración integral en 5 criterios, compromisos formativos y custodia de nota confidencial.</td>
+                    <td>Acceso restringido a nota clínica.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge bg-secondary">COMITE</span></td>
+                    <td>Emisión de pre-recomendación colegiada cuando la Dirección la solicita (según <code>COMITE_MODO</code>).</td>
+                    <td>No autoriza cupos finales.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge bg-danger">DIRECTOR_NIVEL</span></td>
+                    <td>Decisión final del postulante (Admitido / No Admitido / Espera) y <strong>asignación exclusiva de paralelo</strong>.</td>
+                    <td>Decisión final sobre vacantes reales.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge bg-light text-muted border">VISOR</span></td>
+                    <td>Consulta y monitoreo de dashboards y listados generales.</td>
+                    <td>Solo lectura; no puede mutar registros.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 5: ASISTENTE IA Y GEMINI -->
+          <div class="tab-pane fade" id="tab-guia-ia" role="tabpanel">
+            <div class="alert alert-primary py-2 small mb-3">
+              <i class="fas fa-sparkles text-warning me-1"></i>
+              <strong>Inteligencia Artificial Institucional (Google Gemini):</strong> Herramientas analíticas y consultivas orientadas a potenciar la gestión pedagógica y operativa sin vulnerar la privacidad (Protocolo Zero-PII).
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="p-3 border rounded bg-white h-100">
+                  <h6 class="fw-bold text-institucional"><i class="fas fa-robot text-primary me-2"></i>Asistente Virtual (Chatbot)</h6>
+                  <ul class="small text-muted ps-3 mb-0">
+                    <li class="mb-2"><strong>Acceso:</strong> Botón flotante inferior derecho con pulso verde o botón <em>"Asistente IA"</em> en el Navbar superior.</li>
+                    <li class="mb-2"><strong>Consultas Rápidas:</strong> Píldoras para consultar sobre las 9 etapas, política de hermanos, franjas horarias o cortes del ranking PCA.</li>
+                    <li class="mb-2"><strong>Contexto de Postulante:</strong> Si tienes abierta la ficha de un postulante, el Asistente conoce su estado y te orienta sobre qué paso sigue.</li>
+                    <li><strong>Memoria:</strong> Mantiene el hilo conversacional multi-turno con botón de reinicio en cualquier momento.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="p-3 border rounded bg-white h-100">
+                  <h6 class="fw-bold text-institucional"><i class="fas fa-file-invoice text-success me-2"></i>Síntesis Ejecutiva y Boletines</h6>
+                  <ul class="small text-muted ps-3 mb-0">
+                    <li class="mb-2"><strong>Dictamen Técnico de Admisión:</strong> En la pestaña <em>Recomendación / Dirección</em>, genera un dictamen pedagógico con clasificación de riesgo (Bajo, Moderado, Elevado).</li>
+                    <li class="mb-2"><strong>Analítica de Boletines (Vision):</strong> Escanea libretas escolares, calcula promedios ponderados y detecta alertas de inclusión DUA.</li>
+                    <li><strong>Zero PII Estricto:</strong> La IA nunca recibe nombres, carnets, teléfonos ni datos confidenciales.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer bg-light py-2">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar Guía</button>
+      </div>
+    </div>
+  </div>
+</div>

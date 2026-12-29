@@ -1,0 +1,220 @@
+<script>
+/**
+ * ===================================================================
+ * ⚡ CBSC_PadronLocal: Motor de Nómina Estudiantil Instantánea (0 ms)
+ * Patrón Stale-While-Revalidate (SWR) con persistencia en localStorage.
+ * Colegio Británico Santa Cruz — Ecosistema Digital 2026
+ * ===================================================================
+ */
+var CBSC_PadronLocal = (function() {
+  'use strict';
+  var STORAGE_KEY = "CBSC_PADRON_LOCAL_V2026";
+  var VERSION_KEY = "CBSC_PADRON_VERSION_V2026";
+  var TIMESTAMP_KEY = "CBSC_PADRON_LAST_CHECK_V2026";
+  var INTERVALO_MIN_REVALIDAR_MS = 1000 * 60 * 15; // 15 minutos
+
+  var estado = {
+    cargado: false,
+    version: "",
+    estudiantesPorCurso: {},
+    todosEstudiantes: [],
+    mapaPorCi: {},
+    listaCursos: [],
+    listeners: []
+  };
+
+  function normalizar(txt) {
+    return (txt || "").toString().toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  }
+
+  function indexar(filas) {
+    if (!Array.isArray(filas)) return;
+    var porCurso = {};
+    var todos = [];
+    var porCi = {};
+    var setCursos = {};
+
+    for (var i = 0; i < filas.length; i++) {
+      var r = filas[i];
+      // Esquema matricial compacto: [nombre, curso, ci, turno, nivel, paralelo, situacion]
+      var est = {
+        nombre: r[0] || "",
+        curso: r[1] || "",
+        ci: r[2] || "",
+        turno: r[3] || "",
+        nivel: r[4] || "",
+        paralelo: r[5] || "",
+        situacion: r[6] || "ACTIVO"
+      };
+
+      todos.push(est);
+      if (est.ci) porCi[String(est.ci).trim()] = est;
+
+      if (est.curso) {
+        setCursos[est.curso] = true;
+        if (!porCurso[est.curso]) porCurso[est.curso] = [];
+        porCurso[est.curso].push(est);
+      }
+    }
+
+    estado.estudiantesPorCurso = porCurso;
+    estado.todosEstudiantes = todos;
+    estado.mapaPorCi = porCi;
+    estado.listaCursos = Object.keys(setCursos).sort();
+    estado.cargado = true;
+  }
+
+  function cargarDeMemoriaLocal() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var ver = localStorage.getItem(VERSION_KEY) || "";
+      if (raw) {
+        var datos = JSON.parse(raw);
+        if (Array.isArray(datos) && datos.length > 0) {
+          estado.version = ver;
+          indexar(datos);
+          return true;
+        }
+      }
+    } catch(e) {
+      console.warn("[CBSC_PadronLocal] Aviso leyendo localStorage:", e);
+    }
+    return false;
+  }
+
+  function guardarEnMemoriaLocal(filas, version) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(filas));
+      localStorage.setItem(VERSION_KEY, version || "");
+      localStorage.setItem(TIMESTAMP_KEY, String(Date.now()));
+    } catch(e) {
+      console.warn("[CBSC_PadronLocal] Aviso guardando en localStorage:", e);
+    }
+  }
+
+  function revalidarConServidor(callbackUpdate) {
+    if (typeof google === "undefined" || !google.script || !google.script.run) return;
+
+    var ultCheck = parseInt(localStorage.getItem(TIMESTAMP_KEY) || "0", 10);
+    var ahora = Date.now();
+    var delta = ahora - ultCheck;
+    if (estado.cargado && delta < INTERVALO_MIN_REVALIDAR_MS) {
+      return;
+    }
+
+    var runner = google.script.run
+      .withSuccessHandler(function(resp) {
+        if (!resp || !resp.ok) return;
+        localStorage.setItem(TIMESTAMP_KEY, String(Date.now()));
+
+        if (resp.sinCambios) {
+          return;
+        }
+
+        if (resp.datos && Array.isArray(resp.datos)) {
+          indexar(resp.datos);
+          guardarEnMemoriaLocal(resp.datos, resp.version);
+          if (callbackUpdate) callbackUpdate(estado);
+          notificarListeners();
+        }
+      })
+      .withFailureHandler(function(err) {
+        console.warn("[CBSC_PadronLocal] Fallo de sincronización en background:", err);
+      });
+
+    if (typeof runner.obtenerPadronEstudiantesOptimizado === "function") {
+      runner.obtenerPadronEstudiantesOptimizado(estado.version);
+    } else if (typeof runner.CBSC_ObtenerPadronCompactoEcosistema === "function") {
+      runner.CBSC_ObtenerPadronCompactoEcosistema(estado.version);
+    }
+  }
+
+  function notificarListeners() {
+    for (var i = 0; i < estado.listeners.length; i++) {
+      try { estado.listeners[i](estado); } catch(e) { console.error(e); }
+    }
+  }
+
+  function init(opciones) {
+    opciones = opciones || {};
+    if (opciones.onUpdate) estado.listeners.push(opciones.onUpdate);
+
+    var exitoLocal = cargarDeMemoriaLocal();
+    if (exitoLocal && opciones.onReady) {
+      try { opciones.onReady(estado); } catch(eR) { console.error(eR); }
+    }
+
+    // Disparar revalidación silenciosa en background (sin bloquear la UI)
+    setTimeout(function() {
+      revalidarConServidor(function(nuevoEstado) {
+        if (opciones.onUpdate) {
+          try { opciones.onUpdate(nuevoEstado); } catch(eU) { console.error(eU); }
+        }
+      });
+    }, exitoLocal ? 500 : 50);
+
+    return estado;
+  }
+
+  function obtenerEstudiantes(curso) {
+    if (!curso) return estado.todosEstudiantes;
+    if (estado.estudiantesPorCurso[curso]) {
+      return estado.estudiantesPorCurso[curso];
+    }
+    var normTarget = normalizar(curso);
+    for (var k in estado.estudiantesPorCurso) {
+      if (normalizar(k) === normTarget) {
+        return estado.estudiantesPorCurso[k];
+      }
+    }
+    // Coincidencia parcial si el curso no es idéntico
+    for (var k2 in estado.estudiantesPorCurso) {
+      var nK = normalizar(k2);
+      if (nK.indexOf(normTarget) !== -1 || normTarget.indexOf(nK) !== -1) {
+        return estado.estudiantesPorCurso[k2];
+      }
+    }
+    return [];
+  }
+
+  function buscar(query, cursoOpcional, maxResultados) {
+    maxResultados = maxResultados || 40;
+    var q = normalizar(query);
+    var fuente = cursoOpcional ? obtenerEstudiantes(cursoOpcional) : estado.todosEstudiantes;
+    if (!q) return fuente.slice(0, maxResultados);
+
+    var res = [];
+    for (var i = 0; i < fuente.length; i++) {
+      var est = fuente[i];
+      var nomNorm = normalizar(est.nombre);
+      var ciStr = est.ci || "";
+      if (nomNorm.indexOf(q) !== -1 || ciStr.indexOf(q) !== -1) {
+        res.push(est);
+        if (res.length >= maxResultados) break;
+      }
+    }
+    return res;
+  }
+
+  function onChange(cb) {
+    if (typeof cb === "function") estado.listeners.push(cb);
+  }
+
+  function forzarRecarga(cb) {
+    localStorage.removeItem(TIMESTAMP_KEY);
+    localStorage.removeItem(VERSION_KEY);
+    revalidarConServidor(cb);
+  }
+
+  return {
+    init: init,
+    obtenerEstudiantes: obtenerEstudiantes,
+    buscar: buscar,
+    normalizar: normalizar,
+    onChange: onChange,
+    forzarRecarga: forzarRecarga,
+    estado: estado
+  };
+})();
+</script>

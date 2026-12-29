@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <!-- Metadatos SEO, Open Graph, PWA y Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <title>CBSC — Caja de Herramientas de Gestión Educativa</title>
+  
+  <!-- FontAwesome 6 Pro icons (CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <?!= include('CBSC_Design_Tokens'); ?>
+  
+  <!-- Inclusión de Estilos CSS Estandarizados del Hub -->
+  <?!= include('CBSC_Hub_Styles'); ?>
+</head>
+<body>
+
+  <!-- ==============================================================
+       HEADER INSTITUCIONAL CBSC — SANTA CRUZ DE LA SIERRA, BOLIVIA
+       ============================================================== -->
+  <header class="cbsc-header">
+    <div class="header-container">
+      <div class="brand-group">
+        <div class="brand-logo-shield">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="brand-info">
+          <h1>
+            Colegio Británico Santa Cruz
+            <span class="brand-badge">Hub 2026</span>
+          </h1>
+          <p>Caja de Herramientas de Gestión Educativa &middot; Santa Cruz, Bolivia</p>
+        </div>
+      </div>
+
+      <div id="cbsc-header-actions" class="header-actions">
+        <!-- Indicador de Usuario Autenticado -->
+        <div class="user-badge" id="user-badge-container" title="Haga clic para cambiar de cuenta o perfil institucional (@colegiobritanico.edu.bo)" style="cursor: pointer;" onclick="abrirSelectorCuentaGoogleCBSC()">
+          <div class="user-avatar-circle" id="user-avatar-letter">U</div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.35rem;">
+              <span id="user-email-display" style="font-weight: 600;">Cargando...</span>
+              <i class="fa-solid fa-arrows-rotate" style="font-size: 0.72rem; color: var(--cbsc-gold);" title="Cambiar cuenta"></i>
+            </div>
+            <div id="user-role-display" style="font-size: 0.72rem; color: #94A3B8;">Perfil Institucional</div>
+          </div>
+        </div>
+
+        <!-- Selector de Rol Activo y Simulador Multi-Rol CBSC -->
+        <div class="role-switcher-container" id="role-switcher-container" title="Selecciona tu rol activo o simula un rol institucional">
+          <label for="hub-active-role-select" class="role-switcher-label">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Rol:</span>
+          </label>
+          <select id="hub-active-role-select" class="role-switcher-select" aria-label="Seleccionar rol institucional activo">
+            <option value="SUPER_ADMIN">Cargando roles...</option>
+          </select>
+          <span id="role-sim-indicator" class="role-switcher-sim-badge" style="display: none;" title="Estás operando en Modo Simulación de Rol">
+            <i class="fa-solid fa-masks-theater"></i> Simulación
+          </span>
+        </div>
+
+        <!-- Botón Exclusivo para Super Administradores -->
+        <button class="btn-header gold-btn" id="btn-admin-console" style="display: none;" title="Abrir Consola Super Administrador">
+          <i class="fa-solid fa-crown"></i>
+          <span>Admin</span>
+        </button>
+
+        <!-- Botón de Instalación PWA (PC, Android, iOS) -->
+        <?!= include('CBSC_PWA_Install'); ?>
+
+        <!-- Botón Universal de Guía y Declaración Institucional -->
+        <button class="cbsc-btn-help" onclick="abrirModalTutorialCBSC('declaracion')" title="Guía de Uso y Marco Institucional" type="button" style="margin-right: 4px;">
+          <i class="fa-solid fa-circle-question"></i>
+          <span>Guía y Declaración</span>
+        </button>
+
+        <!-- Selector Accesible de Tamaño de Texto para Docentes (Toggle ON/OFF Icono Único) -->
+        <button class="btn-header-toggle" id="btn-toggle-font-size" title="Aumentar Tamaño de Texto (ON/OFF)" aria-label="Aumentar tamaño de texto">
+          <i class="fa-solid fa-text-height" id="font-size-icon"></i>
+          <span class="toggle-dot"></span>
+        </button>
+
+        <!-- Selector Accesible de Tema (Modo Claro / Modo Oscuro Toggle ON/OFF Icono Único) -->
+        <button class="btn-header-toggle" id="btn-toggle-theme" title="Modo Oscuro / Claro (ON/OFF)" aria-label="Alternar Modo Oscuro">
+          <i class="fa-solid fa-moon" id="theme-icon"></i>
+          <span class="toggle-dot"></span>
+        </button>
+
+        <!-- Botón Lanzador de Apps Estilo Waffle (9 puntos) -->
+        <button class="btn-header" id="btn-waffle-hub" title="Lanzador Rápido de Aplicaciones">
+          <i class="fa-solid fa-table-cells"></i>
+          <span>Apps</span>
+        </button>
+
+        <!-- Botón de Configuración Rápida de URLs y Ajustes -->
+        <button class="btn-header" id="btn-open-settings" title="Configurar URLs de las herramientas">
+          <i class="fa-solid fa-gear"></i>
+          <span>Ajustes</span>
+        </button>
+      </div>
+
+      <!-- Menú Desplegable Waffle -->
+      <div class="cbsc-waffle-dropdown" id="hub-waffle-menu">
+        <div class="waffle-header">
+          <span>Ecosistema CBSC</span>
+          <span style="font-size: 0.72rem; color: var(--cbsc-gold); font-weight: 700;">22 Módulos</span>
+        </div>
+        <div class="waffle-grid" id="hub-waffle-grid"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==============================================================
+       BANCO DE ALERTA: MODO SIMULACIÓN ACTIVO (SUPER ADMIN)
+       ============================================================== -->
+  <aside class="simulation-alert-banner" id="simulation-alert-banner" style="display: none;" aria-live="polite">
+    <div class="sim-banner-content">
+      <div class="sim-banner-left">
+        <div class="sim-banner-icon"><i class="fa-solid fa-masks-theater"></i></div>
+        <div class="sim-banner-text">
+          <strong>Modo Simulación de Rol Activo:</strong> Estás navegando el ecosistema como <span id="sim-role-name" style="color: #FEF08A; font-weight: 700;">Docente</span>. Las aplicaciones se abrirán y filtrarán con este perfil. Tu identidad como Super Administrador se preserva en auditoría.
+        </div>
+      </div>
+      <button class="sim-banner-reset-btn" id="btn-reset-simulation" title="Volver al control total de Super Administrador">
+        <i class="fa-solid fa-rotate-left"></i> Volver a Super Administrador
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==============================================================
+       SUB-HEADER: BÚSQUEDA Y CATEGORÍAS (DISEÑO OPTIMIZADO)
+       ============================================================== -->
+  <section class="sub-header-bar">
+    <div class="sub-header-container">
+      <div class="search-and-stats">
+        <div class="search-wrapper">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input 
+            type="text" 
+            id="search-input" 
+            class="search-input" 
+            placeholder="Buscar herramienta por nombre (ej. Asistencia, Padrón, Convivencia, Faltas)..."
+            autocomplete="off"
+          >
+          <button class="search-clear-btn" id="btn-clear-search" title="Borrar búsqueda">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <span class="search-shortcut-badge">Ctrl + K</span>
+        </div>
+
+        <div class="stats-summary">
+          <div class="stat-pill">
+            <i class="fa-solid fa-cubes" style="color: var(--cbsc-blue);"></i>
+            <span>Total: <strong id="total-apps-count">22</strong> aplicaciones</span>
+          </div>
+          <div class="stat-pill">
+            <i class="fa-solid fa-circle-check" style="color: var(--cbsc-success);"></i>
+            <span>Disponibles: <strong id="ready-apps-count">--</strong></span>
+          </div>
+          <div class="stat-pill" style="border-left: 1px solid var(--cbsc-border); padding-left: 0.8rem;">
+            <i class="fa-solid fa-clock" style="color: #64748B;"></i>
+            <span id="live-clock-bolivia" style="font-weight: 600; font-variant-numeric: tabular-nums;">--:--:-- (UTC-4)</span>
+          </div>
+          <div class="stat-pill" style="background: rgba(16,185,129,0.1); color: #065F46; border: 1px solid rgba(16,185,129,0.25);">
+            <i class="fa-solid fa-shield-halved" style="color: #10B981;"></i>
+            <span>Entorno Seguro</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="category-tabs" id="category-tabs-container">
+        <!-- Renderizado dinámicamente desde CBSC_Hub_Config.js -->
+      </nav>
+    </div>
+  </section>
+
+  <!-- ==============================================================
+       GRID PRINCIPAL DE TARJETAS DE APLICACIONES
+       ============================================================== -->
+  <main class="main-content">
+    <div id="loading-state" style="text-align: center; padding: 4rem 1rem;">
+      <div class="spinner" style="margin: 0 auto 1.5rem auto;"></div>
+      <h3 style="color: var(--cbsc-navy); font-weight: 700; margin-bottom: 0.5rem;">Sincronizando Ecosistema CBSC...</h3>
+      <p style="color: var(--cbsc-text-muted); font-size: 0.9rem;">Verificando credenciales, roles institucionales y estado de servidores en Santa Cruz de la Sierra.</p>
+    </div>
+
+    <div class="apps-grid" id="apps-grid-container" style="display: none;"></div>
+
+    <div id="empty-state" style="display: none; text-align: center; padding: 4rem 1rem;">
+      <i class="fa-solid fa-magnifying-glass" style="font-size: 3rem; color: #CBD5E1; margin-bottom: 1rem;"></i>
+      <h3 style="color: var(--cbsc-navy); font-weight: 700; margin-bottom: 0.5rem;">No se encontraron herramientas</h3>
+      <p style="color: var(--cbsc-text-muted); font-size: 0.9rem;">Intenta con otro término de búsqueda o selecciona otra categoría.</p>
+    </div>
+  </main>
+
+  <!-- ==============================================================
+       VISOR EMBEBIDO IN-APP CON CONTROLES AVANZADOS
+       ============================================================== -->
+  <div class="embed-viewer-overlay" id="embed-viewer-overlay">
+    <div class="embed-header">
+      <div class="embed-title-group">
+        <i class="fa-solid fa-window-maximize" style="color: var(--cbsc-gold);"></i>
+        <h3 id="embed-tool-title">Herramienta CBSC</h3>
+      </div>
+      <div class="embed-controls">
+        <a href="#" target="_blank" class="btn-embed-ctrl" id="embed-external-link" title="Abrir en pestaña nueva">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>Pestaña Nueva</span>
+        </a>
+        <button class="btn-embed-ctrl" id="btn-embed-reload" title="Recargar visor">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <button class="btn-embed-ctrl btn-embed-close" id="btn-embed-close" title="Cerrar visor (Esc)">
+          <i class="fa-solid fa-xmark"></i>
+          <span>Cerrar</span>
+        </button>
+      </div>
+    </div>
+    <div class="embed-body">
+      <div class="embed-loader" id="embed-loader">
+        <div class="spinner"></div>
+        <p style="color: var(--cbsc-navy); font-weight: 600;">Cargando herramienta institucional...</p>
+      </div>
+      <iframe src="" class="embed-iframe" id="embed-iframe" allow="fullscreen; clipboard-read; clipboard-write"></iframe>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL DE CONFIGURACIÓN Y GOBERNANZA SUPER ADMIN
+       ============================================================== -->
+  <div class="modal-overlay" id="settings-modal-overlay">
+    <div class="modal-card" style="max-width: 1000px;">
+      <div class="modal-header">
+        <div>
+          <h2><i class="fa-solid fa-sliders" style="color: var(--cbsc-gold);"></i> Centro de Control &amp; Gobernanza CBSC</h2>
+          <p id="modal-subtitle">Gestión de URLs, usuarios, roles, toggles, sede Santa Cruz y auditoría continua.</p>
+        </div>
+        <button class="btn-modal-close" id="btn-close-settings-modal">&times;</button>
+      </div>
+
+      <!-- Barra interna de pestañas de administración -->
+      <div style="background: #F1F5F9; border-bottom: 1px solid var(--cbsc-border); padding: 0.5rem 1.5rem 0 1.5rem; display: flex; gap: 0.5rem; overflow-x: auto;" id="admin-modal-tabs">
+        <button class="category-tab-btn active" data-modal-tab="tab-modal-urls">
+          <i class="fa-solid fa-link"></i> URLs de Apps
+        </button>
+        <button class="category-tab-btn" data-modal-tab="tab-modal-toggles">
+          <i class="fa-solid fa-toggle-on"></i> Toggles &amp; Mantenimiento
+        </button>
+        <button class="category-tab-btn" data-modal-tab="tab-modal-usuarios" id="btn-modal-tab-usuarios" style="display: none;">
+          <i class="fa-solid fa-users"></i> Usuarios &amp; Roles
+        </button>
+        <button class="category-tab-btn" data-modal-tab="tab-modal-ajustes" id="btn-modal-tab-ajustes" style="display: none;">
+          <i class="fa-solid fa-building-columns"></i> Sede &amp; Ajustes
+        </button>
+        <button class="category-tab-btn" data-modal-tab="tab-modal-logs" id="btn-modal-tab-logs" style="display: none;">
+          <i class="fa-solid fa-clipboard-list"></i> Auditoría
+        </button>
+      </div>
+
+      <div class="modal-content-scrollable">
+        
+        <!-- Pestaña Modal 1: URLs de Apps -->
+        <div id="tab-modal-urls" class="modal-tab-content active">
+          <div class="modal-instruction-box">
+            <i class="fa-solid fa-circle-info" style="margin-right: 0.4rem;"></i>
+            <strong>Gestión de Enlaces:</strong> Pega las URLs de despliegue (terminadas en <code>/exec</code>) o enlaces de Google Sheets. Los cambios se guardan de forma persistente en <code>ScriptProperties</code>.
+          </div>
+          <div class="config-items-table" id="config-items-container"></div>
+        </div>
+
+        <!-- Pestaña Modal 2: Feature Toggles -->
+        <div id="tab-modal-toggles" class="modal-tab-content" style="display: none;">
+          <div class="modal-instruction-box" style="border-left-color: var(--cbsc-warning);">
+            <i class="fa-solid fa-triangle-exclamation" style="margin-right: 0.4rem; color: var(--cbsc-warning);"></i>
+            <strong>Feature Toggles:</strong> Activa o desactiva apps para todo el colegio (útil durante cierres de trimestre, actualizaciones o mantenimiento).
+          </div>
+          <div class="config-items-table" id="config-toggles-container"></div>
+        </div>
+
+        <!-- Pestaña Modal 3: Usuarios y Roles -->
+        <div id="tab-modal-usuarios" class="modal-tab-content" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <p style="font-size: 0.85rem; color: var(--cbsc-muted);">Directorio de usuarios y permisos del Colegio Británico.</p>
+            <button class="btn-primary" id="btn-modal-add-user" style="padding: 0.4rem 0.85rem; font-size: 0.8rem;">
+              <i class="fa-solid fa-user-plus"></i> Agregar Usuario
+            </button>
+          </div>
+          <div class="config-items-table" id="config-users-container"></div>
+        </div>
+
+        <!-- Pestaña Modal 4: Sede y Ajustes Globales -->
+        <div id="tab-modal-ajustes" class="modal-tab-content" style="display: none;">
+          <div class="modal-instruction-box" style="border-left-color: #0A2540;">
+            <i class="fa-solid fa-location-dot" style="margin-right: 0.4rem; color: #D4AF37;"></i>
+            <strong>Parámetros de Sede Institucional:</strong> Configuración territorial y temporal para Santa Cruz de la Sierra, Bolivia.
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
+            <div class="settings-field-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem;">
+              <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.4rem;">Institución Oficial</label>
+              <input type="text" id="ajuste-institucion" class="config-url-input" value="Colegio Británico Santa Cruz">
+            </div>
+            <div class="settings-field-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem;">
+              <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.4rem;">Ciudad y Sede</label>
+              <input type="text" id="ajuste-ciudad" class="config-url-input" value="Santa Cruz de la Sierra, Bolivia">
+            </div>
+            <div class="settings-field-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem;">
+              <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.4rem;">Zona Horaria IANA</label>
+              <input type="text" id="ajuste-zona-horaria" class="config-url-input" value="America/La_Paz" readonly title="Identificador oficial IANA para Bolivia (UTC-4)">
+              <small style="color: #64748B; font-size: 0.72rem; display: block; margin-top: 0.25rem;">Hora Oficial del Estado Plurinacional de Bolivia (UTC-4)</small>
+            </div>
+            <div class="settings-field-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem;">
+              <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.4rem;">Ciclo Lectivo</label>
+              <input type="text" id="ajuste-ciclo" class="config-url-input" value="2026">
+            </div>
+            <div class="settings-field-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; grid-column: 1 / -1;">
+              <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.4rem;">URL Padrón Maestro de Estudiantes</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="text" id="ajuste-padron-url" class="config-url-input" style="flex: 1;" value="https://docs.google.com/spreadsheets/d/TU_GOOGLE_ID_AQUI/edit?gid=161399527#gid=161399527">
+                <button class="btn-secondary" id="btn-test-padron" style="white-space: nowrap; font-size: 0.8rem; padding: 0.4rem 0.8rem;">
+                  <i class="fa-solid fa-stethoscope"></i> Test Conexión
+                </button>
+              </div>
+            </div>
+            <div class="settings-field-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; grid-column: 1 / -1;">
+              <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #4F46E5; margin-bottom: 0.4rem;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Google Gemini API Key (CBSC Copilot Autónomo con Function Calling)
+              </label>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="password" id="ajuste-gemini-key" class="config-url-input" style="flex: 1; font-family: monospace;" placeholder="Pega tu clave AIzaSy... de Google AI Studio" autocomplete="off">
+                <button type="button" class="btn-secondary" id="btn-toggle-key-visibility" style="padding: 0.4rem 0.8rem;" title="Mostrar u ocultar clave">
+                  <i class="fa-solid fa-eye" id="icon-eye-key"></i>
+                </button>
+                <button type="button" class="btn-secondary" id="btn-test-gemini-key" style="white-space: nowrap; font-size: 0.8rem; padding: 0.4rem 0.8rem; background: #EEF2FF; color: #4F46E5; border-color: #C7D2FE;">
+                  <i class="fa-solid fa-bolt"></i> Test IA
+                </button>
+              </div>
+              <small style="color: #64748B; font-size: 0.72rem; display: block; margin-top: 0.25rem;">
+                Permite a CBSC Copilot actuar de manera autónoma consultando el Padrón, Hojas de Asistencias y Centralizador de Notas en tiempo real.
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña Modal 5: Auditoría de Logs -->
+        <div id="tab-modal-logs" class="modal-tab-content" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <p style="font-size: 0.85rem; color: var(--cbsc-muted);">Registro inmutable de actividad institucional (Hora Santa Cruz de la Sierra, Bolivia).</p>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn-secondary" id="btn-export-logs-hub" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;">
+                <i class="fa-solid fa-file-csv"></i> Exportar CSV
+              </button>
+              <button class="btn-secondary" id="btn-clean-logs-hub" style="font-size: 0.78rem; padding: 0.35rem 0.75rem; color: #DC2626;">
+                <i class="fa-solid fa-trash"></i> Purgar
+              </button>
+            </div>
+          </div>
+          <div id="config-logs-container" style="max-height: 400px; overflow-y: auto;"></div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-reset-defaults" id="btn-reset-defaults" title="Volver a las URLs predeterminadas de CBSC_Hub_Config.js">
+          <i class="fa-solid fa-rotate-left"></i> Restablecer Predeterminados
+        </button>
+        <div class="modal-actions-right">
+          <button class="btn-cancel" id="btn-cancel-settings">Cerrar</button>
+          <button class="btn-save-config" id="btn-save-settings">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       MODAL: CAMBIAR CUENTA INSTITUCIONAL (@colegiobritanico.edu.bo)
+       ============================================================== -->
+  <div class="modal-overlay" id="modal-switch-user-overlay">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <i class="fa-solid fa-address-card" style="color: var(--cbsc-gold); font-size: 1.35rem;"></i>
+          <div>
+            <h3>Cuenta Institucional Activa</h3>
+            <p>Selecciona tu perfil o ingresa con tu correo @colegiobritanico.edu.bo</p>
+          </div>
+        </div>
+        <button class="btn-modal-close" id="btn-close-switch-user">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 1.5rem;">
+        <!-- Cuenta Actual -->
+        <div style="background: #F8FAFC; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.85rem;">
+          <div class="user-avatar-circle" id="modal-current-avatar" style="width: 44px; height: 44px; font-size: 1.1rem;">U</div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-size: 0.72rem; text-transform: uppercase; color: var(--cbsc-muted); font-weight: 700; letter-spacing: 0.5px;">Sesión Actual</div>
+            <div id="modal-current-email" style="font-weight: 700; color: var(--cbsc-navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">personal.32@tu-colegio.edu.bo</div>
+            <div id="modal-current-role" style="font-size: 0.78rem; color: #64748B;">Docente</div>
+          </div>
+          <span class="status-pill status-active" style="white-space: nowrap;"><i class="fa-solid fa-circle-check"></i> Activo</span>
+        </div>
+
+        <!-- Selección rápida de perfiles institucionales -->
+        <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.4rem;">
+          <i class="fa-solid fa-users" style="color: var(--cbsc-blue);"></i> Perfiles Institucionales Registrados:
+        </label>
+        <select id="select-quick-profile" class="config-url-input" style="width: 100%; margin-bottom: 1rem; background: white;">
+          <option value="">-- Seleccionar de la nómina del colegio --</option>
+        </select>
+
+        <!-- O ingresar correo manualmente -->
+        <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.4rem;">
+          <i class="fa-solid fa-envelope" style="color: #64748B;"></i> O escribe tu correo institucional:
+        </label>
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+          <input 
+            type="email" 
+            id="input-custom-email" 
+            class="config-url-input" 
+            placeholder="personal.33@tu-colegio.edu.bo"
+            style="flex: 1;"
+          >
+        </div>
+
+        <!-- Selección de rol institucional para esta sesión -->
+        <div id="modal-role-selection-group" style="margin-bottom: 1.25rem;">
+          <label style="display: block; font-size: 0.82rem; font-weight: 700; color: var(--cbsc-navy); margin-bottom: 0.4rem;">
+            <i class="fa-solid fa-user-shield" style="color: var(--cbsc-gold);"></i> Rol Institucional para esta sesión:
+          </label>
+          <select id="select-modal-user-role" class="config-url-input" style="width: 100%; background: white;">
+            <!-- Opciones generadas dinámicamente -->
+          </select>
+        </div>
+
+        <div style="background: #EFF6FF; border-left: 3px solid #3B82F6; padding: 0.75rem; border-radius: 4px; font-size: 0.78rem; color: #1E40AF; line-height: 1.45;">
+          <i class="fa-solid fa-circle-info"></i> <strong>Nota multi-cuenta:</strong> Si tienes varias cuentas de Google abiertas en tu navegador, tu selección aquí indicará al ecosistema CBSC con qué perfil institucional operarás y recordará tu preferencia.
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <button class="btn-cancel" id="btn-cancel-switch-user">Cancelar</button>
+        <button class="btn-save-config" id="btn-apply-switch-user" style="background: var(--cbsc-navy); color: white;">
+          <i class="fa-solid fa-right-to-bracket"></i> Usar esta Cuenta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       CBSC COPILOT UNIVERSAL v2.0 (ASISTENTE INTELIGENTE ESCRITORIO)
+       ============================================================== -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+
+  <!-- Contenedor flotante de notificaciones Toast -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Footer Institucional CBSC -->
+  <footer class="cbsc-footer">
+    <p>&copy; 2026 Colegio Británico Santa Cruz &middot; Santa Cruz de la Sierra, Bolivia &middot; Ecosistema Integrado de Gestión Educativa</p>
+  </footer>
+
+  <!-- Inclusión de Código JavaScript Estandarizado del Hub -->
+  <?!= include('CBSC_Hub_Scripts'); ?>
+
+  <!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+  <?!= include('CBSC_App_Launcher'); ?>
+
+  <!-- Componente Universal de Ayuda, Tutorial y Declaración Institucional -->
+  <?!= include('CBSC_Help_Tutorial'); ?>
+
+  <!-- Componente Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+  <?!= include('CBSC_Account_Modal'); ?>
+</body>
+</html>

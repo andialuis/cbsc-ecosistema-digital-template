@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Informe Holístico Interno - Colegio Británico</title>
+    <style>
+        @page { 
+            size: letter portrait; 
+            margin: 10mm 12mm;
+        }
+        
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif; 
+            color: #1e293b; 
+            line-height: 1.35; 
+            font-size: 8.5pt;
+        }
+        
+        .qual-box p, .conducta-obs p, .att-detail p, .gabinete-box p, .neuro-badge p { margin: 0; }
+        
+        /* ======================================================================== */
+        /* ENCABEZADO                                                                */
+        /* ======================================================================== */
+        .header { 
+            text-align: center; 
+            border-bottom: 2.5px solid #0f172a; 
+            padding-bottom: 8px; 
+            margin-bottom: 10px; 
+        }
+        
+        .school-logo { height: 42px; margin-bottom: 4px; }
+        
+        .school-name { 
+            color: #0f172a; 
+            font-size: 12.5pt; 
+            font-weight: 900; 
+            margin: 0; 
+            text-transform: uppercase; 
+            letter-spacing: 1.5px; 
+        }
+        
+        .report-title { 
+            font-size: 10pt; 
+            margin: 3px 0 5px 0; 
+            font-weight: 800; 
+            color: #2563eb;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        .report-meta {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .meta-chip {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 10px;
+            font-size: 7.5pt;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        
+        .meta-tri { background: #d1fae5; color: #047857; border: 1px solid #6ee7b7; }
+        .meta-gest { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+        .meta-internal { background: #0f172a; color: #ffffff; border: 1px solid #0f172a; }
+        
+        /* ======================================================================== */
+        /* DATOS DEL ESTUDIANTE                                                      */
+        /* ======================================================================== */
+        .student-info { 
+            background: #f8fafc; 
+            padding: 8px 12px; 
+            border-radius: 6px; 
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #2563eb; 
+            margin-bottom: 8px; 
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 4px 12px;
+        }
+        
+        .student-info p { margin: 0; font-size: 8.5pt; }
+        .student-info strong { 
+            color: #64748b; 
+            display: inline-block; 
+            min-width: 62px;
+            font-size: 7pt;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .student-info .name { font-weight: 800; color: #0f172a; font-size: 9pt; }
+        
+        .neuro-badge { 
+            background: #fef3c7; 
+            border: 1px solid #f59e0b; 
+            border-left: 4px solid #f59e0b; 
+            padding: 5px 10px; 
+            border-radius: 5px; 
+            margin-bottom: 8px; 
+            font-size: 8pt; 
+        }
+        .neuro-badge strong { color: #92400e; }
+        
+        /* ======================================================================== */
+        /* SECCIONES                                                                 */
+        /* ======================================================================== */
+        .section { margin-bottom: 8px; page-break-inside: avoid; }
+        
+        .section-title { 
+            font-size: 8.5pt; 
+            font-weight: 800; 
+            color: #0f172a; 
+            border-bottom: 1.5px solid #e2e8f0; 
+            padding-bottom: 3px; 
+            margin-bottom: 6px; 
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .section-num {
+            background: #0f172a;
+            color: #ffffff;
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 7pt;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+        
+        /* ---- ASISTENCIA ---- */
+        .att-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 5px; }
+        
+        .att-stat { 
+            background: #f8fafc; 
+            border: 1px solid #e2e8f0; 
+            border-top: 3px solid #cbd5e1;
+            border-radius: 5px; 
+            padding: 5px 2px 4px 2px; 
+            text-align: center; 
+        }
+        
+        .att-stat .v { font-size: 12.5pt; font-weight: 900; display: block; line-height: 1.1; }
+        .att-stat .l { font-size: 6.5pt; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px; font-weight: 800; }
+        
+        .att-pct { border-top-color: #10b981; }     .att-pct .v { color: #10b981; }
+        .att-faltas { border-top-color: #e11d48; }  .att-faltas .v { color: #e11d48; }
+        .att-retrasos { border-top-color: #f59e0b; } .att-retrasos .v { color: #f59e0b; }
+        .att-licencias { border-top-color: #8b5cf6; } .att-licencias .v { color: #8b5cf6; }
+        
+        .att-detail { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr 1fr; 
+            gap: 8px; 
+            background: #f8fafc; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 5px; 
+            padding: 5px 10px; 
+            font-size: 7pt; 
+            color: #475569; 
+        }
+        .att-detail strong { display: block; font-size: 7pt; letter-spacing: 0.3px; }
+        
+        /* ---- CONDUCTA ---- */
+        .conducta-box {
+            background: #f0fdf4; 
+            border: 1px solid #bbf7d0; 
+            border-radius: 6px;
+            padding: 7px 12px; 
+            display: grid;
+            grid-template-columns: 74px 1fr;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .conducta-medal {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #10b981;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+        
+        .conducta-medal .value { font-size: 16pt; font-weight: 900; color: #166534; line-height: 1; }
+        .conducta-medal .over { font-size: 6pt; color: #64748b; font-weight: 700; }
+        .conducta-obs { font-size: 8pt; color: #166534; text-align: justify; line-height: 1.3; }
+        
+        /* ---- GRÁFICO + INDICADORES ---- */
+        .chart-container {
+            max-width: 300px;
+            margin: 0 auto 6px auto;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 6px;
+            border: 1px solid #e2e8f0;
+            page-break-inside: avoid;
+        }
+        .chart-container svg { width: 100%; height: auto; display: block; }
+        
+        .legend-levels {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 4px 0 7px 0;
+            font-size: 6.5pt;
+            flex-wrap: wrap;
+        }
+        .legend-item { display: flex; align-items: center; gap: 3px; font-weight: 600; color: #475569; }
+        .legend-box { width: 8px; height: 8px; border-radius: 2px; }
+        
+        .ind-section { margin-bottom: 5px; page-break-inside: avoid; }
+        .ind-section-title {
+            font-size: 7pt;
+            font-weight: 800;
+            color: #ffffff;
+            padding: 2.5px 9px;
+            border-radius: 3px;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .ind-list {
+            columns: 2;
+            column-gap: 12px;
+            column-rule: 1px solid #f1f5f9;
+        }
+        
+        .ind-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 5px;
+            padding: 2px 0;
+            border-bottom: 1px dotted #e2e8f0;
+            break-inside: avoid;
+        }
+        .ind-item:last-child { border-bottom: none; }
+        .ind-text { font-size: 7pt; line-height: 1.2; color: #334155; flex: 1; }
+        
+        .nota-badge {
+            font-size: 6pt;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .nota-DP { color: #1e40af; background: #dbeafe; }
+        .nota-DO { color: #047857; background: #d1fae5; }
+        .nota-DA { color: #b45309; background: #fef3c7; }
+        .nota-ED { color: #be123c; background: #fee2e2; }
+        
+        .page-break { page-break-before: always; height: 0; margin: 0; padding: 0; }
+        
+        /* ---- EVALUACIÓN CUALITATIVA ---- */
+        .qual-box { 
+            background: #ffffff; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 5px; 
+            padding: 6px 9px; 
+            margin-bottom: 5px; 
+        }
+        .qual-box h4 { 
+            margin: 0 0 3px 0; 
+            font-size: 7.5pt; 
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .qual-box div { margin: 0; font-size: 8pt; text-align: justify; line-height: 1.25; }
+        
+        .qual-general { border-left: 3px solid #2563eb; }   .qual-general h4 { color: #1e40af; }
+        .qual-cosmos { border-left: 3px solid #7c3aed; }    .qual-cosmos h4 { color: #6d28d9; }
+        .qual-ciencia { border-left: 3px solid #d97706; }   .qual-ciencia h4 { color: #b45309; }
+        .qual-comunidad { border-left: 3px solid #db2777; } .qual-comunidad h4 { color: #be185d; }
+        .qual-tierra { border-left: 3px solid #059669; }    .qual-tierra h4 { color: #047857; }
+        .qual-seguimiento { border-left: 3px solid #f59e0b; } .qual-seguimiento h4 { color: #b45309; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+        
+        /* ---- GABINETE ---- */
+        .gabinete-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .gabinete-col h5 { 
+            font-size: 8pt; 
+            font-weight: 800; 
+            color: #ffffff; 
+            background: #ef4444; 
+            padding: 3px 9px; 
+            border-radius: 4px; 
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .gabinete-col.psi h5 { background: #8b5cf6; }
+        
+        .toggle-row { display: flex; gap: 4px; margin-bottom: 5px; font-size: 6.8pt; flex-wrap: wrap; }
+        .toggle-item { 
+            display: flex; 
+            align-items: center; 
+            gap: 3px; 
+            padding: 2px 6px; 
+            background: #f8fafc; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 3px; 
+            font-weight: 600;
+            color: #475569;
+        }
+        .toggle-checked { background: #dcfce7; border-color: #10b981; font-weight: 700; color: #047857; }
+        
+        .gabinete-box { 
+            background: #ffffff; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 5px; 
+            padding: 5px 8px; 
+            margin-bottom: 4px; 
+            font-size: 7.5pt; 
+            line-height: 1.25; 
+            text-align: justify; 
+        }
+        .gabinete-box h4 { 
+            font-size: 7pt; 
+            font-weight: 800; 
+            margin: 0 0 2px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .gb-red { border-left: 3px solid #ef4444; }    .gb-red h4 { color: #991b1b; }
+        .gb-purple { border-left: 3px solid #8b5cf6; } .gb-purple h4 { color: #6d28d9; }
+        .gb-dev { border-left: 3px solid #f59e0b; background: #fffbeb; } .gb-dev h4 { color: #92400e; }
+        
+        /* ---- FIRMAS ---- */
+        .signatures { 
+            display: flex; 
+            justify-content: space-around; 
+            margin-top: 14px; 
+            page-break-inside: avoid; 
+        }
+        .signature-block { text-align: center; width: 42%; }
+        .signature-space { height: 44px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 4px; }
+        .signature-line { border-top: 1.5px solid #0f172a; width: 85%; margin: 0 auto 4px auto; }
+        .signature-title { font-weight: 800; font-size: 7.5pt; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; }
+        .signature-name { font-size: 7pt; color: #475569; margin-top: 1px; }
+        
+        .footer { 
+            margin-top: 10px; 
+            text-align: center; 
+            font-size: 6.8pt; 
+            color: #64748b; 
+            border-top: 1px solid #e2e8f0; 
+            padding-top: 5px; 
+            page-break-inside: avoid; 
+        }
+        .confidential-badge {
+            display: inline-block;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 2px 9px;
+            border-radius: 3px;
+            font-weight: 800;
+            font-size: 6.5pt;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= HOJA 1: DATOS, ASISTENCIA, CONDUCTA Y COMPETENCIAS ================= -->
+    <div class="header">
+        <img src="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png" alt="Logo Colegio Británico" class="school-logo">
+        <p class="school-name">Colegio Británico Santa Cruz</p>
+        <div class="report-title">Informe Holístico de Rendimiento</div>
+        <div class="report-meta">
+            <span class="meta-chip meta-tri"><?= (String(datos.tri) === '2' || datos.trimestre === '2DO TRIMESTRE') ? '2DO' : ((String(datos.tri) === '3' || datos.trimestre === '3ER TRIMESTRE') ? '3ER' : '1ER') ?> TRIMESTRE</span>
+            <span class="meta-chip meta-gest">GESTIÓN <?= datos.gestion || '2026' ?></span>
+            <span class="meta-chip meta-internal">🔒 EXPEDIENTE INTERNO</span>
+        </div>
+    </div>
+
+    <div class="student-info">
+        <p><strong>Estudiante</strong> <span class="name"><?= datos.nombre || 'N/A' ?></span></p>
+        <p><strong>Código SIS</strong> <?= datos.cod || 'N/A' ?></p>
+        <p><strong>Curso</strong> <?= datos.curso || 'N/A' ?></p>
+        <p><strong>Maestra</strong> <?= datos.maestra || 'No asignada' ?></p>
+    </div>
+
+    <? if (datos.condicion) { ?>
+    <div class="neuro-badge">
+        <strong>⚠️ Condición Registrada:</strong> <?= datos.condicion ?>
+    </div>
+    <? } ?>
+
+    <!-- 1. ASISTENCIA -->
+    <div class="section">
+        <div class="section-title"><span class="section-num">1</span> Registro de Asistencia y Puntualidad</div>
+        <div class="att-grid">
+            <div class="att-stat att-pct"><span class="v"><?= datos.asistenciaPct || '0%' ?></span><span class="l">Asistencia</span></div>
+            <div class="att-stat att-faltas"><span class="v"><?= datos.asistenciaFaltas || 0 ?></span><span class="l">Faltas</span></div>
+            <div class="att-stat att-retrasos"><span class="v"><?= datos.asistenciaRetrasos || 0 ?></span><span class="l">Retrasos</span></div>
+            <div class="att-stat att-licencias"><span class="v"><?= datos.asistenciaLicencias || 0 ?></span><span class="l">Licencias</span></div>
+        </div>
+        <div class="att-detail">
+            <div><strong style="color: #e11d48;">Faltas:</strong> <?= datos.fechasFaltas || 'Sin registros' ?></div>
+            <div><strong style="color: #f59e0b;">Retrasos:</strong> <?= datos.fechasRetrasos || 'Sin registros' ?></div>
+            <div><strong style="color: #8b5cf6;">Licencias:</strong> <?= datos.fechasLicencias || 'Sin registros' ?></div>
+        </div>
+    </div>
+
+    <!-- 2. CONDUCTA -->
+    <div class="section">
+        <div class="section-title"><span class="section-num">2</span> Valoración de Conducta</div>
+        <div class="conducta-box">
+            <div class="conducta-medal">
+                <span class="value"><?= datos.conductaNum || '-' ?></span>
+                <span class="over">/ 100</span>
+            </div>
+            <div class="conducta-obs"><?!= datos.conductaLit || 'Sin observaciones registradas.' ?></div>
+        </div>
+    </div>
+
+    <!-- 3. COMPETENCIAS Y GRÁFICO RADAR SVG -->
+    <? 
+    var comps = (datos.competencies && Array.isArray(datos.competencies)) ? datos.competencies : [];
+    var ordenadas = comps.slice().sort(function(a, b) { return (a.campo || '').localeCompare(b.campo || ''); });
+    var N = ordenadas.length;
+    var svgContent = '';
+    
+    if (N > 0) {
+      var cx = 150, cy = 130, R = 90;
+      for (var lvl = 1; lvl <= 4; lvl++) {
+        var rGrid = R * lvl / 4;
+        var pts = [];
+        for (var k = 0; k < N; k++) {
+          var angG = 360 / N * k;
+          var radG = (angG - 90) * Math.PI / 180;
+          pts.push((cx + rGrid * Math.cos(radG)).toFixed(1) + ',' + (cy + rGrid * Math.sin(radG)).toFixed(1));
+        }
+        var strokeGrid = (lvl === 4) ? '#cbd5e1' : '#e2e8f0';
+        svgContent += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="' + strokeGrid + '" stroke-width="0.8"/>';
+      }
+      
+      var contadores = {};
+      var dataPts = [];
+      for (var i = 0; i < N; i++) {
+        var it = ordenadas[i];
+        var ang = 360 / N * i;
+        var rad = (ang - 90) * Math.PI / 180;
+        var xEnd = cx + R * Math.cos(rad);
+        var yEnd = cy + R * Math.sin(rad);
+        svgContent += '<line x1="' + cx + '" y1="' + cy + '" x2="' + xEnd.toFixed(1) + '" y2="' + yEnd.toFixed(1) + '" stroke="#cbd5e1" stroke-width="0.8"/>';
+        
+        var abr = abreviarCampo(it.campo);
+        if (!contadores[abr]) contadores[abr] = 0;
+        contadores[abr]++;
+        var codigo = abr + contadores[abr];
+        var colorLbl = obtenerColorCampo(it.campo);
+        
+        var xLab = cx + (R + 12) * Math.cos(rad);
+        var yLab = cy + (R + 12) * Math.sin(rad);
+        svgContent += '<text x="' + xLab.toFixed(1) + '" y="' + (yLab + 2).toFixed(1) + '" font-size="5.5" font-weight="800" fill="' + colorLbl + '" text-anchor="middle">' + codigo + '</text>';
+        
+        var val = it.nota === 'DP' ? 4 : it.nota === 'DO' ? 3 : it.nota === 'DA' ? 2 : it.nota === 'ED' ? 1 : 0;
+        var rVal = R * val / 4;
+        dataPts.push({ x: cx + rVal * Math.cos(rad), y: cy + rVal * Math.sin(rad), color: colorLbl });
+      }
+      
+      var polyPts = [];
+      for (var p = 0; p < dataPts.length; p++) polyPts.push(dataPts[p].x.toFixed(1) + ',' + dataPts[p].y.toFixed(1));
+      svgContent += '<polygon points="' + polyPts.join(' ') + '" fill="rgba(37,99,235,0.15)" stroke="#2563eb" stroke-width="1.5"/>';
+      
+      for (var q = 0; q < dataPts.length; q++) {
+        svgContent += '<circle cx="' + dataPts[q].x.toFixed(1) + '" cy="' + dataPts[q].y.toFixed(1) + '" r="2.5" fill="' + dataPts[q].color + '" stroke="#ffffff" stroke-width="0.8"/>';
+      }
+    }
+    
+    var grupos = [];
+    var mapa = {};
+    for (var g = 0; g < ordenadas.length; g++) {
+      var cmp = ordenadas[g];
+      var key = cmp.campo || 'General';
+      if (!mapa[key]) { mapa[key] = { campo: key, items: [] }; grupos.push(mapa[key]); }
+      mapa[key].items.push(cmp);
+    }
+    ?>
+
+    <div class="section">
+        <div class="section-title"><span class="section-num">3</span> Desarrollo de Competencias</div>
+        
+        <? if (N > 0) { ?>
+        <div class="chart-container">
+            <svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg"><?!= svgContent ?></svg>
+        </div>
+        
+        <div class="legend-levels">
+            <div class="legend-item"><div class="legend-box" style="background: #dbeafe;"></div><span><strong>DP</strong> Desarrollo Pleno</span></div>
+            <div class="legend-item"><div class="legend-box" style="background: #d1fae5;"></div><span><strong>DO</strong> Desarrollo Óptimo</span></div>
+            <div class="legend-item"><div class="legend-box" style="background: #fef3c7;"></div><span><strong>DA</strong> Desarrollo Aceptable</span></div>
+            <div class="legend-item"><div class="legend-box" style="background: #fee2e2;"></div><span><strong>ED</strong> En Desarrollo</span></div>
+        </div>
+        <? } ?>
+        
+        <? for (var gi = 0; gi < grupos.length; gi++) { 
+             var grp = grupos[gi];
+             var colorGrp = obtenerColorCampo(grp.campo);
+        ?>
+        <div class="ind-section">
+            <div class="ind-section-title" style="background: <?= colorGrp ?>;"><?= grp.campo ?></div>
+            <div class="ind-list">
+                <? for (var ii = 0; ii < grp.items.length; ii++) { 
+                     var ind = grp.items[ii];
+                     var nc = "nota-" + (ind.nota || "ED");
+                ?>
+                <div class="ind-item">
+                    <span class="ind-text"><?= ind.texto || 'Sin indicador' ?></span>
+                    <span class="nota-badge <?= nc ?>"><?= ind.nota || '-' ?></span>
+                </div>
+                <? } ?>
+            </div>
+        </div>
+        <? } ?>
+    </div>
+
+    <!-- ================= SALTO A HOJA 2 ================= -->
+    <div class="page-break"></div>
+
+    <!-- 4. EVALUACIÓN CUALITATIVA -->
+    <div class="section">
+        <div class="section-title"><span class="section-num">4</span> Evaluación Cualitativa</div>
+        
+        <? if (datos.criterio) { ?>
+        <div class="qual-box qual-general">
+            <h4>Criterio General · Fortalezas y Aspectos a Fortalecer</h4>
+            <div><?!= datos.criterio ?></div>
+        </div>
+        <? } ?>
+
+        <div class="grid-2">
+            <? if (datos.cosmos) { ?>
+            <div class="qual-box qual-cosmos"><h4>Cosmos y Pensamiento</h4><div><?!= datos.cosmos ?></div></div>
+            <? } ?>
+            <? if (datos.ciencia) { ?>
+            <div class="qual-box qual-ciencia"><h4>Ciencia, Tecnología y Producción</h4><div><?!= datos.ciencia ?></div></div>
+            <? } ?>
+            <? if (datos.comunidad) { ?>
+            <div class="qual-box qual-comunidad"><h4>Comunidad y Sociedad</h4><div><?!= datos.comunidad ?></div></div>
+            <? } ?>
+            <? if (datos.tierra) { ?>
+            <div class="qual-box qual-tierra"><h4>Vida, Tierra y Territorio</h4><div><?!= datos.tierra ?></div></div>
+            <? } ?>
+        </div>
+    </div>
+
+    <!-- 5. SEGUIMIENTO PEDAGÓGICO -->
+    <div class="section">
+        <div class="section-title"><span class="section-num">5</span> Seguimiento Pedagógico en Aula</div>
+        <? if (datos.sucesos) { ?>
+        <div class="qual-box qual-seguimiento"><h4>Sucesos Relevantes</h4><div><?!= datos.sucesos ?></div></div>
+        <? } ?>
+        <? if (datos.entrevista) { ?>
+        <div class="qual-box qual-seguimiento"><h4>Entrevistas con Padres</h4><div><?!= datos.entrevista ?></div></div>
+        <? } ?>
+        <? if (datos.estrategias) { ?>
+        <div class="qual-box qual-seguimiento"><h4>Estrategias Pedagógicas</h4><div><?!= datos.estrategias ?></div></div>
+        <? } ?>
+    </div>
+
+    <!-- 6. GABINETE PSICOPEDAGÓGICO Y PSICOLOGÍA -->
+    <div class="section">
+        <div class="section-title"><span class="section-num">6</span> Intervención Especializada de Gabinete</div>
+        <div class="gabinete-grid">
+            <!-- PSICOPEDAGOGÍA -->
+            <div class="gabinete-col">
+                <h5>📚 Psicopedagogía</h5>
+                <div class="toggle-row">
+                    <div class="toggle-item <?= datos.chkDerivado ? 'toggle-checked' : '' ?>"><?= datos.chkDerivado ? '✅' : '⬜' ?> Derivado</div>
+                    <div class="toggle-item <?= datos.chkValorado ? 'toggle-checked' : '' ?>"><?= datos.chkValorado ? '✅' : '⬜' ?> Valorado</div>
+                    <div class="toggle-item <?= datos.chkDevolucion ? 'toggle-checked' : '' ?>"><?= datos.chkDevolucion ? '✅' : '⬜' ?> Devolución</div>
+                    <div class="toggle-item <?= datos.chkAdaptaciones ? 'toggle-checked' : '' ?>"><?= datos.chkAdaptaciones ? '✅' : '⬜' ?> Adaptaciones</div>
+                    <div class="toggle-item <?= datos.chkInformeExt ? 'toggle-checked' : '' ?>"><?= datos.chkInformeExt ? '✅' : '⬜' ?> Inf. Ext.</div>
+                    <div class="toggle-item <?= datos.chkAulaApoyo ? 'toggle-checked' : '' ?>"><?= datos.chkAulaApoyo ? '✅' : '⬜' ?> Apoyo</div>
+                </div>
+                <? if (datos.derivacion) { ?><div class="gabinete-box gb-red"><h4>Derivación</h4><?!= datos.derivacion ?></div><? } ?>
+                <? if (datos.evaluacion) { ?><div class="gabinete-box gb-red"><h4>Evaluación</h4><?!= datos.evaluacion ?></div><? } ?>
+                <? if (datos.devolucion) { ?><div class="gabinete-box gb-dev"><h4>Devolución a Padres</h4><?!= datos.devolucion ?></div><? } ?>
+                <? if (datos.intervencion) { ?><div class="gabinete-box gb-red"><h4>Intervención</h4><?!= datos.intervencion ?></div><? } ?>
+            </div>
+            <!-- PSICOLOGÍA -->
+            <div class="gabinete-col psi">
+                <h5>🧠 Psicología</h5>
+                <div class="toggle-row">
+                    <div class="toggle-item <?= datos.psiChkDerivado ? 'toggle-checked' : '' ?>"><?= datos.psiChkDerivado ? '✅' : '⬜' ?> Derivado</div>
+                    <div class="toggle-item <?= datos.psiChkValorado ? 'toggle-checked' : '' ?>"><?= datos.psiChkValorado ? '✅' : '⬜' ?> Valorado</div>
+                    <div class="toggle-item <?= datos.psiChkDevolucion ? 'toggle-checked' : '' ?>"><?= datos.psiChkDevolucion ? '✅' : '⬜' ?> Devolución</div>
+                    <div class="toggle-item <?= datos.psiChkAdaptaciones ? 'toggle-checked' : '' ?>"><?= datos.psiChkAdaptaciones ? '✅' : '⬜' ?> Adaptaciones</div>
+                    <div class="toggle-item <?= datos.psiChkInformeExt ? 'toggle-checked' : '' ?>"><?= datos.psiChkInformeExt ? '✅' : '⬜' ?> Inf. Ext.</div>
+                    <div class="toggle-item <?= datos.psiChkPsicoeducativa ? 'toggle-checked' : '' ?>"><?= datos.psiChkPsicoeducativa ? '✅' : '⬜' ?> Psicoed.</div>
+                </div>
+                <? if (datos.psiDerivacion) { ?><div class="gabinete-box gb-purple"><h4>Derivación</h4><?!= datos.psiDerivacion ?></div><? } ?>
+                <? if (datos.psiEvaluacion) { ?><div class="gabinete-box gb-purple"><h4>Evaluación</h4><?!= datos.psiEvaluacion ?></div><? } ?>
+                <? if (datos.psiDevolucion) { ?><div class="gabinete-box gb-dev"><h4>Devolución a Padres</h4><?!= datos.psiDevolucion ?></div><? } ?>
+                <? if (datos.psiIntervencion) { ?><div class="gabinete-box gb-purple"><h4>Intervención</h4><?!= datos.psiIntervencion ?></div><? } ?>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. CONCLUSIONES INSTITUCIONALES -->
+    <div class="section">
+        <div class="section-title"><span class="section-num">7</span> Conclusiones y Dirección</div>
+        <? if (datos.conclusion) { ?>
+        <div class="qual-box" style="border-left: 3px solid #059669;"><h4 style="color: #047857;">Conclusión Pedagógica</h4><div><?!= datos.conclusion ?></div></div>
+        <? } ?>
+        <? if (datos.direccionGral) { ?>
+        <div class="qual-box" style="border-left: 3px solid #0f172a;"><h4 style="color: #0f172a;">Revisiones de Dirección</h4><div><?!= datos.direccionGral ?></div></div>
+        <? } ?>
+    </div>
+
+    <!-- FIRMAS -->
+    <div class="signatures">
+        <div class="signature-block">
+            <div class="signature-space"></div>
+            <div class="signature-line"></div>
+            <span class="signature-title">Maestra de Aula</span>
+            <div class="signature-name"><?= datos.maestra || 'N/A' ?></div>
+        </div>
+        <div class="signature-block">
+            <div class="signature-space"></div>
+            <div class="signature-line"></div>
+            <span class="signature-title">Dirección de Nivel Inicial</span>
+            <div class="signature-name"><?= datos.directora || 'N/A' ?></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="confidential-badge">🔒 Confidencial · Solo Personal Autorizado</div><br>
+        Colegio Británico Santa Cruz · Código: <?= datos.docCodigo || 'N/A' ?> · <?= datos.docFechaEmision || '' ?>
+    </div>
+</body>
+</html>

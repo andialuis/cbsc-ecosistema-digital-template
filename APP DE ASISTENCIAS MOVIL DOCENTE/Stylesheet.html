@@ -1,0 +1,187 @@
+<style>
+  :root {
+    --primary: #0A2540;
+    --primary-light: #16385C;
+    --primary-dark: #06182B;
+    --accent: #D4AF37;
+    --accent-hover: #B89726;
+    --danger: #DC2626;
+    --warning: #D97706;
+    --info: #0284C7;
+    --success: #059669;
+
+    --bg-body: #F1F5F9;
+    --card-bg: #FFFFFF;
+    --card-border: #E2E8F0;
+    --text-main: #0F172A;
+    --text-muted: #64748B;
+  }
+
+  /* ==============================================================
+     MODO OSCURO INSTITUCIONAL (DARK THEME)
+     Diseñado para descanso visual en aulas con baja luz o noche
+     ============================================================== */
+  [data-theme="dark"] {
+    --bg-body: #06121E;
+    --card-bg: #0D1E30;
+    --card-border: #1E3A5F;
+    --text-main: #F8FAFC;
+    --text-muted: #94A3B8;
+  }
+
+  [data-theme="dark"] body {
+    background-color: var(--bg-body) !important;
+    color: var(--text-main) !important;
+  }
+
+  [data-theme="dark"] .bg-white {
+    background-color: var(--card-bg) !important;
+    border-color: var(--card-border) !important;
+    color: var(--text-main) !important;
+  }
+
+  [data-theme="dark"] .bg-slate-50,
+  [data-theme="dark"] .bg-slate-100 {
+    background-color: #071524 !important;
+    border-color: var(--card-border) !important;
+    color: #F1F5F9 !important;
+  }
+
+  [data-theme="dark"] .bg-slate-200 {
+    background-color: #16385C !important;
+    color: #F1F5F9 !important;
+  }
+
+  [data-theme="dark"] .border-slate-200,
+  [data-theme="dark"] .border-slate-100 {
+    border-color: #1C3857 !important;
+  }
+
+  [data-theme="dark"] .text-slate-800,
+  [data-theme="dark"] .text-slate-700,
+  [data-theme="dark"] .text-slate-900 {
+    color: #F8FAFC !important;
+  }
+
+  [data-theme="dark"] .text-slate-400,
+  [data-theme="dark"] .text-slate-500,
+  [data-theme="dark"] .text-slate-600 {
+    color: #94A3B8 !important;
+  }
+
+  [data-theme="dark"] input[type="text"],
+  [data-theme="dark"] input[type="date"] {
+    background-color: #0B213A !important;
+    border-color: var(--card-border) !important;
+    color: #F8FAFC !important;
+  }
+
+  [data-theme="dark"] .fixed.bottom-0 {
+    background-color: rgba(10, 27, 46, 0.95) !important;
+    border-color: #1E3A5F !important;
+  }
+
+  [data-theme="dark"] #modal-selector .bg-white,
+  [data-theme="dark"] #modal-acciones .bg-white {
+    background-color: #0D1E30 !important;
+    border-color: #1E3A5F !important;
+    color: #F8FAFC !important;
+  }
+
+  [data-theme="dark"] .app-student-card {
+    background-color: #0D1E30 !important;
+    border-color: #1E3A5F !important;
+  }
+
+  /* ==============================================================
+     MODO TAMAÑO DE TEXTO GRANDE (A+ ACCESIBILIDAD)
+     Ideal para docentes con vista cansada o lentes de lectura
+     ============================================================== */
+  [data-text-size="large"] {
+    font-size: 17px;
+  }
+
+  [data-text-size="large"] .app-student-name {
+    font-size: 1.15rem !important;
+    line-height: 1.4 !important;
+  }
+
+  [data-text-size="large"] .app-state-btn {
+    min-height: 54px !important;
+    font-size: 0.92rem !important;
+  }
+
+  [data-text-size="large"] .touch-target {
+    min-height: 52px !important;
+  }
+
+  [data-text-size="large"] .badge-estado {
+    font-size: 0.82rem !important;
+    padding: 0.35rem 0.75rem !important;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    box-sizing: border-box;
+  }
+
+  *:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+    background-color: var(--bg-body);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  /* Áreas seguras para notch de teléfonos móviles */
+  .safe-top {
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  .safe-bottom {
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  /* Botones táctiles Fitts-compliant (Mínimo 48px) */
+  .touch-target {
+    min-height: 48px;
+    min-width: 48px;
+  }
+
+  .tap-active:active {
+    transform: scale(0.97);
+    transition: transform 0.05s ease-out;
+  }
+
+  /* Transición suave para modales */
+  .fade-enter {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  .fade-enter-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+  }
+
+  /* Barra de desplazamiento delgada y elegante */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+
+  /* PWA standalone adjustments */
+  @media all and (display-mode: standalone) {
+    header {
+      padding-top: max(18px, env(safe-area-inset-top));
+    }
+  }
+</style>

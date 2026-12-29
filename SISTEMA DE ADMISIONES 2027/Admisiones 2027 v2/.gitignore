@@ -1,0 +1,28 @@
+# Google Clasp & Local Secrets
+.clasp.json
+.claspignore
+
+# Node & Dependencies
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# Operating System & IDE
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+*~
+.idea/
+.vscode/
+
+# Local data & Scratch
+scratch/
+temp/
+logs/
+*.log
+
+# Sensitive Student Data & Spreadsheets (Zero-PII)
+*.xlsx
+*.xls
+*.csv

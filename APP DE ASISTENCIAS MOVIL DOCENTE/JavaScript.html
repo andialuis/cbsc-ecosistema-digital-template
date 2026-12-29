@@ -1,0 +1,1415 @@
+<script>
+  // =================================================================
+  // ESTADO GLOBAL DE LA APLICACIÓN MÓVIL
+  // =================================================================
+  let catalogos = [];
+
+  // Detección contextual del ciclo inicial por activeRole (Hub / URL / Server / LocalStorage)
+  function detectarCicloInicial() {
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const serverRole = (typeof window.INITIAL_ACTIVE_ROLE !== 'undefined' ? window.INITIAL_ACTIVE_ROLE : '');
+      const paramRole = (urlParams.get('activeRole') || urlParams.get('rol') || serverRole || localStorage.getItem('cbsc_active_role') || '').toUpperCase();
+
+      if (paramRole.includes('PRIM_TM') || paramRole.includes('PRIMARIA_TM')) return 'PRIM_TM';
+      if (paramRole.includes('SEC_TT') || paramRole.includes('SECUNDARIA_TT')) return 'SEC_TT';
+      if (paramRole.includes('PRIM_TT') || paramRole.includes('PRIMARIA_TT') || paramRole.includes('INIC')) return 'PRIM_TT';
+      if (paramRole.includes('SEC_TM') || paramRole.includes('SECUNDARIA_TM')) return 'SEC_TM';
+    } catch(e) {}
+    return 'SEC_TM';
+  }
+
+  let cicloActivoId = detectarCicloInicial();
+  let cursoActivo = null;
+  let fechaActiva = '';
+  let estudiantes = [];
+  let asistenciaState = {}; // { [codigo]: "F" | "R" | "L" | "" }
+  let colaSincronizacion = [];
+  let sincActiva = false;
+  let modoActual = 'lista'; // 'lista' | 'retrasos' | 'licencias'
+
+  function normalizarTexto(str) {
+    return (str || "").toString().toUpperCase().trim()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  // =================================================================
+  // 🌟 GESTIÓN DE ACCESIBILIDAD: MODO OSCURO Y TAMAÑO DE TEXTO (A+)
+  // =================================================================
+  let preferenciasMobile = {
+    tema: 'light',
+    tamanoTexto: 'normal'
+  };
+
+  function inicializarPreferenciasAccesibilidad() {
+    try {
+      const savedTheme = localStorage.getItem('cbsc_mobile_theme') || 'light';
+      const savedSize = localStorage.getItem('cbsc_mobile_text_size') || 'normal';
+      aplicarTema(savedTheme, false);
+      aplicarTamanoTexto(savedSize, false);
+    } catch(e) {}
+  }
+
+  function aplicarTema(nuevoTema, conToast = true) {
+    preferenciasMobile.tema = nuevoTema;
+    if (nuevoTema === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+
+    try {
+      localStorage.setItem('cbsc_mobile_theme', nuevoTema);
+    } catch(e) {}
+
+    const iconEl = document.getElementById('icon-theme');
+    if (iconEl) {
+      if (nuevoTema === 'dark') {
+        iconEl.className = 'fa-solid fa-sun text-amber-300 text-xs';
+      } else {
+        iconEl.className = 'fa-solid fa-moon text-amber-300 text-xs';
+      }
+    }
+
+    if (conToast) {
+      mostrarToast(nuevoTema === 'dark' ? '🌙 Modo Oscuro activado' : '☀️ Modo Claro activado', 'info');
+    }
+  }
+
+  function alternarTema() {
+    const siguiente = (preferenciasMobile.tema === 'dark') ? 'light' : 'dark';
+    aplicarTema(siguiente, true);
+  }
+
+  function aplicarTamanoTexto(nuevoTamano, conToast = true) {
+    preferenciasMobile.tamanoTexto = nuevoTamano;
+    if (nuevoTamano === 'large') {
+      document.documentElement.setAttribute('data-text-size', 'large');
+    } else {
+      document.documentElement.removeAttribute('data-text-size');
+    }
+
+    try {
+      localStorage.setItem('cbsc_mobile_text_size', nuevoTamano);
+    } catch(e) {}
+
+    const labelEl = document.getElementById('label-text-size');
+    if (labelEl) {
+      labelEl.textContent = nuevoTamano === 'large' ? 'A++' : 'A+';
+    }
+
+    if (conToast) {
+      mostrarToast(nuevoTamano === 'large' ? '🔍 Texto Grande (A+) activado para lectura fácil' : '🔍 Tamaño de texto normal', 'info');
+    }
+  }
+
+  function alternarTamanoTexto() {
+    const siguiente = (preferenciasMobile.tamanoTexto === 'large') ? 'normal' : 'large';
+    aplicarTamanoTexto(siguiente, true);
+  }
+
+  // Ejecución anticipada inmediata
+  inicializarPreferenciasAccesibilidad();
+
+  // INICIALIZACIÓN
+  window.addEventListener('DOMContentLoaded', () => {
+    inicializarPreferenciasAccesibilidad();
+    inicializarFechaHoy();
+    cargarCatalogos();
+    verificarBackupsPendientes();
+
+    // Verificación periódica para la subida automática a horas de corte (09:10 y 15:00)
+    setInterval(verificarHorarioSubidaAutomatica, 20000);
+  });
+
+  function inicializarFechaHoy() {
+    const hoy = new Date();
+    const yyyy = hoy.getFullYear();
+    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dd = String(hoy.getDate()).padStart(2, '0');
+    fechaActiva = `${yyyy}-${mm}-${dd}`;
+    const inputFecha = document.getElementById('input-fecha');
+    if (inputFecha) inputFecha.value = fechaActiva;
+  }
+
+  function cambiarFecha(nuevaFecha) {
+    if (!nuevaFecha) return;
+    fechaActiva = nuevaFecha;
+    asistenciaState = {};
+    if (cursoActivo) {
+      cargarEstudiantesDelCurso(cursoActivo.id);
+    }
+  }
+
+  function mostrarToast(mensaje, tipo = 'success') {
+    const toast = document.getElementById('toast');
+    const msgEl = document.getElementById('toast-msg');
+    const iconEl = document.getElementById('toast-icon');
+    
+    msgEl.textContent = mensaje;
+    if (tipo === 'success') {
+      iconEl.className = 'fa-solid fa-circle-check text-emerald-400';
+    } else if (tipo === 'warning') {
+      iconEl.className = 'fa-solid fa-triangle-exclamation text-amber-400';
+    } else {
+      iconEl.className = 'fa-solid fa-circle-xmark text-red-400';
+    }
+
+    toast.classList.remove('hidden');
+    toast.classList.add('flex');
+
+    if (navigator.vibrate) {
+      navigator.vibrate(50);
+    }
+
+    setTimeout(() => {
+      toast.classList.add('hidden');
+      toast.classList.remove('flex');
+    }, 2800);
+  }
+
+  // =================================================================
+  // GESTIÓN DE CATÁLOGOS Y CURSOS
+  // =================================================================
+  function cargarCatalogos() {
+    if (window.INITIAL_CATALOGOS && window.INITIAL_CATALOGOS.length > 0) {
+      catalogos = window.INITIAL_CATALOGOS;
+      determinarCursoInicial();
+    }
+
+    // Siempre consultar en segundo plano al servidor para romper cualquier cache local de iOS/Safari
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success && res.ciclos) {
+          catalogos = res.ciclos;
+          if (!cursoActivo) {
+            determinarCursoInicial();
+          }
+        }
+      })
+      .getCatalogosCursos();
+  }
+
+  function determinarCursoInicial() {
+    // Si viene un rol docente contextualizado por URL o parámetro de servidor, respetar ese ciclo
+    let paramRole = '';
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const serverRole = (typeof window.INITIAL_ACTIVE_ROLE !== 'undefined' ? window.INITIAL_ACTIVE_ROLE : '');
+      paramRole = (urlParams.get('activeRole') || urlParams.get('rol') || serverRole || '').toUpperCase();
+    } catch(e) {}
+
+    // 1. SIEMPRE revisar si hay un curso favorito guardado por el usuario (prioridad máxima para cualquier rol)
+    const favSaved = localStorage.getItem('BRITANICO_FAV_CURSO');
+    if (favSaved) {
+      try {
+        const fav = JSON.parse(favSaved);
+        const ciclo = catalogos.find(c => c.id === fav.cicloId);
+        if (ciclo) {
+          const curso = ciclo.cursos.find(k => k.id === fav.cursoId);
+          if (curso) {
+            seleccionarCurso(fav.cicloId, curso);
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 2. Si vino un rol contextual (o no hay favorito), abrir el primer curso del ciclo activo
+    const cicloContextual = catalogos.find(c => c.id === cicloActivoId);
+    if (cicloContextual && cicloContextual.cursos && cicloContextual.cursos.length > 0) {
+      seleccionarCurso(cicloContextual.id, cicloContextual.cursos[0]);
+      return;
+    }
+
+    // 3. Fallback: primer ciclo disponible
+    const primerCiclo = catalogos[0];
+    if (primerCiclo && primerCiclo.cursos.length > 0) {
+      seleccionarCurso(primerCiclo.id, primerCiclo.cursos[0]);
+    }
+  }
+
+  function seleccionarCurso(cicloId, curso) {
+    cicloActivoId = cicloId;
+    cursoActivo = curso;
+
+    const cicloObj = catalogos.find(c => c.id === cicloId);
+    document.getElementById('badge-ciclo').textContent = cicloObj ? cicloObj.nombre : '';
+    document.getElementById('label-curso').textContent = curso.nombre;
+
+    actualizarIconoFavorito();
+    cerrarModalSelector();
+    asistenciaState = {};
+    cargarEstudiantesDelCurso(curso.id);
+  }
+
+  function toggleFavorito() {
+    if (!cursoActivo) return;
+    const favSaved = localStorage.getItem('BRITANICO_FAV_CURSO');
+    let esFav = false;
+    if (favSaved) {
+      try {
+        const parsed = JSON.parse(favSaved);
+        if (parsed.cursoId === cursoActivo.id) esFav = true;
+      } catch(e) {}
+    }
+
+    if (esFav) {
+      localStorage.removeItem('BRITANICO_FAV_CURSO');
+      mostrarToast('Curso quitado de favoritos', 'warning');
+    } else {
+      localStorage.setItem('BRITANICO_FAV_CURSO', JSON.stringify({
+        cicloId: cicloActivoId,
+        cursoId: cursoActivo.id,
+        nombre: cursoActivo.nombre
+      }));
+      mostrarToast(`⭐ ${cursoActivo.nombre} fijado como favorito`, 'success');
+    }
+    actualizarIconoFavorito();
+  }
+
+  function actualizarIconoFavorito() {
+    const icon = document.getElementById('fav-icon');
+    const favSaved = localStorage.getItem('BRITANICO_FAV_CURSO');
+    let esFav = false;
+    if (favSaved && cursoActivo) {
+      try {
+        const parsed = JSON.parse(favSaved);
+        if (parsed.cursoId === cursoActivo.id) esFav = true;
+      } catch(e) {}
+    }
+
+    if (esFav) {
+      icon.className = 'fa-solid fa-star text-amber-300';
+    } else {
+      icon.className = 'fa-regular fa-star text-amber-300';
+    }
+  }
+
+  function abrirModalSelector() {
+    renderizarCursosModal(cicloActivoId);
+    document.getElementById('modal-selector').classList.remove('hidden');
+  }
+
+  function cerrarModalSelector() {
+    document.getElementById('modal-selector').classList.add('hidden');
+  }
+
+  function seleccionarCicloTab(cicloId) {
+    cicloActivoId = cicloId;
+    ['tab-ciclo-sec', 'tab-ciclo-prim', 'tab-ciclo-tt', 'tab-ciclo-sec-tt'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        if (id === 'tab-ciclo-sec-tt') {
+          el.className = 'py-2.5 text-[11px] font-bold rounded-xl transition text-emerald-800 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 text-center shadow-xs';
+        } else {
+          el.className = 'py-2.5 text-[11px] font-bold rounded-xl transition text-slate-600 hover:text-slate-900 text-center';
+        }
+      }
+    });
+
+    const activeEl = document.getElementById(
+      cicloId === 'SEC_TM' ? 'tab-ciclo-sec' :
+      cicloId === 'PRIM_TM' ? 'tab-ciclo-prim' :
+      (cicloId === 'PRIM_TT' || cicloId === 'INIC_PRIM_TT') ? 'tab-ciclo-tt' : 'tab-ciclo-sec-tt'
+    );
+    if (activeEl) {
+      activeEl.className = 'py-2.5 text-[11px] font-bold rounded-xl transition bg-[#1a237e] text-white shadow-md text-center';
+    }
+
+    renderizarCursosModal(cicloId);
+  }
+
+  function renderizarCursosModal(cicloId) {
+    const grid = document.getElementById('grid-cursos-modal');
+    grid.innerHTML = '';
+    const ciclo = catalogos.find(c => c.id === cicloId || ((cicloId === 'PRIM_TT' || cicloId === 'INIC_PRIM_TT') && (c.id === 'PRIM_TT' || c.id === 'INIC_PRIM_TT')));
+    if (!ciclo) return;
+
+    ciclo.cursos.forEach(c => {
+      const activo = cursoActivo && cursoActivo.id === c.id;
+      const btn = document.createElement('button');
+      btn.className = `p-3 rounded-2xl border text-xs font-bold transition tap-active ${activo ? 'bg-[#1a237e] text-white border-[#1a237e] shadow' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`;
+      btn.textContent = c.nombre;
+      btn.onclick = () => seleccionarCurso(ciclo.id, c);
+      grid.appendChild(btn);
+    });
+  }
+
+  // =================================================================
+  // =================================================================
+  // VALIDACIÓN Y GESTIÓN DE ESTUDIANTES
+  // =================================================================
+  function esEstudianteValido(e) {
+    if (!e) return false;
+    const nom = (e.nombre || '').trim().toUpperCase();
+    const cod = (e.codigo || '').trim().toUpperCase();
+    const codSinPunto = cod.replace(/\./g, '');
+
+    // 1. Un estudiante REAL debe tener nombre de al menos 2 letras
+    if (!nom || nom.length < 2) return false;
+
+    // 2. Si el código corresponde a una cabecera de planilla o error, descartar
+    if (codSinPunto.startsWith('COD') || codSinPunto === 'RUDE' || codSinPunto === 'ID' || codSinPunto === 'NRO' || codSinPunto === 'N°' || codSinPunto.startsWith('#')) {
+      return false;
+    }
+
+    // 3. Si el nombre contiene palabras clave de encabezado o totalizadores, descartar
+    if (nom.startsWith('COD') || nom.includes('APELLIDOS') || nom.includes('NOMBRES') || nom === 'ESTUDIANTE' || nom === 'ALUMNO' || nom.includes('TOTAL') || nom.startsWith('#')) {
+      return false;
+    }
+
+    // 4. Mandato Institucional: Excluir totalmente de la app móvil a retirados o cambiados de paralelo
+    if (e.bloqueado || (e.situacion && e.situacion !== 'ACTIVO')) {
+      return false;
+    }
+
+    return true;
+  }
+
+  // Sanitización automática e inmediata de cualquier caché residual de localStorage
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('BRIT_CACHE_EST_')) {
+        const raw = localStorage.getItem(k);
+        if (raw && (raw.includes('"codigo":"COD') || raw.includes('"nombre":""') || raw.includes('#REF'))) {
+          try {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+              localStorage.setItem(k, JSON.stringify(arr.filter(esEstudianteValido)));
+            }
+          } catch(err) {
+            localStorage.removeItem(k);
+          }
+        }
+      }
+    }
+  } catch(e) {}
+
+  function cargarEstudiantesDelCurso(cursoId) {
+    const contenedor = document.getElementById('contenedor-estudiantes');
+
+    // ⚡ PASO 1: Comprobar si hay caché local para renderizar EN 10 MILISEGUNDOS
+    const cacheKey = 'BRIT_CACHE_EST_' + cursoId;
+    const cacheData = localStorage.getItem(cacheKey);
+
+    // Revisar si hay un backup local (guardado en el celular) para este curso y fecha
+    const backupKey = `BACKUP_${cursoId}_${fechaActiva}`;
+    const backupRaw = localStorage.getItem(backupKey);
+    let marcasLocales = null;
+    if (backupRaw) {
+      try {
+        const parsed = JSON.parse(backupRaw);
+        if (parsed && parsed.novedades) {
+          marcasLocales = parsed.novedades;
+        }
+      } catch(e) {}
+    }
+
+    if (cacheData) {
+      try {
+        const cached = JSON.parse(cacheData);
+        if (cached && cached.length > 0) {
+          estudiantes = cached.filter(esEstudianteValido);
+          asistenciaState = {};
+          estudiantes.forEach(est => {
+            if (est.estado) {
+              asistenciaState[est.codigo || est.nombre] = est.estado;
+            }
+          });
+          if (marcasLocales) {
+            Object.assign(asistenciaState, marcasLocales);
+          }
+          renderizarListaEstudiantes();
+          actualizarKPIs();
+          actualizarBandejasEspeciales();
+        }
+      } catch (e) {}
+    } else {
+      contenedor.innerHTML = `
+        <div class="py-12 text-center text-slate-400">
+          <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 text-[#1a237e]"></i>
+          <p class="text-xs font-medium">Cargando nómina de ${cursoActivo.nombre}...</p>
+        </div>
+      `;
+    }
+
+    // ⚡ PASO 2: En segundo plano traer datos frescos desde Sheets API v4 para la fecha activa
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success) {
+          // Filtrar estrictamente cualquier cabecera o fila inválida
+          estudiantes = (res.estudiantes || []).filter(esEstudianteValido);
+          // Guardar en caché permanente del teléfono nómina 100% limpia
+          localStorage.setItem(cacheKey, JSON.stringify(estudiantes));
+
+          asistenciaState = {};
+          estudiantes.forEach(est => {
+            if (est.estado) {
+              asistenciaState[est.codigo || est.nombre] = est.estado;
+            }
+          });
+
+          // Si hay marcas en el celular para esta fecha, prevalecen sobre la hoja
+          if (marcasLocales) {
+            Object.assign(asistenciaState, marcasLocales);
+          }
+
+          renderizarListaEstudiantes();
+          actualizarKPIs();
+          actualizarBandejasEspeciales();
+        } else {
+          if (!cacheData) {
+            contenedor.innerHTML = `<div class="p-6 text-center text-red-500 font-semibold text-xs">${res ? res.error : 'Error al leer estudiantes'}</div>`;
+          }
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (!cacheData) {
+          contenedor.innerHTML = `<div class="p-6 text-center text-red-500 font-semibold text-xs">${err.message}</div>`;
+        }
+      })
+      .obtenerEstudiantesCurso(cursoId, fechaActiva);
+  }
+
+  function renderizarListaEstudiantes(filtro = '') {
+    const contenedor = document.getElementById('contenedor-estudiantes');
+    contenedor.innerHTML = '';
+
+    const normalizado = filtro.toUpperCase().trim();
+    const filtrados = estudiantes.filter(e => {
+      if (!esEstudianteValido(e)) return false;
+      if (!filtro) return true;
+      return (e.nombre || '').toUpperCase().includes(normalizado) || (e.codigo || '').toUpperCase().includes(normalizado);
+    });
+
+    if (filtrados.length === 0) {
+      contenedor.innerHTML = '<div class="py-8 text-center text-slate-400 text-xs">No se encontraron estudiantes</div>';
+      return;
+    }
+
+    filtrados.forEach(est => {
+      const clave = est.codigo || est.nombre;
+      const estado = (asistenciaState[clave] || "").toUpperCase();
+      const esFalta = estado === 'F' || estado === 'FJ';
+      const esRetraso = estado === 'R' || estado === 'RJ';
+      const esLicencia = estado === 'L';
+      const esBloqueado = !!est.bloqueado || (est.situacion && est.situacion !== 'ACTIVO');
+
+      const card = document.createElement('div');
+      card.id = `card-${clave}`;
+      card.className = `app-student-card bg-white rounded-2xl p-3.5 shadow-sm border transition flex flex-col gap-2.5 ${
+        esBloqueado ? 'border-red-200 bg-red-50/40 opacity-90' :
+        estado === 'F' ? 'border-red-400 bg-red-50/50' :
+        estado === 'FJ' ? 'border-amber-500 bg-amber-50/50' :
+        estado === 'R' ? 'border-amber-400 bg-amber-50/50' :
+        estado === 'RJ' ? 'border-yellow-400 bg-yellow-50/50' :
+        estado === 'L' ? 'border-blue-400 bg-blue-50/50' : 'border-slate-200'
+      }`;
+
+      let badgeHtml = '';
+      let botonesHtml = '';
+
+      if (esBloqueado) {
+        const sitDesc = est.situacion || 'RETIRADO';
+        badgeHtml = `<span class="badge-estado text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700 border border-red-300">🔒 ${sitDesc}</span>`;
+        botonesHtml = `
+          <div class="pt-1 border-t border-slate-100">
+            <div class="py-2.5 px-3 bg-red-50/80 border border-red-200 rounded-xl text-center text-xs font-semibold text-red-700 flex items-center justify-center gap-1.5">
+              <span>🔒 Estudiante en condición ${sitDesc} — Asistencia bloqueada</span>
+            </div>
+          </div>
+        `;
+      } else {
+        badgeHtml = `
+          <span class="badge-estado text-xs font-bold px-2.5 py-1 rounded-full ${
+            estado === 'F' ? 'bg-red-100 text-red-700 border border-red-300' :
+            estado === 'FJ' ? 'bg-amber-100 text-amber-800 border border-amber-300' :
+            estado === 'R' ? 'bg-amber-100 text-amber-700 border border-amber-300' :
+            estado === 'RJ' ? 'bg-yellow-100 text-yellow-800 border border-yellow-300' :
+            estado === 'L' ? 'bg-blue-100 text-blue-700 border border-blue-300' : 'bg-emerald-100 text-emerald-700 border border-emerald-300'
+          }">
+            ${estado === 'F' ? '🔴 Falta' : estado === 'FJ' ? '🟠 Falta Just.' : estado === 'R' ? '🟠 Atraso' : estado === 'RJ' ? '🟡 Atraso Just.' : estado === 'L' ? '🔵 Licencia' : '🟢 Presente'}
+          </span>
+        `;
+        botonesHtml = `
+          <div class="grid grid-cols-4 gap-2 pt-1 border-t border-slate-100">
+            <button onclick="marcarEstado('${clave}', '')" class="app-state-btn py-2.5 px-1 rounded-xl text-xs font-bold border transition touch-target tap-active flex items-center justify-center gap-1 ${estado === '' ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-300' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+              <span>🟢 Presente</span>
+            </button>
+            <button onclick="marcarEstado('${clave}', 'R')" class="app-state-btn py-2.5 px-1 rounded-xl text-xs font-bold border transition touch-target tap-active flex items-center justify-center gap-1 ${esRetraso ? 'bg-amber-500 text-white border-amber-500 shadow-md ring-2 ring-amber-300' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+              <span>🟠 ${estado === 'RJ' ? 'Atraso Just.' : 'Atraso'}</span>
+            </button>
+            <button onclick="marcarEstado('${clave}', 'F')" class="app-state-btn py-2.5 px-1 rounded-xl text-xs font-bold border transition touch-target tap-active flex items-center justify-center gap-1 ${esFalta ? 'bg-red-600 text-white border-red-600 shadow-md ring-2 ring-red-300' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+              <span>🔴 ${estado === 'FJ' ? 'Falta Just.' : 'Falta'}</span>
+            </button>
+            <button onclick="marcarEstado('${clave}', 'L')" class="app-state-btn py-2.5 px-1 rounded-xl text-xs font-bold border transition touch-target tap-active flex items-center justify-center gap-1 ${esLicencia ? 'bg-blue-600 text-white border-blue-600 shadow-md ring-2 ring-blue-300' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+              <span>🔵 Licencia</span>
+            </button>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="truncate pr-2">
+            <h4 class="app-student-name font-bold text-sm text-slate-800 truncate">${est.nombre}</h4>
+            <span class="text-[11px] text-slate-400 font-mono font-medium">${est.codigo || 'S/C'}</span>
+          </div>
+          ${badgeHtml}
+        </div>
+        ${botonesHtml}
+      `;
+
+      contenedor.appendChild(card);
+    });
+  }
+
+  function marcarEstado(clave, nuevoEstado) {
+    asistenciaState[clave] = nuevoEstado;
+    actualizarCardEstudiante(clave, nuevoEstado);
+    actualizarKPIs();
+    actualizarBandejasEspeciales();
+    if (navigator.vibrate) navigator.vibrate(35);
+  }
+
+  function actualizarCardEstudiante(clave, estado) {
+    const card = document.getElementById(`card-${clave}`);
+    if (!card) return;
+
+    estado = (estado || "").toUpperCase();
+    const esFalta = estado === 'F' || estado === 'FJ';
+    const esRetraso = estado === 'R' || estado === 'RJ';
+    const esLicencia = estado === 'L';
+
+    card.className = `app-student-card bg-white rounded-2xl p-3.5 shadow-sm border transition flex flex-col gap-2.5 ${
+      estado === 'F' ? 'border-red-400 bg-red-50/50' :
+      estado === 'FJ' ? 'border-amber-500 bg-amber-50/50' :
+      estado === 'R' ? 'border-amber-400 bg-amber-50/50' :
+      estado === 'RJ' ? 'border-yellow-400 bg-yellow-50/50' :
+      estado === 'L' ? 'border-blue-400 bg-blue-50/50' : 'border-slate-200'
+    }`;
+
+    const badge = card.querySelector('.badge-estado');
+    if (badge) {
+      badge.className = `badge-estado text-xs font-bold px-2.5 py-1 rounded-full ${
+        estado === 'F' ? 'bg-red-100 text-red-700 border border-red-300' :
+        estado === 'FJ' ? 'bg-amber-100 text-amber-800 border border-amber-300' :
+        estado === 'R' ? 'bg-amber-100 text-amber-700 border border-amber-300' :
+        estado === 'RJ' ? 'bg-yellow-100 text-yellow-800 border border-yellow-300' :
+        estado === 'L' ? 'bg-blue-100 text-blue-700 border border-blue-300' : 'bg-emerald-100 text-emerald-700 border border-emerald-300'
+      }`;
+      badge.textContent = estado === 'F' ? '🔴 Falta' : estado === 'FJ' ? '🟠 Falta Just.' : estado === 'R' ? '🟠 Atraso' : estado === 'RJ' ? '🟡 Atraso Just.' : estado === 'L' ? '🔵 Licencia' : '🟢 Presente';
+    }
+
+    const botones = card.querySelectorAll('.app-state-btn');
+    if (botones.length === 4) {
+      botones[0].className = `app-state-btn py-2.5 px-1 rounded-xl text-xs font-bold border transition touch-target tap-active flex items-center justify-center gap-1 ${estado === '' ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-300' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`;
+      botones[1].className = `app-state-btn py-2.5 px-1 rounded-xl text-xs font-bold border transition touch-target tap-active flex items-center justify-center gap-1 ${esRetraso ? 'bg-amber-500 text-white border-amber-500 shadow-md ring-2 ring-amber-300' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`;
+      botones[2].className = `app-state-btn py-2.5 px-1 rounded-xl text-xs font-bold border transition touch-target tap-active flex items-center justify-center gap-1 ${esFalta ? 'bg-red-600 text-white border-red-600 shadow-md ring-2 ring-red-300' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`;
+      botones[3].className = `app-state-btn py-2.5 px-1 rounded-xl text-xs font-bold border transition touch-target tap-active flex items-center justify-center gap-1 ${esLicencia ? 'bg-blue-600 text-white border-blue-600 shadow-md ring-2 ring-blue-300' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`;
+    }
+  }
+
+  function marcarTodosAsistieron() {
+    estudiantes.forEach(est => {
+      if (est.bloqueado || (est.situacion && est.situacion !== 'ACTIVO')) return; // No marcar a retirados
+      const clave = est.codigo || est.nombre;
+      asistenciaState[clave] = "";
+    });
+    renderizarListaEstudiantes();
+    actualizarKPIs();
+    actualizarBandejasEspeciales();
+    mostrarToast('✓ Asistencia registrada para estudiantes activos');
+  }
+
+  function limpiarTodaLaLista() {
+    marcarTodosAsistieron();
+  }
+
+  function recargarListaCursoActivo() {
+    if (cursoActivo && cursoActivo.id) {
+      try {
+        localStorage.removeItem('BRIT_CACHE_EST_' + cursoActivo.id);
+      } catch(e) {}
+      cargarEstudiantesDelCurso(cursoActivo.id);
+    } else {
+      mostrarToast('Selecciona un curso primero', 'warning');
+    }
+  }
+
+  function actualizarKPIs() {
+    let faltas = 0, retrasos = 0, licencias = 0;
+    const activos = estudiantes.filter(e => !e.bloqueado && (!e.situacion || e.situacion === 'ACTIVO'));
+    const total = activos.length;
+
+    for (let k in asistenciaState) {
+      const estObj = estudiantes.find(e => (e.codigo === k || e.nombre === k));
+      if (estObj && (estObj.bloqueado || (estObj.situacion && estObj.situacion !== 'ACTIVO'))) continue;
+
+      const st = (asistenciaState[k] || "").toUpperCase();
+      if (st === 'F' || st === 'FJ') faltas++;
+      else if (st === 'R' || st === 'RJ') retrasos++;
+      else if (st === 'L') licencias++;
+    }
+
+    const presentes = Math.max(0, total - faltas - retrasos - licencias);
+
+    const elTot = document.getElementById('kpi-total');
+    const elPres = document.getElementById('kpi-presentes');
+    const elFal = document.getElementById('kpi-faltas');
+    const elRet = document.getElementById('kpi-retrasos');
+    if (elTot) elTot.textContent = total;
+    if (elPres) elPres.textContent = presentes;
+    if (elFal) elFal.textContent = faltas;
+    if (elRet) elRet.textContent = retrasos;
+  }
+
+  function filtrarListaEstudiantes(txt) {
+    const clearBtn = document.getElementById('btn-clear-search');
+    if (txt) clearBtn.classList.remove('hidden');
+    else clearBtn.classList.add('hidden');
+    renderizarListaEstudiantes(txt);
+  }
+
+  function limpiarBuscadorLista() {
+    const input = document.getElementById('busqueda-lista');
+    input.value = '';
+    filtrarListaEstudiantes('');
+  }
+
+  // =================================================================
+  // CAMBIO DE MODOS (SEGMENTED CONTROL)
+  // =================================================================
+  function cambiarModo(modo) {
+    modoActual = modo;
+    ['view-lista', 'view-retrasos', 'view-licencias'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+
+    ['tab-lista', 'tab-retrasos', 'tab-licencias'].forEach(id => {
+      document.getElementById(id).className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-blue-100 hover:text-white';
+    });
+
+    if (modo === 'lista') {
+      document.getElementById('view-lista').classList.remove('hidden');
+      document.getElementById('tab-lista').className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white text-[#1a237e] shadow-sm';
+    } else if (modo === 'retrasos') {
+      document.getElementById('view-retrasos').classList.remove('hidden');
+      document.getElementById('tab-retrasos').className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-amber-500 text-white shadow-sm';
+      const input = document.getElementById('input-busqueda-retraso');
+      setTimeout(() => input.focus(), 150);
+    } else if (modo === 'licencias') {
+      document.getElementById('view-licencias').classList.remove('hidden');
+      document.getElementById('tab-licencias').className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow-sm';
+      const input = document.getElementById('input-busqueda-licencia');
+      setTimeout(() => input.focus(), 150);
+    }
+  }
+
+  // =================================================================
+  // MODO: RETRASOS RÁPIDOS (1-TAP MARK)
+  // =================================================================
+  function buscarParaRetrasoRapido(val) {
+    const resBox = document.getElementById('resultados-retraso-rapido');
+    resBox.innerHTML = '';
+    const q = val.toUpperCase().trim();
+    if (q.length < 2) return;
+
+    const matches = estudiantes.filter(e => e.nombre.toUpperCase().includes(q) || e.codigo.toUpperCase().includes(q));
+
+    matches.slice(0, 6).forEach(est => {
+      const clave = est.codigo || est.nombre;
+      const esRetraso = asistenciaState[clave] === 'R' || asistenciaState[clave] === 'RJ';
+
+      const btn = document.createElement('button');
+      btn.className = `w-full p-3 rounded-2xl border flex items-center justify-between font-bold text-xs tap-active transition touch-target ${
+        esRetraso ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-slate-200 text-slate-800 hover:bg-amber-50'
+      }`;
+      btn.innerHTML = `
+        <div class="text-left truncate">
+          <span class="block truncate">${est.nombre}</span>
+          <span class="text-[10px] text-slate-400 font-mono font-normal">${est.codigo}</span>
+        </div>
+        <span class="px-2.5 py-1 rounded-xl text-[11px] ${esRetraso ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-600'}">
+          ${esRetraso ? '✓ Retrasado' : '+ Marcar Retraso'}
+        </span>
+      `;
+      btn.onclick = () => {
+        marcarEstado(clave, 'R');
+        limpiarBuscadorRetraso();
+        mostrarToast(`🟠 Retraso registrado: ${est.nombre.split(' ')[0]}`);
+      };
+      resBox.appendChild(btn);
+    });
+  }
+
+  function limpiarBuscadorRetraso() {
+    const input = document.getElementById('input-busqueda-retraso');
+    input.value = '';
+    document.getElementById('resultados-retraso-rapido').innerHTML = '';
+    input.focus();
+  }
+
+  // =================================================================
+  // MODO: LICENCIAS RÁPIDAS (1-TAP MARK)
+  // =================================================================
+  function buscarParaLicenciaRapida(val) {
+    const resBox = document.getElementById('resultados-licencia-rapida');
+    resBox.innerHTML = '';
+    const q = val.toUpperCase().trim();
+    if (q.length < 2) return;
+
+    const matches = estudiantes.filter(e => e.nombre.toUpperCase().includes(q) || e.codigo.toUpperCase().includes(q));
+
+    matches.slice(0, 6).forEach(est => {
+      const clave = est.codigo || est.nombre;
+      const esLicencia = asistenciaState[clave] === 'L';
+
+      const btn = document.createElement('button');
+      btn.className = `w-full p-3 rounded-2xl border flex items-center justify-between font-bold text-xs tap-active transition touch-target ${
+        esLicencia ? 'bg-blue-100 border-blue-400 text-blue-900' : 'bg-white border-slate-200 text-slate-800 hover:bg-blue-50'
+      }`;
+      btn.innerHTML = `
+        <div class="text-left truncate">
+          <span class="block truncate">${est.nombre}</span>
+          <span class="text-[10px] text-slate-400 font-mono font-normal">${est.codigo}</span>
+        </div>
+        <span class="px-2.5 py-1 rounded-xl text-[11px] ${esLicencia ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}">
+          ${esLicencia ? '✓ Con Licencia' : '+ Marcar Licencia'}
+        </span>
+      `;
+      btn.onclick = () => {
+        marcarEstado(clave, 'L');
+        limpiarBuscadorLicencia();
+        mostrarToast(`🔵 Licencia registrada: ${est.nombre.split(' ')[0]}`);
+      };
+      resBox.appendChild(btn);
+    });
+  }
+
+  function limpiarBuscadorLicencia() {
+    const input = document.getElementById('input-busqueda-licencia');
+    input.value = '';
+    document.getElementById('resultados-licencia-rapida').innerHTML = '';
+    input.focus();
+  }
+
+  // Actualiza las bandejas visuales de retrasos y licencias en sus respectivos modos
+  function actualizarBandejasEspeciales() {
+    // 1. Retrasos
+    const bandejaRetr = document.getElementById('bandeja-retrasados-hoy');
+    bandejaRetr.innerHTML = '';
+    const retrasados = estudiantes.filter(e => {
+      const st = (asistenciaState[e.codigo || e.nombre] || "").toUpperCase();
+      return st === 'R' || st === 'RJ';
+    });
+    document.getElementById('count-retrasados-hoy').textContent = retrasados.length;
+
+    if (retrasados.length === 0) {
+      bandejaRetr.innerHTML = '<span class="text-xs text-slate-400 py-2 text-center w-full italic">No hay retrasados registrados hoy</span>';
+    } else {
+      retrasados.forEach(e => {
+        const chip = document.createElement('span');
+        chip.className = 'bg-amber-100 border border-amber-300 text-amber-800 text-[11px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5';
+        chip.innerHTML = `${e.nombre.split(',')[0] || e.nombre} <i class="fa-solid fa-xmark text-amber-600 hover:text-amber-900 cursor-pointer p-0.5"></i>`;
+        chip.querySelector('i').onclick = () => {
+          marcarEstado(e.codigo || e.nombre, '');
+          mostrarToast('Retraso revertido');
+        };
+        bandejaRetr.appendChild(chip);
+      });
+    }
+
+    // 2. Licencias
+    const bandejaLic = document.getElementById('bandeja-licencias-hoy');
+    bandejaLic.innerHTML = '';
+    const licenciados = estudiantes.filter(e => asistenciaState[e.codigo || e.nombre] === 'L');
+    document.getElementById('count-licencias-hoy').textContent = licenciados.length;
+
+    if (licenciados.length === 0) {
+      bandejaLic.innerHTML = '<span class="text-xs text-slate-400 py-2 text-center w-full italic">No hay licencias registradas para esta fecha</span>';
+    } else {
+      licenciados.forEach(e => {
+        const chip = document.createElement('span');
+        chip.className = 'bg-blue-100 border border-blue-300 text-blue-800 text-[11px] font-bold px-2.5 py-1 rounded-xl flex items-center gap-1.5';
+        chip.innerHTML = `${e.nombre.split(',')[0] || e.nombre} <i class="fa-solid fa-xmark text-blue-600 hover:text-blue-900 cursor-pointer p-0.5"></i>`;
+        chip.querySelector('i').onclick = () => {
+          marcarEstado(e.codigo || e.nombre, '');
+          mostrarToast('Licencia revertida');
+        };
+        bandejaLic.appendChild(chip);
+      });
+    }
+  }
+
+  // =================================================================
+  // CONTROLADOR DE ESTADO VISUAL DE BOTONES
+  // =================================================================
+  function setBotonSubirEstado(estado, mensaje) {
+    const btn = document.getElementById('btn-subir-hoja');
+    const icon = document.getElementById('btn-subir-icon');
+    const texto = document.getElementById('btn-subir-texto');
+    const badge = document.getElementById('badge-pendientes-count');
+    const topBadge = document.getElementById('top-badge-pendientes-count');
+    if (!btn || !icon || !texto) return;
+
+    if (estado === 'subiendo') {
+      btn.disabled = true;
+      btn.className = "bg-gradient-to-r from-amber-500 to-amber-600 text-white font-bold py-3.5 px-3.5 sm:px-4 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 text-xs sm:text-sm transition duration-200 animate-pulse";
+      icon.className = "fa-solid fa-arrows-rotate fa-spin text-sm text-white";
+      texto.textContent = mensaje || "Subiendo...";
+      if (badge) badge.classList.add('hidden');
+      if (topBadge) topBadge.classList.add('hidden');
+    } else if (estado === 'exito') {
+      btn.disabled = false;
+      btn.className = "bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-bold py-3.5 px-3.5 sm:px-4 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 text-xs sm:text-sm transition duration-200 ring-2 ring-emerald-300";
+      icon.className = "fa-solid fa-circle-check text-emerald-300 text-sm";
+      texto.textContent = mensaje || "¡Subido!";
+      if (badge) badge.classList.add('hidden');
+      if (topBadge) topBadge.classList.add('hidden');
+      setTimeout(() => {
+        setBotonSubirEstado('normal');
+      }, 2500);
+    } else if (estado === 'error') {
+      btn.disabled = false;
+      btn.className = "bg-gradient-to-r from-rose-600 to-red-700 text-white font-bold py-3.5 px-3.5 sm:px-4 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 text-xs sm:text-sm transition duration-200";
+      icon.className = "fa-solid fa-triangle-exclamation text-amber-300 text-sm";
+      texto.textContent = mensaje || "Error al subir";
+      setTimeout(() => {
+        setBotonSubirEstado('normal');
+      }, 3000);
+    } else {
+      btn.disabled = false;
+      btn.className = "bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold py-3.5 px-3.5 sm:px-4 rounded-2xl shadow-lg flex items-center justify-center gap-1.5 text-xs sm:text-sm tap-active transition duration-200 whitespace-nowrap active:scale-95";
+      icon.className = "fa-solid fa-cloud-arrow-up text-amber-300 text-sm";
+      texto.textContent = "Subir a Hoja";
+      verificarBackupsPendientes();
+    }
+  }
+
+  // =================================================================
+  // BOTÓN AZUL: GUARDADO LOCAL EN EL CELULAR (INSTANTÁNEO, SIN DEMORAS)
+  // =================================================================
+  function guardarAsistenciaEnCelular() {
+    if (!cursoActivo) {
+      mostrarToast('Selecciona un curso primero', 'warning');
+      return;
+    }
+
+    const payload = {
+      cursoId: cursoActivo.id,
+      cursoNombre: cursoActivo.nombre,
+      fecha: fechaActiva,
+      novedades: Object.assign({}, asistenciaState),
+      sincronizado: false,
+      timestamp: new Date().toISOString()
+    };
+
+    // 1. Guardar copia local inmediata en el móvil (ultra-rápido, ~2ms)
+    const backupKey = `BACKUP_${cursoActivo.id}_${fechaActiva}`;
+    localStorage.setItem(backupKey, JSON.stringify(payload));
+
+    // 2. Actualizar el contador en vivo del botón verde y el banner
+    verificarBackupsPendientes();
+
+    // 3. Feedback visual y háptico instantáneo en el botón azul (sin esperas de red)
+    const btn = document.getElementById('btn-guardar-asistencia');
+    const icon = document.getElementById('btn-guardar-icon');
+    const texto = document.getElementById('btn-guardar-texto');
+
+    if (btn && icon && texto) {
+      btn.className = "flex-1 bg-gradient-to-r from-blue-700 to-indigo-800 text-white font-bold py-3.5 px-3 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm transition duration-150 ring-2 ring-emerald-300 scale-[1.01]";
+      icon.className = "fa-solid fa-circle-check text-base text-emerald-300";
+      texto.textContent = "✅ ¡Guardado en Celular!";
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate([35, 45]); } catch(e) {}
+      }
+
+      setTimeout(() => {
+        btn.className = "flex-1 bg-gradient-to-r from-[#1a237e] to-indigo-700 hover:from-[#283593] hover:to-indigo-800 text-white font-bold py-3.5 px-3 rounded-2xl shadow-lg flex items-center justify-center gap-2 text-xs sm:text-sm tap-active transition duration-200";
+        icon.className = "fa-solid fa-mobile-screen-button text-base text-amber-300";
+        texto.textContent = "Guardar en Celular";
+      }, 1100);
+    }
+
+    const pendientes = obtenerListaBackupsPendientes();
+    const horaLocal = new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    mostrarToast(`✅ ${cursoActivo.nombre}: Guardado seguro (${horaLocal}) · ${pendientes.length} pendientes de subir`, 'success');
+  }
+
+  // Compatibilidad con código previo
+  function guardarAsistenciaAsincrona() {
+    guardarAsistenciaEnCelular();
+  }
+
+  // =================================================================
+  // ADVERTENCIA DE CIERRE SI HAY CURSOS SIN SUBIR
+  // =================================================================
+  window.addEventListener('beforeunload', function(e) {
+    const pendientes = obtenerListaBackupsPendientes();
+    if (pendientes.length > 0) {
+      e.preventDefault();
+      e.returnValue = `Tienes ${pendientes.length} curso(s) guardados en este celular que aún no has subido a la nube. ¿Seguro que deseas salir?`;
+      return e.returnValue;
+    }
+  });
+
+  window.addEventListener('online', function() {
+    mostrarToast('🌐 Conexión restablecida', 'success');
+  });
+
+  window.addEventListener('offline', function() {
+    mostrarToast('📶 Modo fuera de línea: Puedes seguir guardando en este celular', 'warning');
+  });
+
+  // =================================================================
+  // GESTIÓN DE BACKUPS LOCALES Y CONTADOR EN VIVO
+  // =================================================================
+  function verificarBackupsPendientes() {
+    const pendientes = obtenerListaBackupsPendientes();
+    const banner = document.getElementById('banner-pendientes');
+    const texto = document.getElementById('banner-pendientes-texto');
+    const badge = document.getElementById('badge-pendientes-count');
+    const topBadge = document.getElementById('top-badge-pendientes-count');
+    const btnSubir = document.getElementById('btn-subir-hoja');
+
+    if (pendientes.length > 0) {
+      if (badge) {
+        badge.textContent = pendientes.length;
+        badge.classList.remove('hidden');
+      }
+      if (topBadge) {
+        topBadge.textContent = pendientes.length;
+        topBadge.classList.remove('hidden');
+      }
+      if (btnSubir) {
+        btnSubir.classList.add('ring-2', 'ring-amber-300');
+      }
+    } else {
+      if (badge) badge.classList.add('hidden');
+      if (topBadge) topBadge.classList.add('hidden');
+      if (btnSubir) {
+        btnSubir.classList.remove('ring-2', 'ring-amber-300');
+      }
+    }
+
+    if (!banner || !texto) return;
+
+    if (pendientes.length > 0) {
+      const nombres = pendientes.map(p => p.cursoNombre || 'Curso').join(', ');
+      texto.textContent = `⚠️ ${pendientes.length} pendiente(s) en este celular: ${nombres}`;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  function obtenerListaBackupsPendientes() {
+    const pendientes = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('BACKUP_')) {
+        try {
+          const val = JSON.parse(localStorage.getItem(key));
+          if (val && !val.sincronizado) {
+            val._key = key;
+            pendientes.push(val);
+          }
+        } catch(e) {}
+      }
+    }
+    return pendientes;
+  }
+
+  // =================================================================
+  // BOTÓN VERDE: SUBIR A HOJA DE CÁLCULO (EN 1 SOLA LLAMADA POR LOTE)
+  // =================================================================
+  function subirBackupsPendientesAHoja(esAutomatico = false) {
+    const pendientes = obtenerListaBackupsPendientes();
+    if (pendientes.length === 0) {
+      if (!esAutomatico) mostrarToast('✓ No hay asistencias pendientes por subir', 'success');
+      verificarBackupsPendientes();
+      return;
+    }
+
+    if (!esAutomatico) {
+      mostrarToast(`⚡ Subiendo ${pendientes.length} curso(s) a Google Sheets...`, 'warning');
+    }
+
+    setBotonSubirEstado('subiendo', `Subiendo (${pendientes.length})...`);
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success) {
+          let exitosos = 0;
+          let fallidos = 0;
+          if (res.resultados && Array.isArray(res.resultados)) {
+            res.resultados.forEach((r, idx) => {
+              const orig = pendientes[idx];
+              if (r.success && orig) {
+                orig.sincronizado = true;
+                localStorage.setItem(orig._key, JSON.stringify(orig));
+                exitosos++;
+              } else {
+                fallidos++;
+              }
+            });
+          } else {
+            pendientes.forEach(p => {
+              p.sincronizado = true;
+              localStorage.setItem(p._key, JSON.stringify(p));
+            });
+            exitosos = pendientes.length;
+          }
+
+          verificarBackupsPendientes();
+
+          if (fallidos === 0) {
+            setBotonSubirEstado('exito', `✅ ¡${exitosos} Confirmados!`);
+            mostrarToast(`✅ ¡${exitosos} curso(s) confirmados en Google Sheets!`, 'success');
+            mostrarModalConfirmacionLedger(res, exitosos);
+          } else {
+            setBotonSubirEstado('error', `⚠️ ${exitosos} ok, ${fallidos} err`);
+            mostrarToast(`⚠️ ${exitosos} subidos, pero ${fallidos} fallaron. Intenta nuevamente.`, 'warning');
+          }
+
+          // Recargar el curso activo si estaba entre los pendientes
+          if (cursoActivo) {
+            cargarEstudiantesDelCurso(cursoActivo.id);
+          }
+        } else {
+          setBotonSubirEstado('error', 'Error al subir');
+          mostrarToast('Error al subir pendientes: ' + (res ? res.error : 'Desconocido'), 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        setBotonSubirEstado('error', 'Error de red');
+        mostrarToast('Error de red al subir a Sheets: ' + err.message, 'error');
+      })
+      .guardarAsistenciasPendientes(pendientes);
+  }
+
+  // =================================================================
+  // SUBIDA AUTOMÁTICA PROGRAMADA (09:10 Mañana y 15:00 Tarde)
+  // =================================================================
+  function verificarHorarioSubidaAutomatica() {
+    if (!navigator.onLine) return;
+    const pendientes = obtenerListaBackupsPendientes();
+    if (pendientes.length === 0) return;
+
+    const ahora = new Date();
+    const hora = ahora.getHours();
+    const min = ahora.getMinutes();
+    const minutosTotales = hora * 60 + min;
+    const hoyStr = ahora.toISOString().slice(0, 10);
+
+    // 1. Turno Mañana: 09:10 a 09:30 (550 a 570 minutos)
+    const keyAutoTM = `AUTO_SUBIDA_TM_${hoyStr}`;
+    if (minutosTotales >= 550 && minutosTotales <= 570) {
+      if (!localStorage.getItem(keyAutoTM)) {
+        localStorage.setItem(keyAutoTM, 'true');
+        console.log('⏰ Horario de corte Mañana (09:10): Subiendo asistencias pendientes a Sheets...');
+        mostrarToast('⏰ 09:10: Subiendo asistencias pendientes a Google Sheets...', 'warning');
+        subirBackupsPendientesAHoja(true);
+        return;
+      }
+    }
+
+    // 2. Turno Tarde: 15:00 a 15:30 (900 a 930 minutos)
+    const keyAutoTT = `AUTO_SUBIDA_TT_${hoyStr}`;
+    if (minutosTotales >= 900 && minutosTotales <= 930) {
+      if (!localStorage.getItem(keyAutoTT)) {
+        localStorage.setItem(keyAutoTT, 'true');
+        console.log('⏰ Horario de corte Tarde (15:00): Subiendo asistencias pendientes a Sheets...');
+        mostrarToast('⏰ 15:00: Subiendo asistencias pendientes a Google Sheets...', 'warning');
+        subirBackupsPendientesAHoja(true);
+        return;
+      }
+    }
+  }
+
+  function abrirModalAcciones() {
+    document.getElementById('modal-acciones').classList.remove('hidden');
+  }
+
+  function cerrarModalAcciones() {
+    document.getElementById('modal-acciones').classList.add('hidden');
+  }
+
+  function forzarEnvioCorreoManual(turno) {
+    mostrarToast(`📦 Generando reporte de ${turno}...`, 'warning');
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success) {
+          mostrarToast(res.mensaje, 'success');
+        } else {
+          mostrarToast('Error al enviar: ' + (res ? res.error : 'Desconocido'), 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarToast('Error: ' + err.message, 'error');
+      })
+      .forzarEnvioManualDesdeWeb(turno);
+  }
+
+  function programarDisparadoresDesdeWeb() {
+    mostrarToast('⚙️ Programando disparadores automáticos...', 'warning');
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success) {
+          mostrarToast(res.mensaje || '✅ Horarios automáticos activados exitosamente', 'success');
+        } else {
+          mostrarToast('Error: ' + (res ? res.error : 'Desconocido'), 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        mostrarToast('Error al programar: ' + err.message, 'error');
+      })
+      .activarDisparadoresWeb();
+  }
+
+  // =================================================================
+  // MODAL: CONFIRMACIÓN EXPLÍCITA MASTER LEDGER
+  // =================================================================
+  function mostrarModalConfirmacionLedger(res, countExitosos) {
+    var modal = document.getElementById('modal-confirmacion-ledger');
+    if (!modal) return;
+
+    var numCursos = (res && res.totalSincronizados !== undefined) ? res.totalSincronizados : (countExitosos || 1);
+    var numAlumnos = (res && res.totalAlumnos !== undefined) ? res.totalAlumnos : 0;
+    var horaScz = (res && res.timestamp) ? res.timestamp : new Date().toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' SCZ';
+
+    var elCursos = document.getElementById('conf-cursos-count');
+    var elAlumnos = document.getElementById('conf-alumnos-count');
+    var elTime = document.getElementById('conf-timestamp');
+
+    if (elCursos) elCursos.textContent = numCursos + (numCursos === 1 ? ' curso' : ' cursos');
+    if (elAlumnos) elAlumnos.textContent = numAlumnos + (numAlumnos === 1 ? ' novedad registrada' : ' novedades registradas');
+    if (elTime) elTime.textContent = horaScz;
+
+    modal.classList.remove('hidden');
+
+    if (navigator.vibrate) {
+      try { navigator.vibrate([40, 60, 40]); } catch(e) {}
+    }
+  }
+
+  function cerrarModalConfirmacionLedger() {
+    var modal = document.getElementById('modal-confirmacion-ledger');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  // =================================================================
+  // VISUALIZADOR DE ASISTENCIAS GUARDADAS LOCALMENTE (localStorage)
+  // =================================================================
+  function abrirModalAsistenciasLocales() {
+    var modal = document.getElementById('modal-asistencias-locales');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    cargarListaAsistenciasLocales();
+  }
+
+  function cerrarModalAsistenciasLocales() {
+    var modal = document.getElementById('modal-asistencias-locales');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  function obtenerTodasAsistenciasLocales() {
+    var lista = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (key && key.startsWith('BACKUP_')) {
+        try {
+          var val = JSON.parse(localStorage.getItem(key));
+          if (val) {
+            val._key = key;
+            lista.push(val);
+          }
+        } catch(e) {}
+      }
+    }
+    lista.sort(function(a, b) {
+      var tA = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+      var tB = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+      return tB - tA;
+    });
+    return lista;
+  }
+
+  function cargarListaAsistenciasLocales() {
+    var contenedor = document.getElementById('lista-asistencias-locales');
+    var elTotal = document.getElementById('stat-local-total');
+    var elPend = document.getElementById('stat-local-pendientes');
+    var elSinc = document.getElementById('stat-local-sincronizados');
+
+    var registros = obtenerTodasAsistenciasLocales();
+
+    var pendientes = registros.filter(function(r) { return !r.sincronizado; });
+    var sincronizados = registros.filter(function(r) { return r.sincronizado; });
+
+    if (elTotal) elTotal.textContent = registros.length;
+    if (elPend) elPend.textContent = pendientes.length;
+    if (elSinc) elSinc.textContent = sincronizados.length;
+
+    if (!contenedor) return;
+
+    if (registros.length === 0) {
+      contenedor.innerHTML = '<div class="text-center py-10 text-slate-400"><i class="fa-solid fa-inbox text-3xl mb-2 block text-slate-300"></i><p class="text-xs font-medium">No hay asistencias guardadas en este celular todavía.</p><p class="text-[10px] text-slate-400 mt-1">Marca asistencia en cualquier curso y presiona "Guardar en Celular".</p></div>';
+      return;
+    }
+
+    var html = '';
+    registros.forEach(function(item) {
+      var faltas = 0, retrasos = 0, licencias = 0, presentes = 0;
+      var novedades = item.novedades || {};
+      var totalNovedades = Object.keys(novedades).length;
+
+      Object.values(novedades).forEach(function(st) {
+        var s = String(st || '').toUpperCase();
+        if (s === 'F') faltas++;
+        else if (s === 'R') retrasos++;
+        else if (s === 'L' || s === 'FJ' || s === 'E') licencias++;
+        else if (s === 'P' || s === 'A') presentes++;
+      });
+
+      var fechaFmt = item.fecha || 'Sin fecha';
+      var horaFmt = '';
+      if (item.timestamp) {
+        try {
+          horaFmt = new Date(item.timestamp).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+        } catch(e) {}
+      }
+
+      var esPendiente = !item.sincronizado;
+      var badgeClase = esPendiente ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300';
+      var badgeIcono = esPendiente ? 'fa-triangle-exclamation text-amber-600' : 'fa-circle-check text-emerald-600';
+      var badgeTexto = esPendiente ? 'PENDIENTE EN CELULAR' : 'CONFIRMADO EN MASTER LEDGER';
+
+      html += '<div class="bg-white border ' + (esPendiente ? 'border-amber-300 shadow-sm' : 'border-slate-200') + ' rounded-2xl p-3.5 space-y-2 tap-active transition">';
+      
+      html += '<div class="flex items-start justify-between gap-2">';
+      html += '<div>';
+      html += '<h4 class="font-bold text-xs text-slate-800 flex items-center gap-1.5">';
+      html += '<i class="fa-solid fa-graduation-cap text-[#1a237e]"></i> ' + (item.cursoNombre || item.cursoId);
+      html += '</h4>';
+      html += '<div class="flex items-center gap-2 mt-0.5 text-[10px] text-slate-500 font-mono">';
+      html += '<span><i class="fa-regular fa-calendar"></i> ' + fechaFmt + '</span>';
+      if (horaFmt) html += '<span><i class="fa-regular fa-clock"></i> ' + horaFmt + '</span>';
+      html += '</div>';
+      html += '</div>';
+      
+      html += '<span class="inline-flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-full border ' + badgeClase + ' whitespace-nowrap">';
+      html += '<i class="fa-solid ' + badgeIcono + '"></i> ' + badgeTexto;
+      html += '</span>';
+      html += '</div>';
+
+      html += '<div class="flex items-center gap-1.5 flex-wrap pt-1 text-[10px]">';
+      html += '<span class="bg-red-50 text-red-700 font-bold px-2 py-0.5 rounded-lg border border-red-200/60">F: ' + faltas + '</span>';
+      html += '<span class="bg-amber-50 text-amber-700 font-bold px-2 py-0.5 rounded-lg border border-amber-200/60">R: ' + retrasos + '</span>';
+      html += '<span class="bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded-lg border border-blue-200/60">L: ' + licencias + '</span>';
+      html += '<span class="text-slate-400 font-medium ml-auto">' + totalNovedades + ' marcas registradas</span>';
+      html += '</div>';
+
+      html += '<div class="flex items-center justify-between pt-2 border-t border-slate-100">';
+      html += '<button onclick="toggleDetalleEstudiantesBackup(\'' + item._key + '\')" class="text-[10px] text-indigo-600 font-bold hover:underline flex items-center gap-1">';
+      html += '<i class="fa-solid fa-eye"></i> <span id="label-det-' + item._key + '">Ver Alumnos</span>';
+      html += '</button>';
+
+      if (esPendiente) {
+        html += '<button onclick="subirBackupIndividual(\'' + item._key + '\')" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] font-bold px-2.5 py-1 rounded-xl shadow-xs flex items-center gap-1 transition">';
+        html += '<i class="fa-solid fa-cloud-arrow-up text-amber-300"></i> Subir Este';
+        html += '</button>';
+      } else {
+        html += '<span class="text-[10px] text-emerald-600 font-bold flex items-center gap-1"><i class="fa-solid fa-check-double"></i> Sincronizado</span>';
+      }
+      html += '</div>';
+
+      html += '<div id="det-' + item._key + '" class="hidden pt-2 border-t border-slate-100 max-h-36 overflow-y-auto space-y-1 text-[11px]">';
+      var entries = Object.entries(novedades);
+      if (entries.length === 0) {
+        html += '<p class="text-[10px] text-slate-400 italic">Todos los alumnos presentes sin novedades registradas.</p>';
+      } else {
+        entries.forEach(function(par) {
+          var codOAlu = par[0];
+          var est = par[1];
+          var tagColor = est === 'F' ? 'bg-red-500' : (est === 'R' ? 'bg-amber-500' : (est === 'L' ? 'bg-blue-500' : 'bg-slate-400'));
+          html += '<div class="flex items-center justify-between py-0.5 px-1 rounded hover:bg-slate-50 text-[10px]">';
+          html += '<span class="text-slate-700 font-medium truncate">' + codOAlu + '</span>';
+          html += '<span class="text-white font-black px-1.5 py-0.2 rounded text-[9px] ' + tagColor + '">' + est + '</span>';
+          html += '</div>';
+        });
+      }
+      html += '</div>';
+
+      html += '</div>';
+    });
+
+    contenedor.innerHTML = html;
+  }
+
+  function toggleDetalleEstudiantesBackup(key) {
+    var panel = document.getElementById('det-' + key);
+    var label = document.getElementById('label-det-' + key);
+    if (!panel) return;
+    if (panel.classList.contains('hidden')) {
+      panel.classList.remove('hidden');
+      if (label) label.textContent = 'Ocultar Alumnos';
+    } else {
+      panel.classList.add('hidden');
+      if (label) label.textContent = 'Ver Alumnos';
+    }
+  }
+
+  function subirBackupIndividual(key) {
+    var raw = localStorage.getItem(key);
+    if (!raw) return;
+    try {
+      var item = JSON.parse(raw);
+      item._key = key;
+      mostrarToast('⚡ Subiendo ' + (item.cursoNombre || 'curso') + ' a Sheets...', 'warning');
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success) {
+            item.sincronizado = true;
+            localStorage.setItem(key, JSON.stringify(item));
+            verificarBackupsPendientes();
+            cargarListaAsistenciasLocales();
+            mostrarToast('✅ ¡' + (item.cursoNombre || 'Curso') + ' sincronizado exitosamente!', 'success');
+            mostrarModalConfirmacionLedger(res, 1);
+          } else {
+            mostrarToast('Error: ' + (res ? res.error : 'Fallo al subir'), 'error');
+          }
+        })
+        .withFailureHandler(function(err) {
+          mostrarToast('Error de red: ' + err.message, 'error');
+        })
+        .guardarAsistenciasPendientes([item]);
+    } catch(e) {
+      mostrarToast('Error al leer registro local: ' + e.message, 'error');
+    }
+  }
+
+  function limpiarBackupsSincronizados() {
+    var eliminados = 0;
+    for (var i = localStorage.length - 1; i >= 0; i--) {
+      var key = localStorage.key(i);
+      if (key && key.startsWith('BACKUP_')) {
+        try {
+          var val = JSON.parse(localStorage.getItem(key));
+          if (val && val.sincronizado) {
+            localStorage.removeItem(key);
+            eliminados++;
+          }
+        } catch(e) {}
+      }
+    }
+    cargarListaAsistenciasLocales();
+    verificarBackupsPendientes();
+    mostrarToast('🧹 ' + eliminados + ' registro(s) ya sincronizados eliminados de la memoria local.', 'success');
+  }
+
+</script>

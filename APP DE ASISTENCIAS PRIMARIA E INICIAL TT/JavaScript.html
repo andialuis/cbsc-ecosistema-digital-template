@@ -1,0 +1,2208 @@
+<script>
+  // === REGISTRO GLOBAL DE PLUGINS DE CHART.JS ===
+  if (typeof ChartDataLabels !== 'undefined') {
+    Chart.register(ChartDataLabels);
+  }
+
+  let globalEstudiantes = [];
+  let estudianteSeguimientoActual = null;
+  let seguimientoCache = {};
+  let exportInterval = null;
+  let chartEstados = null;
+  let chartFaltasCurso = null;
+  let chartAtencion = null;
+  let currentConfig = null;
+  let currentEstadoRobot = null;
+  
+  const cursosLista = [
+    "Inicial 1A TT",
+    "Inicial 2A TT",
+    "Primaria 1A TT",
+    "Primaria 2A TT",
+    "Primaria 3A TT",
+    "Primaria 4A TT",
+    "Primaria 5A TT",
+    "Primaria 6A TT"
+  ];
+
+  // === HELPERS Y CONFIGURACIÓN ===
+  function getDefaultConfig() {
+    return {
+      precaucionFaltas: 3,
+      precaucionRetrasos: 5,
+      riesgoFaltas: 6,
+      riesgoRetrasos: 10,
+      criticoFaltas: 10,
+      criticoRetrasos: 15,
+      licenciasTotal: 20,
+      licenciasConsecutivas: 5,
+      incluirPrecaucionEnDashboard: false,
+      institucionNombre: "COLEGIO BRITÁNICO SANTA CRUZ",
+      cicloGestion: "Inicial y Primaria Turno Tarde • Gestión 2026",
+      lemaInstitucional: "desde 1978 • Colegio Británico",
+      cargoTutor: "Tutor(a) de Curso",
+      cargoConvivencia: "Coord. de Convivencia",
+      cargoDireccion: "Dirección Turno Tarde",
+      horaRobot: 13,
+      limiteTablaAlertas: 25,
+      densidadTabla: "normal"
+    };
+  }
+
+  function normalizarTexto(str) {
+    return (str || "").toString().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function esEstadoAlerta(estado) {
+    var e = normalizarTexto(estado);
+    var esGrave = e.indexOf("RIESGO") !== -1 || e.indexOf("CRITICO") !== -1 ||
+                  e.indexOf("EXCESO") !== -1 || e.indexOf("REINCIDENCIA") !== -1 ||
+                  e.indexOf("ABANDONO") !== -1;
+    if (currentConfig && currentConfig.incluirPrecaucionEnDashboard) {
+      return esGrave || e.indexOf("PRECAUCION") !== -1;
+    }
+    return esGrave;
+  }
+
+  function esNivelTresOCuatro(estado) {
+    return esEstadoAlerta(estado);
+  }
+
+  function claseDeEstado(estado) {
+    var e = normalizarTexto(estado);
+    if (e.indexOf("RETIRAD") !== -1) return "estado-rojo";
+    if (e.indexOf("CAMBIO") !== -1 || e.indexOf("PARALELO") !== -1 || e.indexOf("TRASPASO") !== -1) return "estado-amarillo";
+    if (e.indexOf("ABANDON") !== -1) return "estado-negro";
+    if (e.indexOf("CRITICO") !== -1) return "estado-negro";
+    if (e.indexOf("REINCIDENCIA") !== -1 || e.indexOf("RIESGO") !== -1) return "estado-rojo";
+    if (e.indexOf("EXCESO") !== -1) return "estado-morado";
+    if (e.indexOf("PRECAUCION") !== -1) return "estado-amarillo";
+    if (e.indexOf("REGULAR") !== -1) return "estado-verde";
+    return "estado-azul";
+  }
+
+  // Actualiza la fecha de última actualización en el header
+  function actualizarFechaHeader(texto) {
+    ['ultima-actualizacion', 'ultima-actualizacion-movil'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = texto;
+    });
+  }
+
+  function aplicarConfiguracionEnUI(cfg) {
+    if (!cfg) return;
+    var elInst = document.getElementById('sidebar-institucion');
+    if (elInst && cfg.institucionNombre) elInst.textContent = cfg.institucionNombre.split(' ')[0] || 'DIRECCIÓN';
+
+    var elCiclo = document.getElementById('sidebar-ciclo');
+    if (elCiclo && cfg.cicloGestion) elCiclo.textContent = cfg.cicloGestion;
+
+    var elHeaderCiclo = document.getElementById('header-ciclo-gestion');
+    if (elHeaderCiclo && cfg.cicloGestion) elHeaderCiclo.innerHTML = `<span class="font-semibold">${cfg.cicloGestion}</span>`;
+
+    var elKpiLabel = document.getElementById('kpi-alertas-label');
+    if (elKpiLabel) {
+      elKpiLabel.textContent = cfg.incluirPrecaucionEnDashboard ? 'Alertas Nivel II+' : 'Alertas Nivel III+';
+    }
+
+    var elTituloTabla = document.getElementById('tabla-alertas-titulo');
+    if (elTituloTabla) {
+      elTituloTabla.textContent = cfg.incluirPrecaucionEnDashboard ? 'Atención Inmediata — Compromiso Pendiente (Niveles II, III y IV)' : 'Atención Inmediata — Compromiso Pendiente';
+    }
+
+    // Aplicar densidad de tabla en el DOM
+    var tablas = document.querySelectorAll('table');
+    tablas.forEach(t => {
+      if (cfg.densidadTabla === 'compacta') t.classList.add('table-compact');
+      else t.classList.remove('table-compact');
+    });
+  }
+
+  // ==============================================================
+  // ACCESIBILIDAD Y CONTROL DE TEMA INSTITUCIONAL CBSC
+  // ==============================================================
+  function inicializarPreferenciasUICentralizador() {
+    var savedTheme = localStorage.getItem('cbsc_theme') || 'light';
+    var savedSize = localStorage.getItem('cbsc_text_size') || 'normal';
+
+    aplicarTemaCentralizador(savedTheme);
+    aplicarTamanoTextoCentralizador(savedSize);
+  }
+
+  function aplicarTemaCentralizador(tema) {
+    document.documentElement.setAttribute('data-theme', tema);
+    localStorage.setItem('cbsc_theme', tema);
+
+    var labelSidebar = document.getElementById('label-theme-sidebar');
+    var iconSidebar = document.getElementById('icon-theme-sidebar');
+    var iconMovil = document.getElementById('icon-theme-movil');
+
+    if (tema === 'dark') {
+      if (labelSidebar) labelSidebar.textContent = 'Claro';
+      if (iconSidebar) iconSidebar.className = 'fas fa-sun text-yellow-300';
+      if (iconMovil) iconMovil.className = 'fas fa-sun text-yellow-300';
+    } else {
+      if (labelSidebar) labelSidebar.textContent = 'Oscuro';
+      if (iconSidebar) iconSidebar.className = 'fas fa-moon text-yellow-300';
+      if (iconMovil) iconMovil.className = 'fas fa-moon text-yellow-300';
+    }
+  }
+
+  function alternarTemaCentralizador() {
+    var actual = document.documentElement.getAttribute('data-theme') || 'light';
+    var nuevo = actual === 'dark' ? 'light' : 'dark';
+    aplicarTemaCentralizador(nuevo);
+  }
+
+  function aplicarTamanoTextoCentralizador(tamano) {
+    document.documentElement.setAttribute('data-text-size', tamano);
+    localStorage.setItem('cbsc_text_size', tamano);
+
+    var labelSidebar = document.getElementById('label-size-sidebar');
+    if (tamano === 'large') {
+      if (labelSidebar) labelSidebar.textContent = 'Normal';
+    } else {
+      if (labelSidebar) labelSidebar.textContent = 'Grande';
+    }
+  }
+
+  function alternarTamanoTextoCentralizador() {
+    var actual = document.documentElement.getAttribute('data-text-size') || 'normal';
+    var nuevo = actual === 'large' ? 'normal' : 'large';
+    aplicarTamanoTextoCentralizador(nuevo);
+  }
+
+  function iniciarRelojCentralizador() {
+    function actualizarReloj() {
+      var elem = document.getElementById('reloj-santacruz-sidebar');
+      if (!elem) return;
+      try {
+        var str = new Intl.DateTimeFormat('es-BO', {
+          timeZone: 'America/La_Paz',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        }).format(new Date());
+        elem.textContent = str;
+      } catch(e) {
+        var d = new Date();
+        elem.textContent = d.toTimeString().split(' ')[0];
+      }
+    }
+    actualizarReloj();
+    setInterval(actualizarReloj, 1000);
+  }
+
+  window.onload = function() {
+    inicializarPreferenciasUICentralizador();
+    iniciarRelojCentralizador();
+    cargarSelects();
+    cargarDatos();
+    cargarCursosListas();
+    try {
+      var vInit = "<?= typeof vistaInicial !== 'undefined' ? vistaInicial : '' ?>";
+      if (vInit === "reporte" || vInit === "reportes" || vInit === "actions") {
+        showView("actions");
+      } else if (vInit === "seguimiento") {
+        showView("seguimiento");
+      } else if (vInit === "listas" || vInit === "cursos") {
+        showView("listas");
+      } else if (vInit === "search" || vInit === "buscar") {
+        showView("search");
+      } else if (vInit === "settings" || vInit === "config") {
+        showView("settings");
+      }
+    } catch(eView) {}
+  };
+
+  function cargarSelects() {
+    const selects = ['lic-curso', 'cita-curso', 'acta-curso', 'inf-curso-curso', 'inf-est-curso'];
+    selects.forEach(id => {
+      const select = document.getElementById(id);
+      if (select) {
+        cursosLista.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          select.appendChild(opt);
+        });
+      }
+    });
+  }
+
+  // === DASHBOARD ===
+  function cargarDatos() {
+    showLoading(true);
+    google.script.run
+      .withSuccessHandler(function(response) {
+        showLoading(false);
+        if (!response || response.error) {
+          showToast('Error', response ? response.error : 'Sin respuesta del servidor', 'error');
+          inicializarKPIsVacios();
+          actualizarFechaHeader('🕒 Sin datos — ejecuta una sincronización');
+          return;
+        }
+        globalEstudiantes = response.estudiantes || [];
+        currentConfig = response.config || getDefaultConfig();
+        currentEstadoRobot = response.estadoRobot || null;
+
+        aplicarConfiguracionEnUI(currentConfig);
+        cargarConfiguracionEnFormulario(false);
+        actualizarFechaHeader('🕒 Datos actualizados: ' + (response.ultimaActualizacion || '—'));
+        actualizarDashboard(response.kpis, globalEstudiantes);
+      })
+      .withFailureHandler(function(err) {
+        showLoading(false);
+        showToast('Error de Conexión', err.message, 'error');
+        inicializarKPIsVacios();
+        actualizarFechaHeader('🕒 Error de conexión');
+      })
+      .getDatosWebApp();
+  }
+
+  function inicializarKPIsVacios() {
+    document.getElementById('kpi-total').textContent = '0';
+    document.getElementById('kpi-faltas').textContent = '0';
+    document.getElementById('kpi-retrasos').textContent = '0';
+    document.getElementById('kpi-alertas').textContent = '0';
+  }
+
+  function actualizarDashboard(kpis, estudiantes) {
+    if (!kpis) kpis = { total: 0, f: 0, r: 0, alertas: 0 };
+    if (!estudiantes) estudiantes = [];
+
+    document.getElementById('kpi-total').textContent = kpis.total || 0;
+    document.getElementById('kpi-faltas').textContent = kpis.f || 0;
+    document.getElementById('kpi-retrasos').textContent = kpis.r || 0;
+
+    // Filtra las alertas usando la regla dinámica configurada
+    const alertas = estudiantes.filter(e => esEstadoAlerta(e.estado));
+    document.getElementById('kpi-alertas').textContent = alertas.length;
+
+    // Helper para verificar si ya firmó compromiso
+    function esCompromisoFirmado(est) {
+      var seg = String(est.seguimiento || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      return seg.indexOf('FIRMO') !== -1;
+    }
+
+    const pendientes = alertas.filter(e => !esCompromisoFirmado(e));
+    const firmados = alertas.filter(e => esCompromisoFirmado(e));
+
+    // Badges de conteo
+    var badgePendientes = document.getElementById('tabla-alertas-badge');
+    if (badgePendientes) {
+      badgePendientes.textContent = pendientes.length + (pendientes.length === 1 ? ' caso pendiente' : ' casos pendientes');
+    }
+    var badgeFirmados = document.getElementById('tabla-firmados-badge');
+    if (badgeFirmados) {
+      badgeFirmados.textContent = firmados.length + (firmados.length === 1 ? ' caso firmado' : ' casos firmados');
+    }
+
+    function renderFilaAlerta(e) {
+      var seg = e.seguimiento || 'PENDIENTE';
+      var segUpper = String(seg).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      var segClass = 'text-gray-600';
+      if (segUpper.indexOf('FIRMO') !== -1) {
+        segClass = 'text-emerald-700 font-semibold';
+      } else if (segUpper === 'PENDIENTE') {
+        segClass = 'text-amber-700 font-semibold';
+      } else if (segUpper === 'NO ASISTIO') {
+        segClass = 'text-rose-700 font-semibold';
+      }
+      return `
+        <tr class="hover:bg-gray-50 transition">
+          <td class="p-4 font-medium">${e.curso}</td>
+          <td class="p-4">${e.nombre}<br><span class="text-xs text-gray-500">ID: ${e.id}</span></td>
+          <td class="p-4 text-center font-bold text-red-600">${e.f}</td>
+          <td class="p-4 text-center font-bold text-orange-600">${e.r}</td>
+          <td class="p-4 text-center font-bold text-purple-600">${e.l}</td>
+          <td class="p-4"><span class="px-2 py-1 rounded-full text-xs font-bold ${claseDeEstado(e.estado)}">${e.estado}</span></td>
+          <td class="p-4 text-sm ${segClass}">${seg}</td>
+        </tr>`;
+    }
+
+    // 1. Tabla Superior: Compromiso Pendiente
+    const tbodyPendientes = document.getElementById('tabla-alertas');
+    if (tbodyPendientes) {
+      tbodyPendientes.innerHTML = '';
+      if (pendientes.length === 0) {
+        tbodyPendientes.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-emerald-600 font-semibold">🎉 ¡Excelente! No hay estudiantes con compromiso pendiente.</td></tr>';
+      } else {
+        const limite = (currentConfig && currentConfig.limiteTablaAlertas) ? Number(currentConfig.limiteTablaAlertas) : 50;
+        const mostrar = pendientes.slice(0, Math.max(limite, pendientes.length));
+        mostrar.forEach(e => {
+          tbodyPendientes.innerHTML += renderFilaAlerta(e);
+        });
+      }
+    }
+
+    // 2. Tabla Inferior: Compromiso Firmado
+    const tbodyFirmados = document.getElementById('tabla-firmados');
+    if (tbodyFirmados) {
+      tbodyFirmados.innerHTML = '';
+      if (firmados.length === 0) {
+        tbodyFirmados.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-gray-500 font-medium">📋 No hay estudiantes registrados con compromiso firmado.</td></tr>';
+      } else {
+        const limite = (currentConfig && currentConfig.limiteTablaAlertas) ? Number(currentConfig.limiteTablaAlertas) : 50;
+        const mostrar = firmados.slice(0, Math.max(limite, firmados.length));
+        mostrar.forEach(e => {
+          tbodyFirmados.innerHTML += renderFilaAlerta(e);
+        });
+      }
+    }
+
+    // Renderizar gráficos y rankings
+    renderizarGraficoEstados(estudiantes);
+    renderizarGraficoFaltasPorCurso(estudiantes);
+    renderizarGraficoAtencion(estudiantes);
+    renderizarRankings(estudiantes);
+    if (cursosCacheList && cursosCacheList.length > 0) {
+      renderizarGridCursos(cursosCacheList);
+    }
+  }
+
+  // === GRÁFICO 1: DISTRIBUCIÓN DE ESTADOS (Doughnut) ===
+  function renderizarGraficoEstados(estudiantes) {
+    var categorias = {
+      'Excelente': 0,
+      'Regular': 0,
+      'Precaución (Nivel II)': 0,
+      'Riesgo Alto (Nivel III)': 0,
+      'Crítico/Abandono (Nivel IV)': 0,
+      'Exceso Licencias': 0,
+      'Reincidencia': 0
+    };
+
+    estudiantes.forEach(e => {
+      var n = normalizarTexto(e.estado);
+      if (n.indexOf("CRITICO") !== -1 || n.indexOf("ABANDONO") !== -1) categorias['Crítico/Abandono (Nivel IV)']++;
+      else if (n.indexOf("REINCIDENCIA") !== -1) categorias['Reincidencia']++;
+      else if (n.indexOf("EXCESO") !== -1) categorias['Exceso Licencias']++;
+      else if (n.indexOf("RIESGO") !== -1) categorias['Riesgo Alto (Nivel III)']++;
+      else if (n.indexOf("PRECAUCION") !== -1) categorias['Precaución (Nivel II)']++;
+      else if (n.indexOf("REGULAR") !== -1) categorias['Regular']++;
+      else categorias['Excelente']++;
+    });
+
+    var labels = Object.keys(categorias).filter(k => categorias[k] > 0);
+    var data = labels.map(k => categorias[k]);
+    var colors = {
+      'Excelente': '#4caf50',
+      'Regular': '#8bc34a',
+      'Precaución (Nivel II)': '#ffc107',
+      'Riesgo Alto (Nivel III)': '#ff5722',
+      'Crítico/Abandono (Nivel IV)': '#424242',
+      'Exceso Licencias': '#9c27b0',
+      'Reincidencia': '#e91e63'
+    };
+    var bgColors = labels.map(l => colors[l] || '#999');
+
+    var ctx = document.getElementById('chartEstados');
+    if (!ctx) return;
+
+    if (chartEstados) chartEstados.destroy();
+    
+    chartEstados = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: data,
+          backgroundColor: bgColors,
+          borderWidth: 2,
+          borderColor: '#fff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                var total = context.dataset.data.reduce((a, b) => a + b, 0);
+                var pct = total > 0 ? ((context.parsed / total) * 100).toFixed(1) : 0;
+                return context.label + ': ' + context.parsed + ' (' + pct + '%)';
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // === GRÁFICO 2: FALTAS POR CURSO (Bar) ===
+  function renderizarGraficoFaltasPorCurso(estudiantes) {
+    var porCurso = {};
+    estudiantes.forEach(e => {
+      if (!porCurso[e.curso]) porCurso[e.curso] = { f: 0, r: 0, l: 0 };
+      porCurso[e.curso].f += Number(e.f) || 0;
+      porCurso[e.curso].r += Number(e.r) || 0;
+      porCurso[e.curso].l += Number(e.l) || 0;
+    });
+
+    var labels = Object.keys(porCurso).sort();
+    var faltasData = labels.map(k => porCurso[k].f);
+    var retrasosData = labels.map(k => porCurso[k].r);
+
+    var ctx = document.getElementById('chartFaltasCurso');
+    if (!ctx) return;
+
+    if (chartFaltasCurso) chartFaltasCurso.destroy();
+    
+    chartFaltasCurso = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Faltas',
+            data: faltasData,
+            backgroundColor: '#ef5350',
+            borderRadius: 4
+          },
+          {
+            label: 'Retrasos',
+            data: retrasosData,
+            backgroundColor: '#ff9800',
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { font: { size: 11 } } },
+          datalabels: { display: false }
+        },
+        scales: {
+          x: { ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 45 } },
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  }
+
+  // === GRÁFICO 3: ESTADÍSTICA DE ATENCIÓN INMEDIATA (Gestión de Seguimiento) ===
+  function renderizarGraficoAtencion(estudiantes) {
+    var wrap = document.getElementById('chartAtencionWrap');
+    var ctx = document.getElementById('chartAtencion');
+    var resumenEl = document.getElementById('resumen-atencion');
+    if (!wrap || !ctx) return;
+
+    // Solo estudiantes Nivel III y IV
+    var atencion = estudiantes.filter(function(e) { return esNivelTresOCuatro(e.estado); });
+
+    // Contar por estado de SEGUIMIENTO
+    var conteo = { 'PENDIENTE': 0, 'FIRMO COMPROMISO': 0, 'NO ASISTIO': 0, 'SIN SEGUIMIENTO': 0 };
+    atencion.forEach(function(e) {
+      var seg = (e.seguimiento || '').toString().trim().toUpperCase();
+      if (seg === 'PENDIENTE') conteo['PENDIENTE']++;
+      else if (seg === 'FIRMO COMPROMISO') conteo['FIRMO COMPROMISO']++;
+      else if (seg === 'NO ASISTIO') conteo['NO ASISTIO']++;
+      else conteo['SIN SEGUIMIENTO']++;
+    });
+
+    // Sin estudiantes en atención inmediata
+    if (atencion.length === 0) {
+      if (chartAtencion) { chartAtencion.destroy(); chartAtencion = null; }
+      wrap.innerHTML = '<div class="flex items-center justify-center h-full text-green-600 font-semibold text-sm">🎉 ¡Excelente! Ningún estudiante requiere atención inmediata.</div>';
+      if (resumenEl) resumenEl.innerHTML = '';
+      return;
+    }
+
+    var total = atencion.length;
+    var items = [
+      { label: '📝 Pendiente de gestión', valor: conteo['PENDIENTE'], color: '#ef6c00' },
+      { label: '✅ Firmó Compromiso', valor: conteo['FIRMO COMPROMISO'], color: '#2e7d32' },
+      { label: '❌ No Asistió a la cita', valor: conteo['NO ASISTIO'], color: '#c62828' },
+      { label: '⚪ Sin seguimiento asignado', valor: conteo['SIN SEGUIMIENTO'], color: '#9e9e9e' }
+    ];
+
+    // Gráfico de dona con la distribución del seguimiento
+    var labelsF = [], dataF = [], colorsF = [];
+    items.forEach(function(it) {
+      if (it.valor > 0) { labelsF.push(it.label); dataF.push(it.valor); colorsF.push(it.color); }
+    });
+
+    if (chartAtencion) chartAtencion.destroy();
+    chartAtencion = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: labelsF,
+        datasets: [{ data: dataF, backgroundColor: colorsF, borderWidth: 2, borderColor: '#fff' }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10 } },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                var pct = total > 0 ? ((context.parsed / total) * 100).toFixed(1) : 0;
+                return context.label + ': ' + context.parsed + ' (' + pct + '%)';
+              }
+            }
+          },
+          datalabels: {
+            color: '#ffffff',
+            font: { weight: 'bold', size: 13 },
+            formatter: function(value, context) {
+              var t = context.chart.data.datasets[0].data.reduce(function(a, b) { return a + b; }, 0);
+              var p = t > 0 ? Math.round((value / t) * 100) : 0;
+              return p + '%';
+            }
+          }
+        }
+      }
+    });
+
+    // Resumen numérico al lado del gráfico
+    if (resumenEl) {
+      var htmlRes = '<p class="text-sm font-bold text-gray-700">Total en Atención Inmediata: <span class="text-red-600 text-lg">' + total + '</span> estudiantes</p>';
+      items.forEach(function(it) {
+        var pct = total > 0 ? Math.round((it.valor / total) * 100) : 0;
+        htmlRes += '<div class="flex items-center justify-between p-2 bg-gray-50 rounded-lg">' +
+          '<span class="text-xs text-gray-600">' + it.label + '</span>' +
+          '<span class="text-sm font-bold" style="color:' + it.color + ';">' + it.valor + ' (' + pct + '%)</span>' +
+        '</div>';
+      });
+      resumenEl.innerHTML = htmlRes;
+    }
+  }
+
+  // === RANKINGS DE CURSOS ===
+  function renderizarRankings(estudiantes) {
+    var porCurso = {};
+    estudiantes.forEach(e => {
+      if (!porCurso[e.curso]) porCurso[e.curso] = { f: 0, r: 0, l: 0, total: 0, alertas: 0 };
+      porCurso[e.curso].f += Number(e.f) || 0;
+      porCurso[e.curso].r += Number(e.r) || 0;
+      porCurso[e.curso].l += Number(e.l) || 0;
+      porCurso[e.curso].total++;
+      if (esNivelTresOCuatro(e.estado)) porCurso[e.curso].alertas++;
+    });
+
+    var lista = Object.keys(porCurso).map(k => ({
+      nombre: k,
+      f: porCurso[k].f,
+      r: porCurso[k].r,
+      l: porCurso[k].l,
+      total: porCurso[k].total,
+      alertas: porCurso[k].alertas
+    }));
+
+    // Ranking 1: Más faltas
+    var rankingFaltas = [...lista].sort((a, b) => b.f - a.f).slice(0, 3);
+    renderizarListaRanking('ranking-faltas', rankingFaltas, 'f', 'faltas', '#ef5350');
+
+    // Ranking 2: MENOS atrasos (los más puntuales)
+    var rankingMenosRetrasos = [...lista].sort((a, b) => a.r - b.r).slice(0, 3);
+    renderizarListaRanking('ranking-menos-retrasos', rankingMenosRetrasos, 'r', 'atrasos', '#4caf50', true);
+
+    // Ranking 3: Menos alertas (mejor asistencia)
+    var rankingMejores = [...lista].sort((a, b) => a.alertas - b.alertas).slice(0, 3);
+    renderizarListaRanking('ranking-mejores', rankingMejores, 'alertas', 'en riesgo', '#4caf50', true);
+  }
+
+  function renderizarListaRanking(containerId, lista, campo, label, color, esMejor) {
+    var container = document.getElementById(containerId);
+    if (!container || lista.length === 0) {
+      container.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Sin datos</p>';
+      return;
+    }
+
+    var html = '';
+    var medallas = ['🥇', '🥈', '🥉'];
+    
+    lista.forEach((item, i) => {
+      var valor = item[campo];
+      var icono = esMejor ? '✅' : '⚠️';
+      html += `
+        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+          <div class="flex items-center gap-3">
+            <span class="text-xl">${medallas[i] || (i+1)}</span>
+            <div>
+              <p class="font-bold text-sm text-gray-800">${item.nombre}</p>
+              <p class="text-xs text-gray-500">${item.total} estudiantes</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-lg" style="color: ${color};">${valor}</p>
+            <p class="text-xs text-gray-500">${label}</p>
+          </div>
+        </div>
+      `;
+    });
+    
+    container.innerHTML = html;
+  }
+
+  // === BÚSQUEDA ===
+  function filtrarEstudiantes() {
+    const query = document.getElementById('search-input').value.toUpperCase();
+    const container = document.getElementById('search-results');
+    container.innerHTML = '';
+    if (query.length < 2) return;
+
+    const resultados = globalEstudiantes.filter(e => e.nombre.toUpperCase().indexOf(query) !== -1 || e.id.toString().indexOf(query) !== -1);
+    if (resultados.length === 0) { container.innerHTML = '<p class="col-span-3 text-center text-gray-500 py-8">No se encontraron resultados.</p>'; return; }
+
+    resultados.forEach(e => {
+      container.innerHTML += `
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+          <div class="flex justify-between items-start mb-3">
+            <div><h4 class="font-bold text-gray-800 text-lg">${e.nombre}</h4><p class="text-sm text-gray-500">ID: ${e.id} | ${e.curso}</p></div>
+            <span class="px-2 py-1 rounded-full text-xs font-bold ${claseDeEstado(e.estado)}">${e.estado}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center mb-4">
+            <div class="bg-red-50 p-2 rounded-lg"><p class="text-xs text-gray-500">Faltas</p><p class="font-bold text-red-600">${e.f}</p></div>
+            <div class="bg-orange-50 p-2 rounded-lg"><p class="text-xs text-gray-500">Retrasos</p><p class="font-bold text-orange-600">${e.r}</p></div>
+            <div class="bg-purple-50 p-2 rounded-lg"><p class="text-xs text-gray-500">Licencias</p><p class="font-bold text-purple-600">${e.l}</p></div>
+          </div>
+          <div class="text-sm text-gray-600 border-t pt-3"><p><strong>Seguimiento:</strong> ${e.seguimiento || 'Ninguno'}</p><p class="text-xs text-gray-400 mt-1">Actualizado: ${e.fechaMod || '-'}</p></div>
+        </div>`;
+    });
+  }
+
+  // === SEGUIMIENTO ===
+  function cargarPendientes() {
+    const tbody = document.getElementById('tabla-seguimiento');
+    tbody.innerHTML = '<tr><td colspan="9" class="p-8 text-center text-gray-500">Cargando...</td></tr>';
+    
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success) {
+          renderizarTablaSeguimiento(res.pendientes);
+        } else {
+          tbody.innerHTML = '<tr><td colspan="9" class="p-8 text-center text-red-600">⚠️ ' + (res && res.message ? res.message : 'Error') + '</td></tr>';
+          showToast('Error', res && res.message ? res.message : 'Error', 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        tbody.innerHTML = '<tr><td colspan="9" class="p-8 text-center text-red-600">❌ Error: ' + err.message + '</td></tr>';
+        showToast('Error', err.message, 'error');
+      })
+      .getEstudiantesPendientes();
+  }
+
+  function renderizarTablaSeguimiento(pendientes) {
+    const tbody = document.getElementById('tabla-seguimiento');
+    tbody.innerHTML = '';
+    seguimientoCache = {};
+    
+    if (!pendientes || pendientes.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" class="p-8 text-center text-green-600 font-semibold">🎉 No hay estudiantes con seguimiento activo.</td></tr>';
+      return;
+    }
+
+    pendientes.forEach(e => {
+      seguimientoCache[e.id] = e;
+      let colorSeg = 'bg-gray-100 text-gray-700';
+      if (e.seguimiento === 'PENDIENTE') colorSeg = 'bg-orange-100 text-orange-700';
+      if (e.seguimiento === 'FIRMO COMPROMISO') colorSeg = 'bg-green-100 text-green-700';
+      if (e.seguimiento === 'NO ASISTIO') colorSeg = 'bg-red-100 text-red-700';
+      
+      tbody.innerHTML += `
+        <tr class="hover:bg-gray-50 transition">
+          <td class="p-4 font-medium">${e.curso}</td>
+          <td class="p-4">${e.nombre}<br><span class="text-xs text-gray-500">ID: ${e.id}</span></td>
+          <td class="p-4 text-center font-bold text-red-600">${e.f}</td>
+          <td class="p-4 text-center font-bold text-orange-600">${e.r}</td>
+          <td class="p-4 text-center font-bold text-purple-600">${e.l}</td>
+          <td class="p-4"><span class="px-2 py-1 rounded-full text-xs font-bold ${claseDeEstado(e.estado)}">${e.estado}</span></td>
+          <td class="p-4"><span class="px-2 py-1 rounded-full text-xs font-bold ${colorSeg}">${e.seguimiento || 'SIN ASIGNAR'}</span></td>
+          <td class="p-4 text-xs text-gray-500">${e.fechaMod || '-'}</td>
+          <td class="p-4"><button onclick="abrirModalSeguimiento('${e.id}')" class="bg-[#1a237e] text-white px-3 py-1 rounded hover:bg-blue-900 text-xs"><i class="fas fa-edit mr-1"></i>Cambiar</button></td>
+        </tr>`;
+    });
+  }
+
+  function abrirModalSeguimiento(id) {
+    const e = seguimientoCache[id];
+    if (!e) { showToast('Error', 'Estudiante no encontrado', 'error'); return; }
+    estudianteSeguimientoActual = id;
+    document.getElementById('seg-nombre').textContent = e.nombre;
+    document.getElementById('seg-id').textContent = e.id;
+    document.getElementById('seg-nuevo-estado').value = e.seguimiento || '';
+    openModal('modal-seguimiento');
+  }
+
+  function submitSeguimiento() {
+    const id = estudianteSeguimientoActual;
+    const nuevoEstado = document.getElementById('seg-nuevo-estado').value;
+    if (!id) return showToast('Error', 'No hay estudiante seleccionado', 'error');
+    showLoading(true); closeModal('modal-seguimiento');
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showLoading(false);
+        if (res.success) { showToast('Éxito', res.message); cargarDatos(); cargarPendientes(); }
+        else showToast('Error', res.message, 'error');
+      })
+      .withFailureHandler(function(err) { showLoading(false); showToast('Error', err.message, 'error'); })
+      .actualizarSeguimientoWebApp(id, nuevoEstado);
+  }
+
+  // === LISTAS Y CONSOLIDADO ===
+  let cursosCacheList = [];
+
+  function cargarCursosListas() {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success) {
+          cursosCacheList = res.cursos || [];
+          renderizarGridCursos(cursosCacheList);
+          poblarSelectDescargaModal(cursosCacheList);
+        }
+      })
+      .withFailureHandler(function(err) {
+        console.warn('Error al cargar cursos para listas:', err);
+      })
+      .getCursosLista();
+  }
+
+  // === CÁLCULO Y MONITOR ANALÍTICO POR CURSO ===
+  function calcularMetricasCurso(cursoNombre) {
+    const cNorm = normalizarTexto(cursoNombre);
+    const ests = (globalEstudiantes || []).filter(e => normalizarTexto(e.curso) === cNorm);
+    const total = ests.length;
+    let sumF = 0, sumR = 0, sumL = 0;
+    let alertasCriticas = 0, alertasRiesgo = 0, alertasPrecaucion = 0, regulares = 0;
+    const listaAlertas = [];
+
+    ests.forEach(e => {
+      sumF += (e.f || 0);
+      sumR += (e.r || 0);
+      sumL += (e.l || 0);
+      const st = normalizarTexto(e.estado);
+      const enAlerta = esEstadoAlerta(e.estado);
+      if (enAlerta) {
+        listaAlertas.push(e);
+      }
+      if (st.indexOf("CRITICO") !== -1 || st.indexOf("ABANDONO") !== -1) {
+        alertasCriticas++;
+      } else if (st.indexOf("RIESGO") !== -1 || st.indexOf("REINCIDENCIA") !== -1) {
+        alertasRiesgo++;
+      } else if (st.indexOf("PRECAUCION") !== -1) {
+        alertasPrecaucion++;
+      } else {
+        regulares++;
+      }
+    });
+
+    const totalAlertas = listaAlertas.length;
+    let tasaAsistencia = 100;
+    if (total > 0) {
+      const divisor = Math.max(1, total * 30);
+      const pctCalculado = Math.round(100 - ((sumF * 100) / divisor));
+      tasaAsistencia = Math.min(100, Math.max(0, pctCalculado));
+    }
+
+    let saludTexto = "Saludable";
+    let saludColor = "bg-emerald-100 text-emerald-800 border-emerald-300";
+    let saludBorde = "border-gray-200/80 hover:border-emerald-400";
+    let saludBarraColor = "bg-emerald-500";
+
+    if (alertasCriticas > 0) {
+      saludTexto = `Crítico (${alertasCriticas})`;
+      saludColor = "bg-red-100 text-red-800 border-red-300";
+      saludBorde = "border-red-200 hover:border-red-500";
+      saludBarraColor = "bg-red-500";
+    } else if (alertasRiesgo > 0) {
+      saludTexto = `Riesgo Alto (${alertasRiesgo})`;
+      saludColor = "bg-orange-100 text-orange-800 border-orange-300";
+      saludBorde = "border-orange-200 hover:border-orange-500";
+      saludBarraColor = "bg-orange-500";
+    } else if (alertasPrecaucion > 0) {
+      saludTexto = `Precaución (${alertasPrecaucion})`;
+      saludColor = "bg-amber-100 text-amber-800 border-amber-300";
+      saludBorde = "border-amber-200 hover:border-amber-500";
+      saludBarraColor = "bg-amber-500";
+    }
+
+    return {
+      curso: cursoNombre,
+      total: total,
+      estudiantes: ests,
+      sumF: sumF,
+      sumR: sumR,
+      sumL: sumL,
+      promF: total > 0 ? (sumF / total).toFixed(1) : "0.0",
+      promR: total > 0 ? (sumR / total).toFixed(1) : "0.0",
+      alertasCriticas: alertasCriticas,
+      alertasRiesgo: alertasRiesgo,
+      alertasPrecaucion: alertasPrecaucion,
+      totalAlertas: totalAlertas,
+      listaAlertas: listaAlertas,
+      regulares: regulares,
+      tasaAsistencia: tasaAsistencia,
+      saludTexto: saludTexto,
+      saludColor: saludColor,
+      saludBorde: saludBorde,
+      saludBarraColor: saludBarraColor
+    };
+  }
+
+  function renderizarGridCursos(cursos) {
+    const grid = document.getElementById('grid-cursos');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    if (!cursos || cursos.length === 0) {
+      grid.innerHTML = '<div class="col-span-full text-center py-12 text-gray-400 bg-white rounded-2xl border border-gray-100"><i class="fas fa-folder-open text-4xl mb-3 text-gray-300"></i><p>No se encontraron cursos disponibles.</p></div>';
+      return;
+    }
+
+    cursos.forEach((c) => {
+      const met = calcularMetricasCurso(c.nombre);
+
+      const card = document.createElement('div');
+      card.className = `curso-card bg-white rounded-2xl p-5 border ${met.saludBorde} shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col justify-between group cursor-pointer relative overflow-hidden`;
+      card.dataset.nombre = (c.nombre || '').toLowerCase();
+      card.onclick = function() { abrirModalAnalisisCurso(c.nombre); };
+
+      card.innerHTML = `
+        <div>
+          <!-- Cabecera de la tarjeta -->
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-[#0A2540] text-[#D4AF37] font-black flex items-center justify-center text-sm shadow-sm group-hover:scale-105 transition">
+                B
+              </div>
+              <div>
+                <h3 class="font-black text-xl text-gray-800 tracking-tight group-hover:text-blue-700 transition">${c.nombre}</h3>
+                <span class="text-[10px] text-gray-400 font-semibold uppercase">Inicial y Primaria TT • 2026</span>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border ${met.saludColor}">
+              ${met.saludTexto}
+            </span>
+          </div>
+
+          <!-- Mini Estadísticas Generales del Curso -->
+          <div class="grid grid-cols-4 gap-1.5 bg-slate-50/90 p-2.5 rounded-xl border border-slate-100 mb-3 text-center">
+            <div title="Total de estudiantes en lista">
+              <span class="block text-[9px] text-gray-500 font-bold uppercase tracking-wider">Alumnos</span>
+              <span class="text-sm font-black text-gray-800">${met.total}</span>
+            </div>
+            <div title="Total de inasistencias acumuladas">
+              <span class="block text-[9px] text-red-600 font-bold uppercase tracking-wider">Faltas</span>
+              <span class="text-sm font-black text-red-600">${met.sumF}</span>
+            </div>
+            <div title="Total de retrasos acumulados">
+              <span class="block text-[9px] text-amber-600 font-bold uppercase tracking-wider">Retrasos</span>
+              <span class="text-sm font-black text-amber-600">${met.sumR}</span>
+            </div>
+            <div title="Total de licencias justificadas">
+              <span class="block text-[9px] text-purple-600 font-bold uppercase tracking-wider">Licencias</span>
+              <span class="text-sm font-black text-purple-600">${met.sumL}</span>
+            </div>
+          </div>
+
+          <!-- Barra de Salud y Nivel de Asistencia -->
+          <div class="mb-3">
+            <div class="flex justify-between items-center text-xs mb-1">
+              <span class="text-gray-500 font-semibold text-[11px] flex items-center gap-1">
+                <i class="fas fa-heart-pulse text-blue-600 text-[10px]"></i> Salud Asistencia
+              </span>
+              <span class="font-bold text-[11px] ${met.tasaAsistencia >= 90 ? 'text-emerald-700' : (met.tasaAsistencia >= 80 ? 'text-amber-700' : 'text-red-700')}">
+                ${met.tasaAsistencia}%
+              </span>
+            </div>
+            <div class="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+              <div class="${met.saludBarraColor} h-1.5 rounded-full transition-all duration-500" style="width: ${met.tasaAsistencia}%"></div>
+            </div>
+          </div>
+
+          <!-- Banner Interactivo: Clic para abrir análisis -->
+          <div class="p-2 bg-blue-50/60 rounded-xl border border-blue-100/80 flex items-center justify-between text-blue-900 group-hover:bg-blue-100/70 transition">
+            <span class="text-[11px] font-bold flex items-center gap-1.5">
+              <i class="fas fa-chart-simple text-blue-700"></i> Estadísticas & Alertas
+            </span>
+            <span class="text-[10px] font-semibold text-blue-600 flex items-center gap-1">
+              Ver detalle <i class="fas fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition"></i>
+            </span>
+          </div>
+        </div>
+
+        <!-- Botones Secundarios de Emisión Rápida -->
+        <div class="mt-4 pt-3 border-t border-gray-100" onclick="event.stopPropagation()">
+          <div class="grid grid-cols-4 gap-1">
+            <button onclick="descargarPlanillaCurso('${c.nombre}', 'xlsx', 'diaria', 'ACTUAL')"
+               class="flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-800 border border-emerald-200 text-[10px] font-bold transition cursor-pointer"
+               title="Descargar Planilla Oficial de Asistencia en Excel (.xlsx) con fórmulas">
+              <i class="fas fa-file-excel text-emerald-600"></i> Excel
+            </button>
+            <button onclick="descargarPlanillaCurso('${c.nombre}', 'pdf', 'diaria', 'ACTUAL')"
+               class="flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-[0.98] text-rose-800 border border-rose-200 text-[10px] font-bold transition cursor-pointer"
+               title="Descargar Planilla Oficial de Asistencia en PDF apaisado A4 con firmas">
+              <i class="fas fa-file-pdf text-rose-600"></i> PDF
+            </button>
+            <button onclick="verTablaDiariaEnPantalla('${c.nombre}', 'ACTUAL')"
+               class="flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-[0.98] text-blue-800 border border-blue-200 text-[10px] font-bold transition cursor-pointer"
+               title="Ver tabla de asistencia día a día en pantalla">
+              <i class="fas fa-table-cells text-blue-600"></i> Tabla
+            </button>
+            <a href="${c.url || ('https://docs.google.com/spreadsheets/d/' + (c.id || '') + '/edit')}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl bg-teal-50 hover:bg-teal-100 active:scale-[0.98] text-teal-800 border border-teal-200 text-[10px] font-bold transition cursor-pointer"
+               title="Abrir hoja de cálculo de Google Drive de este curso en una nueva pestaña">
+              <i class="fas fa-arrow-up-right-from-square text-teal-600"></i> Hoja
+            </a>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // === MODAL DE ANÁLISIS, ESTADÍSTICAS Y ALERTAS POR CURSO ===
+  let _cursoAnalisisSeleccionado = '';
+  let _estudiantesCursoAnalisis = [];
+
+  function abrirModalAnalisisCurso(cursoNombre) {
+    _cursoAnalisisSeleccionado = cursoNombre;
+    const met = calcularMetricasCurso(cursoNombre);
+    _estudiantesCursoAnalisis = met.estudiantes.slice().sort((a, b) => (b.f || 0) - (a.f || 0));
+
+    // 1. Título y Header
+    const elTitulo = document.getElementById('modal-analisis-curso-titulo');
+    const elBadgeSalud = document.getElementById('modal-analisis-curso-badge-salud');
+    const elSubtitulo = document.getElementById('modal-analisis-curso-subtitulo');
+    if (elTitulo) elTitulo.textContent = `Expediente Analítico: ${cursoNombre}`;
+    if (elSubtitulo) elSubtitulo.textContent = `Inicial y Primaria TT • Diagnóstico de Asistencia, Semáforo Pedagógico y Alertas Activas (Gestión 2026)`;
+    if (elBadgeSalud) {
+      elBadgeSalud.className = `px-2.5 py-0.5 rounded-full text-xs font-bold border ${met.saludColor}`;
+      elBadgeSalud.textContent = met.saludTexto;
+    }
+
+    // 2. KPIs
+    const elAlumnos = document.getElementById('mac-kpi-alumnos');
+    const elTasa = document.getElementById('mac-kpi-tasa');
+    const elFaltas = document.getElementById('mac-kpi-faltas');
+    const elPromF = document.getElementById('mac-kpi-prom-faltas');
+    const elRetrasos = document.getElementById('mac-kpi-retrasos');
+    const elPromR = document.getElementById('mac-kpi-prom-retrasos');
+    const elLicencias = document.getElementById('mac-kpi-licencias');
+    const elAlertas = document.getElementById('mac-kpi-alertas');
+
+    if (elAlumnos) elAlumnos.textContent = met.total;
+    if (elTasa) elTasa.textContent = met.tasaAsistencia + '%';
+    if (elFaltas) elFaltas.textContent = met.sumF;
+    if (elPromF) elPromF.textContent = met.promF + ' por alumno';
+    if (elRetrasos) elRetrasos.textContent = met.sumR;
+    if (elPromR) elPromR.textContent = met.promR + ' por alumno';
+    if (elLicencias) elLicencias.textContent = met.sumL;
+    if (elAlertas) elAlertas.textContent = met.totalAlertas;
+
+    // 3. Alertas Preventivas
+    const contAlertas = document.getElementById('mac-contenedor-alertas');
+    const badgeAlertas = document.getElementById('mac-conteo-alertas-badge');
+    if (badgeAlertas) {
+      badgeAlertas.textContent = met.totalAlertas + (met.totalAlertas === 1 ? ' caso activo' : ' casos activos');
+      badgeAlertas.className = met.totalAlertas > 0 ? 'px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800' : 'px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800';
+    }
+
+    if (contAlertas) {
+      if (met.listaAlertas.length === 0) {
+        contAlertas.innerHTML = `
+          <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 text-center text-emerald-800">
+            <i class="fas fa-circle-check text-2xl text-emerald-600 mb-1"></i>
+            <p class="font-bold text-xs">¡Excelente regularidad en ${cursoNombre}!</p>
+            <p class="text-[11px] text-emerald-600 mt-0.5">Ningún estudiante de este curso sobrepasa los umbrales de precaución o riesgo de inasistencia.</p>
+          </div>
+        `;
+      } else {
+        let alertasHtml = '';
+        met.listaAlertas.forEach(est => {
+          const claseSt = claseDeEstado(est.estado);
+          alertasHtml += `
+            <div class="p-3 bg-gray-50 hover:bg-gray-100/80 rounded-xl border border-gray-200 transition flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex items-center gap-3 min-w-[200px]">
+                <div class="w-8 h-8 rounded-lg bg-gray-200 text-gray-700 font-bold flex items-center justify-center text-xs">
+                  ${(est.nombre || 'E').charAt(0)}
+                </div>
+                <div>
+                  <h5 class="font-bold text-xs text-gray-900">${est.nombre}</h5>
+                  <span class="text-[10px] text-gray-500">ID: ${est.id || est.codigo || '-'}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="text-red-700 font-bold" title="Faltas"><b class="text-gray-500 font-normal">F:</b> ${est.f}</span>
+                <span class="text-amber-700 font-bold" title="Retrasos"><b class="text-gray-500 font-normal">R:</b> ${est.r}</span>
+                <span class="text-purple-700 font-bold" title="Licencias"><b class="text-gray-500 font-normal">L:</b> ${est.l}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${claseSt}">${est.estado}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="abrirModalCitacionConDatos('${cursoNombre}', '${est.id}')"
+                  class="px-2.5 py-1 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 rounded-lg text-[10px] font-bold transition flex items-center gap-1 cursor-pointer"
+                  title="Citar a la familia a reunión">
+                  <i class="fas fa-handshake"></i> Citar
+                </button>
+                <button type="button" onclick="abrirModalLicenciaConDatos('${cursoNombre}', '${est.id}')"
+                  class="px-2.5 py-1 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded-lg text-[10px] font-bold transition flex items-center gap-1 cursor-pointer"
+                  title="Registrar justificación o licencia médica">
+                  <i class="fas fa-file-medical"></i> Licencia
+                </button>
+              </div>
+            </div>
+          `;
+        });
+        contAlertas.innerHTML = alertasHtml;
+      }
+    }
+
+    // 4. Distribución del Semáforo
+    const totalEst = Math.max(1, met.total);
+    const regPct = Math.round((met.regulares / totalEst) * 100);
+    const precPct = Math.round((met.alertasPrecaucion / totalEst) * 100);
+    const riesPct = Math.round((met.alertasRiesgo / totalEst) * 100);
+    const critPct = Math.round((met.alertasCriticas / totalEst) * 100);
+
+    const elRegCant = document.getElementById('mac-dist-reg-cant');
+    const elRegPct = document.getElementById('mac-dist-reg-pct');
+    const elRegBar = document.getElementById('mac-dist-reg-bar');
+    if (elRegCant) elRegCant.textContent = met.regulares + ' alumnos';
+    if (elRegPct) elRegPct.textContent = regPct + '%';
+    if (elRegBar) elRegBar.style.width = regPct + '%';
+
+    const elPrecCant = document.getElementById('mac-dist-prec-cant');
+    const elPrecPct = document.getElementById('mac-dist-prec-pct');
+    const elPrecBar = document.getElementById('mac-dist-prec-bar');
+    if (elPrecCant) elPrecCant.textContent = met.alertasPrecaucion + ' alumnos';
+    if (elPrecPct) elPrecPct.textContent = precPct + '%';
+    if (elPrecBar) elPrecBar.style.width = precPct + '%';
+
+    const elRiesCant = document.getElementById('mac-dist-ries-cant');
+    const elRiesPct = document.getElementById('mac-dist-ries-pct');
+    const elRiesBar = document.getElementById('mac-dist-ries-bar');
+    if (elRiesCant) elRiesCant.textContent = met.alertasRiesgo + ' alumnos';
+    if (elRiesPct) elRiesPct.textContent = riesPct + '%';
+    if (elRiesBar) elRiesBar.style.width = riesPct + '%';
+
+    const elCritCant = document.getElementById('mac-dist-crit-cant');
+    const elCritPct = document.getElementById('mac-dist-crit-pct');
+    const elCritBar = document.getElementById('mac-dist-crit-bar');
+    if (elCritCant) elCritCant.textContent = met.alertasCriticas + ' alumnos';
+    if (elCritPct) elCritPct.textContent = critPct + '%';
+    if (elCritBar) elCritBar.style.width = critPct + '%';
+
+    // 5. Nómina Completa
+    const inputBusq = document.getElementById('mac-busqueda-estudiante');
+    if (inputBusq) inputBusq.value = '';
+    renderizarNominaModalAnalisis(_estudiantesCursoAnalisis);
+
+    // 6. Botones de Acción en el pie
+    const btnVerTabla = document.getElementById('mac-btn-ver-tabla');
+    if (btnVerTabla) btnVerTabla.onclick = function() {
+      closeModal('modal-analisis-curso');
+      verTablaDiariaEnPantalla(cursoNombre, 'ACTUAL');
+    };
+
+    const btnImpPlanilla = document.getElementById('mac-btn-imprimir-planilla');
+    if (btnImpPlanilla) btnImpPlanilla.onclick = function() {
+      _tablaDiariaCursoActual = cursoNombre;
+      _tablaDiariaMesActual = 'ACTUAL';
+      imprimirPlanillaMensualModal();
+    };
+
+    const btnAbrirHoja = document.getElementById('mac-btn-abrir-hoja');
+    if (btnAbrirHoja) {
+      const cMatch = (cursosCacheList || []).find(c => c.nombre === cursoNombre);
+      const urlDest = (cMatch && cMatch.url) || ('https://docs.google.com/spreadsheets/d/TU_GOOGLE_ID_AQUI/edit');
+      btnAbrirHoja.href = urlDest;
+      btnAbrirHoja.target = '_blank';
+    }
+
+    const btnPdf = document.getElementById('mac-btn-descargar-pdf');
+    if (btnPdf) btnPdf.onclick = function() {
+      descargarPlanillaCurso(cursoNombre, 'pdf', 'diaria', 'ACTUAL');
+    };
+
+    const btnXlsx = document.getElementById('mac-btn-descargar-excel');
+    if (btnXlsx) btnXlsx.onclick = function() {
+      descargarPlanillaCurso(cursoNombre, 'xlsx', 'diaria', 'ACTUAL');
+    };
+
+    openModal('modal-analisis-curso');
+  }
+
+  function renderizarNominaModalAnalisis(estudiantes) {
+    const tbody = document.getElementById('mac-tabla-nomina');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (!estudiantes || estudiantes.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-gray-400">No se encontraron estudiantes para la búsqueda.</td></tr>';
+      return;
+    }
+
+    estudiantes.forEach((est, idx) => {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-gray-50/80 transition';
+      tr.innerHTML = `
+        <td class="p-2.5 text-center text-gray-500 font-medium">${idx + 1}</td>
+        <td class="p-2.5 font-mono text-[11px] text-gray-600">${est.id || est.codigo || '-'}</td>
+        <td class="p-2.5 font-semibold text-gray-900">${est.nombre}</td>
+        <td class="p-2.5 text-center font-bold text-red-600">${est.f}</td>
+        <td class="p-2.5 text-center font-bold text-amber-600">${est.r}</td>
+        <td class="p-2.5 text-center font-bold text-purple-600">${est.l}</td>
+        <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${claseDeEstado(est.estado)}">${est.estado}</span></td>
+        <td class="p-2.5 text-center">
+          <div class="inline-flex items-center gap-1">
+            <button type="button" onclick="abrirModalCitacionConDatos('${_cursoAnalisisSeleccionado}', '${est.id}')"
+              class="p-1 text-green-700 hover:bg-green-100 rounded transition cursor-pointer" title="Citar a la familia">
+              <i class="fas fa-handshake"></i>
+            </button>
+            <button type="button" onclick="abrirModalLicenciaConDatos('${_cursoAnalisisSeleccionado}', '${est.id}')"
+              class="p-1 text-purple-700 hover:bg-purple-100 rounded transition cursor-pointer" title="Registrar licencia">
+              <i class="fas fa-file-medical"></i>
+            </button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filtrarEstudiantesModalAnalisis(q) {
+    const term = (q || '').toLowerCase().trim();
+    if (!term) {
+      renderizarNominaModalAnalisis(_estudiantesCursoAnalisis);
+      return;
+    }
+    const filtrados = _estudiantesCursoAnalisis.filter(e => {
+      const nom = (e.nombre || '').toLowerCase();
+      const id = (e.id || e.codigo || '').toLowerCase();
+      return nom.indexOf(term) !== -1 || id.indexOf(term) !== -1;
+    });
+    renderizarNominaModalAnalisis(filtrados);
+  }
+
+  function abrirModalCitacionConDatos(curso, id) {
+    closeModal('modal-analisis-curso');
+    openModal('modal-cita');
+    const selCurso = document.getElementById('cita-curso');
+    if (selCurso) selCurso.value = curso;
+    const inpId = document.getElementById('cita-id');
+    if (inpId) inpId.value = id;
+  }
+
+  function abrirModalLicenciaConDatos(curso, id) {
+    closeModal('modal-analisis-curso');
+    openModal('modal-licencia');
+    const selCurso = document.getElementById('lic-curso');
+    if (selCurso) selCurso.value = curso;
+    const inpId = document.getElementById('lic-id');
+    if (inpId) inpId.value = id;
+  }
+
+  function filtrarCursosGrid(filtro) {
+    const q = (filtro || '').toLowerCase().trim();
+    const cards = document.querySelectorAll('#grid-cursos .curso-card');
+    cards.forEach(card => {
+      const nombre = card.dataset.nombre || '';
+      card.style.display = (!q || nombre.indexOf(q) !== -1) ? 'flex' : 'none';
+    });
+  }
+
+  function poblarSelectDescargaModal(cursos) {
+    const select = document.getElementById('descarga-curso-select');
+    if (!select) return;
+    select.innerHTML = '';
+    cursos.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.nombre;
+      opt.textContent = c.nombre + (c.totalEstudiantes ? ' (' + c.totalEstudiantes + ' estudiantes)' : '');
+      opt.dataset.nombre = c.nombre;
+      select.appendChild(opt);
+    });
+  }
+
+  function toggleFiltroPeriodoModal(esDiaria) {
+    const cont = document.getElementById('contenedor-filtro-mes-modal');
+    if (cont) {
+      cont.style.display = esDiaria ? 'block' : 'none';
+    }
+  }
+
+  function ejecutarDescargaModal(formato) {
+    const select = document.getElementById('descarga-curso-select');
+    if (!select || !select.value) {
+      showToast('Atención', 'Por favor selecciona un curso.', 'info');
+      return;
+    }
+    const cursoNombre = select.value;
+    const radios = document.getElementsByName('tipo_reporte_emision');
+    let tipoReporte = 'diaria';
+    for (let i = 0; i < radios.length; i++) {
+      if (radios[i].checked) { tipoReporte = radios[i].value; break; }
+    }
+    const selectMes = document.getElementById('descarga-mes-select');
+    const filtroMes = (selectMes && tipoReporte === 'diaria') ? selectMes.value : (tipoReporte === 'diaria' ? 'ACTUAL' : 'TODOS');
+
+    descargarPlanillaCurso(cursoNombre, formato, tipoReporte, filtroMes);
+  }
+
+  function ejecutarVerTablaModal() {
+    const select = document.getElementById('descarga-curso-select');
+    if (!select || !select.value) {
+      showToast('Atención', 'Por favor selecciona un curso.', 'info');
+      return;
+    }
+    const cursoNombre = select.value;
+    const selectMes = document.getElementById('descarga-mes-select');
+    const filtroMes = selectMes ? selectMes.value : 'ACTUAL';
+    closeModal('modal-descargar-planilla');
+    verTablaDiariaEnPantalla(cursoNombre, filtroMes);
+  }
+
+  /**
+   * Genera y descarga la Planilla Oficial de Asistencia o Centralizador.
+   */
+  function descargarPlanillaCurso(cursoNombre, formato, tipoReporte, filtroMes) {
+    showLoading(true);
+    tipoReporte = tipoReporte || 'diaria';
+    filtroMes = filtroMes || (tipoReporte === 'diaria' ? 'ACTUAL' : 'TODOS');
+
+    let tipoDoc = 'Planilla de Asistencia (Día por Día)';
+    if (tipoReporte === 'centralizador') {
+      tipoDoc = 'Centralizador de Totales Acumulados';
+    } else if (formato === 'pdf') {
+      tipoDoc = 'PDF Apaisado de Asistencia Diaria';
+    } else {
+      tipoDoc = 'Excel (.xlsx) de Asistencia Diaria';
+    }
+
+    showToast('Generando Documento', 'Preparando ' + tipoDoc + ' para ' + cursoNombre + '...');
+
+    // Abrir ventana inmediatamente en el evento click para que Chrome NO bloquee el popup
+    var preWin = null;
+    try {
+      preWin = window.open('about:blank', '_blank');
+      if (preWin && preWin.document) {
+        preWin.document.write('<!DOCTYPE html><html><head><title>Generando documento...</title><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#0A2540;color:#FFFFFF;text-align:center;}h2{color:#D4AF37;margin-bottom:8px;}p{color:#94A3B8;margin:4px 0;}</style></head><body><div><h2>Colegio Británico Santa Cruz</h2><p style="color:#FFFFFF;font-weight:bold;font-size:16px;">Generando ' + tipoDoc + '...</p><p>Por favor espera un momento, conectando con Google Drive...</p></div></body></html>');
+      }
+    } catch(eWin) {
+      preWin = null;
+    }
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showLoading(false);
+        if (res && res.success && res.url) {
+          showToast('¡Generación Exitosa!', 'Abriendo ' + (res.nombreArchivo || cursoNombre) + '...', 'success');
+          if (preWin && !preWin.closed) {
+            preWin.location.href = res.url;
+          } else {
+            window.open(res.url, '_blank');
+          }
+        } else {
+          if (preWin && !preWin.closed) preWin.close();
+          showToast('Error', (res && res.message) || 'No se pudo generar el documento.', 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        showLoading(false);
+        if (preWin && !preWin.closed) preWin.close();
+        showToast('Error de Conexión', (err && err.message) || err, 'error');
+      })
+      .generarPlanillaOficialCurso(cursoNombre, formato, tipoReporte, filtroMes);
+  }
+
+  // Estado local para el visualizador interactivo
+  let _tablaDiariaCursoActual = '';
+  let _tablaDiariaMesActual = 'ACTUAL';
+
+  /**
+   * Abre el modal interactivo con la tabla de asistencia por día.
+   */
+  function verTablaDiariaEnPantalla(cursoNombre, filtroMes) {
+    _tablaDiariaCursoActual = cursoNombre;
+    _tablaDiariaMesActual = filtroMes || 'ACTUAL';
+
+    const modal = document.getElementById('modal-tabla-diaria');
+    const titulo = document.getElementById('modal-tabla-diaria-titulo');
+    const subtitulo = document.getElementById('modal-tabla-diaria-subtitulo');
+    const contenedor = document.getElementById('modal-tabla-diaria-contenido');
+
+    if (titulo) titulo.textContent = 'Planilla Oficial de Asistencia: ' + cursoNombre;
+    if (subtitulo) subtitulo.textContent = 'Cargando registros día a día desde la hoja de curso y Master Ledger...';
+    if (contenedor) contenedor.innerHTML = '<div class="p-12 text-center text-gray-500"><i class="fas fa-circle-notch fa-spin text-3xl text-blue-600 mb-3"></i><p>Cargando cuadrícula de asistencia...</p></div>';
+
+    if (modal) modal.classList.remove('hidden');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.success) {
+          if (contenedor) contenedor.innerHTML = '<div class="p-8 text-center text-red-600"><i class="fas fa-triangle-exclamation text-2xl mb-2"></i><p>' + ((res && res.error) || 'No se pudieron cargar los datos.') + '</p></div>';
+          return;
+        }
+        renderizarTablaDiariaModal(res);
+      })
+      .withFailureHandler(function(err) {
+        if (contenedor) contenedor.innerHTML = '<div class="p-8 text-center text-red-600"><i class="fas fa-triangle-exclamation text-2xl mb-2"></i><p>' + (err.message || err) + '</p></div>';
+      })
+      .obtenerTablaDiariaParaWebApp(cursoNombre, _tablaDiariaMesActual);
+  }
+
+  function renderizarTablaDiariaModal(matriz) {
+    const subtitulo = document.getElementById('modal-tabla-diaria-subtitulo');
+    const statsEl = document.getElementById('modal-tabla-stats');
+    const contenedor = document.getElementById('modal-tabla-diaria-contenido');
+    const selectMes = document.getElementById('modal-tabla-filtro-mes');
+    const btnHojaModal = document.getElementById('btn-abrir-hoja-modal');
+
+    if (btnHojaModal) {
+      const cMatch = (cursosCacheList || []).find(c => c.nombre === matriz.curso);
+      const urlDest = (matriz && matriz.url) || (cMatch && cMatch.url) || ('https://docs.google.com/spreadsheets/d/' + (matriz.spreadsheetId || '') + '/edit');
+      btnHojaModal.href = urlDest;
+      btnHojaModal.target = '_blank';
+    }
+
+    if (subtitulo) subtitulo.textContent = 'Inicial y Primaria TT • ' + matriz.filtroMesAplicado + ' • ' + (matriz.totalFechas || 0) + ' clases registradas • ' + ((matriz.estudiantes && matriz.estudiantes.length) || 0) + ' estudiantes';
+
+    if (selectMes && matriz.mesesDisponibles) {
+      selectMes.innerHTML = '<option value="ACTUAL">📅 Mes Actual</option><option value="TODOS">📚 Todas las fechas (Gestión 2026)</option>';
+      matriz.mesesDisponibles.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.mesNum;
+        opt.textContent = m.mesNombre + ' (' + m.count + ' clases)';
+        if (String(m.mesNum) === String(_tablaDiariaMesActual)) opt.selected = true;
+        selectMes.appendChild(opt);
+      });
+      if (_tablaDiariaMesActual === 'ACTUAL') selectMes.value = 'ACTUAL';
+      else if (_tablaDiariaMesActual === 'TODOS') selectMes.value = 'TODOS';
+    }
+
+    const fechas = matriz.fechas || [];
+    const estudiantes = matriz.estudiantes || [];
+    const resumen = matriz.resumenPorDia || {};
+
+    let sumF = 0, sumR = 0, sumL = 0;
+    estudiantes.forEach(e => { sumF += (e.f || 0); sumR += (e.r || 0); sumL += (e.l || 0); });
+    if (statsEl) {
+      statsEl.innerHTML = 'Faltas: <b class="text-red-700">' + sumF + '</b> • Retrasos: <b class="text-amber-700">' + sumR + '</b> • Licencias: <b class="text-purple-700">' + sumL + '</b>';
+    }
+
+    if (fechas.length === 0) {
+      if (contenedor) contenedor.innerHTML = '<div class="p-8 text-center text-gray-500"><i class="fas fa-calendar-xmark text-3xl mb-2"></i><p>No se encontraron clases registradas para este período.</p></div>';
+      return;
+    }
+
+    let html = '<table class="w-full text-xs border-collapse">';
+    html += '<thead class="bg-[#0A2540] text-white sticky top-0 z-10"><tr>';
+    html += '<th class="p-2 border border-slate-700 text-center w-8 sticky left-0 bg-[#0A2540] z-20">N°</th>';
+    html += '<th class="p-2 border border-slate-700 text-center w-20 sticky left-8 bg-[#0A2540] z-20">Código</th>';
+    html += '<th class="p-2 border border-slate-700 text-left min-w-[200px] sticky left-28 bg-[#0A2540] z-20">Estudiante</th>';
+
+    fechas.forEach(f => {
+      html += '<th class="p-1.5 border border-slate-700 text-center min-w-[42px] font-mono text-[10px]">' +
+        '<span class="text-[9px] text-blue-300 block font-sans">' + f.diaSem + '</span>' +
+        f.fechaCorta +
+        '</th>';
+    });
+
+    html += '<th class="p-1.5 border border-slate-700 text-center w-10 text-red-300 font-bold" title="Total Faltas">F</th>';
+    html += '<th class="p-1.5 border border-slate-700 text-center w-10 text-amber-300 font-bold" title="Total Retrasos">R</th>';
+    html += '<th class="p-1.5 border border-slate-700 text-center w-10 text-purple-300 font-bold" title="Total Licencias">L</th>';
+    html += '<th class="p-1.5 border border-slate-700 text-center w-12 text-[#D4AF37] font-bold">% Asis</th>';
+    html += '</tr></thead><tbody>';
+
+    estudiantes.forEach((est, idx) => {
+      const bg = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
+      html += '<tr class="' + bg + ' hover:bg-blue-50/40 transition">';
+      html += '<td class="p-1.5 border border-slate-200 text-center sticky left-0 ' + bg + ' z-10 text-gray-500 font-mono text-[11px]">' + (idx + 1) + '</td>';
+      html += '<td class="p-1.5 border border-slate-200 text-center sticky left-8 ' + bg + ' z-10 font-mono text-gray-600 text-[11px]">' + (est.codigo || '') + '</td>';
+      html += '<td class="p-1.5 border border-slate-200 font-semibold sticky left-28 ' + bg + ' z-10 text-gray-800 truncate max-w-[220px]">' + (est.nombre || '') + '</td>';
+
+      fechas.forEach(f => {
+        const marca = est.marcas[f.fechaISO] || 'P';
+        let claseMarca = 'text-emerald-600 font-bold text-xs';
+        let textoMarca = '✓';
+
+        if (marca === 'F') {
+          claseMarca = 'bg-red-100 text-red-800 font-bold text-[11px]';
+          textoMarca = 'F';
+        } else if (marca === 'R') {
+          claseMarca = 'bg-amber-100 text-amber-800 font-bold text-[11px]';
+          textoMarca = 'R';
+        } else if (marca === 'L' || marca === 'FJ' || marca === 'E') {
+          claseMarca = 'bg-purple-100 text-purple-800 font-bold text-[11px]';
+          textoMarca = marca;
+        }
+
+        html += '<td class="p-1 border border-slate-200 text-center text-[11px] ' + claseMarca + '">' + textoMarca + '</td>';
+      });
+
+      const colorPct = est.pctAsistencia >= 90 ? 'text-emerald-700' : (est.pctAsistencia >= 80 ? 'text-amber-700' : 'text-red-700');
+      html += '<td class="p-1 border border-slate-200 text-center font-bold text-red-700 text-[11px]">' + est.f + '</td>';
+      html += '<td class="p-1 border border-slate-200 text-center font-bold text-amber-700 text-[11px]">' + est.r + '</td>';
+      html += '<td class="p-1 border border-slate-200 text-center font-bold text-purple-700 text-[11px]">' + est.l + '</td>';
+      html += '<td class="p-1 border border-slate-200 text-center font-black ' + colorPct + ' text-[11px]">' + est.pctAsistencia + '%</td>';
+      html += '</tr>';
+    });
+
+    // Fila resumen inferior
+    html += '<tr class="bg-slate-100 font-bold sticky bottom-0 z-10 border-t-2 border-slate-300">';
+    html += '<td colspan="3" class="p-1.5 border border-slate-300 text-right sticky left-0 bg-slate-100 z-20 text-[11px] text-gray-700">✓ Presentes:</td>';
+    fechas.forEach(f => {
+      const dStats = resumen[f.fechaISO] || { p: 0 };
+      html += '<td class="p-1 border border-slate-300 text-center text-[10px] text-emerald-800 bg-emerald-50 font-bold">' + dStats.p + '</td>';
+    });
+    html += '<td colspan="4" class="bg-slate-100 border border-slate-300"></td>';
+    html += '</tr>';
+
+    html += '<tr class="bg-slate-100 font-bold sticky bottom-0 z-10">';
+    html += '<td colspan="3" class="p-1.5 border border-slate-300 text-right sticky left-0 bg-slate-100 z-20 text-[11px] text-red-700">⚠️ Faltas:</td>';
+    fechas.forEach(f => {
+      const dStats = resumen[f.fechaISO] || { f: 0 };
+      html += '<td class="p-1 border border-slate-300 text-center text-[10px] text-red-800 bg-red-50 font-bold">' + dStats.f + '</td>';
+    });
+    html += '<td colspan="4" class="bg-slate-100 border border-slate-300"></td>';
+    html += '</tr>';
+
+    html += '</tbody></table>';
+
+    if (contenedor) contenedor.innerHTML = html;
+  }
+
+  function cambiarMesTablaDiaria() {
+    const select = document.getElementById('modal-tabla-filtro-mes');
+    if (!select) return;
+    _tablaDiariaMesActual = select.value;
+    verTablaDiariaEnPantalla(_tablaDiariaCursoActual, _tablaDiariaMesActual);
+  }
+
+  function descargarDesdeModalTabla(formato) {
+    if (!_tablaDiariaCursoActual) return;
+    descargarPlanillaCurso(_tablaDiariaCursoActual, formato, 'diaria', _tablaDiariaMesActual);
+  }
+
+  /**
+   * Imprime la Planilla Oficial Mensual de Asistencia Diaria en formato apaisado (A4 Landscape)
+   * con membrete del Colegio Británico Santa Cruz, estadísticas y firmas para el maestro y dirección.
+   */
+  function imprimirPlanillaMensualModal() {
+    if (!_tablaDiariaCursoActual) {
+      mostrarNotificacion('Seleccione un curso para imprimir su planilla.', 'warning');
+      return;
+    }
+    const btn = document.getElementById('btn-imprimir-planilla-modal');
+    const btnMac = document.getElementById('mac-btn-imprimir-planilla');
+    const textoOriginal = btn ? btn.innerHTML : '';
+    if (btn) btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Preparando...';
+    if (btnMac) btnMac.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Preparando...';
+
+    google.script.run
+      .withSuccessHandler(function(html) {
+        if (btn) btn.innerHTML = textoOriginal;
+        if (btnMac) btnMac.innerHTML = '<i class="fas fa-print"></i> Imprimir Planilla';
+        if (!html) {
+          mostrarNotificacion('Error: no se pudo generar la planilla de impresión.', 'error');
+          return;
+        }
+
+        const printWin = window.open('', '_blank');
+        if (printWin) {
+          printWin.document.open();
+          printWin.document.write(html);
+          printWin.document.close();
+        } else {
+          let iframe = document.getElementById('cbsc-print-iframe');
+          if (!iframe) {
+            iframe = document.createElement('iframe');
+            iframe.id = 'cbsc-print-iframe';
+            iframe.style.position = 'fixed';
+            iframe.style.right = '0';
+            iframe.style.bottom = '0';
+            iframe.style.width = '0';
+            iframe.style.height = '0';
+            iframe.style.border = '0';
+            document.body.appendChild(iframe);
+          }
+          const doc = iframe.contentWindow.document;
+          doc.open();
+          doc.write(html);
+          doc.close();
+          setTimeout(function() {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+          }, 600);
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btn) btn.innerHTML = textoOriginal;
+        if (btnMac) btnMac.innerHTML = '<i class="fas fa-print"></i> Imprimir Planilla';
+        mostrarNotificacion('Error al preparar impresión: ' + (err.message || err), 'error');
+      })
+      .obtenerHtmlPlanillaDiariaParaImpresion(_tablaDiariaCursoActual, _tablaDiariaMesActual);
+  }
+
+  /**
+   * Abre la hoja de cálculo de Google Drive del curso seleccionado en modal de descarga
+   * o el Master Ledger centralizado si no hay curso específico seleccionado.
+   */
+  function abrirHojaCentralizada() {
+    const select = document.getElementById('modal-select-curso-descarga');
+    const cursoNombre = select ? select.value : '';
+    if (cursoNombre && cursosCacheList && cursosCacheList.length > 0) {
+      const cMatch = cursosCacheList.find(c => c.nombre === cursoNombre);
+      if (cMatch && cMatch.url) {
+        window.open(cMatch.url, '_blank');
+        return;
+      }
+    }
+    window.open('https://docs.google.com/spreadsheets/d/TU_GOOGLE_ID_AQUI/edit', '_blank');
+  }
+
+  /**
+   * Abre la hoja de cálculo de Google Drive de un curso específico en una nueva pestaña.
+   */
+  function abrirHojaCurso(cursoNombre) {
+    if (cursosCacheList && cursosCacheList.length > 0) {
+      const cMatch = cursosCacheList.find(c => c.nombre === cursoNombre);
+      if (cMatch && cMatch.url) {
+        window.open(cMatch.url, '_blank');
+        return;
+      }
+    }
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.url) window.open(res.url, '_blank');
+        else window.open('https://docs.google.com/spreadsheets/d/TU_GOOGLE_ID_AQUI/edit', '_blank');
+      })
+      .obtenerUrlHojaCurso(cursoNombre);
+  }
+
+  /**
+   * Obtiene la URL del consolidado general de asistencia y lo abre en una pestaña nueva.
+   */
+  function abrirConsolidado() {
+    showLoading(true);
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showLoading(false);
+        if (res && res.success) {
+          window.open(res.url, '_blank');
+        } else {
+          showToast('Error', (res && res.error) || 'No se pudo obtener el enlace del consolidado', 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        showLoading(false);
+        showToast('Error de conexión', (err && err.message) || err, 'error');
+      })
+      .getLinkConsolidado();
+  }
+
+  // === EXPORTACIÓN ===
+  function ejecutarExportacionWeb() {
+    const overlay = document.getElementById('export-overlay');
+    const statusEl = document.getElementById('export-status');
+    const barEl = document.getElementById('export-bar');
+    const percentEl = document.getElementById('export-percent');
+    const logEl = document.getElementById('export-log');
+    const finalEl = document.getElementById('export-final');
+    const errorEl = document.getElementById('export-error');
+    
+    overlay.classList.remove('hidden');
+    finalEl.classList.add('hidden');
+    errorEl.classList.add('hidden');
+    logEl.innerHTML = '';
+    barEl.style.width = '0%';
+    percentEl.textContent = '0%';
+    statusEl.textContent = 'Iniciando proceso...';
+    
+    const steps = cursosLista.map(c => 'Procesando ' + c + '...');
+    steps.push('Finalizando...');
+    
+    let i = 0;
+    function addLog(texto) {
+      const li = document.createElement('li');
+      li.textContent = '✅ ' + texto;
+      logEl.appendChild(li);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    
+    exportInterval = setInterval(function() {
+      if (i < steps.length) {
+        statusEl.textContent = steps[i];
+        const pct = Math.round(((i + 1) / steps.length) * 90);
+        barEl.style.width = pct + '%';
+        percentEl.textContent = pct + '%';
+        if (i < cursosLista.length) addLog('Curso ' + cursosLista[i] + ' procesado');
+        i++;
+      }
+    }, 1800);
+    
+    google.script.run
+      .withSuccessHandler(function(res) {
+        clearInterval(exportInterval);
+        barEl.style.width = '100%';
+        percentEl.textContent = '100%';
+        statusEl.textContent = '¡Completado!';
+        if (res && res.success) {
+          addLog(res.cursosProcesados + ' cursos exportados en ' + res.tiempo + 's');
+          document.getElementById('export-link').href = res.carpetaUrl;
+          finalEl.classList.remove('hidden');
+        } else {
+          errorEl.textContent = '❌ ' + (res && res.message ? res.message : 'Error');
+          errorEl.classList.remove('hidden');
+        }
+      })
+      .withFailureHandler(function(err) {
+        clearInterval(exportInterval);
+        statusEl.textContent = 'Error';
+        errorEl.textContent = '❌ ' + err.message;
+        errorEl.classList.remove('hidden');
+      })
+      .procesarYCrearArchivoAsistencia();
+  }
+
+  function cerrarExportOverlay() {
+    if (exportInterval) clearInterval(exportInterval);
+    document.getElementById('export-overlay').classList.add('hidden');
+  }
+
+  // === NAVEGACIÓN ===
+  function showView(viewId) {
+    document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+    document.getElementById('view-' + viewId).classList.remove('hidden');
+    if (window.innerWidth < 768) document.getElementById('sidebar').classList.add('-translate-x-full');
+    if (viewId === 'seguimiento') cargarPendientes();
+    if (viewId === 'settings') {
+      cargarConfiguracionEnFormulario(false);
+      consultarEstadoRobot();
+    }
+  }
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  function showLoading(show) { document.getElementById('loading').classList.toggle('hidden', !show); }
+  
+  function obtenerTimestampSantaCruz() {
+    try {
+      return new Intl.DateTimeFormat('es-BO', {
+        timeZone: 'America/La_Paz',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }).format(new Date());
+    } catch(e) {
+      var d = new Date();
+      return d.toTimeString().split(' ')[0];
+    }
+  }
+
+  function showToast(title, message, type = 'success') {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    const icon = document.getElementById('toast-icon');
+    const hora = obtenerTimestampSantaCruz();
+    document.getElementById('toast-title').textContent = title + ' (' + hora + ')';
+    document.getElementById('toast-message').textContent = message;
+    if (type === 'error') {
+      if (icon) icon.className = 'fas fa-exclamation-circle text-red-500 mr-3 text-xl';
+      toast.querySelector('div').classList.replace('border-green-500', 'border-red-500');
+    } else {
+      if (icon) icon.className = 'fas fa-check-circle text-green-500 mr-3 text-xl';
+      toast.querySelector('div').classList.replace('border-red-500', 'border-green-500');
+    }
+    toast.classList.remove('hidden', 'translate-x-full');
+    setTimeout(() => { toast.classList.add('translate-x-full'); setTimeout(() => toast.classList.add('hidden'), 300); }, 4500);
+  }
+
+  // === MODALES CON MANEJO RESILIENTE DE ERRORES Y TIMEOUTS ===
+  /**
+   * Registra una licencia médica o justificada para un estudiante.
+   */
+  function submitLicencia() {
+    const curso = document.getElementById('lic-curso').value, id = document.getElementById('lic-id').value, dia = document.getElementById('lic-dia').value;
+    if (!id || !dia) return showToast('Error', 'Completa todos los campos', 'error');
+    showLoading(true); closeModal('modal-licencia');
+    google.script.run
+      .withSuccessHandler(res => {
+        showLoading(false);
+        if (res.success) { showToast('Éxito', res.message); cargarDatos(); }
+        else showToast('Error', res.message, 'error');
+      })
+      .withFailureHandler(err => {
+        showLoading(false);
+        showToast('Error', (err && err.message) || err, 'error');
+      })
+      .registrarLicenciaWebApp(curso, id, dia);
+  }
+
+  /**
+   * Genera el citatorio oficial a padres de familia en PDF vía Drive.
+   */
+  function submitCita() {
+    const curso = document.getElementById('cita-curso').value, id = document.getElementById('cita-id').value, fecha = document.getElementById('cita-fecha').value, hora = document.getElementById('cita-hora').value;
+    if (!id || !fecha || !hora) return showToast('Error', 'Completa todos los campos', 'error');
+    showLoading(true); closeModal('modal-cita');
+    google.script.run
+      .withSuccessHandler(res => {
+        showLoading(false);
+        if (res.success) { showToast('PDF Generado', 'Cita creada'); window.open(res.url, '_blank'); }
+        else showToast('Error', res.message, 'error');
+      })
+      .withFailureHandler(err => {
+        showLoading(false);
+        showToast('Error', (err && err.message) || err, 'error');
+      })
+      .generarCitaWebApp(curso, id, fecha, hora);
+  }
+
+  /**
+   * Genera el acta de compromiso disciplinar/asistencia en PDF.
+   */
+  function submitActa() {
+    const curso = document.getElementById('acta-curso').value, id = document.getElementById('acta-id').value, mes = document.getElementById('acta-mes').value;
+    if (!id) return showToast('Error', 'Completa todos los campos', 'error');
+    showLoading(true); closeModal('modal-acta');
+    google.script.run
+      .withSuccessHandler(res => {
+        showLoading(false);
+        if (res.success) { showToast('PDF Generado', 'Acta creada'); window.open(res.url, '_blank'); }
+        else showToast('Error', res.message, 'error');
+      })
+      .withFailureHandler(err => {
+        showLoading(false);
+        showToast('Error', (err && err.message) || err, 'error');
+      })
+      .generarActaWebApp(curso, id, mes);
+  }
+
+  /**
+   * Genera el informe consolidado mensual de un curso completo en PDF.
+   */
+  function submitInformeCurso() {
+    const curso = document.getElementById('inf-curso-curso').value;
+    showLoading(true); closeModal('modal-informe-curso');
+    google.script.run
+      .withSuccessHandler(res => {
+        showLoading(false);
+        if (res.success) { showToast('PDF Generado', 'Informe de ' + curso + ' listo'); window.open(res.url, '_blank'); }
+        else showToast('Error', res.message, 'error');
+      })
+      .withFailureHandler(err => {
+        showLoading(false);
+        showToast('Error', (err && err.message) || err, 'error');
+      })
+      .generarInformeCursoWebApp(curso);
+  }
+
+  /**
+   * Genera el informe individualizado de asistencia de un estudiante específico en PDF.
+   */
+  function submitInformeEstudiante() {
+    const curso = document.getElementById('inf-est-curso').value, id = document.getElementById('inf-est-id').value;
+    if (!id) return showToast('Error', 'Ingresa el ID o nombre', 'error');
+    showLoading(true); closeModal('modal-informe-estudiante');
+    google.script.run
+      .withSuccessHandler(res => {
+        showLoading(false);
+        if (res.success) { showToast('PDF Generado', 'Informe listo'); window.open(res.url, '_blank'); }
+        else showToast('Error', res.message, 'error');
+      })
+      .withFailureHandler(err => {
+        showLoading(false);
+        showToast('Error', (err && err.message) || err, 'error');
+      })
+      .generarInformeEstudianteWebApp(curso, id);
+  }
+
+  function ejecutarAccion(accion) {
+    if (accion === 'exportar') { ejecutarExportacionWeb(); return; }
+    showLoading(true);
+    let funcName = '', msgExito = '';
+    if (accion === 'sincronizar') { funcName = 'actualizarCentralizadorMaestro'; msgExito = 'Sincronización completada'; }
+    if (accion === 'robot') { funcName = 'activarRobotSincronizacion'; msgExito = 'Robot activado'; }
+    google.script.run
+      .withSuccessHandler(res => { showLoading(false); showToast('Éxito', msgExito); if (accion === 'sincronizar') cargarDatos(); })
+      .withFailureHandler(err => { showLoading(false); showToast('Error', err.message, 'error'); })
+      [funcName]();
+  }
+
+  // === GESTIÓN DE CONFIGURACIÓN Y PERSONALIZACIÓN ===
+  function cambiarTabConfig(tabName) {
+    document.querySelectorAll('.tab-config-btn').forEach(btn => btn.classList.remove('active'));
+    var btnActivo = document.getElementById('tab-btn-' + tabName);
+    if (btnActivo) btnActivo.classList.add('active');
+
+    document.querySelectorAll('.cfg-tab-content').forEach(content => content.classList.add('hidden'));
+    var tabActivo = document.getElementById('cfg-tab-' + tabName);
+    if (tabActivo) tabActivo.classList.remove('hidden');
+  }
+
+  function cargarConfiguracionEnFormulario(notificar) {
+    const cfg = currentConfig || getDefaultConfig();
+    
+    // Pestaña 1: Alertas
+    const pF = document.getElementById('cfg-precaucion-faltas'); if (pF) pF.value = cfg.precaucionFaltas;
+    const pR = document.getElementById('cfg-precaucion-retrasos'); if (pR) pR.value = cfg.precaucionRetrasos;
+    const rF = document.getElementById('cfg-riesgo-faltas'); if (rF) rF.value = cfg.riesgoFaltas;
+    const rR = document.getElementById('cfg-riesgo-retrasos'); if (rR) rR.value = cfg.riesgoRetrasos;
+    const cF = document.getElementById('cfg-critico-faltas'); if (cF) cF.value = cfg.criticoFaltas;
+    const cR = document.getElementById('cfg-critico-retrasos'); if (cR) cR.value = cfg.criticoRetrasos;
+    const lT = document.getElementById('cfg-licencias-total'); if (lT) lT.value = cfg.licenciasTotal;
+    const lC = document.getElementById('cfg-licencias-consec'); if (lC) lC.value = cfg.licenciasConsecutivas;
+    const incP = document.getElementById('cfg-incluir-precaucion'); if (incP) incP.checked = Boolean(cfg.incluirPrecaucionEnDashboard);
+
+    // Pestaña 2: Institución
+    const instN = document.getElementById('cfg-institucion-nombre'); if (instN) instN.value = cfg.institucionNombre || '';
+    const cicG = document.getElementById('cfg-ciclo-gestion'); if (cicG) cicG.value = cfg.cicloGestion || '';
+    const lemI = document.getElementById('cfg-lema-institucional'); if (lemI) lemI.value = cfg.lemaInstitucional || '';
+    const carT = document.getElementById('cfg-cargo-tutor'); if (carT) carT.value = cfg.cargoTutor || '';
+    const carC = document.getElementById('cfg-cargo-convivencia'); if (carC) carC.value = cfg.cargoConvivencia || '';
+    const carD = document.getElementById('cfg-cargo-direccion'); if (carD) carD.value = cfg.cargoDireccion || '';
+
+    // Pestaña 3: Robot
+    const hRob = document.getElementById('cfg-hora-robot'); if (hRob) hRob.value = cfg.horaRobot !== undefined ? cfg.horaRobot : 13;
+
+    // Pestaña 4: Visualización
+    const limA = document.getElementById('cfg-limite-alertas'); if (limA) limA.value = cfg.limiteTablaAlertas || 25;
+    const denT = document.getElementById('cfg-densidad-tabla'); if (denT) denT.value = cfg.densidadTabla || 'normal';
+
+    actualizarVistaPreviaSemaforo();
+    if (currentEstadoRobot) actualizarBadgeRobot(currentEstadoRobot);
+
+    if (notificar) showToast('Configuración', 'Valores cargados en el formulario');
+  }
+
+  function actualizarVistaPreviaSemaforo() {
+    const pf = Number(document.getElementById('cfg-precaucion-faltas')?.value || 3);
+    const pr = Number(document.getElementById('cfg-precaucion-retrasos')?.value || 5);
+    const rf = Number(document.getElementById('cfg-riesgo-faltas')?.value || 6);
+    const rr = Number(document.getElementById('cfg-riesgo-retrasos')?.value || 10);
+    const cf = Number(document.getElementById('cfg-critico-faltas')?.value || 10);
+    const cr = Number(document.getElementById('cfg-critico-retrasos')?.value || 15);
+    const lt = Number(document.getElementById('cfg-licencias-total')?.value || 20);
+    const lc = Number(document.getElementById('cfg-licencias-consec')?.value || 5);
+
+    const prevReg = document.getElementById('prev-regular');
+    if (prevReg) prevReg.textContent = `Menor a ${pf} faltas y menor a ${pr} retrasos.`;
+
+    const prevPrec = document.getElementById('prev-precaucion');
+    if (prevPrec) prevPrec.textContent = `≥ ${pf} faltas o ≥ ${pr} retrasos`;
+
+    const prevRies = document.getElementById('prev-riesgo');
+    if (prevRies) prevRies.textContent = `≥ ${rf} faltas o ≥ ${rr} retrasos`;
+
+    const prevLic = document.getElementById('prev-licencias');
+    if (prevLic) prevLic.textContent = `≥ ${lt} licencias o ≥ ${lc} consecutivas`;
+
+    const prevCrit = document.getElementById('prev-critico');
+    if (prevCrit) prevCrit.textContent = `≥ ${cf} faltas o ≥ ${cr} retrasos`;
+  }
+
+  function actualizarBadgeRobot(estado) {
+    const badge = document.getElementById('badge-robot-estado');
+    if (!badge) return;
+    if (estado && estado.activo) {
+      const horaStr = (estado.hora < 10 ? '0' + estado.hora : '' + estado.hora) + ':00';
+      badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800 flex items-center gap-1.5';
+      badge.innerHTML = `<i class="fas fa-check-circle text-green-600"></i> ACTIVO (Diario ${horaStr} hrs)`;
+    } else {
+      badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600 flex items-center gap-1.5';
+      badge.innerHTML = `<i class="fas fa-minus-circle text-gray-400"></i> INACTIVO`;
+    }
+  }
+
+  function consultarEstadoRobot() {
+    google.script.run
+      .withSuccessHandler(res => {
+        if (res && res.success) {
+          currentConfig = res.config;
+          currentEstadoRobot = res.estadoRobot;
+          actualizarBadgeRobot(currentEstadoRobot);
+        }
+      })
+      .getConfiguracionWebApp();
+  }
+
+  function guardarConfiguracion(sincronizarDespues) {
+    const pf = Number(document.getElementById('cfg-precaucion-faltas').value);
+    const pr = Number(document.getElementById('cfg-precaucion-retrasos').value);
+    const rf = Number(document.getElementById('cfg-riesgo-faltas').value);
+    const rr = Number(document.getElementById('cfg-riesgo-retrasos').value);
+    const cf = Number(document.getElementById('cfg-critico-faltas').value);
+    const cr = Number(document.getElementById('cfg-critico-retrasos').value);
+
+    // Validación de coherencia
+    if (pf <= 0 || pr <= 0 || rf <= 0 || rr <= 0 || cf <= 0 || cr <= 0) {
+      return showToast('Validación', 'Los umbrales deben ser números enteros positivos', 'error');
+    }
+    if (rf < pf || rr < pr) {
+      return showToast('Validación', 'El umbral de Riesgo Alto no puede ser inferior a Precaución', 'error');
+    }
+    if (cf < rf || cr < rr) {
+      return showToast('Validación', 'El umbral de Crítico no puede ser inferior a Riesgo Alto', 'error');
+    }
+
+    const nuevaConfig = {
+      precaucionFaltas: pf,
+      precaucionRetrasos: pr,
+      riesgoFaltas: rf,
+      riesgoRetrasos: rr,
+      criticoFaltas: cf,
+      criticoRetrasos: cr,
+      licenciasTotal: Number(document.getElementById('cfg-licencias-total').value) || 20,
+      licenciasConsecutivas: Number(document.getElementById('cfg-licencias-consec').value) || 5,
+      incluirPrecaucionEnDashboard: document.getElementById('cfg-incluir-precaucion').checked,
+      institucionNombre: document.getElementById('cfg-institucion-nombre').value.trim(),
+      cicloGestion: document.getElementById('cfg-ciclo-gestion').value.trim(),
+      lemaInstitucional: document.getElementById('cfg-lema-institucional').value.trim(),
+      cargoTutor: document.getElementById('cfg-cargo-tutor').value.trim(),
+      cargoConvivencia: document.getElementById('cfg-cargo-convivencia').value.trim(),
+      cargoDireccion: document.getElementById('cfg-cargo-direccion').value.trim(),
+      horaRobot: Number(document.getElementById('cfg-hora-robot').value),
+      limiteTablaAlertas: Number(document.getElementById('cfg-limite-alertas').value),
+      densidadTabla: document.getElementById('cfg-densidad-tabla').value
+    };
+
+    showLoading(true);
+    google.script.run
+      .withSuccessHandler(res => {
+        showLoading(false);
+        if (res && res.success) {
+          currentConfig = res.config;
+          currentEstadoRobot = res.estadoRobot;
+          aplicarConfiguracionEnUI(currentConfig);
+          actualizarBadgeRobot(currentEstadoRobot);
+          showToast('Éxito', res.message);
+          if (sincronizarDespues) {
+            ejecutarAccion('sincronizar');
+          } else {
+            actualizarDashboard(null, globalEstudiantes);
+          }
+        } else {
+          showToast('Error', res ? res.message : 'Error desconocido', 'error');
+        }
+      })
+      .withFailureHandler(err => {
+        showLoading(false);
+        showToast('Error al Guardar', err.message, 'error');
+      })
+      .guardarConfiguracionWebApp(nuevaConfig);
+  }
+
+  function confirmarRestablecer() {
+    if (!confirm("¿Deseas restablecer todos los parámetros, umbrales y membretes a los valores de fábrica?")) return;
+    showLoading(true);
+    google.script.run
+      .withSuccessHandler(res => {
+        showLoading(false);
+        if (res && res.success) {
+          currentConfig = res.config;
+          currentEstadoRobot = res.estadoRobot;
+          cargarConfiguracionEnFormulario(false);
+          aplicarConfiguracionEnUI(currentConfig);
+          actualizarBadgeRobot(currentEstadoRobot);
+          showToast('Restablecido', res.message);
+          actualizarDashboard(null, globalEstudiantes);
+        } else {
+          showToast('Error', res ? res.message : 'Error al restablecer', 'error');
+        }
+      })
+      .withFailureHandler(err => {
+        showLoading(false);
+        showToast('Error', err.message, 'error');
+      })
+      .restablecerConfiguracionWebApp();
+  }
+
+  function guardarYActivarRobot() {
+    const hora = document.getElementById('cfg-hora-robot').value;
+    showLoading(true);
+    google.script.run
+      .withSuccessHandler(res => {
+        showLoading(false);
+        if (res && res.success) {
+          showToast('Robot Diario', res.message);
+          currentEstadoRobot = { activo: true, hora: res.hora };
+          actualizarBadgeRobot(currentEstadoRobot);
+        } else {
+          showToast('Error', res ? res.message : 'No se pudo activar el robot', 'error');
+        }
+      })
+      .withFailureHandler(err => {
+        showLoading(false);
+        showToast('Error', err.message, 'error');
+      })
+      .activarRobotSincronizacion(hora);
+  }
+
+  function desactivarRobot() {
+    showLoading(true);
+    google.script.run
+      .withSuccessHandler(res => {
+        showLoading(false);
+        if (res && res.success) {
+          showToast('Robot Desactivado', res.message);
+          currentEstadoRobot = { activo: false, hora: (currentConfig ? currentConfig.horaRobot : 13) };
+          actualizarBadgeRobot(currentEstadoRobot);
+        } else {
+          showToast('Error', res ? res.message : 'Error al desactivar robot', 'error');
+        }
+      })
+      .withFailureHandler(err => {
+        showLoading(false);
+        showToast('Error', err.message, 'error');
+      })
+      .desactivarRobotSincronizacion();
+  }
+
+  function forzarSincronizacionInmediata() {
+    var btn = document.getElementById('btn-forzar-sync-robot');
+    var originalHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin text-amber-300"></i> Sincronizando en este momento...';
+      btn.classList.add('opacity-75', 'cursor-not-allowed');
+    }
+    showLoading(true);
+    showToast('Sincronización Iniciada', 'Consolidando asistencias con el Master Ledger Centralizado CBSC 2026...');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showLoading(false);
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+          btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        }
+        var msg = (res && res.message) ? res.message : 'Sincronización forzada completada con éxito.';
+        showToast('Éxito', msg);
+        cargarDatos();
+      })
+      .withFailureHandler(function(err) {
+        showLoading(false);
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+          btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        }
+        showToast('Error', (err && err.message) ? err.message : String(err), 'error');
+      })
+      .actualizarCentralizadorMaestro();
+  }
+
+  // =================================================================
+  // 🕵️ AUDITORÍA DE DÍAS SIN TOMA DE LISTA (ASISTENCIA NO REGISTRADA)
+  // =================================================================
+  function ejecutarAuditoriaDiasSinLista(limiteDias) {
+    const btn = document.getElementById('btn-ejecutar-auditoria');
+    const panel = document.getElementById('panel-auditoria-dias');
+    const badge = document.getElementById('badge-cumplimiento-auditoria');
+    const alerta = document.getElementById('alerta-auditoria-estado');
+    const tbody = document.getElementById('tbody-dias-sin-lista');
+    const txtRango = document.getElementById('txt-auditoria-rango');
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Auditando días...';
+    }
+
+    showToast('Auditoría', 'Analizando días hábiles y cambios en asistencia...', 'info');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-search"></i> Ejecutar Auditoría';
+        }
+
+        if (!res || !res.success) {
+          showToast('Error', (res && res.message) || 'No se pudo completar la auditoría', 'error');
+          return;
+        }
+
+        if (panel) panel.classList.remove('hidden');
+
+        // Actualizar KPIs
+        const elHabiles = document.getElementById('kpi-aud-habiles');
+        const elConLista = document.getElementById('kpi-aud-con-lista');
+        const elSinLista = document.getElementById('kpi-aud-sin-lista');
+        const elPct = document.getElementById('kpi-aud-porcentaje');
+
+        if (elHabiles) elHabiles.textContent = res.totalHabiles || 0;
+        if (elConLista) elConLista.textContent = res.diasConLista || 0;
+        if (elSinLista) elSinLista.textContent = res.totalSinLista || 0;
+        if (elPct) elPct.textContent = (res.porcentajeCumplimiento !== undefined ? res.porcentajeCumplimiento : 0) + '%';
+
+        if (txtRango && res.rangoEvaluado) {
+          txtRango.textContent = `${res.rangoEvaluado.inicio} al ${res.rangoEvaluado.fin} (Lun a Vie)`;
+        }
+
+        // Badge de porcentaje
+        if (badge) {
+          const pct = res.porcentajeCumplimiento || 0;
+          if (pct >= 95) {
+            badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            badge.textContent = `${pct}% Cumplimiento Óptimo`;
+          } else if (pct >= 80) {
+            badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            badge.textContent = `${pct}% Cumplimiento Regular`;
+          } else {
+            badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800';
+            badge.textContent = `${pct}% Cumplimiento Crítico`;
+          }
+        }
+
+        // Mensaje de estado
+        if (alerta) {
+          if (res.totalSinLista === 0) {
+            alerta.className = 'p-3 rounded-lg text-xs flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200';
+            alerta.innerHTML = '<i class="fas fa-check-circle text-emerald-600 text-base"></i><span><strong>Excelente:</strong> Todos los días hábiles evaluados registraron cambios y toma de asistencia oficial en Turno Tarde.</span>';
+          } else {
+            alerta.className = 'p-3 rounded-lg text-xs flex items-center gap-2 bg-amber-50 text-amber-900 border border-amber-200';
+            alerta.innerHTML = `<i class="fas fa-exclamation-triangle text-amber-600 text-base"></i><span>Se detectaron <strong>${res.totalSinLista} días hábiles</strong> sin cambios en la asistencia (supuesta omisión de toma de lista). Fines de semana estrictamente excluidos.</span>`;
+          }
+        }
+
+        // Renderizar tabla de días sin lista
+        if (tbody) {
+          if (!res.diasSinLista || res.diasSinLista.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="5" class="p-6 text-center text-gray-400">
+                  <i class="fas fa-calendar-check text-emerald-500 text-3xl mb-2 block"></i>
+                  No se detectaron días hábiles sin toma de lista en Turno Tarde. Todo al día.
+                </td>
+              </tr>
+            `;
+          } else {
+            tbody.innerHTML = res.diasSinLista.map(function(d) {
+              const badgeEstado = d.esHoy
+                ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[10px]">En Curso</span>'
+                : '<span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold text-[10px]">Sin Lista</span>';
+
+              return `
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="p-2.5 font-bold text-gray-800 whitespace-nowrap">${d.fecha}</td>
+                  <td class="p-2.5 font-medium text-gray-600">${d.diaSemana}</td>
+                  <td class="p-2.5 text-gray-500">${d.nivel}</td>
+                  <td class="p-2.5 text-gray-700">${d.observacion}</td>
+                  <td class="p-2.5 text-center">${badgeEstado}</td>
+                </tr>
+              `;
+            }).join('');
+          }
+        }
+
+        showToast('Auditoría Lista', `Evaluados ${res.totalHabiles} días hábiles (${res.diasConLista} con lista, ${res.totalSinLista} sin lista)`, 'success');
+      })
+      .withFailureHandler(function(err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-search"></i> Ejecutar Auditoría';
+        }
+        showToast('Error en Auditoría', (err && err.message) || err, 'error');
+      })
+      .auditarDiasSinTomaDeLista(limiteDias || 60);
+  }
+</script>

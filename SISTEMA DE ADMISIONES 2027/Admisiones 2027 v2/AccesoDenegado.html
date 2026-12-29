@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso no autorizado • Admisiones</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <?!= include("Styles") ?>
+  <style>
+    body {
+      background: linear-gradient(135deg, var(--inst-900, #071F3F), var(--inst-700, #11437F));
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card-acceso {
+      width: 100%;
+      max-width: 560px;
+      border: none;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .3);
+    }
+    .card-acceso .cabecera {
+      background: var(--inst-800, #0B2F5E);
+      color: #fff;
+      padding: 26px;
+      text-align: center;
+      border-bottom: 5px solid var(--acento-600, #C8102E);
+    }
+    .card-acceso .cabecera i { font-size: 44px; margin-bottom: 8px; }
+    .card-acceso .cuerpo { background: #fff; padding: 28px; }
+    .badge-correo {
+      background: var(--inst-100, #EAF2FC);
+      color: var(--inst-900, #071F3F);
+      border: 1px solid var(--inst-600, #1558A2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: inline-block;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .9rem;
+    }
+    .caja-cuenta {
+      background: var(--inst-100, #EAF2FC);
+      border: 1px solid var(--inst-600, #1558A2);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .badge-rol-detectado {
+      background: var(--acento-600, #C8102E);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card card-acceso">
+    <div class="cabecera">
+      <i class="fas fa-school"></i>
+      <h3 class="mb-1" id="nombreColegio">Colegio Británico</h3>
+      <div id="textoBienvenida">Sistema Integral de Admisiones</div>
+    </div>
+
+    <div class="cuerpo">
+      <div id="cargando" class="text-center py-4">
+        <div class="spinner-border" style="color: var(--inst-700, #11437F);" role="status"></div>
+        <p class="mt-3 mb-0" style="color: var(--inst-900, #071F3F);">Verificando acceso institucional…</p>
+      </div>
+
+      <div id="contenido" style="display:none;">
+        <h5 style="color: var(--inst-900, #071F3F);">
+          <i class="fas fa-lock" style="color: var(--acento-600, #C8102E);"></i> Acceso no autorizado
+        </h5>
+
+        <div id="motivoCaja" class="alert alert-warning mt-3 mb-3"></div>
+
+        <div class="mb-3">
+          <strong>Cuenta detectada:</strong><br>
+          <span id="correoDetectado" class="badge-correo mt-1"></span>
+          <span id="rolDetectado" class="badge-rol-detectado" style="display:none;"></span>
+        </div>
+
+        <!-- Cambio de cuenta (solución multi-cuenta / cuenta personal) -->
+        <div class="caja-cuenta mb-3">
+          <p class="mb-2" style="color: var(--inst-900, #071F3F);">
+            <i class="fas fa-info-circle"></i>
+            ¿Entraste con tu cuenta personal? Selecciona tu cuenta institucional para continuar:
+          </p>
+          <div class="d-grid gap-2">
+            <button class="btn btn-inst btn-primary" onclick="elegirOtraCuenta()">
+              <i class="fas fa-exchange-alt"></i> Ingresar con otra cuenta
+            </button>
+            <button class="btn btn-inst-outline btn-outline-primary" onclick="cerrarSesionYElegir()">
+              <i class="fas fa-sign-out-alt"></i> Cerrar sesión de Google y volver a entrar
+            </button>
+          </div>
+          <small class="text-muted d-block mt-2">
+            La primera opción abre el selector de cuentas de Google en una pestaña nueva.
+            La segunda cierra todas las sesiones del navegador (úsala solo si la anterior no funciona).
+          </small>
+        </div>
+
+        <!-- Solicitud de acceso -->
+        <div id="formSolicitud" style="display:none;">
+          <hr>
+          <h6 style="color: var(--inst-900, #071F3F);">Solicitar acceso al sistema</h6>
+          <label class="form-label mb-1">Nombre completo</label>
+          <input type="text" id="nombreSolicitud" class="form-control mb-2" placeholder="Escribe tu nombre">
+          <label class="form-label mb-1">Motivo / función</label>
+          <textarea id="motivoSolicitud" class="form-control mb-2" rows="3"
+            placeholder="Ejemplo: Soy entrevistadora del proceso de admisión"></textarea>
+          <div class="d-grid">
+            <button class="btn btn-inst-acento btn-danger" onclick="enviarSolicitud()">
+              <i class="fas fa-paper-plane"></i> Solicitar acceso
+            </button>
+          </div>
+        </div>
+
+        <hr>
+        <div class="d-grid">
+          <button class="btn btn-inst btn-primary" onclick="location.href = location.href;">
+            <i class="fas fa-rotate-right"></i> Reintentar con esta cuenta
+          </button>
+        </div>
+
+        <div id="mensajeResultado" class="mt-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // El servidor inyecta el resultado de obtenerUsuarioActualPorCorreo()
+    var USUARIO = <?!= JSON.stringify(usuario) ?>;
+    var URL_APP = "";
+
+    // Mapa de roles para mostrar en el badge (coincide con formatearRol de App.html)
+    var MAPA_ROLES = {
+      SUPERADMIN: "Superadmin",
+      ADMIN: "Administrador",
+      SECRETARIA: "Secretaría",
+      ENTREVISTADOR: "Entrevistador",
+      DOCENTE_EVALUADOR: "Docente Evaluador",
+      PSICOLOGO: "Psicólogo",
+      COMITE: "Comité",
+      DIRECTOR_NIVEL: "Director Nivel",
+      VISOR: "Visor"
+    };
+
+    window.onload = function () {
+      // Cargar branding institucional (tolerante a fallos si la función no existe aún)
+      try {
+        google.script.run
+          .withSuccessHandler(function (cfg) {
+            if (!cfg) return;
+            if (cfg.NOMBRE_COLEGIO) document.getElementById("nombreColegio").textContent = cfg.NOMBRE_COLEGIO;
+            if (cfg.TEXTO_BIENVENIDA) document.getElementById("textoBienvenida").textContent = cfg.TEXTO_BIENVENIDA;
+          })
+          .withFailureHandler(function () { /* silencioso: usamos defaults del HTML */ })
+          .obtenerConfigPublica();
+      } catch (e) { /* obtenerConfigPublica no existe todavía: no bloquea el render */ }
+
+      google.script.run
+        .withSuccessHandler(function (url) {
+          URL_APP = url || "";
+          render();
+        })
+        .withFailureHandler(function () { render(); })
+        .obtenerUrlWebApp();
+    };
+
+    function render() {
+      document.getElementById("cargando").style.display = "none";
+      document.getElementById("contenido").style.display = "block";
+
+      document.getElementById("correoDetectado").textContent =
+        USUARIO.email || "No se detectó ninguna cuenta de Google";
+
+      // Mostrar rol si el usuario existe pero está desactivado
+      if (USUARIO.rol && USUARIO.motivo === "USUARIO_DESACTIVADO") {
+        var badge = document.getElementById("rolDetectado");
+        badge.textContent = MAPA_ROLES[USUARIO.rol] || USUARIO.rol;
+        badge.style.display = "inline-block";
+      }
+
+      var motivo = "";
+      var mostrarFormSolicitud = false;
+
+      switch (USUARIO.motivo) {
+        case "NO_SESION":
+          motivo = "No se pudo identificar tu cuenta de Google. Usa “Ingresar con otra cuenta” e inicia sesión con tu correo institucional.";
+          break;
+        case "NO_AUTORIZADO":
+          motivo = "Tu correo no está autorizado para ingresar al sistema. Si es tu cuenta institucional, cambia de cuenta o solicita acceso abajo.";
+          mostrarFormSolicitud = true;
+          break;
+        case "USUARIO_DESACTIVADO":
+          motivo = "Tu usuario está DESACTIVADO en el sistema. Contacta al Administrador o al Superadministrador para reactivar tu cuenta.";
+          break;
+        case "ERROR_SERVIDOR":
+          motivo = "Ocurrió un error al validar tu acceso: " + (USUARIO.mensaje || "desconocido") + ". Intenta nuevamente en unos segundos.";
+          break;
+        default:
+          motivo = "No fue posible validar tu acceso en este momento. Intenta nuevamente.";
+      }
+
+      document.getElementById("motivoCaja").textContent = motivo;
+      if (mostrarFormSolicitud) {
+        document.getElementById("formSolicitud").style.display = "block";
+      }
+    }
+
+    function elegirOtraCuenta() {
+      if (!URL_APP) { alert("El sistema aún está cargando. Intenta en unos segundos."); return; }
+      var selector = "https://accounts.google.com/AccountChooser?continue=" + encodeURIComponent(URL_APP);
+      window.open(selector, "_blank");
+    }
+
+    function cerrarSesionYElegir() {
+      if (!confirm("Se cerrará la sesión de TODAS las cuentas de Google en este navegador. ¿Continuar?")) return;
+      if (!URL_APP) { alert("El sistema aún está cargando. Intenta en unos segundos."); return; }
+      window.open("https://accounts.google.com/Logout?continue=" + encodeURIComponent(URL_APP), "_blank");
+    }
+
+    function enviarSolicitud() {
+      var nombre = document.getElementById("nombreSolicitud").value.trim();
+      var motivo = document.getElementById("motivoSolicitud").value.trim();
+
+      if (!nombre) { mostrarMensaje("Escribe tu nombre completo.", "warning"); return; }
+      if (!motivo) { mostrarMensaje("Escribe el motivo de la solicitud.", "warning"); return; }
+
+      google.script.run
+        .withSuccessHandler(function (resp) {
+          mostrarMensaje(resp.mensaje, resp.ok ? "success" : "danger");
+          if (resp.ok) {
+            document.getElementById("nombreSolicitud").value = "";
+            document.getElementById("motivoSolicitud").value = "";
+          }
+        })
+        .withFailureHandler(function (err) {
+          mostrarMensaje("Error: " + err.message, "danger");
+        })
+        .solicitarAcceso(nombre, motivo);
+    }
+
+    function mostrarMensaje(texto, tipo) {
+      document.getElementById("mensajeResultado").innerHTML =
+        '<div class="alert alert-' + tipo + ' mb-0">' + escaparHtml(texto) + "</div>";
+    }
+
+    function escaparHtml(t) {
+      return String(t == null ? "" : t)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+  </script>
+</body>
+</html>

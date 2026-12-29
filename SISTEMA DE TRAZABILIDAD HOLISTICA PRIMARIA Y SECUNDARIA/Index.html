@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+<?!= include('CBSC_Head_Meta'); ?>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>Dashboard Holístico CBSC</title>
+
+<!-- Zero-FOUC Theme & Accessibility Initialization -->
+<script>
+  (function() {
+    try {
+      var theme = localStorage.getItem('cbsc_traz_holistica_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      var size = localStorage.getItem('cbsc_traz_holistica_text_size') || 'normal';
+      document.documentElement.setAttribute('data-text-size', size);
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<?!= include('CBSC_Design_Tokens') ?>
+<?!= include('CBSC_Padron_Client') ?>
+<?!= include('CSS') ?>
+</head>
+<body>
+
+<!-- Barra de progreso superior -->
+<div id="topbar"></div>
+
+<div class="container">
+
+  <!-- Banner de confidencialidad -->
+  <div class="iso-banner">⚠️ CONFIDENCIAL · Información controlada y de uso exclusivo · Sistema de Gestión de Calidad CBSC (ISO 21001)</div>
+
+  <!-- Cabecera -->
+  <div class="header-top">
+    <div class="brand">
+      <img src="https://www.colegiobritanico.edu.bo/images/logo.png" alt="CBSC" class="logo" onerror="logoFallback(this)">
+      <div class="header-titles">
+        <h1>INTEGRACIÓN PEDAGÓGICA CBSC</h1>
+        <p>Dashboard Analítico y Generador de Estrategias IA</p>
+        <div class="eslogan-colegio">"Aprender en profundidad para pensar, crear y cuidar el futuro. De Santa Cruz al mundo."</div>
+      </div>
+    </div>
+    <div id="cbsc-header-actions" class="header-controls-right header-actions">
+      <div id="greetingMsg" onclick="abrirSelectorCuentaGoogleCBSC()" title="Clic para cambiar cuenta Google activa" style="cursor:pointer; display:flex; align-items:center; gap:0.35rem;">
+        <span>Cargando...</span>
+        <i class="fa-solid fa-arrows-rotate" style="font-size:0.72rem; color:var(--cbsc-gold, #D4AF37);"></i>
+      </div>
+      <div class="live-clock-badge" title="Hora Oficial de Santa Cruz de la Sierra (UTC-4)">
+        <i class="fas fa-clock"></i> <span id="relojSantaCruz">--:--:--</span>
+        <span class="tag-scz">SCZ</span>
+      </div>
+      <!-- Botón Tutorial y Declaración de Uso Institucional -->
+      <button type="button" class="cbsc-btn-help" onclick="abrirModalTutorialCBSC('declaracion')" title="Tutorial, Declaración de Uso y Guía Holística">
+        <i class="fa-solid fa-circle-question"></i> <span>Tutorial & Uso</span>
+      </button>
+
+      <button type="button" class="btn-header-tool" id="themeToggleBtn" onclick="alternarTema()" title="Cambiar tema claro/oscuro">
+        <i id="themeIcon" class="fas fa-moon"></i>
+      </button>
+      <button type="button" class="btn-header-tool" id="textSizeBtn" onclick="alternarTamanoTexto()" title="Tamaño de texto (Accesibilidad A+)">
+        <i class="fas fa-font"></i> A+
+      </button>
+      <!-- Botón de Instalación PWA Universal CBSC -->
+      <?!= include('CBSC_PWA_Install'); ?>
+      <!-- Botón Waffle Inline Oficial -->
+      <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+        <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Accesos rápidos (Exclusivo Administradores y Dirección) -->
+  <? if (typeof CBSC_USER_IS_ADMIN_OR_DIRECTOR !== 'undefined' && CBSC_USER_IS_ADMIN_OR_DIRECTOR) { ?>
+  <div class="nav-buttons" id="admin-nav-toolbar">
+    <button onclick="ejecutarCorreccionOrtograficaBD()" class="btn-nav" style="background:linear-gradient(135deg,#047857,#059669,#10B981);cursor:pointer;border:none;box-shadow:0 4px 14px rgba(5,150,105,0.3);font-weight:700">✍️ CORREGIR ORTOGRAFÍA EN HOJA</button>
+    <button onclick="abrirModalInvestigacion()" class="btn-nav" style="background:linear-gradient(135deg,#1E1B4B,#4338CA,#6366F1);cursor:pointer;border:none;box-shadow:0 4px 14px rgba(67,56,202,0.35);font-weight:700">🔬 INVESTIGACIÓN Y ANALÍTICA</button>
+    <button onclick="abrirModalDireccion()" class="btn-nav" style="background:linear-gradient(135deg,#0A2540,#0277BD);cursor:pointer;border:none;box-shadow:0 4px 12px rgba(10,37,64,0.25)">🏛️ PANEL DE DIRECCIÓN (INFORMES DOCS)</button>
+    <button onclick="abrirModalDescargasMasivas()" class="btn-nav" style="background:linear-gradient(135deg,#6C5CE7,#4834D4);cursor:pointer;border:none;box-shadow:0 4px 12px rgba(108,92,231,0.25)">📋 MOTOR DE LISTAS Y ACTAS</button>
+    <button onclick="sincronizarAulaApoyoAction()" class="btn-nav" style="background:linear-gradient(135deg,#059669,#047857);cursor:pointer;border:none;box-shadow:0 4px 12px rgba(5,150,105,0.25)">🏫 SYNC AULA DE APOYO</button>
+    <a href="https://docs.google.com/spreadsheets/d/TU_GOOGLE_ID_AQUI/edit" target="_blank" class="btn-nav" style="background:linear-gradient(135deg,var(--info),#02598c)">📅 ASIST. MAÑANA</a>
+    <a href="https://docs.google.com/spreadsheets/d/TU_GOOGLE_ID_AQUI/edit" target="_blank" class="btn-nav" style="background:linear-gradient(135deg,var(--info),#02598c)">📅 ASIST. TARDE</a>
+  </div>
+  <? } ?>
+
+  <!-- Selectores -->
+  <div class="control-grid">
+    <div>
+      <label>1. Nivel</label>
+      <select id="nivel" onchange="onNivelChange()">
+        <option value="">-- Seleccionar Nivel --</option>
+        <option value="PRIMARIA">🏫 PRIMARIA</option>
+        <option value="SECUNDARIA">🎓 SECUNDARIA</option>
+      </select>
+    </div>
+    <div>
+      <label>2. Grado y Paralelo</label>
+      <select id="cur" onchange="loadAlu()">
+        <option value="">-- Primero elige nivel --</option>
+      </select>
+    </div>
+    <div>
+      <label>3. Estudiante (🟠 Adaptación · 🔴 Reprobado · ⚠️ Conducta)</label>
+      <div class="autocomplete" id="autoWrapper">
+        <input id="aluSearch" type="text" placeholder="Primero selecciona un curso..." disabled autocomplete="off">
+        <span class="dropdown-arrow">▼</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="mainBtn" onclick="run()">🚀 Extraer Trazabilidad y Generar Estrategia</button>
+
+  <!-- Loader -->
+  <div id="load" class="loader-modern">
+    <div class="spinner"></div>
+    <h3>Conectando con la Base Maestra...</h3>
+    <p>Extrayendo calificaciones, ranking, asistencia e información personal.</p>
+  </div>
+
+  <!-- ===================== RESULTADOS ===================== -->
+  <div id="output" style="display:none">
+
+    <!-- Banner de reprobados -->
+    <div id="reprobadoBanner" class="reprobado-banner">
+      <div class="reprobado-title">🚨 ALERTA ACADÉMICA CRÍTICA · MATERIAS REPROBADAS</div>
+      <div id="reprobadoList" class="reprobado-list"></div>
+      <div class="reprobado-note">⚠️ Se requiere intervención pedagógica inmediata, plan de recuperación y comunicación con los padres.</div>
+    </div>
+
+    <!-- Cabecera del estudiante -->
+    <div class="student-header-box">
+      <h2 id="studentNameDisplay">Nombre del Estudiante</h2>
+      <div class="badges-wrap">
+        <button class="badge-level" style="cursor:pointer;font-family:inherit;background:#FEF2F2;color:#991B1B;border:1px solid #FECACA" onclick="abrirModalIncidencias()" title="Consultar alertas e incidencias del alumno">🚨 Incidencias</button>
+        <button id="btnPDFAlumno" class="badge-level" style="cursor:pointer;font-family:inherit;background:var(--mck-blue);color:#fff;border:none" onclick="descargarPDFAlumno()" title="Descargar reporte completo en PDF">📄 PDF Completo</button>
+        <div id="evolucionBadge" class="badge-level" style="display:none"></div>
+        <div id="studentLevelDisplay" class="badge-level">Nivel | Turno | Curso</div>
+      </div>
+    </div>
+
+    <!-- Ficha -->
+    <section class="acc" id="acc-ficha">
+      <button class="acc-head" onclick="toggleSection('ficha')" aria-expanded="false">
+        <span class="acc-ico" style="--g1:#0277BD;--g2:#01579B">🪪</span>
+        <span class="acc-ttl">Ficha del Estudiante</span>
+        <span class="acc-badge" id="badgeFicha"></span>
+        <span class="acc-chev">⌄</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+        <div id="infoPersonalBox" class="student-id-card"></div>
+      </div></div></div>
+    </section>
+
+    <!-- Alertas -->
+    <div class="section-title">🚨 Centro de Alertas <span id="adaptPill"></span></div>
+    <div id="alertsBox" class="alerts-center"></div>
+
+    <!-- Analíticas del curso -->
+    <div class="section-title">📊 Analíticas del Curso</div>
+    <div id="analyticsBox" class="grades-grid"></div>
+
+    <!-- Notas -->
+    <div class="section-title">📘 Rendimiento Académico - 1er Trimestre</div>
+    <div id="gradesBoxTrim1" class="grades-grid"></div>
+    <div class="section-title">📗 Rendimiento Académico - 2do Trimestre</div>
+    <div id="gradesBoxTrim2" class="grades-grid"></div>
+    <div class="section-title">📕 Rendimiento Académico - 3er Trimestre</div>
+    <div id="gradesBoxTrim3" class="grades-grid"></div>
+
+    <!-- Documentos -->
+    <div class="section-title">📑 Documentos y Trazabilidad</div>
+    <div id="docCrit" class="docs-flex" style="margin-bottom:25px"></div>
+
+    <!-- Asistencia -->
+    <div id="astWrapper">
+      <div class="section-title">🗓️ Control de Asistencia y Puntualidad</div>
+      <div class="grades-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="grade-card" style="border-bottom:4px solid var(--cbsc-red)"><span class="grade-val" id="astFaltas">0</span><span class="grade-sub">Faltas</span></div>
+        <div class="grade-card" style="border-bottom:4px solid var(--warning)"><span class="grade-val" id="astRetrasos">0</span><span class="grade-sub">Retrasos</span></div>
+        <div class="grade-card" style="border-bottom:4px solid var(--info)"><span class="grade-val" id="astLicencias">0</span><span class="grade-sub">Licencias</span></div>
+        <div class="grade-card" style="background:#F8FAFC;border-bottom:4px solid var(--ser)"><span class="grade-val" id="astEstado" style="font-size:18px;margin-top:4px">Normal</span><span class="grade-sub">Estado General</span></div>
+      </div>
+      <div id="astAlertBox" class="alert-box">
+        <div style="margin-bottom:8px">Seguimiento Directivo: <span id="astSeguimiento"></span></div>
+        <div>Acta de Compromiso (Padres): <span id="astFirma"></span></div>
+      </div>
+    </div>
+
+    <!-- Observados -->
+    <section class="acc" id="acc-observados">
+      <button class="acc-head" onclick="toggleSection('observados')" aria-expanded="false">
+        <span class="acc-ico" style="--g1:#0277BD;--g2:#01579B">📋</span>
+        <span class="acc-ttl" id="observadosTitle">Seguimiento y Observaciones</span>
+        <span class="acc-badge" id="badgeObservados">—</span>
+        <span class="acc-chev">⌄</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+        <div id="observadosBox"></div>
+      </div></div></div>
+    </section>
+
+    <!-- Conducta -->
+    <section class="acc" id="acc-conducta">
+      <button class="acc-head" onclick="toggleSection('conducta')" aria-expanded="false">
+        <span class="acc-ico" style="--g1:#D32F2F;--g2:#991B1B">⚖️</span>
+        <span class="acc-ttl">Evaluación de Conducta (Dimensión del SER)</span>
+        <span class="acc-badge" id="badgeConducta"></span>
+        <span class="acc-chev">⌄</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad"><div class="cuotas-panel">
+        <div class="cond-trim-tabs">
+          <button class="cond-tab active" id="condTab1" onclick="cambiarTrimestreConducta(1)">1er Trimestre</button>
+          <button class="cond-tab" id="condTab2" onclick="cambiarTrimestreConducta(2)">2do Trimestre</button>
+          <button class="cond-tab" id="condTab3" onclick="cambiarTrimestreConducta(3)">3er Trimestre</button>
+        </div>
+        <label style="color:var(--cbsc-red)">Valoración de Conducta (Puntos)</label>
+        <div class="process-grid" id="condNiveles" style="margin-bottom:18px"></div>
+        <label>Etiquetas de observación (selección múltiple)</label>
+        <div class="tags-grid" id="tagsGrid"></div>
+        <div id="condSugerido" style="font-size:12px;color:var(--muted);margin:6px 0 14px;font-style:italic"></div>
+        <div id="condInterpretacion" style="margin:0 0 14px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:15px;flex-wrap:wrap;gap:10px">
+          <div id="condFecha" style="font-size:12px;color:var(--muted);font-weight:600">Último registro: Ninguno</div>
+          <button class="btn-primary" id="btnGuardarCond" style="background:linear-gradient(135deg,var(--cbsc-red),#991B1B);width:auto;margin-top:0;padding:12px 24px" onclick="guardarConductaAction()">⚖️ Guardar Evaluación</button>
+        </div>
+      </div></div></div></div>
+    </section>
+
+    <!-- Convivencia Escolar y Sociometría ARS -->
+    <section class="acc" id="acc-convivencia">
+      <button class="acc-head" onclick="toggleSection('convivencia')" aria-expanded="false">
+        <span class="acc-ico" style="--g1:#0D9488;--g2:#0F766E">🤝</span>
+        <span class="acc-ttl">Convivencia Escolar y Sociometría ARS (Coie &amp; Dodge)</span>
+        <span class="acc-badge" id="badgeConvivencia">—</span>
+        <span class="acc-chev">⌄</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+        <div id="convivenciaBox"></div>
+      </div></div></div>
+    </section>
+
+    <!-- Ecosistema Digital CBSC 360° y Relación Aprendizaje-Bienestar -->
+    <section class="acc" id="acc-ecosistema">
+      <button class="acc-head" onclick="toggleSection('ecosistema')" aria-expanded="false">
+        <span class="acc-ico" style="--g1:#0284C7;--g2:#0A2540">🌐</span>
+        <span class="acc-ttl">Ecosistema 360°: Salud, Tiempo Pedagógico y Relación Aprendizaje ↔ Bienestar</span>
+        <span class="acc-badge" id="badgeEcosistema">—</span>
+        <span class="acc-chev">⌄</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+        <div id="ecosistemaBox"></div>
+      </div></div></div>
+    </section>
+
+    <!-- File Personal del Estudiante (Agendas Escaneadas, Citaciones, Actas y Drive) -->
+    <section class="acc" id="acc-filePersonal">
+      <button class="acc-head" onclick="toggleSection('filePersonal')" aria-expanded="false">
+        <span class="acc-ico" style="--g1:#7C3AED;--g2:#4C1D95">📂</span>
+        <span class="acc-ttl">File Personal del Estudiante (Agendas Escaneadas, Citaciones, Actas y Carpeta Drive)</span>
+        <span class="acc-badge" id="badgeFilePersonal">—</span>
+        <span class="acc-chev">⌄</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+        <div id="filePersonalBox"></div>
+      </div></div></div>
+    </section>
+
+    <!-- Gráfico -->
+    <section class="acc" id="acc-grafico">
+      <button class="acc-head" onclick="toggleSection('grafico')" aria-expanded="false">
+        <span class="acc-ico" style="--g1:#0277BD;--g2:#01579B">📈</span>
+        <span class="acc-ttl">Distribución del Curso, Límites y Tendencia</span>
+        <span class="acc-badge" id="badgeGrafico"></span>
+        <span class="acc-chev">⌄</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad"><div class="chart-panel">
+        <div id="materiaSelector" class="materia-chips"></div>
+        <div id="chartTitle" style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px"></div>
+        <div id="scatterChart"></div>
+        <div id="chartLegend" class="chart-legend"></div>
+        <div id="trendBox" class="trend-grid"></div>
+        <div id="trendAnalysis" class="chart-analysis" style="display:none"></div>
+      </div></div></div></div>
+    </section>
+
+    <!-- Cuotas -->
+    <section class="acc" id="acc-cuotas">
+      <button class="acc-head" onclick="toggleSection('cuotas')" aria-expanded="false">
+        <span class="acc-ico" style="--g1:#6c5ce7;--g2:#4834d4">💳</span>
+        <span class="acc-ttl">Obligaciones Administrativas (Cuotas)</span>
+        <span class="acc-badge" id="badgeCuotas"></span>
+        <span class="acc-chev">⌄</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+        <div id="cuotasBox" class="cuotas-panel"></div>
+      </div></div></div>
+    </section>
+
+    <!-- Historial -->
+    <section class="acc" id="acc-historial">
+      <button class="acc-head" onclick="toggleSection('historial')" aria-expanded="false">
+        <span class="acc-ico" style="--g1:#64748B;--g2:#475569">🗂️</span>
+        <span class="acc-ttl">Archivo Histórico (2023-2025)</span>
+        <span class="acc-badge" id="badgeHistorial">—</span>
+        <span class="acc-chev">⌄</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+        <div id="pdfBox" class="docs-flex"></div>
+      </div></div></div>
+    </section>
+
+    <!-- Analítica avanzada -->
+    <section class="acc" id="acc-analitica">
+      <button class="acc-head" onclick="toggleSection('analitica')" aria-expanded="false">
+        <span class="acc-ico" style="--g1:#6c5ce7;--g2:#4834d4">🔬</span>
+        <span class="acc-ttl">Analítica Avanzada: Aprendizaje, Tiempo Pedagógico y Bienestar Integral</span>
+        <span class="acc-badge" id="badgeAnalitica">5 perfiles · 8 hipótesis</span>
+        <span class="acc-chev">⌄</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad" style="padding:4px 0 18px">
+        <div style="padding:20px 24px;border-radius:14px;background:linear-gradient(135deg,#FBFAFF 0%,#F3EFFE 100%);border:1px solid #E0D4FC;margin-bottom:18px;position:relative;overflow:hidden">
+          <div style="position:absolute;top:-20px;right:-20px;font-size:90px;opacity:.08;line-height:1">🔬</div>
+          <div style="font-size:11px;font-weight:800;color:var(--ser);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px">Learning &amp; Wellbeing Analytics · Modelo Biopsicosocial ISO 21001</div>
+          <div style="font-family:Poppins;font-size:18px;font-weight:800;color:var(--mck-blue);margin-bottom:10px;line-height:1.3">Conectar el Aprendizaje con el Bienestar, la Salud y el Tiempo en Aula</div>
+          <div style="font-size:13px;color:var(--txt);line-height:1.7;max-width:880px">Esta sección integra la <strong>analítica del aprendizaje</strong> (rendimiento 1T/2T, evolución, SER y apoyos DUA) con la <strong>biometría del bienestar estudiantil</strong>: permanencia efectiva en aula (<strong>Pase de Pasillo Digital</strong>), salud física y somatización del estrés (<strong>Enfermería CBSC Care</strong>), integración grupal (<strong>Sociometría Coie &amp; Dodge</strong>) y corresponsabilidad presencial de los padres (<strong>Portería</strong>).</div>
+        </div>
+        <div class="analytics-tabs" id="anTabs">
+          <button class="an-tab active" onclick="switchAnTab(this,'radiografia')"><span style="font-size:14px">🧬</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.1"><span style="font-size:12.5px">Radiografía 5D y Cuadrante</span><span style="font-size:9.5px;font-weight:500;opacity:.7">¿Cómo aprende y cómo está?</span></span></button>
+          <button class="an-tab" onclick="switchAnTab(this,'hipotesis')"><span style="font-size:14px">🧪</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.1"><span style="font-size:12.5px">Contraste de 8 Hipótesis</span><span style="font-size:9.5px;font-weight:500;opacity:.7">¿Qué factores lo explican?</span></span></button>
+          <button class="an-tab" onclick="switchAnTab(this,'sugerencias')"><span style="font-size:14px">💡</span><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.1"><span style="font-size:12.5px">Intervención Pedagógica y Bienestar</span><span style="font-size:9.5px;font-weight:500;opacity:.7">¿Qué acciones articulamos?</span></span></button>
+        </div>
+        <div class="an-container">
+          <div class="an-pane active" id="an-radiografia"></div>
+          <div class="an-pane" id="an-hipotesis"></div>
+          <div class="an-pane" id="an-sugerencias"></div>
+        </div>
+      </div></div></div>
+    </section>
+
+    <!-- Generador IA -->
+    <section class="acc" id="acc-ia">
+      <button class="acc-head" onclick="toggleSection('ia')" aria-expanded="false">
+        <span class="acc-ico" style="--g1:#6c5ce7;--g2:#4834d4">🤖</span>
+        <span class="acc-ttl">Generador de Estrategias y Comunicados (IA)</span>
+        <span class="acc-badge" id="badgeIA">8 roles</span>
+        <span class="acc-chev">⌄</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner"><div class="acc-pad">
+        <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <a id="btnNotebook" target="_blank" class="btn-nav" style="background:linear-gradient(135deg,#0277BD,#01579B);margin:0;padding:8px 16px" title="Informes holísticos actualizados">📓 ABRIR NOTEBOOKLM</a>
+          <a href="https://gemini.google.com/" target="_blank" class="btn-nav" style="background:linear-gradient(135deg,#6c5ce7,#4834d4);margin:0;padding:8px 16px">✨ ABRIR ASISTENTE IA</a>
+        </div>
+        <div class="tutor-block">
+          <div class="section-title" style="margin:0 0 14px">📝 Registro del Tutor (alimenta el informe)</div>
+          <label>Dificultades que observo como tutor</label>
+          <textarea id="obsDificultades" rows="2" placeholder="Ej: le cuesta concentrarse, no entrega tareas, se aísla en recreos..."></textarea>
+          <label>Comunicación sostenida con los padres</label>
+          <textarea id="obsPadres" rows="2" placeholder="Ej: reunión 12/05, se acordó rutina de estudio; llamada 03/06 sin respuesta..."></textarea>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px">✍️ El prompt se enriquece y actualiza automáticamente mientras escribes.</div>
+        </div>
+        <div class="stakeholder-tabs" id="tabs">
+          <div class="tab active" onclick="switchTab(this,'consejo')">Conclusiones Consejo</div>
+          <div class="tab" onclick="switchTab(this,'holistico')">Informe Holístico</div>
+          <div class="tab" onclick="switchTab(this,'padres')">Carta a Padres</div>
+          <div class="tab" onclick="switchTab(this,'docentes')">Guía Docente</div>
+          <div class="tab" onclick="switchTab(this,'psicopedagogia')">Psicopedagogía</div>
+          <div class="tab" onclick="switchTab(this,'psicologia')">Psicología Educativa</div>
+          <div class="tab" onclick="switchTab(this,'convivencia')">Convivencia</div>
+          <div class="tab" onclick="switchTab(this,'direccion')">Dirección</div>
+        </div>
+        <div class="prompt-container">
+          <div class="prompt-box" id="pBox"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-primary" style="background:linear-gradient(135deg,var(--ser),#4834d4);margin-top:0;flex:1" onclick="regenerarPrompt()">🔄 Regenerar con observaciones</button>
+          <button class="btn-primary" style="background:linear-gradient(135deg,var(--success),#1b4d1e);margin-top:0;flex:1" onclick="copy()">📋 Copiar Instrucción para Gemini</button>
+        </div>
+      </div></div></div>
+    </section>
+
+  </div><!-- /output -->
+
+  <div class="footer">COLEGIO BRITÁNICO SANTA CRUZ - BOLIVIA<br>Plataforma interna protegida bajo estrictos controles de privacidad de datos.</div>
+</div>
+
+<!-- Modal de Incidencias -->
+<div id="modalIncidencias" style="display:none;position:fixed;inset:0;background:rgba(10,37,64,.55);z-index:4000;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:20px;max-width:760px;width:100%;max-height:82vh;overflow:auto;padding:28px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+    <button onclick="cerrarModalIncidencias()" style="position:absolute;top:14px;right:14px;border:none;background:#F1F5F9;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px;color:var(--muted)">✕</button>
+    <h3 style="font-family:Poppins;color:var(--mck-blue);margin:0 0 6px">🚨 Incidencias y Anomalías</h3>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 16px">Alertas registradas y anomalías detectadas por cruce de datos. Se deja constancia en la hoja <strong>INCIDENCIAS_ANOMALIAS</strong>.</p>
+    <div id="modalIncidenciasBody"></div>
+  </div>
+</div>
+
+<!-- Modal de Dirección (Generador Google Docs) -->
+<? if (typeof CBSC_USER_IS_ADMIN_OR_DIRECTOR !== 'undefined' && CBSC_USER_IS_ADMIN_OR_DIRECTOR) { ?>
+<div id="modalDireccion" style="display:none;position:fixed;inset:0;background:rgba(10,37,64,.65);z-index:4500;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:20px;max-width:720px;width:100%;max-height:85vh;overflow:auto;padding:28px;position:relative;box-shadow:0 25px 60px rgba(0,0,0,.35)">
+    <button onclick="cerrarModalDireccion()" style="position:absolute;top:16px;right:16px;border:none;background:#F1F5F9;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:16px;color:var(--muted)">✕</button>
+    
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--cbsc-blue),var(--mck-blue));display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px">🏛️</div>
+      <div>
+        <h3 style="font-family:Poppins;color:var(--cbsc-blue);margin:0;font-size:18px">Panel de Gestión de Informes de Dirección</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0">Generador Oficial de Informes en Google Docs (Landscape · ISO 21001)</p>
+      </div>
+    </div>
+
+    <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:16px;margin:16px 0">
+      <div style="font-size:13px;color:#334155;line-height:1.5;margin-bottom:14px">
+        Genera un <strong>Documento Oficial de Google Docs en formato Horizontal (Tamaño Carta)</strong> con la trazabilidad cualitativa y cuantitativa de todos los estudiantes reprobados, listo para descargos con padres de familia o auditorías distritales.
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+        <div>
+          <label style="font-weight:700;font-size:11px">1. Nivel Educativo</label>
+          <select id="dirFiltroNivel" style="width:100%;padding:9px;border-radius:8px;border:1px solid #CBD5E1;font-family:inherit;font-size:13px">
+            <option value="TODOS">🏫 Toda la Institución (Primaria y Secundaria)</option>
+            <option value="SECUNDARIA">🎓 Solo Secundaria</option>
+            <option value="PRIMARIA">🎒 Solo Primaria</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-weight:700;font-size:11px">2. Criterio de Reprobación</label>
+          <select id="dirCriterioRep" style="width:100%;padding:9px;border-radius:8px;border:1px solid #CBD5E1;font-family:inherit;font-size:13px">
+            <option value="AMBOS">🔴 Reprobados en 2 o más trimestres (Persistente / Crítico)</option>
+            <option value="CUALQUIERA">⚠️ Reprobados en 1T, 2T o 3T (Alerta Temprana Integral)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;background:#fff;padding:12px;border-radius:8px;border:1px solid #E2E8F0;font-size:12px;color:#475569">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;text-transform:none;font-weight:600">
+          <input type="checkbox" id="dirCheckConducta" checked style="width:auto"> Incluir Trazabilidad y Calificación de Conducta
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;text-transform:none;font-weight:600">
+          <input type="checkbox" id="dirCheckApoyo" checked style="width:auto"> Incluir Diagnóstico de Aula de Apoyo y Adaptaciones Curriculares (DUA)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;text-transform:none;font-weight:600">
+          <input type="checkbox" id="dirCheckFirmas" checked style="width:auto"> Incluir Casillas Formales de Firmas (Dirección, Tutor, Psicología, PPFF)
+        </label>
+      </div>
+    </div>
+
+    <!-- Barra de progreso / Estado -->
+    <div id="dirProgressBox" style="display:none;margin-bottom:16px;text-align:center;padding:16px;background:#EFF6FF;border-radius:12px;border:1px solid #BFDBFE">
+      <div class="spinner" style="margin:0 auto 10px;width:32px;height:32px"></div>
+      <div style="font-weight:700;color:var(--mck-blue);font-size:13px" id="dirProgressText">Generando documento en Google Docs...</div>
+      <div style="font-size:11px;color:#64748B;margin-top:4px">Cruzando datos de notas por dimensión, asistencia, conducta e incidencias.</div>
+    </div>
+
+    <!-- Resultado / Enlaces de Descarga -->
+    <div id="dirResultBox" style="display:none;margin-bottom:16px;padding:16px;background:#ECFDF5;border-radius:12px;border:1px solid #A7F3D0">
+      <div style="font-weight:700;color:var(--success);font-size:14px;margin-bottom:6px" id="dirResultTitle">✅ Documento Oficial Generado con Éxito</div>
+      <div style="font-size:12px;color:#065F46;margin-bottom:12px" id="dirResultDetails">Se consolidaron todos los casos solicitados.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a id="dirLinkDoc" href="#" target="_blank" class="btn-primary" style="flex:1;text-align:center;margin:0;background:var(--cbsc-blue);text-decoration:none">📄 Abrir en Google Docs</a>
+        <a id="dirLinkPdf" href="#" target="_blank" class="btn-primary" style="flex:1;text-align:center;margin:0;background:var(--cbsc-red);text-decoration:none">📥 Descargar PDF Directo</a>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button onclick="cerrarModalDireccion()" style="padding:10px 18px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:600;color:var(--muted)">Cerrar</button>
+      <button id="dirBtnGenerar" onclick="ejecutarGeneracionDocsDireccion()" class="btn-primary" style="margin:0;width:auto;padding:10px 24px;background:linear-gradient(135deg,var(--cbsc-blue),var(--mck-blue))">📑 Generar Informe Oficial en Google Docs</button>
+    </div>
+
+  </div>
+</div>
+<? } ?>
+
+<!-- Toast de notificaciones -->
+<div id="toast"></div>
+
+<!-- Modal Motor de Listas y Descargas Masivas -->
+<? if (typeof CBSC_USER_IS_ADMIN_OR_DIRECTOR !== 'undefined' && CBSC_USER_IS_ADMIN_OR_DIRECTOR) { ?>
+<div id="modalDescargas" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;background:rgba(10,37,64,0.75);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:5000;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
+    <div style="background:#ffffff;border-radius:20px;max-width:920px;width:100%;max-height:88vh;overflow-y:auto;position:relative;box-shadow:0 25px 65px rgba(0,0,0,0.4);margin:auto">
+      
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1.5px solid #E2E8F0;background:#F8FAFC;border-radius:20px 20px 0 0;position:sticky;top:0;z-index:10">
+        <h3 style="margin:0;font-size:17px;color:#0A2540;font-family:Poppins,sans-serif;display:flex;align-items:center;gap:10px">
+          <span>📋</span> Motor Configurable de Listas, Actas e Informes CBSC
+        </h3>
+        <button onclick="cerrarModalDescargasMasivas()" style="border:none;background:#E2E8F0;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px;color:#475569;display:flex;align-items:center;justify-content:center">✕</button>
+      </div>
+
+      <div style="padding:22px">
+        <!-- Filtros -->
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;margin-bottom:18px">
+          <div style="font-weight:700;color:var(--mck-blue);font-size:12px;text-transform:uppercase;margin-bottom:12px">
+            🎛️ 1. Configuración de Filtros Multi-Criterio
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#64748B">Nivel Educativo</label>
+              <select id="filtroNivel" onchange="onFiltroDescargasChange()" style="width:100%;padding:9px;border:1.5px solid #CBD5E1;border-radius:8px;font-weight:600;font-family:inherit">
+                <option value="TODOS">🌐 Todos los Niveles</option>
+                <option value="PRIMARIA">🏫 Primaria</option>
+                <option value="SECUNDARIA">🎓 Secundaria</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#64748B">Turno</label>
+              <select id="filtroTurno" onchange="onFiltroDescargasChange()" style="width:100%;padding:9px;border:1.5px solid #CBD5E1;border-radius:8px;font-weight:600;font-family:inherit">
+                <option value="TODOS">☀️/🌙 Ambos Turnos</option>
+                <option value="TM">☀️ Mañana (TM)</option>
+                <option value="TT">🌙 Tarde (TT)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#64748B">Curso Específico</label>
+              <select id="filtroCurso" onchange="onFiltroDescargasChange()" style="width:100%;padding:9px;border:1.5px solid #CBD5E1;border-radius:8px;font-weight:600;font-family:inherit">
+                <option value="TODOS">📚 Todos los Cursos</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#64748B">Nivel de Riesgo Pedagógico</label>
+              <select id="filtroRiesgo" onchange="onFiltroDescargasChange()" style="width:100%;padding:9px;border:1.5px solid #CBD5E1;border-radius:8px;font-weight:700;font-family:inherit">
+                <option value="TODOS">📋 Todos los Estudiantes</option>
+                <option value="ALTO" style="color:#B91C1C">🚨 Riesgo Alto (≥2 Reprobadas / Conducta Crítica)</option>
+                <option value="MEDIO" style="color:#D97706">⚠️ Riesgo Medio (1 Reprobada / En Riesgo)</option>
+                <option value="BAJO" style="color:#15803D">🟢 Riesgo Bajo / Regular</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tipo de Documento -->
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;margin-bottom:18px">
+          <div style="font-weight:700;color:var(--mck-blue);font-size:12px;text-transform:uppercase;margin-bottom:12px">
+            📑 2. Tipo de Documento / Reporte a Descargar
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px">
+            <label style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #CBD5E1;padding:10px 12px;border-radius:8px;cursor:pointer">
+              <input type="radio" name="tipoDescargaRadio" value="ACTAS_COMPROMISO" checked>
+              <div>
+                <strong style="font-size:12px;color:#0A2540">📄 Actas de Compromiso (PDF)</strong>
+                <div style="font-size:10.5px;color:#64748B">Solo Acta formal con acuerdos y 3 firmas (1 pág/alumno)</div>
+              </div>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #CBD5E1;padding:10px 12px;border-radius:8px;cursor:pointer">
+              <input type="radio" name="tipoDescargaRadio" value="INFORMES_PADRES">
+              <div>
+                <strong style="font-size:12px;color:#0A2540">👨‍👩‍👧 Informes Pedagógicos para Padres (PDF)</strong>
+                <div style="font-size:10.5px;color:#64748B">Fortalezas, áreas de mejora y tips para el hogar sin notas</div>
+              </div>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #CBD5E1;padding:10px 12px;border-radius:8px;cursor:pointer">
+              <input type="radio" name="tipoDescargaRadio" value="DOSSIER_FAMILIAR">
+              <div>
+                <strong style="font-size:12px;color:#0A2540">📑 Dossier Familiar Completo (2 en 1)</strong>
+                <div style="font-size:10.5px;color:#64748B">Pág 1: Informe Pedagógico + Pág 2: Acta de Compromiso</div>
+              </div>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #CBD5E1;padding:10px 12px;border-radius:8px;cursor:pointer">
+              <input type="radio" name="tipoDescargaRadio" value="CITACIONES">
+              <div>
+                <strong style="font-size:12px;color:#0A2540">📋 Planilla de Citación a Padres</strong>
+                <div style="font-size:10.5px;color:#64748B">Listado con materias a reforzar y espacio para firma</div>
+              </div>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #CBD5E1;padding:10px 12px;border-radius:8px;cursor:pointer">
+              <input type="radio" name="tipoDescargaRadio" value="SEGUIMIENTO_DUA">
+              <div>
+                <strong style="font-size:12px;color:#0A2540">🧩 Planilla de Seguimiento DUA</strong>
+                <div style="font-size:10.5px;color:#64748B">Adaptaciones curriculares y apoyos complementarios</div>
+              </div>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #CBD5E1;padding:10px 12px;border-radius:8px;cursor:pointer">
+              <input type="radio" name="tipoDescargaRadio" value="RIESGO_LEGAL">
+              <div>
+                <strong style="font-size:12px;color:#0A2540">🚨 Auditoría RM 0001 (Riesgo Legal)</strong>
+                <div style="font-size:10.5px;color:#64748B">Verificación de apoyo complementario y comunicación</div>
+              </div>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #CBD5E1;padding:10px 12px;border-radius:8px;cursor:pointer">
+              <input type="radio" name="tipoDescargaRadio" value="DIRECTORIO">
+              <div>
+                <strong style="font-size:12px;color:#0A2540">📊 Directorio con Diagnóstico</strong>
+                <div style="font-size:10.5px;color:#64748B">Resumen de reprobadas, conducta y estado general</div>
+              </div>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #CBD5E1;padding:10px 12px;border-radius:8px;cursor:pointer">
+              <input type="radio" name="tipoDescargaRadio" value="CSV_EXCEL">
+              <div>
+                <strong style="font-size:12px;color:#0A2540">📥 Exportar a Excel (CSV)</strong>
+                <div style="font-size:10.5px;color:#64748B">Base de datos tabular completa con todos los campos</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Vista Previa -->
+        <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:14px;margin-bottom:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+            <div id="descargasCountMsg" style="font-weight:700;color:#0A2540;font-size:13px">
+              🔍 Calculando estudiantes coincidentes...
+            </div>
+            <div id="descargasBadges" style="display:flex;gap:6px"></div>
+          </div>
+          <div id="descargasPreviewTable" style="max-height:160px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:6px">
+            <table style="width:100%;border-collapse:collapse;font-size:11px">
+              <thead style="background:#0A2540;color:#fff;position:sticky;top:0">
+                <tr>
+                  <th style="padding:6px 8px;text-align:left">Código</th>
+                  <th style="padding:6px 8px;text-align:left">Estudiante</th>
+                  <th style="padding:6px 8px;text-align:left">Curso</th>
+                  <th style="padding:6px 8px;text-align:left">Riesgo</th>
+                  <th style="padding:6px 8px;text-align:left">Materias Críticas</th>
+                </tr>
+              </thead>
+              <tbody id="descargasPreviewTbody">
+                <tr><td colspan="5" style="text-align:center;padding:12px;color:#64748B">Cargando datos...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center">
+          <button onclick="cerrarModalDescargasMasivas()" style="padding:10px 18px;border:1.5px solid #CBD5E1;background:#fff;border-radius:8px;font-weight:600;cursor:pointer">
+            Cancelar
+          </button>
+          <button id="btnEjecutarDescargaMasiva" onclick="ejecutarDescargaMasivaAction()" class="btn-primary" style="background:linear-gradient(135deg,#0A2540,#0277BD);width:auto;margin:0;padding:12px 26px;font-size:13px;display:flex;align-items:center;gap:8px">
+            <span>📥</span> Descargar Documento
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+<? } ?>
+
+
+<!-- ==========================================================
+     🔬 MODAL DE INVESTIGACIÓN PEDAGÓGICA Y ANALÍTICA AVANZADA
+     ========================================================== -->
+<? if (typeof CBSC_USER_IS_ADMIN_OR_DIRECTOR !== 'undefined' && CBSC_USER_IS_ADMIN_OR_DIRECTOR) { ?>
+<div id="modalInvestigacion" style="display:none;position:fixed;inset:0;width:100vw;height:100vh;background:rgba(10,37,64,0.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:5000;align-items:center;justify-content:center;padding:15px;box-sizing:border-box">
+  <div style="background:#ffffff;border-radius:20px;max-width:1220px;width:100%;max-height:92vh;overflow-y:auto;position:relative;box-shadow:0 25px 70px rgba(0,0,0,0.5);margin:auto;display:flex;flex-direction:column">
+    
+    <!-- Encabezado del Modal -->
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1.5px solid #E2E8F0;background:linear-gradient(135deg,#0A2540,#1E1B4B);color:#fff;border-radius:20px 20px 0 0;position:sticky;top:0;z-index:30">
+      <div>
+        <h3 style="margin:0;font-size:18px;font-family:Poppins,sans-serif;color:#fff;display:flex;align-items:center;gap:10px">
+          <span>🔬</span> ESTUDIO DE INVESTIGACIÓN PEDAGÓGICA Y ANALÍTICA DE APRENDIZAJE
+        </h3>
+        <p style="margin:3px 0 0;font-size:11.5px;color:#93C5FD;font-family:Inter,sans-serif">
+          Cruce Multivariado de Variables · Validación de Hipótesis · Dispersión · Nube Semántica Cualitativa · Tablas Dinámicas (CBSC · ISO 21001)
+        </p>
+      </div>
+      <button onclick="cerrarModalInvestigacion()" style="border:none;background:rgba(255,255,255,0.15);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px;color:#fff;display:flex;align-items:center;justify-content:center;transition:all .2s">✕</button>
+    </div>
+
+    <!-- Contenido Scrollable -->
+    <div style="padding:20px 24px;background:#F8FAFC;flex:1">
+
+      <!-- Barra de Filtros Globales del Estudio -->
+      <div style="background:#fff;border:1px solid #CBD5E1;border-radius:12px;padding:14px 18px;margin-bottom:18px;box-shadow:0 2px 6px rgba(0,0,0,0.04)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+          <span style="font-weight:700;color:#0A2540;font-size:12px;text-transform:uppercase;letter-spacing:0.5px">
+            🎛️ Filtros Poblacionales del Estudio
+          </span>
+          <span id="invFiltroStatus" style="font-size:11px;color:#64748B"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:flex-end">
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px">Nivel</label>
+            <select id="invFiltroNivel" onchange="onFiltroInvestigacionNivelChange()" style="padding:8px 10px;border-radius:8px;border:1.5px solid #CBD5E1;font-weight:600;width:100%">
+              <option value="TODOS">🌐 Todos los Niveles</option>
+              <option value="PRIMARIA">🏫 Primaria</option>
+              <option value="SECUNDARIA">🎓 Secundaria</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px">Turno</label>
+            <select id="invFiltroTurno" onchange="onFiltroInvestigacionTurnoChange()" style="padding:8px 10px;border-radius:8px;border:1.5px solid #CBD5E1;font-weight:600;width:100%">
+              <option value="TODOS">☀️/🌙 Ambos Turnos</option>
+              <option value="TM">☀️ Turno Mañana (TM)</option>
+              <option value="TT">🌙 Turno Tarde (TT)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px">Curso</label>
+            <select id="invFiltroCurso" onchange="onFiltroInvestigacionChange()" style="padding:8px 10px;border-radius:8px;border:1.5px solid #CBD5E1;font-weight:600;width:100%">
+              <option value="TODOS">📚 Todos los Cursos</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px">Nivel de Riesgo</label>
+            <select id="invFiltroRiesgo" onchange="onFiltroInvestigacionChange()" style="padding:8px 10px;border-radius:8px;border:1.5px solid #CBD5E1;font-weight:700;width:100%">
+              <option value="TODOS">📋 Todos los Segmentos</option>
+              <option value="ALTO" style="color:#DC2626">🚨 Riesgo Alto (≥2 Reprobadas)</option>
+              <option value="MEDIO" style="color:#D97706">⚠️ Riesgo Medio (1 Reprobada / Conducta)</option>
+              <option value="BAJO" style="color:#16A34A">🟢 Desempeño Regular</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px">💳 Cuotas / Mora</label>
+            <select id="invFiltroMora" onchange="onFiltroInvestigacionChange()" style="padding:8px 10px;border-radius:8px;border:1.5px solid #CBD5E1;font-weight:700;width:100%">
+              <option value="TODOS">💳 Todas las Cuotas</option>
+              <option value="AL_DIA">✅ Al Día / Completo</option>
+              <option value="CON_MORA" style="color:#D97706">⚠️ Con Mora (≥1 cuota atrasada)</option>
+              <option value="MORA_SEVERA" style="color:#DC2626">🚨 Debe más de 1 cuota (≥2 cuotas)</option>
+              <option value="MORA_CRITICA" style="color:#7F1D1D">🚨 Mora Crítica (≥3 cuotas)</option>
+              <option value="SIN_PAGOS" style="color:#1E293B">❌ Sin Pagos (0 cuotas)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px">📉 Rendimiento Trimestral</label>
+            <select id="invFiltroRendimiento" onchange="onFiltroInvestigacionChange()" style="padding:8px 10px;border-radius:8px;border:1.5px solid #CBD5E1;font-weight:700;width:100%">
+              <option value="TODOS">📊 Todo Desempeño</option>
+              <option value="PROMEDIO_BAJO" style="color:#DC2626">📉 Promedio Bajo (< 60 pts)</option>
+              <option value="PROMEDIO_BAJO_1T" style="color:#DC2626">📉 Promedio 1er Trimestre (< 60 pts)</option>
+              <option value="PROMEDIO_BAJO_2T" style="color:#DC2626">📉 Promedio 2do Trimestre (< 60 pts)</option>
+              <option value="PROMEDIO_BAJO_CUALQUIERA" style="color:#DC2626">⚠️ Promedio < 60 pts en 1T o 2T</option>
+              <option value="OFICIAL_REPROB" style="color:#7F1D1D">🚨 Reprobado Oficial (< 51 pts)</option>
+              <option value="CON_REPROB_1T" style="color:#DC2626">❌ Reprobadas en 1er Trimestre</option>
+              <option value="CON_REPROB_2T" style="color:#DC2626">❌ Reprobadas en 2do Trimestre</option>
+              <option value="CON_REPROB_AMBOS" style="color:#7F1D1D">🚨 Reprobadas en 1T y 2T</option>
+              <option value="CON_REPROB_CUALQUIERA" style="color:#D97706">⚠️ Reprobadas en 1T o 2T</option>
+              <option value="PROM_EXCELENTE" style="color:#059669">🏆 Promedio Alto (≥ 80 pts)</option>
+            </select>
+          </div>
+          <div>
+            <button onclick="cargarDatasetInvestigacion(true)" class="btn-primary" style="margin:0;padding:9px 16px;background:linear-gradient(135deg,#0A2540,#0277BD);font-size:12px;font-weight:700;width:100%;height:38px;display:flex;align-items:center;justify-content:center;gap:6px">
+              <span>🔄</span> Recalcular Datos
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Cruces Rápidos y Accesos Directos -->
+        <div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed #E2E8F0;flex-wrap:wrap;align-items:center">
+          <span style="font-size:11px;font-weight:700;color:#64748B">⚡ Cruces Rápidos Aprendizaje ↔ Bienestar:</span>
+          <button type="button" onclick="aplicarPresetFugaAulaYReprobacion()" style="background:#EFF6FF;color:#0284C7;border:1.5px solid #BAE6FD;border-radius:20px;padding:5px 14px;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s">
+            <span>🚶‍♂️</span> Tiempo Pedagógico (Pasillo) vs Rendimiento
+          </button>
+          <button type="button" onclick="aplicarPresetSaludYSomatizacion()" style="background:#ECFDF5;color:#059669;border:1.5px solid #A7F3D0;border-radius:20px;padding:5px 14px;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s">
+            <span>🩺</span> Salud / Somatización vs Aprendizaje
+          </button>
+          <button type="button" onclick="aplicarPresetMenos60YCuotas()" style="background:#FEF2F2;color:#DC2626;border:1.5px solid #FECACA;border-radius:20px;padding:5px 14px;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s">
+            <span>🚨</span> Promedio &lt; 60 pts y Deuda &gt; 1 cuota
+          </button>
+          <button type="button" onclick="aplicarPresetReprobadasYMora()" style="background:#FFFBEB;color:#D97706;border:1.5px solid #FDE68A;border-radius:20px;padding:5px 14px;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s">
+            <span>⚠️</span> Reprobadas 1T/2T y Con Mora
+          </button>
+          <button type="button" onclick="aplicarPresetRestablecer()" style="background:#F1F5F9;color:#475569;border:1.5px solid #CBD5E1;border-radius:20px;padding:5px 14px;font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s">
+            <span>🔄</span> Restablecer Filtros
+          </button>
+        </div>
+      </div>
+
+      <!-- Cinta de KPIs Globales de la Muestra -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px">
+        <div class="inv-kpi-card" onclick="cambiarTabInvestigacion('estudiantes')" style="cursor:pointer" title="Haz clic para ver la nómina de estudiantes">
+          <div class="inv-kpi-label">Población Muestra 📋</div>
+          <div class="inv-kpi-val" id="invKpiTotal">—</div>
+          <div class="inv-kpi-sub" style="color:#0284C7;font-weight:600">Ver nómina de alumnos ↗</div>
+        </div>
+        <div class="inv-kpi-card">
+          <div class="inv-kpi-label">Promedio 1T</div>
+          <div class="inv-kpi-val" id="invKpiP1" style="color:#1E293B">—</div>
+          <div class="inv-kpi-sub">Nota media /100</div>
+        </div>
+        <div class="inv-kpi-card">
+          <div class="inv-kpi-label">Promedio 2T</div>
+          <div class="inv-kpi-val" id="invKpiP2" style="color:#0284C7">—</div>
+          <div class="inv-kpi-sub" id="invKpiDelta">Δ Evolución</div>
+        </div>
+        <div class="inv-kpi-card">
+          <div class="inv-kpi-label">Tasa Reprobación</div>
+          <div class="inv-kpi-val" id="invKpiRep" style="color:#DC2626">—</div>
+          <div class="inv-kpi-sub" id="invKpiRepSub">≥ 1 materia</div>
+        </div>
+        <div class="inv-kpi-card">
+          <div class="inv-kpi-label">Conducta Media</div>
+          <div class="inv-kpi-val" id="invKpiCond" style="color:#7C3AED">—</div>
+          <div class="inv-kpi-sub">Escala aula /100</div>
+        </div>
+        <div class="inv-kpi-card">
+          <div class="inv-kpi-label">Tiempo Efectivo ⏱️</div>
+          <div class="inv-kpi-val" id="invKpiItpe" style="color:#0284C7">—</div>
+          <div class="inv-kpi-sub" id="invKpiPasilloSub">Permanencia aula</div>
+        </div>
+        <div class="inv-kpi-card">
+          <div class="inv-kpi-label">Bienestar / Salud 🩺</div>
+          <div class="inv-kpi-val" id="invKpiBienestar" style="color:#059669">—</div>
+          <div class="inv-kpi-sub" id="invKpiEnfermeriaSub">CBSC Care /100</div>
+        </div>
+        <div class="inv-kpi-card">
+          <div class="inv-kpi-label">Inasistencias</div>
+          <div class="inv-kpi-val" id="invKpiFaltas" style="color:#D97706">—</div>
+          <div class="inv-kpi-sub">Faltas acumuladas</div>
+        </div>
+        <div class="inv-kpi-card">
+          <div class="inv-kpi-label">Población DUA</div>
+          <div class="inv-kpi-val" id="invKpiDua" style="color:#059669">—</div>
+          <div class="inv-kpi-sub">Con adaptación</div>
+        </div>
+        <div class="inv-kpi-card" onclick="cambiarTabInvestigacion('estudiantes')" style="cursor:pointer" title="Ver estudiantes con mora">
+          <div class="inv-kpi-label">Mora de Cuotas 💳</div>
+          <div class="inv-kpi-val" id="invKpiMora" style="color:#DC2626">—</div>
+          <div class="inv-kpi-sub" id="invKpiMoraSub">Con cuotas pend.</div>
+        </div>
+      </div>
+
+      <!-- Barra de Pestañas del Módulo -->
+      <div style="display:flex;gap:6px;border-bottom:2px solid #CBD5E1;margin-bottom:18px;overflow-x:auto;padding-bottom:2px">
+        <button onclick="cambiarTabInvestigacion('estudiantes')" id="invTabBtn-estudiantes" class="inv-tab-btn active">
+          📋 Lista Nominal de Estudiantes
+        </button>
+        <button onclick="cambiarTabInvestigacion('dispersion')" id="invTabBtn-dispersion" class="inv-tab-btn">
+          📈 Cruce y Dispersión
+        </button>
+        <button onclick="cambiarTabInvestigacion('pivot')" id="invTabBtn-pivot" class="inv-tab-btn">
+          📊 Tablas Dinámicas
+        </button>
+        <button onclick="cambiarTabInvestigacion('hipotesis')" id="invTabBtn-hipotesis" class="inv-tab-btn">
+          🧪 Validación de Hipótesis
+        </button>
+        <button onclick="cambiarTabInvestigacion('nube')" id="invTabBtn-nube" class="inv-tab-btn">
+          ☁️ Nube de Palabras Cualitativa
+        </button>
+        <button onclick="cambiarTabInvestigacion('sintesis')" id="invTabBtn-sintesis" class="inv-tab-btn">
+          📑 Síntesis Ejecutiva
+        </button>
+      </div>
+
+      <!-- PESTAÑA 1: LISTA NOMINAL DE ESTUDIANTES IDENTIFICADOS -->
+      <div id="invPanel-estudiantes" class="inv-panel" style="display:block">
+        <div style="background:#fff;border:1px solid #CBD5E1;border-radius:12px;padding:16px;margin-bottom:14px">
+          
+          <!-- Barra Superior de Acciones de la Tabla -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <h4 style="margin:0;font-size:15px;color:#0A2540;font-weight:700">
+                📋 Nómina de Estudiantes (<span id="invStudentCount">0</span>)
+              </h4>
+              <div style="position:relative;display:inline-block">
+                <input type="text" id="invStudentSearch" oninput="filtrarTablaEstudiantesEnVivo()" placeholder="🔍 Buscar por nombre, curso o código..." style="padding:6px 12px;border-radius:8px;border:1.5px solid #CBD5E1;font-size:12px;width:240px">
+              </div>
+            </div>
+            
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" onclick="copiarTablaEstudiantesPortapapeles()" class="btn-secondary" style="margin:0;width:auto;padding:7px 14px;font-size:12px;background:#F1F5F9;color:#334155;border:1.5px solid #CBD5E1;border-radius:8px;display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:600">
+                <span>📋</span> Copiar Tabla (Excel)
+              </button>
+              <button type="button" onclick="exportarEstudiantesFiltradosCSV()" class="btn-primary" style="margin:0;width:auto;padding:7px 14px;font-size:12px;background:#059669;display:flex;align-items:center;gap:5px;border-radius:8px;cursor:pointer">
+                <span>📥</span> Descargar CSV / Excel
+              </button>
+              <button type="button" onclick="imprimirListaEstudiantes()" class="btn-primary" style="margin:0;width:auto;padding:7px 14px;font-size:12px;background:#0A2540;display:flex;align-items:center;gap:5px;border-radius:8px;cursor:pointer">
+                <span>🖨️</span> Imprimir Lista
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabla de Estudiantes -->
+          <div style="max-height:460px;overflow-y:auto;overflow-x:auto;border:1px solid #E2E8F0;border-radius:8px">
+            <table class="inv-pivot-table" id="invStudentTableElement" style="min-width:1080px">
+              <thead>
+                <tr>
+                  <th style="width:36px;text-align:center">#</th>
+                  <th onclick="ordenarTablaEstudiantesCol('id')" style="width:85px">Código ⇕</th>
+                  <th onclick="ordenarTablaEstudiantesCol('nombre')" style="min-width:190px">Estudiante ⇕</th>
+                  <th onclick="ordenarTablaEstudiantesCol('curso')" style="width:125px">Curso / Turno ⇕</th>
+                  <th onclick="ordenarTablaEstudiantesCol('prom1')" style="text-align:center;width:65px">1T ⇕</th>
+                  <th onclick="ordenarTablaEstudiantesCol('prom2')" style="text-align:center;width:65px">2T ⇕</th>
+                  <th onclick="ordenarTablaEstudiantesCol('promActual')" style="text-align:center;width:85px">Promedio ⇕</th>
+                  <th onclick="ordenarTablaEstudiantesCol('reprobTotal')" style="text-align:center;width:95px">Reprob. ⇕</th>
+                  <th onclick="ordenarTablaEstudiantesCol('indiceTiempoEfectivo')" style="text-align:center;width:95px" title="Índice de Tiempo Pedagógico Efectivo y Minutos Fuera">ITPE / Aula ⇕</th>
+                  <th onclick="ordenarTablaEstudiantesCol('indiceBienestar')" style="text-align:center;width:95px" title="Índice de Bienestar Biopsicosocial y Atenciones Enfermería">Bienestar ⇕</th>
+                  <th onclick="ordenarTablaEstudiantesCol('cuotasAtrasadas')" style="text-align:center;width:90px">Mora ⇕</th>
+                  <th onclick="ordenarTablaEstudiantesCol('conducta')" style="text-align:center;width:70px">Cond. ⇕</th>
+                  <th onclick="ordenarTablaEstudiantesCol('nivelRiesgo')" style="text-align:center;width:85px">Riesgo ⇕</th>
+                </tr>
+              </thead>
+              <tbody id="invStudentTbody">
+                <!-- Inyectado por renderizarTablaEstudiantes() -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mensaje de Estado Vacío (Empty State) -->
+          <div id="invStudentEmptyState" style="display:none;padding:30px 20px;text-align:center;background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:8px;margin-top:10px">
+            <!-- Inyectado dinámicamente con sugerencias y botones de corrección -->
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PESTAÑA 2: CRUCE DE VARIABLES Y DISPERSIÓN (SCATTER PLOT) -->
+      <div id="invPanel-dispersion" class="inv-panel" style="display:none">
+        <div style="background:#fff;border:1px solid #CBD5E1;border-radius:12px;padding:16px;margin-bottom:14px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px">
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#0A2540">Eje X (Variable Predictora / Cruce)</label>
+              <select id="invScatterX" onchange="renderizarGraficoDispersion()" style="padding:8px;border-radius:8px;border:1.5px solid #CBD5E1;font-weight:600">
+                <option value="indiceTiempoEfectivo">⏱️ Tiempo Pedagógico Efectivo en Aula (ITPE %)</option>
+                <option value="minutosPasillo">🚶 Minutos Fuera de Aula (Pases de Pasillo)</option>
+                <option value="pasesCount">🚶 Número de Pases de Pasillo</option>
+                <option value="indiceBienestar">🩺 Índice de Bienestar Biopsicosocial (/100)</option>
+                <option value="atencionesEnfermeria">🩺 Atenciones Clínicas en Enfermería (CBSC Care)</option>
+                <option value="somatizacionCount">🧠 Consultas por Somatización (Cefalea / Estomacal)</option>
+                <option value="visitasPorteria">👨‍👩‍👧 Visitas de Padres en Garita (Portería)</option>
+                <option value="cuotasAtrasadas" selected>⚠️ Cuotas Atrasadas (Mora administrativa)</option>
+                <option value="cuotasPagadas">💳 Cuotas Pagadas (N° cuotas canceladas)</option>
+                <option value="pctCuotas">📊 % de Cuotas Canceladas (%)</option>
+                <option value="prom1">Promedio 1er Trimestre (/100 pts)</option>
+                <option value="prom2">Promedio 2do Trimestre (/100 pts)</option>
+                <option value="reprob1">Materias Reprobadas 1T</option>
+                <option value="reprob2">Materias Reprobadas 2T</option>
+                <option value="reprobTotal">Total Materias Reprobadas (1T + 2T)</option>
+                <option value="conducta">Conducta en Aula (/100 pts)</option>
+                <option value="faltas">Número de Inasistencias (Faltas)</option>
+                <option value="retrasos">Número de Retrasos</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#0A2540">Eje Y (Variable de Resultado / Impacto)</label>
+              <select id="invScatterY" onchange="renderizarGraficoDispersion()" style="padding:8px;border-radius:8px;border:1.5px solid #CBD5E1;font-weight:600">
+                <option value="prom1">Promedio 1er Trimestre (/100 pts)</option>
+                <option value="prom2" selected>Promedio 2do Trimestre (/100 pts)</option>
+                <option value="reprob1">Materias Reprobadas 1T</option>
+                <option value="reprob2">Materias Reprobadas 2T</option>
+                <option value="reprobTotal">Total Materias Reprobadas (1T + 2T)</option>
+                <option value="delta">Evolución de Notas (Δ = 2T - 1T)</option>
+                <option value="indiceBienestar">🩺 Índice de Bienestar Biopsicosocial (/100)</option>
+                <option value="indiceTiempoEfectivo">⏱️ Tiempo Pedagógico Efectivo (ITPE %)</option>
+                <option value="cuotasAtrasadas">⚠️ Cuotas Atrasadas (Mora)</option>
+                <option value="cuotasPagadas">💳 Cuotas Pagadas (N° cuotas)</option>
+                <option value="conducta">Conducta en Aula (/100 pts)</option>
+                <option value="faltas">Número de Inasistencias (Faltas)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#0A2540">Coloración y Segmentación</label>
+              <select id="invScatterColor" onchange="renderizarGraficoDispersion()" style="padding:8px;border-radius:8px;border:1.5px solid #CBD5E1;font-weight:600">
+                <option value="bienestar">🌐 Cuadrante Aprendizaje ↔ Bienestar (Q1 Verde / Q2 Ámbar / Q3 Azul / Q4 Rojo)</option>
+                <option value="cuotas">💳 Estado de Pago de Cuotas (Verde: Al Día / Ámbar: Mora / Rojo: Severa / Negro: Sin Pagos)</option>
+                <option value="rendimiento">🎯 Nivel Académico (Verde: Alto / Ámbar: Regular / Rojo: Bajo o Reprobadas)</option>
+                <option value="riesgo">🚨 Nivel de Riesgo Global (Rojo / Ámbar / Verde)</option>
+                <option value="turno">☀️/🌙 Turno (Azul: TM / Naranja: TT)</option>
+                <option value="dua">🧩 Condición DUA (Púrpura: DUA / Gris: Regular)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Contenedor del Gráfico SVG y Estadísticas Laterales -->
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start">
+            <div style="position:relative;background:#FAFAFA;border:1px solid #E2E8F0;border-radius:10px;padding:12px">
+              <div id="invScatterSvgWrapper" style="width:100%;overflow-x:auto">
+                <!-- SVG inyectado dinámicamente -->
+              </div>
+              <div id="invScatterTooltip" class="inv-tooltip" style="display:none"></div>
+            </div>
+
+            <!-- Ficha Estadística y Diagnóstico Matemático -->
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="background:#F1F5F9;border:1px solid #CBD5E1;border-radius:10px;padding:14px">
+                <div style="font-weight:700;font-size:12px;color:#0A2540;text-transform:uppercase;margin-bottom:8px">
+                  📐 Parámetros de Regresión y Correlación
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                  <span style="font-size:11.5px;color:#64748B">Pearson (r):</span>
+                  <strong id="statPearsonR" style="font-size:13px;color:#0A2540">—</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                  <span style="font-size:11.5px;color:#64748B">Determinación (R²):</span>
+                  <strong id="statR2" style="font-size:13px;color:#0A2540">—</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                  <span style="font-size:11.5px;color:#64748B">Recta de Tendencia:</span>
+                  <strong id="statRegresion" style="font-size:11.5px;color:#4338CA;font-family:monospace">—</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                  <span style="font-size:11.5px;color:#64748B">Media Eje X (X̄):</span>
+                  <strong id="statMediaX" style="font-size:11.5px;color:#334155">—</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                  <span style="font-size:11.5px;color:#64748B">Media Eje Y (Ȳ):</span>
+                  <strong id="statMediaY" style="font-size:11.5px;color:#334155">—</strong>
+                </div>
+                <div id="statDiagnosticoBadge" style="margin-top:10px;padding:8px;border-radius:6px;font-size:11.5px;line-height:1.4">
+                  Calculando correlación...
+                </div>
+              </div>
+
+              <!-- Explicación de los 4 Cuadrantes -->
+              <div style="background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:12px;font-size:11px">
+                <div style="font-weight:700;color:#0A2540;margin-bottom:6px">🎯 Modelo de 4 Cuadrantes Aprendizaje ↔ Bienestar:</div>
+                <div style="margin-bottom:4px"><b style="color:#059669">Q1 (Florecimiento):</b> Alto Aprendizaje + Alto Bienestar y Permanencia.</div>
+                <div style="margin-bottom:4px"><b style="color:#D97706">Q2 (Costo Emocional):</b> Aprueba pero con alerta en Salud/Somatización.</div>
+                <div style="margin-bottom:4px"><b style="color:#0284C7">Q3 (Fuga de Tiempo):</b> Rezago por pérdida de horas en Pasillo/Inasistencias.</div>
+                <div><b style="color:#DC2626">Q4 (Vulnerabilidad Doble):</b> Riesgo Académico + Fragilidad en Bienestar.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 2: VALIDACIÓN Y CONTRASTE DE HIPÓTESIS -->
+      <div id="invPanel-hipotesis" class="inv-panel" style="display:none">
+        <div style="margin-bottom:14px;font-size:12.5px;color:#475569">
+          Comprobación empírica en tiempo real sobre la muestra de estudiantes seleccionada (Académico, Bienestar, Tiempo Pedagógico y Cuotas):
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-bottom:20px" id="invHypothesisCardsBox">
+          <!-- Tarjetas H1 a H9 generadas dinámicamente -->
+        </div>
+
+        <!-- Constructor de Hipótesis Propias de Dirección -->
+        <div style="background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:18px">
+          <div style="font-weight:700;color:#0A2540;font-size:13px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px">
+            <span>🧪</span> Constructor Interactivo de Hipótesis Directivas (Aprendizaje ↔ Bienestar)
+          </div>
+          <p style="font-size:11.5px;color:#64748B;margin-bottom:12px">
+            Formula una hipótesis educativa o de bienestar personalizada para contrastarla inmediatamente contra la base de datos:
+          </p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#F8FAFC;padding:12px;border-radius:10px;border:1px solid #E2E8F0">
+            <span style="font-size:12px;font-weight:700;color:#0A2540">Si</span>
+            <select id="invHypVar1" style="padding:6px 10px;border-radius:6px;border:1px solid #CBD5E1;font-weight:600;width:auto">
+              <option value="minutosPasillo">Minutos Fuera de Aula (Pasillo)</option>
+              <option value="pasesCount">Salidas de Aula (Pases)</option>
+              <option value="atencionesEnfermeria">Atenciones en Enfermería</option>
+              <option value="somatizacionCount">Consultas por Somatización</option>
+              <option value="indiceTiempoEfectivo">Tiempo Pedagógico Efectivo (%)</option>
+              <option value="indiceBienestar">Índice de Bienestar (/100)</option>
+              <option value="visitasPorteria">Visitas de Padres en Portería</option>
+              <option value="cuotasAtrasadas">Cuotas Atrasadas (Mora)</option>
+              <option value="cuotasPagadas">Cuotas Pagadas</option>
+              <option value="reprob1">Reprobadas 1er Trimestre</option>
+              <option value="reprob2">Reprobadas 2do Trimestre</option>
+              <option value="prom1">Promedio 1T</option>
+              <option value="prom2">Promedio 2T</option>
+              <option value="faltas">Inasistencias (Faltas)</option>
+              <option value="conducta">Conducta en Aula</option>
+              <option value="retrasos">Retrasos</option>
+            </select>
+            <select id="invHypOp" style="padding:6px 8px;border-radius:6px;border:1px solid #CBD5E1;font-weight:700;width:auto">
+              <option value=">=">≥</option>
+              <option value="<=">≤</option>
+              <option value=">">&gt;</option>
+              <option value="<">&lt;</option>
+            </select>
+            <input type="number" id="invHypVal" value="15" style="width:70px;padding:6px;border-radius:6px;border:1px solid #CBD5E1;font-weight:700;text-align:center">
+            <span style="font-size:12px;font-weight:700;color:#0A2540">entonces su</span>
+            <select id="invHypVar2" style="padding:6px 10px;border-radius:6px;border:1px solid #CBD5E1;font-weight:600;width:auto">
+              <option value="reprob2">Tasa de Reprobación en 2T es mayor</option>
+              <option value="reprob1">Tasa de Reprobación en 1T es mayor</option>
+              <option value="prom2">Promedio 2T es menor a 60</option>
+              <option value="prom1">Promedio 1T es menor a 60</option>
+              <option value="delta">Evolución Δ es negativa (&lt;0)</option>
+              <option value="conducta">Conducta es baja (&lt;65)</option>
+              <option value="cuotasAtrasadas">Tiene mora en cuotas (≥1 atrasada)</option>
+            </select>
+            <button onclick="contrastarHipotesisPersonalizada()" class="btn-primary" style="margin:0;width:auto;padding:8px 18px;font-size:12px;background:#4338CA">
+              🔬 Contrastar Hipótesis
+            </button>
+          </div>
+          <div id="invHypCustomResult" style="margin-top:12px"></div>
+          <div id="invCustomHypResult" style="margin-top:12px;display:none;padding:12px 16px;border-radius:8px;font-size:12px"></div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 3: NUBE DE PALABRAS CUALITATIVA (TEXT MINING) -->
+      <div id="invPanel-nube" class="inv-panel" style="display:none">
+        <div style="background:#fff;border:1px solid #CBD5E1;border-radius:12px;padding:16px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+            <div>
+              <div style="font-weight:700;font-size:13px;color:#0A2540">
+                ☁️ Nube de Términos Pedagógicos y Alertas en Aula
+              </div>
+              <div style="font-size:11px;color:#64748B">
+                Haz clic sobre cualquier palabra para filtrar y leer los testimonios docentes textuales asociados.
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="text" id="invWordSearchInput" oninput="filtrarNubePalabrasUI()" placeholder="🔍 Buscar término..." style="width:180px;padding:6px 10px;font-size:11.5px;border-radius:6px;border:1px solid #CBD5E1">
+              <button onclick="resetearFiltroPalabra()" style="padding:6px 10px;border-radius:6px;border:1px solid #CBD5E1;background:#F1F5F9;font-size:11px;cursor:pointer">Ver todas</button>
+            </div>
+          </div>
+
+          <!-- Lienzo de la Nube de Palabras -->
+          <div id="invWordCloudContainer" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:22px;min-height:180px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;line-height:1.8">
+            <span style="color:#64748B;font-size:12px">Cargando términos cualitativos...</span>
+          </div>
+        </div>
+
+        <!-- Evidencias y Citas Textuales de Docentes -->
+        <div style="background:#fff;border:1px solid #CBD5E1;border-radius:12px;padding:16px">
+          <div style="font-weight:700;font-size:12.5px;color:#0A2540;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+            <span id="invCitasTitle">📖 Citas Textuales de Docentes de Área y Bitácora</span>
+            <span id="invCitasCount" style="font-size:11px;color:#64748B"></span>
+          </div>
+          <div id="invCitasList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px">
+            <div style="color:#64748B;font-size:11.5px;font-style:italic;padding:10px;text-align:center">
+              Selecciona una palabra de la nube superior para desplegar las observaciones docentes correspondientes.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 4: TABLAS DINÁMICAS (PIVOT) -->
+      <div id="invPanel-pivot" class="inv-panel" style="display:none">
+        <div style="background:#fff;border:1px solid #CBD5E1;border-radius:12px;padding:16px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <label style="font-size:12px;font-weight:700;color:#0A2540;margin:0">Agrupar Datos Por:</label>
+              <select id="invPivotGroupBy" onchange="renderizarTablaDinamica()" style="padding:7px 12px;border-radius:8px;border:1.5px solid #CBD5E1;font-weight:700;width:auto">
+                <option value="cuadranteBienestar">🌐 Cuadrante Aprendizaje ↔ Bienestar (Q1 Florecimiento a Q4 Vulnerabilidad)</option>
+                <option value="moraCategoria">💳 Estado de Pago de Cuotas (Al Día / Mora Leve / Mora Severa / Sin Pagos)</option>
+                <option value="rendimientoCategoria">📊 Nivel de Rendimiento Académico (Alto / Regular / Bajo)</option>
+                <option value="cuotasPagadas">🔢 N° de Cuotas Pagadas (0 a 10)</option>
+                <option value="curso">📚 Curso y Paralelo</option>
+                <option value="turno">☀️/🌙 Turno (TM vs TT)</option>
+                <option value="nivel">🏫 Nivel (Primaria / Secundaria)</option>
+                <option value="nivelRiesgo">🚨 Nivel de Riesgo Pedagógico</option>
+                <option value="adaptacion">🧩 Condición DUA / Inclusiva</option>
+              </select>
+            </div>
+            <button onclick="exportarTablaDinamicaCSV()" class="btn-primary" style="margin:0;width:auto;padding:8px 16px;font-size:12px;background:#059669;display:flex;align-items:center;gap:6px">
+              <span>📥</span> Exportar a Excel (CSV)
+            </button>
+          </div>
+
+          <!-- Tabla Dinámica Renderizada -->
+          <div style="max-height:360px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:8px">
+            <table class="inv-pivot-table" id="invPivotTableElement">
+              <thead id="invPivotThead">
+                <!-- Inyectado por JS -->
+              </thead>
+              <tbody id="invPivotTbody">
+                <!-- Inyectado por JS -->
+              </tbody>
+              <tfoot id="invPivotTfoot" style="background:#F1F5F9;font-weight:700">
+                <!-- Inyectado por JS -->
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 5: SÍNTESIS EJECUTIVA Y EXPORTACIÓN -->
+      <div id="invPanel-sintesis" class="inv-panel" style="display:none">
+        <div style="background:#fff;border:1px solid #CBD5E1;border-radius:12px;padding:20px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+            <div>
+              <h4 style="margin:0;font-size:16px;color:#0A2540">📑 Informe Ejecutivo de Investigación Pedagógica (ISO 21001)</h4>
+              <div style="font-size:11px;color:#64748B">Síntesis para Consejo Directivo y Auditoría de Retención Escolar</div>
+            </div>
+            <button onclick="imprimirSintesisEjecutiva()" class="btn-primary" style="margin:0;width:auto;padding:9px 18px;font-size:12px;background:#0A2540;display:flex;align-items:center;gap:6px">
+              <span>🖨️</span> Imprimir / Guardar en PDF
+            </button>
+          </div>
+
+          <div id="invSintesisPrintArea" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:20px;font-size:12.5px;line-height:1.7;color:#1E293B">
+            <!-- Síntesis directiva generada con KPIs y recomendaciones -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Pie del Modal -->
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-top:1.5px solid #E2E8F0;background:#fff;border-radius:0 0 20px 20px">
+      <div style="font-size:11px;color:#64748B">
+        Colegio Británico Santa Cruz · Sistema de Gestión de Calidad Educativa ISO 21001:2018
+      </div>
+      <button onclick="cerrarModalInvestigacion()" style="padding:8px 18px;border-radius:8px;border:1.5px solid #CBD5E1;background:#fff;font-weight:600;color:#475569;cursor:pointer">
+        Cerrar Estudio
+      </button>
+    </div>
+
+  </div>
+</div>
+<? } ?>
+
+<!-- MODAL DE ZOOM DE AGENDA ESCANEADA (FILE PERSONAL DEL ESTUDIANTE) -->
+<div id="modalZoomAgendaHolistico" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.85);z-index:9999;align-items:center;justify-content:center;padding:20px" onclick="cerrarZoomAgendaHolistico()">
+  <div style="background:#FFFFFF;border-radius:16px;max-width:780px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.45)" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid #E2E8F0;padding-bottom:10px">
+      <div>
+        <div id="zoomAgendaTituloHol" style="font-size:15px;font-weight:800;color:#0A2540">📷 Evidencia Escaneada de Agenda Escolar</div>
+        <div id="zoomAgendaSubtituloHol" style="font-size:11.5px;color:#64748B;margin-top:2px"></div>
+      </div>
+      <button onclick="cerrarZoomAgendaHolistico()" style="background:#F1F5F9;border:none;border-radius:8px;padding:6px 12px;font-weight:800;color:#334155;cursor:pointer">✕ Cerrar</button>
+    </div>
+    <div style="text-align:center;background:#0F172A;border-radius:12px;padding:12px;margin-bottom:14px">
+      <img id="zoomAgendaImgHol" src="" alt="Agenda escaneada" style="max-width:100%;max-height:460px;object-fit:contain;border-radius:8px">
+    </div>
+    <div id="zoomAgendaTranscripcionHol" style="background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #7C3AED;border-radius:10px;padding:12px 14px;font-size:12.5px;color:#1E293B;line-height:1.55;margin-bottom:12px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px">
+      <a id="zoomAgendaDriveBtnHol" href="#" target="_blank" class="btn-doc" style="background:linear-gradient(135deg,#0284C7,#0369A1);padding:8px 16px;font-size:12px;display:none">📁 Ver Archivo Original en Google Drive</a>
+    </div>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- Modal Universal de Tutorial & Declaración de Uso CBSC -->
+<?!= include('CBSC_Help_Tutorial') ?>
+
+<!-- Componente Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+<?!= include('CBSC_Account_Modal') ?>
+
+<!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+<?!= include('CBSC_App_Launcher') ?>
+
+<?!= include('JS') ?>
+</body>
+</html>

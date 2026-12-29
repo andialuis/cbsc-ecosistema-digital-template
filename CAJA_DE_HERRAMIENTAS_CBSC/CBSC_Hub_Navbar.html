@@ -1,0 +1,214 @@
+<!-- ==============================================================
+     🏛️ COLEGIO BRITÁNICO SANTA CRUZ (CBSC)
+     COMPONENTE UNIVERSAL: NAVBAR & LANZADOR DE APPS (WAFFLE) 2026
+     ==============================================================
+     Este componente proporciona la cabecera unificada y el menú de
+     acceso directo a las 16 herramientas para cualquier Web App del colegio.
+-->
+
+<style>
+  .cbsc-global-nav {
+    background: linear-gradient(135deg, #0A2540 0%, #16385C 100%);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #D4AF37;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .cbsc-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .cbsc-nav-shield {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #D4AF37 0%, #F59E0B 100%);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0A2540;
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+
+  .cbsc-nav-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .cbsc-nav-sub {
+    font-size: 0.75rem;
+    color: #94A3B8;
+  }
+
+  .cbsc-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .btn-waffle-trigger {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.2s ease;
+  }
+
+  .btn-waffle-trigger:hover {
+    background: rgba(255,255,255,0.25);
+    color: #D4AF37;
+  }
+
+  /* Menú Desplegable Waffle (9-dots) */
+  .cbsc-waffle-dropdown {
+    position: absolute;
+    top: 55px;
+    right: 1.5rem;
+    width: 340px;
+    background: white;
+    color: #0F172A;
+    border-radius: 14px;
+    box-shadow: 0 15px 30px -5px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.06);
+    padding: 1rem;
+    display: none;
+    z-index: 1050;
+    animation: waffleIn 0.2s ease-out;
+  }
+
+  .cbsc-waffle-dropdown.active {
+    display: block;
+  }
+
+  @keyframes waffleIn {
+    from { transform: scale(0.95) translateY(-8px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .waffle-header {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748B;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .waffle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.65rem;
+  }
+
+  .waffle-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0.65rem 0.35rem;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #1E293B;
+    transition: background 0.15s ease;
+  }
+
+  .waffle-item:hover {
+    background: #F1F5F9;
+  }
+
+  .waffle-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .waffle-item span {
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
+
+<div class="cbsc-global-nav">
+  <div class="cbsc-nav-left">
+    <div class="cbsc-nav-shield">
+      <i class="fa-solid fa-graduation-cap"></i>
+    </div>
+    <div>
+      <div class="cbsc-nav-title">
+        Colegio Británico Santa Cruz
+        <span style="font-size: 0.7rem; background: rgba(212,175,55,0.25); color: #D4AF37; padding: 0.1rem 0.45rem; border-radius: 9999px; border: 1px solid #D4AF37;">CBSC 2026</span>
+      </div>
+      <div class="cbsc-nav-sub" id="cbsc-nav-current-module">Ecosistema Integrado de Gestión Educativa</div>
+    </div>
+  </div>
+
+  <div class="cbsc-nav-right">
+    <button class="btn-waffle-trigger" id="cbsc-btn-waffle" title="Lanzador de Aplicaciones CBSC (Waffle)">
+      <i class="fa-solid fa-table-cells"></i>
+    </button>
+  </div>
+
+  <!-- Menú Waffle con las 16 herramientas -->
+  <div class="cbsc-waffle-dropdown" id="cbsc-waffle-menu">
+    <div class="waffle-header">
+      <span>Ecosistema CBSC</span>
+      <a href="#" style="font-size: 0.75rem; color: #0070F3; text-decoration: none;">Ver todas</a>
+    </div>
+    <div class="waffle-grid" id="cbsc-waffle-grid">
+      <!-- Inyectado por JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var waffleBtn = document.getElementById("cbsc-btn-waffle");
+    var waffleMenu = document.getElementById("cbsc-waffle-menu");
+    if (waffleBtn && waffleMenu) {
+      waffleBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        waffleMenu.classList.toggle("active");
+      });
+      document.addEventListener("click", function(e) {
+        if (!waffleMenu.contains(e.target) && e.target !== waffleBtn) {
+          waffleMenu.classList.remove("active");
+        }
+      });
+    }
+  })();
+</script>

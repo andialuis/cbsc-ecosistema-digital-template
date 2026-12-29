@@ -1,0 +1,37 @@
+<!-- ModalFicha.html • FICHA INTEGRAL IMPRIMIBLE (parcial incluido por Index.html) -->
+<div class="modal fade modal-inst" id="modalFichaPostulante" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header no-print">
+        <h5 class="modal-title d-flex align-items-center gap-2 mb-0">
+          <i class="fas fa-id-card"></i>
+          <span>Ficha Integral del Postulante • <strong id="fichaModalCodigo"></strong></span>
+        </h5>
+        <div class="d-flex align-items-center gap-2 ms-auto me-3">
+          <button class="btn btn-sm btn-light fw-semibold d-flex align-items-center gap-1" onclick="imprimirFichaOficial()">
+            <i class="fas fa-print"></i> <span class="d-none d-sm-inline">Imprimir Ficha</span>
+          </button>
+          <a id="btnFichaVerPdf" href="#" class="btn btn-sm btn-outline-light d-flex align-items-center gap-1 d-none" target="_blank">
+            <i class="fas fa-file-pdf"></i> <span class="d-none d-sm-inline">Ver PDF</span>
+          </a>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body p-4 ficha-imprimible" id="contenidoFichaDinamica">
+        <div class="text-center py-5">
+          <div class="spinner-border"></div>
+          <p class="mt-2 text-muted">Cargando expediente integral...</p>
+        </div>
+      </div>
+      <div class="modal-footer bg-light py-2 no-print">
+        <small class="text-muted me-auto">
+          <i class="fas fa-shield-alt text-success me-1"></i> Documento oficial confidencial • Sistema de Admisiones • Colegio Británico
+        </small>
+        <button type="button" class="btn btn-sm btn-inst" onclick="imprimirFichaOficial()">
+          <i class="fas fa-print me-1"></i> Imprimir / Guardar PDF
+        </button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>

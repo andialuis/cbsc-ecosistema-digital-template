@@ -1,0 +1,1154 @@
+<!-- =====================================================================================
+     ModalGestion.html • EXPEDIENTE OPERATIVO DEL POSTULANTE (sincronizado con App.html)
+     Respeta el contrato de IDs de App.html y la segregación por permisos.
+     ===================================================================================== -->
+<div class="modal fade modal-inst" id="modalGestion" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+<div class="modal-dialog modal-xl modal-dialog-scrollable">
+<div class="modal-content">
+<div class="modal-header">
+<h5 class="modal-title d-flex align-items-center gap-2">
+<i class="fas fa-id-card"></i>
+<span>Expediente de Admisión • <strong id="modalCodigo"></strong></span>
+</h5>
+<div class="ms-auto me-3">
+<button class="btn btn-sm btn-light text-primary fw-semibold d-flex align-items-center gap-1" onclick="abrirFichaPostulante(postulacionActual)">
+<i class="fas fa-id-badge text-primary"></i> <span class="d-none d-sm-inline">Ver Ficha Integral</span>
+</button>
+</div>
+<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+</div>
+<div class="modal-body">
+<div id="modalGestionAviso" class="alert d-none shadow-sm mb-3 py-2 px-3 align-items-center justify-content-between" role="alert"></div>
+<div id="modalResumenEstudiante" class="mb-3"></div>
+<div id="hermanosAlertaUI" class="alerta-hermanos-banner d-none small"></div>
+
+<ul class="nav nav-pills mb-3 flex-nowrap overflow-x-auto" id="gestionTabs" role="tablist">
+<li class="nav-item" id="mTabDocumentosItem"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#mTabDocumentos">1. Documentos/Cita</button></li>
+<li class="nav-item" id="mTabEntrevistaItem"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#mTabEntrevista">2. Entrevista</button></li>
+<li class="nav-item" id="mTabBoletinesItem"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#mTabBoletines"><i class="fas fa-brain text-primary me-1"></i>Analítica Boletines IA</button></li>
+<li class="nav-item" id="mTabPruebaItem"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#mTabPrueba">3. Evaluación Integral</button></li>
+<li class="nav-item d-none" id="mTabValoracionItem"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#mTabValoracion">Valoración</button></li>
+<li class="nav-item" id="mTabRecomendacionItem"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#mTabRecomendacion"><i class="fas fa-star text-warning me-1"></i>Aval/Comité/Rec.</button></li>
+<li class="nav-item" id="mTabDireccionItem"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#mTabDireccion">4. Dirección</button></li>
+<li class="nav-item" id="mTabMatriculaItem"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#mTabMatricula">5. Matrícula</button></li>
+</ul>
+<div class="tab-content border p-3 rounded bg-white">
+
+<!-- 1. DOCUMENTOS -->
+<div class="tab-pane fade show active" id="mTabDocumentos" role="tabpanel">
+<div class="banner-responsable"><span><i class="fas fa-folder-open text-primary me-2"></i>Recepción y verificación</span><span class="badge-cargo">Secretaría</span></div>
+<div class="row g-2 mb-3">
+<div class="col-md-4"><label class="form-label small fw-bold">Documentación <span class="text-danger">*</span></label>
+<select id="mDocsEntregados" class="form-select"><option value="SI">Completos</option><option value="PARCIAL">Parciales</option><option value="NO">Pendientes</option></select></div>
+<div class="col-md-8"><label class="form-label small fw-bold">Observación</label><textarea id="mDocsObs" class="form-control" rows="2" placeholder="Observaciones generales o documentación pendiente si la hubiera..."></textarea></div>
+</div>
+<div class="card bg-light border mb-3">
+<div class="card-header bg-white py-2 fw-bold d-flex justify-content-between align-items-center">
+<span><i class="fas fa-users-cog text-primary me-2"></i>Prioridad Familiar</span>
+<span class="badge bg-secondary" id="badgePrioridadNivel">PRIORIDAD REGULAR</span>
+</div>
+<div class="card-body p-3">
+<div class="row g-2 align-items-center mb-2">
+<div class="col-md-4"><label class="form-label small fw-bold mb-0">Hermanos en el Colegio (Declarado / Corregido)</label>
+<input type="text" id="mHermanosColegio" class="form-control form-control-sm" placeholder="Ej: No / Nombres"></div>
+<div class="col-md-2"><label class="form-label small fw-bold mb-0">Cant. Hermanos</label>
+<input type="number" id="mCantidadHermanos" class="form-control form-control-sm" min="0" max="10" oninput="actualizarAlertaBecaUI(true)"></div>
+<div class="col-md-2"><label class="form-label small fw-bold mb-0">Posición Hermano</label>
+<select id="mPosicionHermano" class="form-select form-select-sm">
+<option value="1">1º (Mayor / Único)</option>
+<option value="2">2º Hermano</option>
+<option value="3">3º Hermano</option>
+<option value="4">4º+ Hermano</option>
+</select></div>
+<div class="col-md-2"><label class="form-label small fw-bold mb-0">Activos 2026</label>
+<input type="number" id="mHermanosActivos" class="form-control form-control-sm" readonly></div>
+<div class="col-md-2"><label class="form-label small fw-bold mb-0">Postulando</label>
+<input type="number" id="mHermanosPostulando" class="form-control form-control-sm" readonly></div>
+</div>
+<div id="alertaBecaTercerHermanoUI" class="alert alert-warning py-2 small mb-2 d-none">
+<strong><i class="fas fa-graduation-cap me-1"></i>Beca Tercer Hermano aplicable (2027).</strong>
+</div>
+<div class="row g-2 align-items-center">
+<div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="mCheckTercerHermano" onchange="actualizarAlertaBecaUI(false)">
+<label class="form-check-label small fw-bold" for="mCheckTercerHermano">🎓 3er Hermano (Beca)</label></div></div>
+<div class="col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="mCheckHijoTrabajador">
+<label class="form-check-label small fw-bold" for="mCheckHijoTrabajador">🏫 Hijo de Trabajador</label></div></div>
+<div class="col-md-6"><input type="text" id="mDetalleTrabajador" class="form-control form-control-sm" placeholder="Cargo / área"></div>
+</div>
+<div class="text-end mt-2"><button class="btn btn-inst-outline btn-sm" onclick="guardarPrioridadesFamiliaresUI()"><i class="fas fa-check-circle me-1"></i>Guardar Prioridades</button></div>
+</div>
+</div>
+<h6 class="fw-bold border-top pt-3 mb-2"><i class="fas fa-calendar-alt text-primary me-1"></i>Citación Inicial (Programada por Secretaría)</h6>
+<div class="row g-2 mb-1">
+<div class="col-md-3"><label class="form-label small fw-bold">Fecha Cita</label><input type="date" id="mCitaFecha" class="form-control form-control-sm" onchange="actualizarFeedbackCupoUI('mCita')"></div>
+<div class="col-md-3"><label class="form-label small fw-bold">Hora Cita (30 min)</label>
+  <select id="mCitaHora" class="form-select form-select-sm" onchange="actualizarFeedbackCupoUI('mCita')">
+    <option value="">-- Seleccionar Hora --</option>
+    <optgroup label="Turno Mañana">
+      <option value="08:00">08:00</option>
+      <option value="08:30">08:30</option>
+      <option value="09:00">09:00</option>
+      <option value="09:30">09:30</option>
+      <option value="10:00">10:00</option>
+      <option value="10:30">10:30</option>
+      <option value="11:00">11:00</option>
+      <option value="11:30">11:30</option>
+      <option value="12:00">12:00</option>
+      <option value="12:30">12:30</option>
+    </optgroup>
+    <optgroup label="Turno Tarde">
+      <option value="14:00">14:00</option>
+      <option value="14:30">14:30</option>
+      <option value="15:00">15:00</option>
+      <option value="15:30">15:30</option>
+      <option value="16:00">16:00</option>
+      <option value="16:30">16:30</option>
+      <option value="17:00">17:00</option>
+      <option value="17:30">17:30</option>
+      <option value="18:00">18:00</option>
+    </optgroup>
+  </select>
+</div>
+<div class="col-md-3">
+  <label class="form-label small fw-bold">Entrevistador (A quién buscar)</label>
+  <select id="mCitaEntrevistador" class="form-select form-select-sm" onchange="actualizarFeedbackCupoUI('mCita')"><option value="">-- Seleccionar --</option></select>
+</div>
+<div class="col-md-3">
+  <label class="form-label small fw-bold">Docente Evaluador</label>
+  <select id="mCitaEvaluador" class="form-select form-select-sm"><option value="">-- Seleccionar --</option></select>
+</div>
+</div>
+<div id="mCitaCupoFeedback" class="small mb-2 py-1 px-2 rounded d-none"></div>
+<div class="row g-2 mb-3">
+<div class="col-md-5"><label class="form-label small fw-bold">Lugar</label><input type="text" id="mCitaLugar" class="form-control form-control-sm" value="Colegio Británico - Secretaría"></div>
+<div class="col-md-7"><label class="form-label small fw-bold">Indicaciones / Observaciones de Cita</label><input type="text" id="mCitaObs" class="form-control form-control-sm"></div>
+<div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="mCitaEnviarCalendario" checked>
+<label class="form-check-label small fw-bold" for="mCitaEnviarCalendario">Enviar invitación Google Calendar (.ics)</label></div></div>
+</div>
+<div class="d-flex gap-2 flex-wrap align-items-center justify-content-between">
+<div class="d-flex gap-2 flex-wrap">
+  <button class="btn btn-inst" onclick="guardarEntregaDocumentosUI()"><i class="fas fa-save me-1"></i>Guardar Documentos y Cita</button>
+  <button id="btnAsistioCita" class="btn btn-outline-success" onclick="registrarAsistenciaUI(true)" title="Solo Entrevistador o Admin"><i class="fas fa-check-circle me-1"></i>Cita: Asistió</button>
+  <button id="btnAusenteCita" class="btn btn-outline-danger" onclick="registrarAsistenciaUI(false)" title="Solo Entrevistador o Admin"><i class="fas fa-times-circle me-1"></i>Cita: Ausente</button>
+</div>
+<div class="d-flex gap-2 flex-wrap">
+  <button type="button" class="btn btn-sm btn-outline-primary" onclick="enviarCorreoCitacionUI()" title="Enviar citación formal por correo institucional a los padres">
+    <i class="fas fa-envelope me-1"></i> Enviar Correo
+  </button>
+  <button type="button" class="btn btn-sm btn-outline-success" onclick="abrirWhatsAppCitacionUI()" title="Abrir WhatsApp con citación y link de 1 clic a Google Calendar">
+    <i class="fab fa-whatsapp me-1"></i> WhatsApp + Calendar
+  </button>
+</div>
+</div>
+</div>
+
+<!-- 2. ENTREVISTA -->
+<div class="tab-pane fade" id="mTabEntrevista" role="tabpanel">
+<div class="banner-responsable"><span><i class="fas fa-comments text-primary me-2"></i>Entrevista familiar</span><span class="badge-cargo">Entrevistador</span></div>
+
+<!-- Control de Citación y Asistencia (Responsabilidad del Entrevistador) -->
+<div class="card border border-primary border-opacity-25 bg-white mb-3 shadow-sm" id="cardCitaEntrevista">
+  <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span class="fw-bold text-institucional small"><i class="fas fa-calendar-check text-primary me-1"></i> Estado de la Citación y Registro de Asistencia</span>
+    <span class="badge bg-secondary" id="badgeEstadoCitaEntrevista">ESTADO: PENDIENTE</span>
+  </div>
+  <div class="card-body py-2">
+    <div class="row g-2 align-items-center mb-2">
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-0">Fecha y Hora Programada</label>
+        <div class="fw-bold text-dark" id="txtCitaProgramadaEntrevista">-- / -- --:--</div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-0">Lugar</label>
+        <div class="fw-semibold text-dark small" id="txtCitaLugarEntrevista">Colegio Británico - Sala de Entrevistas</div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-0">Entrevistador (A quién buscar)</label>
+        <div class="fw-bold text-primary small" id="txtCitaEntrevistador">--</div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted mb-0">Evaluador Asignado</label>
+        <div class="fw-bold text-info small text-truncate" id="txtCitaEvaluador">--</div>
+      </div>
+    </div>
+    <div class="small text-muted mb-2">
+      <span class="fw-bold">Indicaciones / Observación:</span> <span id="txtCitaObsEntrevista">Ninguna</span>
+    </div>
+    <div class="d-flex gap-2 flex-wrap pt-2 border-top align-items-center justify-content-between">
+      <div class="d-flex gap-2 flex-wrap" id="grupoBotonesAsistenciaEntrevista">
+        <button id="btnEntrevistaAsistio" class="btn btn-sm btn-success" onclick="registrarAsistenciaUI(true)">
+          <i class="fas fa-user-check me-1"></i> Marcar Asistió a la Cita
+        </button>
+        <button id="btnEntrevistaAusente" class="btn btn-sm btn-outline-danger" onclick="registrarAsistenciaUI(false)">
+          <i class="fas fa-user-times me-1"></i> Marcar Ausente a la Cita
+        </button>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="enviarCorreoCitacionUI()" title="Enviar citación oficial por correo">
+          <i class="fas fa-envelope me-1"></i> Correo
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-success" onclick="abrirWhatsAppCitacionUI()" title="Abrir WhatsApp con citación y enlace de Google Calendar">
+          <i class="fab fa-whatsapp me-1"></i> WhatsApp + Calendar
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="abrirModalReprogramarCita()">
+          <i class="fas fa-calendar-plus me-1"></i> Agendar / Postergar Cita
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-2 mb-3">
+<div class="col-md-4"><label class="form-label small fw-bold">Resultado Entrevista</label>
+<select id="mEntrevistaResultado" class="form-select"><option value="PENDIENTE">Pendiente</option><option value="APROBADO">Aprobado</option><option value="NO_APROBADO">No Aprobado</option></select></div>
+<div class="col-md-3"><label class="form-label small fw-bold">Puntaje (0-100)</label><input type="number" id="mEntrevistaPuntaje" class="form-control" min="0" max="100"></div>
+<div class="col-md-5"><label class="form-label small fw-bold">Observación <span class="text-danger">*</span></label><input type="text" id="mEntrevistaObs" class="form-control" placeholder="Alineación formativa, compromiso parental..."></div>
+</div>
+
+<!-- Verificación Obligatoria de Filiación y Contrato (Entrevistador) -->
+<div class="card border border-warning border-opacity-50 bg-white mb-3 shadow-sm">
+  <div class="card-header bg-warning bg-opacity-10 py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span class="fw-bold text-dark small"><i class="fas fa-id-card text-warning me-2"></i>Verificación Obligatoria de Filiación y Contrato (Entrevistador)</span>
+    <span class="badge bg-warning text-dark small">Cotejo de Identidad y Contrato</span>
+  </div>
+  <div class="card-body py-2">
+    <div class="row g-2 mb-2">
+      <div class="col-md-7">
+        <label class="form-label small fw-semibold mb-1">Nombre Completo del Estudiante</label>
+        <input type="text" id="mVerifNombreEstudiante" class="form-control form-control-sm fw-bold" style="text-transform: uppercase;" style="text-transform: uppercase;">
+      </div>
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold mb-1">Curso al que Postula</label>
+        <input type="text" id="mVerifCursoPostula" class="form-control form-control-sm fw-bold" readonly>
+      </div>
+    </div>
+    <div class="row g-2 mb-2">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold mb-1">Nombre del Padre / Tutor</label>
+        <input type="text" id="mVerifNombrePadre" class="form-control form-control-sm" style="text-transform: uppercase;" style="text-transform: uppercase;">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">C.I. Padre</label>
+        <input type="text" id="mVerifCiPadre" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Teléfono / Celular Padre</label>
+        <input type="text" id="mVerifTelPadre" class="form-control form-control-sm">
+      </div>
+    </div>
+    <div class="row g-2 mb-2">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold mb-1">Nombre de la Madre</label>
+        <input type="text" id="mVerifNombreMadre" class="form-control form-control-sm" style="text-transform: uppercase;" style="text-transform: uppercase;">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">C.I. Madre</label>
+        <input type="text" id="mVerifCiMadre" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Teléfono / Celular Madre</label>
+        <input type="text" id="mVerifTelMadre" class="form-control form-control-sm">
+      </div>
+    </div>
+    <div class="p-2 rounded bg-light border mb-2">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold text-primary mb-1">¿A nombre de quién va el Contrato?</label>
+          <select id="mVerifRolContrato" class="form-select form-select-sm" onchange="actualizarTitularContratoSugerido()">
+            <option value="PADRE">Padre de Familia</option>
+            <option value="MADRE">Madre de Familia</option>
+            <option value="AMBOS">Ambos Padres</option>
+            <option value="TUTOR">Tutor Legal / Apoderado</option>
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label small fw-bold text-primary mb-1">Nombre Completo del Titular</label>
+          <input type="text" id="mVerifTitularContrato" class="form-control form-control-sm fw-bold" style="text-transform: uppercase;" placeholder="Titular del contrato de servicios">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-primary mb-1">C.I. del Titular</label>
+          <input type="text" id="mVerifCiTitularContrato" class="form-control form-control-sm fw-bold" placeholder="Nro de Documento">
+        </div>
+      </div>
+    </div>
+    <div class="form-check mt-2">
+      <input class="form-check-input" type="checkbox" id="mVerifDatosConfirmados">
+      <label class="form-check-label small fw-bold text-success" for="mVerifDatosConfirmados">
+        <i class="fas fa-check-circle me-1"></i>Confirmo haber revisado y cotejado la veracidad de los datos de filiación, teléfonos, cédulas y titular del contrato con la familia.
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- Formulario de Datos Familiares y de Contexto (Enriquecidos en Entrevista) -->
+<div class="card border border-primary border-opacity-25 bg-light mb-3">
+  <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+    <span class="fw-bold text-institucional small"><i class="fas fa-user-edit text-primary me-2"></i>Datos Familiares y de Contexto (Enriquecidos en Entrevista)</span>
+    <span class="badge bg-primary bg-opacity-10 text-primary small">Completar o rectificar si faltaron en la postulación</span>
+  </div>
+  <div class="card-body py-2">
+    <div class="row g-2 mb-2">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Estructura / Convivencia Familiar</label>
+        <select id="mEntrevistaViveCon" class="form-select form-select-sm">
+          <option value="">-- No especificado --</option>
+          <option value="Padre y Madre">Padre y Madre (ambos en el hogar)</option>
+          <option value="Solo con la Madre">Solo con la Madre</option>
+          <option value="Solo con el Padre">Solo con el Padre</option>
+          <option value="Con Abuelos / Tutores">Con Abuelos / Tutores Legales</option>
+          <option value="Custodia Compartida">Custodia Compartida</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Colegio de Procedencia</label>
+        <input type="text" id="mEntrevistaColegioProcedencia" class="form-control form-control-sm" placeholder="Colegio anterior o actual">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Motivo de Postulación / Cambio</label>
+        <input type="text" id="mEntrevistaMotivoCambio" class="form-control form-control-sm" placeholder="Razón de elección del colegio">
+      </div>
+    </div>
+    <div class="row g-2 mb-2">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold mb-1">Hermanos que estudian en el Colegio</label>
+        <input type="text" id="mEntrevistaHermanosColegio" class="form-control form-control-sm" placeholder="Nombres y cursos de hermanos regulares">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Total Hermanos</label>
+        <input type="number" id="mEntrevistaCantHermanos" class="form-control form-control-sm" min="0" max="15" placeholder="0">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Posición Hno.</label>
+        <select id="mEntrevistaPosicionHermano" class="form-select form-select-sm">
+          <option value="">-- Posición --</option>
+          <option value="1">1er Hermano (Mayor)</option>
+          <option value="2">2do Hermano</option>
+          <option value="3">3er Hermano</option>
+          <option value="4">4to o más</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Beca 3er Hno.</label>
+        <select id="mEntrevistaBeca3er" class="form-select form-select-sm">
+          <option value="NO">No aplica</option>
+          <option value="SI">Sí aplica</option>
+        </select>
+      </div>
+    </div>
+    <div class="row g-2">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Hijo de Personal</label>
+        <select id="mEntrevistaHijoPersonal" class="form-select form-select-sm">
+          <option value="NO">No</option>
+          <option value="SI">Sí (Funcionario)</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Detalle Cargo Personal</label>
+        <input type="text" id="mEntrevistaDetallePersonal" class="form-control form-control-sm" placeholder="Área / Departamento">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Compromiso Acompañamiento</label>
+        <select id="mEntrevistaCompromiso" class="form-select form-select-sm">
+          <option value="ALTO">Alto compromiso familiar</option>
+          <option value="MEDIO">Medio / Frecuente</option>
+          <option value="REQUIERE_SEGUIMIENTO">Requiere seguimiento formativo</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Condiciones Médicas / DUA</label>
+        <input type="text" id="mEntrevistaObsMedicas" class="form-control form-control-sm" placeholder="Alergias, fonoaudiología, etc.">
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="btn btn-inst" onclick="guardarEntrevistaUI()"><i class="fas fa-save me-1"></i>Guardar Entrevista y Datos Enriquecidos</button>
+</div>
+
+<!-- 3. ANALÍTICA DE BOLETINES (IA GEMINI MULTIMODAL) - UBICADA ENTRE EL PASO 2 Y 3 -->
+<div class="tab-pane fade" id="mTabBoletines" role="tabpanel">
+  <div class="banner-responsable d-flex justify-content-between align-items-center mb-3">
+    <span><i class="fas fa-brain text-primary me-2"></i>Asistente en Analítica Psicopedagógica y Boletines Escolares</span>
+    <span class="badge bg-primary">Google Gemini Multimodal Vision</span>
+  </div>
+
+  <div class="alert alert-info py-2 px-3 small mb-3">
+    <i class="fas fa-info-circle me-1"></i>
+    <strong>Auditoría Psicopedagógica Zero-PII:</strong> Sube la libreta escolar de la gestión anterior o los boletines del 1er y 2do trimestre. Gemini Vision extraerá automáticamente materias, calificaciones (0-100), asistencia, fortalezas y requerimientos DUA sin almacenar datos de identidad personal.
+  </div>
+
+  <!-- Zonas de Carga por Trimestre/Gestión -->
+  <div class="row g-3 mb-3">
+    <!-- 1. Libreta Anterior -->
+    <div class="col-md-4">
+      <div class="card h-100 border-dashed p-3 text-center bg-light">
+        <div class="fw-bold text-institucional mb-1"><i class="fas fa-history me-1 text-primary"></i> Libreta Anterior</div>
+        <div class="small text-muted mb-2">Año lectivo previo</div>
+        <div id="boletinPrevioStatus" class="mb-2">
+          <span class="badge bg-secondary">Sin archivo</span>
+        </div>
+        <input type="file" id="fileBoletinPrevio" class="form-control form-control-sm mb-2" accept=".pdf,image/jpeg,image/png">
+        <button class="btn btn-sm btn-outline-primary w-100" id="btnAnalizarPrevio" onclick="subirYAnalizarBoletinUI('PREVIO')">
+          <i class="fas fa-file-upload me-1"></i> Escanear con IA
+        </button>
+        <button class="btn btn-xs btn-outline-secondary w-100 mt-1" type="button" onclick="abrirEdicionBoletinUI('PREVIO')">
+          <i class="fas fa-edit me-1"></i> Editar / Cargar Manual
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. Boletín 1er Trimestre -->
+    <div class="col-md-4">
+      <div class="card h-100 border-dashed p-3 text-center bg-light">
+        <div class="fw-bold text-institucional mb-1"><i class="fas fa-calendar-check me-1 text-primary"></i> Boletín 1er Trim.</div>
+        <div class="small text-muted mb-2">Gestión actual</div>
+        <div id="boletinT1Status" class="mb-2">
+          <span class="badge bg-secondary">Sin archivo</span>
+        </div>
+        <input type="file" id="fileBoletinT1" class="form-control form-control-sm mb-2" accept=".pdf,image/jpeg,image/png">
+        <button class="btn btn-sm btn-outline-primary w-100" id="btnAnalizarT1" onclick="subirYAnalizarBoletinUI('T1')">
+          <i class="fas fa-file-upload me-1"></i> Escanear con IA
+        </button>
+        <button class="btn btn-xs btn-outline-secondary w-100 mt-1" type="button" onclick="abrirEdicionBoletinUI('T1')">
+          <i class="fas fa-edit me-1"></i> Editar / Cargar Manual
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. Boletín 2do Trimestre -->
+    <div class="col-md-4">
+      <div class="card h-100 border-dashed p-3 text-center bg-light">
+        <div class="fw-bold text-institucional mb-1"><i class="fas fa-chart-line me-1 text-primary"></i> Boletín 2do Trim.</div>
+        <div class="small text-muted mb-2">Gestión actual</div>
+        <div id="boletinT2Status" class="mb-2">
+          <span class="badge bg-secondary">Sin archivo</span>
+        </div>
+        <input type="file" id="fileBoletinT2" class="form-control form-control-sm mb-2" accept=".pdf,image/jpeg,image/png">
+        <button class="btn btn-sm btn-outline-primary w-100" id="btnAnalizarT2" onclick="subirYAnalizarBoletinUI('T2')">
+          <i class="fas fa-file-upload me-1"></i> Escanear con IA
+        </button>
+        <button class="btn btn-xs btn-outline-secondary w-100 mt-1" type="button" onclick="abrirEdicionBoletinUI('T2')">
+          <i class="fas fa-edit me-1"></i> Editar / Cargar Manual
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultados Consolidados del Análisis -->
+  <div id="contenedorResultadosAnalisis" class="card shadow-sm d-none">
+    <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span class="fw-bold text-institucional"><i class="fas fa-chart-bar text-primary me-2"></i>Consolidado Histórico de Boletines y Libretas</span>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="badge bg-success font-monospace" id="badgePromedioGlobal">Promedio Global: --</span>
+        <button type="button" class="btn btn-xs btn-outline-primary" onclick="abrirEdicionBoletinUI()" title="Editar calificaciones y observaciones">
+          <i class="fas fa-edit me-1"></i>Editar Datos
+        </button>
+        <button type="button" class="btn btn-xs btn-outline-danger" onclick="eliminarBoletinUI('TODO')" title="Borrar todo el historial y análisis de boletines">
+          <i class="fas fa-trash-alt me-1"></i>Borrar Todo
+        </button>
+      </div>
+    </div>
+    <div class="card-body py-2">
+      <div class="row g-2 mb-3">
+        <div class="col-md-6">
+          <div class="small fw-bold text-success mb-1"><i class="fas fa-check-circle me-1"></i> Fortalezas Académicas Detectadas:</div>
+          <div id="listaFortalezasIA" class="d-flex flex-wrap gap-1"></div>
+        </div>
+        <div class="col-md-6">
+          <div class="small fw-bold text-danger mb-1"><i class="fas fa-exclamation-triangle me-1"></i> Áreas de Apoyo DUA e Inclusión:</div>
+          <div id="listaDuaIA" class="d-flex flex-wrap gap-1"></div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <div class="small fw-bold text-institucional mb-1"><i class="fas fa-book me-1"></i> Detalle de Materias y Calificaciones Extraídas:</div>
+        <div class="table-responsive" style="max-height:180px;">
+          <table class="table table-sm table-bordered align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Materia</th>
+                <th style="width:100px" class="text-center">Nota (0-100)</th>
+                <th>Observaciones del Docente</th>
+              </tr>
+            </thead>
+            <tbody id="tablaMateriasExtraidas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-2 bg-light rounded border">
+        <div class="small fw-bold text-primary mb-1"><i class="fas fa-file-signature me-1"></i> Síntesis Técnica Institucional de IA:</div>
+        <p class="small mb-0 text-dark" id="textoSintesisBoletines">Sin observaciones registradas.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL DE EDICIÓN MANUAL DE CALIFICACIONES Y BOLETINES -->
+  <div class="card border border-primary border-opacity-50 mt-3 shadow-sm d-none" id="panelEdicionBoletines">
+    <div class="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
+      <span class="small fw-bold"><i class="fas fa-pen-to-square me-2"></i>Edición Manual de Calificaciones y Observaciones del Boletín</span>
+      <button type="button" class="btn-close btn-close-white btn-sm" onclick="cerrarEdicionBoletinesUI()"></button>
+    </div>
+    <div class="card-body p-3">
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Boletín a Editar:</label>
+          <select id="editBolTipo" class="form-select form-select-sm" onchange="cargarDatosEdicionBoletinUI(this.value)">
+            <option value="PREVIO">Libreta Anterior (Año previo)</option>
+            <option value="T1" selected>Boletín 1er Trimestre</option>
+            <option value="T2">Boletín 2do Trimestre</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold mb-1">Promedio del Boletín (0-100):</label>
+          <div class="input-group input-group-sm">
+            <input type="number" min="0" max="100" step="0.1" id="editBolPromedio" class="form-control font-monospace fw-bold">
+            <button class="btn btn-outline-secondary" type="button" onclick="calcularPromedioEdicionBoletinUI()" title="Calcular promedio aritmético"><i class="fas fa-calculator"></i></button>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold mb-1">Asistencia (%):</label>
+          <input type="number" min="0" max="100" id="editBolAsistencia" class="form-control form-control-sm" placeholder="Opcional (0-100)">
+        </div>
+        <div class="col-md-2 text-end pt-3">
+          <button type="button" class="btn btn-sm btn-outline-danger" onclick="eliminarBoletinUI(el('editBolTipo').value)" title="Borrar este boletín"><i class="fas fa-trash-alt me-1"></i>Borrar este</button>
+        </div>
+      </div>
+
+      <!-- Tabla editable de materias -->
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="small fw-bold text-institucional"><i class="fas fa-book me-1"></i>Materias y Calificaciones:</span>
+          <button type="button" class="btn btn-xs btn-outline-primary" type="button" onclick="agregarFilaMateriaEdicionUI()"><i class="fas fa-plus me-1"></i>Agregar Materia</button>
+        </div>
+        <div class="table-responsive" style="max-height: 220px;">
+          <table class="table table-sm table-bordered align-middle mb-0">
+            <thead class="table-light small">
+              <tr>
+                <th style="min-width: 160px;">Materia</th>
+                <th style="width: 100px;" class="text-center">Nota (0-100)</th>
+                <th>Observaciones del Docente / Rendimiento</th>
+                <th style="width: 50px;" class="text-center">Quitar</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMateriasEdicion"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="row g-2 mb-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-bold text-success mb-1"><i class="fas fa-check-circle me-1"></i>Fortalezas Académicas (separadas por coma):</label>
+          <textarea id="editBolFortalezas" rows="2" class="form-control form-control-sm" placeholder="Ej. Razonamiento lógico, Buena comprensión lectora, Participación activa"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-bold text-danger mb-1"><i class="fas fa-exclamation-triangle me-1"></i>Áreas de Apoyo DUA e Inclusión (separadas por coma):</label>
+          <textarea id="editBolDua" rows="2" class="form-control form-control-sm" placeholder="Ej. Mayor tiempo para exámenes, Refuerzo en cálculo, Apoyo visual"></textarea>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small fw-bold text-primary mb-1"><i class="fas fa-comment-alt me-1"></i>Síntesis Institucional / Observaciones Generales:</label>
+        <textarea id="editBolObservaciones" rows="2" class="form-control form-control-sm" placeholder="Resumen institucional del rendimiento escolar del postulante..."></textarea>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="cerrarEdicionBoletinesUI()">Cancelar</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnGuardarEdicionBoletin" onclick="guardarEdicionBoletinesUI()"><i class="fas fa-save me-1"></i>Guardar Calificaciones del Boletín</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. EVALUACIÓN INTEGRAL (ACADÉMICA + PSICOLÓGICA + HITO FINAL DE VALORACIÓN) -->
+<div class="tab-pane fade" id="mTabPrueba" role="tabpanel">
+<div class="banner-responsable"><span><i class="fas fa-book-reader text-primary me-2"></i>Evaluación Integral: Diagnóstico Académico, Psicológico y Conclusión</span><span class="badge-cargo">Docente Evaluador / Gabinete</span></div>
+
+<!-- SELECTOR DINÁMICO DE PRUEBAS PARA EVALUADORES -->
+<div class="p-2 bg-light border rounded mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+  <div class="d-flex align-items-center gap-2">
+    <span class="small fw-bold text-institucional"><i class="fas fa-sliders-h me-1 text-primary"></i>Cantidad de pruebas a calificar:</span>
+    <div class="btn-group btn-group-sm" role="group" id="btnGroupCantPruebas">
+      <button type="button" class="btn btn-outline-primary btn-cant-prueba" data-cant="1" onclick="cambiarCantidadPruebasEvaluadorUI(1)">1</button>
+      <button type="button" class="btn btn-outline-primary btn-cant-prueba" data-cant="2" onclick="cambiarCantidadPruebasEvaluadorUI(2)">2</button>
+      <button type="button" class="btn btn-outline-primary btn-cant-prueba active" data-cant="3" onclick="cambiarCantidadPruebasEvaluadorUI(3)">3</button>
+      <button type="button" class="btn btn-outline-primary btn-cant-prueba" data-cant="4" onclick="cambiarCantidadPruebasEvaluadorUI(4)">4</button>
+      <button type="button" class="btn btn-outline-primary btn-cant-prueba" data-cant="5" onclick="cambiarCantidadPruebasEvaluadorUI(5)">5</button>
+    </div>
+  </div>
+  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fijarCantidadPruebasCursoUI()" title="Fija esta cantidad como predeterminada para el curso">
+    <i class="fas fa-thumbtack me-1"></i>Fijar p/ Curso
+  </button>
+</div>
+
+<div class="row g-3 mb-3">
+<div class="col-md-3">
+  <label class="form-label small fw-bold">Resultado Diagnóstico</label>
+  <select id="mPruebaResultado" class="form-select"></select>
+</div>
+<div class="col-md-9">
+  <label class="form-label small fw-bold text-institucional"><i class="fas fa-tasks me-1 text-primary"></i>Áreas Evaluadas y Calificaciones (0-100)</label>
+  <div id="contenedorPuntajesPrueba" class="d-flex flex-wrap gap-2"></div>
+</div>
+</div>
+
+<!-- Contraste Diagnóstico vs. Libreta Escolar (Analítica IA) -->
+<div class="card border border-info border-opacity-25 bg-white mb-3 shadow-sm d-none" id="cardContrastePruebaLibreta">
+  <div class="card-header bg-info bg-opacity-10 py-1 px-3 d-flex justify-content-between align-items-center">
+    <span class="small fw-bold text-dark"><i class="fas fa-balance-scale text-primary me-2"></i>Contraste: Diagnóstico vs. Libreta Escolar (Analítica IA)</span>
+    <span class="badge bg-info text-dark" style="font-size:0.7rem;">Cotejo Curricular</span>
+  </div>
+  <div class="table-responsive p-0">
+    <table class="table table-sm table-bordered align-middle mb-0 small">
+      <thead class="table-light text-secondary">
+        <tr>
+          <th>Área Evaluada en Diagnóstico</th>
+          <th class="text-center" style="width: 140px;">Nota Diagnóstico</th>
+          <th class="text-center" style="width: 140px;">Nota Libreta Previa</th>
+          <th class="text-center" style="width: 160px;">Diagnóstico Comparativo</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyContrastePruebaLibreta"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-2 mb-2">
+<div class="col-12"><label class="form-label small fw-bold">Observaciones Pedagógicas y DUA <span class="text-muted fw-normal">(Opcional)</span></label><input type="text" id="mPruebaObs" class="form-control" placeholder="Desempeño demostrado, áreas de refuerzo, requerimientos de adaptación..."></div>
+</div>
+<div class="d-flex justify-content-end mb-3">
+  <button type="button" class="btn btn-sm btn-primary" onclick="guardarNotasDiagnosticasUI()"><i class="fas fa-save me-1"></i>Guardar Notas Diagnósticas</button>
+</div>
+
+<!-- SECCIÓN: PRUEBAS Y ENTREVISTA PSICOLÓGICA -->
+<div class="card border border-primary border-opacity-25 bg-white mb-3 shadow-sm" id="cardSeccionPsicologica">
+  <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center">
+    <span class="fw-bold text-institucional small"><i class="fas fa-brain text-primary me-2"></i>Pruebas y Entrevista Psicológica</span>
+    <span class="badge bg-primary">Evaluación Especializada</span>
+  </div>
+  <div class="card-body p-3">
+    <div class="row g-2 mb-3">
+      <div class="col-md-4">
+        <label class="form-label small fw-bold">Resultados</label>
+        <select id="mPsicologiaResultado" class="form-select form-select-sm">
+          <option value="">-- Seleccionar --</option>
+          <option value="FAVORABLE">Favorable</option>
+          <option value="EN_PROCESO">Habilidades en Proceso</option>
+          <option value="REQUIERE_FORTALECIMIENTO">Requiere Fortalecimiento</option>
+          <option value="EVALUACION_COMPLEMENTARIA">Evaluación Complementaria</option>
+          <option value="OBSERVADO">Observado</option>
+          <option value="DESFAVORABLE">Desfavorable</option>
+        </select>
+      </div>
+      <div class="col-md-8">
+        <label class="form-label small fw-bold">Comentario</label>
+        <textarea id="mPsicologiaComentario" class="form-control form-control-sm" rows="2" placeholder="Comentarios del especialista sobre las pruebas y entrevista psicológica..."></textarea>
+      </div>
+      <div class="col-12">
+        <label class="form-label small fw-bold">Observaciones sobre la conducta</label>
+        <textarea id="mPsicologiaConducta" class="form-control form-control-sm" rows="2" placeholder="Observaciones sobre la conducta del postulante, nivel de atención, respuesta a consignas..."></textarea>
+      </div>
+    </div>
+    <div class="d-flex justify-content-end">
+      <button type="button" class="btn btn-sm btn-primary" onclick="guardarEvaluacionPsicologicaUI()"><i class="fas fa-brain me-1"></i>Guardar Evaluación Psicológica</button>
+    </div>
+  </div>
+</div>
+
+<!-- INSTRUMENTO PSICOMÉTRICO OPCIONAL: CUESTIONARIO IPDE 2026 (PERSONALIDAD / SECUNDARIA) -->
+<div class="card border border-info border-opacity-50 bg-white mb-3 shadow-sm" id="cardHerramientaIpde">
+  <div class="card-header bg-info bg-opacity-10 py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <span class="fw-bold text-dark small"><i class="fas fa-microscope text-info me-1"></i>Instrumento Psicométrico: Cuestionario IPDE 2026</span>
+      <span class="badge bg-secondary" style="font-size:0.7rem;">Opcional • Secundaria / Especializada</span>
+      <span id="badgeRecomendadoSecundariaIpde" class="badge bg-primary-subtle text-primary border border-primary-subtle d-none" style="font-size:0.7rem;"><i class="fas fa-star text-warning me-1"></i>Recomendado para Secundaria</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span id="badgeEstadoIpde" class="badge bg-light text-muted border">Sin evaluar</span>
+      <button type="button" class="btn btn-xs btn-outline-info" onclick="toggleVisibilidadIpdeUI()" id="btnToggleIpde">
+        <i class="fas fa-chevron-down me-1" id="iconToggleIpde"></i><span id="txtToggleIpde">Abrir Herramienta</span>
+      </button>
+    </div>
+  </div>
+  <div class="card-body p-3 d-none" id="cuerpoHerramientaIpde">
+    <div class="alert alert-info py-2 px-3 small mb-3">
+      <i class="fas fa-info-circle me-1"></i>
+      <strong>Evaluación de Rasgos de Personalidad (77 ítems • 10 escalas clínicas):</strong>
+      Sube la fotografía o escaneo del cuestionario resuelto en papel. La IA Gemini Vision identificará las marcas (V/F), tabulará el baremo oficial y redactará una síntesis clínica orientadora para secundaria. También puedes registrar o corregir las respuestas manualmente.
+    </div>
+
+    <!-- Zona de Carga Escaneo / Foto -->
+    <div class="p-3 bg-light rounded border mb-3">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-7">
+          <label class="form-label small fw-bold mb-1"><i class="fas fa-camera text-primary me-1"></i>Subir Escaneo o Foto del Cuestionario Resuelto (PDF, JPG, PNG):</label>
+          <input type="file" id="fileCuestionarioIpde" class="form-control form-control-sm" accept=".pdf,image/jpeg,image/png">
+        </div>
+        <div class="col-md-5 d-flex gap-2 align-items-end">
+          <button type="button" class="btn btn-sm btn-primary w-100" id="btnEscanearIpde" onclick="subirYAnalizarIpdeUI()">
+            <i class="fas fa-wand-magic-sparkles me-1"></i>Escanear con Gemini IA
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleGrillaManualIpdeUI()" id="btnToggleGrillaIpde" title="Ver / Editar respuestas 1-77">
+            <i class="fas fa-list-check me-1"></i>Grilla (77)
+          </button>
+        </div>
+      </div>
+      <div id="ipdeUploadFeedback" class="small mt-2 d-none"></div>
+    </div>
+
+    <!-- Grilla Interactiva de 77 Ítems (Ocultable) -->
+    <div class="card border mb-3 d-none" id="cardGrillaItemsIpde">
+      <div class="card-header bg-light py-1 px-3 d-flex justify-content-between align-items-center">
+        <span class="small fw-bold text-dark"><i class="fas fa-tasks me-1 text-primary"></i>Hoja de Respuestas (77 Ítems V / F) - Haz clic para alternar</span>
+        <div class="d-flex gap-2 align-items-center">
+          <span class="small text-muted" id="txtConteoRespondidosIpde">0 / 77 respondidos</span>
+          <button type="button" class="btn btn-xs btn-outline-secondary" onclick="limpiarRespuestasIpdeUI()">Limpiar</button>
+          <button type="button" class="btn btn-xs btn-outline-primary" onclick="toggleGrillaManualIpdeUI()">Ocultar Grilla</button>
+        </div>
+      </div>
+      <div class="card-body p-2" style="max-height: 280px; overflow-y: auto;">
+        <div class="row g-1" id="contenedorItemsIpde"></div>
+      </div>
+    </div>
+
+    <!-- Tablero de Resultados Psicométricos (10 Escalas) -->
+    <div id="contenedorResultadosIpde" class="d-none">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small fw-bold text-institucional"><i class="fas fa-chart-column text-primary me-1"></i>Resultados del Baremo Oficial (10 Escalas Clínicas):</span>
+        <span class="badge bg-secondary font-monospace" id="badgeTotalAlertasIpde">0 Alertas</span>
+      </div>
+
+      <div class="row g-2 mb-3" id="grillaEscalasIpde"></div>
+
+      <!-- Interpretación Clínica Asistida por IA -->
+      <div class="p-3 bg-light rounded border mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-1">
+          <span class="small fw-bold text-primary"><i class="fas fa-brain me-1"></i>Síntesis Psicológica y Recomendaciones (IPDE 2026):</span>
+          <div class="d-flex gap-2 align-items-center">
+            <span class="badge bg-primary" id="badgeConfianzaIpde">Confianza IA: ALTA</span>
+            <button type="button" class="btn btn-xs btn-outline-primary" onclick="actualizarAnalisisIpdeUI()" title="Recalcular análisis psicométrico clínico con las respuestas actuales">
+              <i class="fas fa-rotate me-1"></i>Actualizar Análisis
+            </button>
+          </div>
+        </div>
+        <textarea id="txtSintesisClinicaIpde" class="form-control form-control-sm mb-2" rows="3" placeholder="Síntesis clínica del perfil de personalidad..."></textarea>
+        <div class="small fw-bold text-dark mb-1">Recomendaciones orientadoras para Secundaria:</div>
+        <div id="listaRecomendacionesIpde" class="small text-muted mb-2"></div>
+      </div>
+
+      <!-- Barra de Acciones del Psicólogo -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 border-top">
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-sm btn-success" onclick="vincularIpdeAEvaluacionPsicologicaUI()">
+            <i class="fas fa-arrow-down me-1"></i>Transferir a Evaluación Psicológica
+          </button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="guardarResultadosIpdeManualUI()">
+            <i class="fas fa-save me-1"></i>Guardar Resultados IPDE
+          </button>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="imprimirInformeIpdeUI()">
+            <i class="fas fa-print me-1"></i>Imprimir Informe IPDE
+          </button>
+          <a id="linkArchivoEscaneoIpde" href="#" target="_blank" class="btn btn-sm btn-outline-primary d-none">
+            <i class="fas fa-file-pdf me-1"></i>Ver Escaneo Original
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- HITO FINAL DEL PASO 3: VALORACIÓN POR LOS EVALUADORES -->
+<div class="card border border-primary mb-3 shadow-sm" id="cardHitoFinalValoracion">
+  <div class="card-header bg-institucional text-white py-2 d-flex justify-content-between align-items-center" style="background-color:#071F3F!important;color:#ffffff!important;">
+    <span class="fw-bold small text-white"><i class="fas fa-flag-checkered text-warning me-2"></i>Hito Final del Paso 3: Valoración Oficial por los Evaluadores</span>
+    <span class="badge bg-warning text-dark">Dictamen Técnico</span>
+  </div>
+  <div class="card-body p-3">
+    <label class="form-label small fw-bold text-institucional mb-2">Conclusión Técnico-Pedagógica Oficial:</label>
+    <div class="p-3 bg-light rounded border mb-3">
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="radio" name="criterioValoracionRadio" id="crit1" value="ACORDE_EDAD" onchange="toggleCompromisos()">
+        <label class="form-check-label fw-semibold text-dark" for="crit1">Acorde a lo esperado, se recomienda la incorporación.</label>
+      </div>
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="radio" name="criterioValoracionRadio" id="crit2" value="EN_PROCESO" onchange="toggleCompromisos()">
+        <label class="form-check-label fw-semibold text-dark" for="crit2">Habilidades en proceso, no presenta datos que impidan la incorporación.</label>
+      </div>
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="radio" name="criterioValoracionRadio" id="crit3" value="REQUIERE_FORTALECIMIENTO" onchange="toggleCompromisos()">
+        <label class="form-check-label fw-semibold text-primary" for="crit3">Requiere fortalecimiento, se pone a consideración la incorporación. <small class="text-muted d-block">(Acta de Compromiso Pedagógico)</small></label>
+      </div>
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="radio" name="criterioValoracionRadio" id="crit4" value="EVALUACION_COMPLEMENTARIA" onchange="toggleCompromisos()">
+        <label class="form-check-label fw-bold" style="color:#b45309;" for="crit4">Evaluación complementaria, se pone a consideración la incorporación. <small class="text-dark d-block fw-normal">(Pasa a Lista de espera, salvo Recomendación Oficial o Acta de Compromiso)</small></label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="criterioValoracionRadio" id="crit5" value="NO_REUNE_CONDICIONES" onchange="toggleCompromisos()">
+        <label class="form-check-label fw-semibold text-danger" for="crit5">No reúne condiciones, no se recomienda la incorporación.</label>
+      </div>
+    </div>
+
+    <div id="alertaEvalComplementariaUI" class="alert alert-warning py-2 px-3 small mb-2 d-none"></div>
+    <div id="bloqueCompromisos" class="mb-3 p-3 border rounded bg-white" style="display:none;">
+      <label class="form-label small fw-bold text-primary"><i class="fas fa-handshake me-1"></i>Compromisos requeridos a la familia:</label>
+      <div class="row g-2">
+        <div class="col-md-6 col-lg-4"><div class="form-check"><input class="form-check-input check-comp" type="checkbox" value="Fonoaudiología / Lenguaje oral" id="compFono"><label class="form-check-label small" for="compFono">Fonoaudiología</label></div></div>
+        <div class="col-md-6 col-lg-4"><div class="form-check"><input class="form-check-input check-comp" type="checkbox" value="Motricidad fina y uso del lápiz" id="compMotr"><label class="form-check-label small" for="compMotr">Motricidad fina</label></div></div>
+        <div class="col-md-6 col-lg-4"><div class="form-check"><input class="form-check-input check-comp" type="checkbox" value="Atención y concentración" id="compAten"><label class="form-check-label small" for="compAten">Atención y concentración</label></div></div>
+        <div class="col-md-6 col-lg-4"><div class="form-check"><input class="form-check-input check-comp" type="checkbox" value="Lateralidad y coordinación" id="compLate"><label class="form-check-label small" for="compLate">Lateralidad</label></div></div>
+        <div class="col-md-6 col-lg-4"><div class="form-check"><input class="form-check-input check-comp" type="checkbox" value="Entrega de libretas completas" id="compLibr"><label class="form-check-label small" for="compLibr">Libretas</label></div></div>
+        <div class="col-md-6 col-lg-4"><div class="form-check"><input class="form-check-input check-comp" type="checkbox" value="Nivelación de aprendizajes" id="compNiv"><label class="form-check-label small" for="compNiv">Nivelación de aprendizajes</label></div></div>
+        <div class="col-md-6 col-lg-4"><div class="form-check"><input class="form-check-input check-comp" type="checkbox" value="Terapia y tratamiento" id="compTera"><label class="form-check-label small" for="compTera">Terapia y tratamiento</label></div></div>
+        <div class="col-md-6 col-lg-4"><div class="form-check"><input class="form-check-input check-comp" type="checkbox" value="Diagnóstico integral" id="compDiag"><label class="form-check-label small" for="compDiag">Diagnóstico integral</label></div></div>
+        <div class="col-md-6 col-lg-4"><div class="form-check"><input class="form-check-input check-comp" type="checkbox" value="Apoyo escolar" id="compApoy"><label class="form-check-label small" for="compApoy">Apoyo escolar</label></div></div>
+        <div class="col-md-6 col-lg-4"><div class="form-check"><input class="form-check-input check-comp" type="checkbox" value="Maestra integradora" id="compMaes"><label class="form-check-label small" for="compMaes">Maestra integradora</label></div></div>
+        <div class="col-12 mt-2"><input type="text" id="mCompromisoDetalle" class="form-control form-control-sm" placeholder="Otro compromiso (especificar)"></div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-bold"><i class="fas fa-lock text-danger me-1"></i>Observación clínica confidencial</label>
+      <textarea id="mValoracionConfidencial" class="form-control" rows="2"></textarea>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-between flex-wrap">
+      <button type="button" class="btn btn-inst" onclick="guardarDictamenHitoUI()"><i class="fas fa-flag-checkered me-1"></i>Guardar Dictamen y Compromisos (Hito Paso 3)</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" onclick="guardarPruebaUI()"><i class="fas fa-check-double me-1"></i>Guardar Evaluación Completa (Consolidada)</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- TAB VALORACIÓN RETROCOMPATIBLE (OCULTO) -->
+<div class="tab-pane fade d-none" id="mTabValoracion" role="tabpanel"></div>
+
+<!-- 5. AVAL / COMITÉ / RECOMENDACIÓN -->
+<div class="tab-pane fade" id="mTabRecomendacion" role="tabpanel">
+
+<!-- 5A. Aval institucional -->
+<div class="card border-primary mb-3 shadow-sm" id="bloqueAvalInstitucional">
+<div class="card-header bg-primary text-white py-2 d-flex align-items-center justify-content-between">
+<span class="fw-bold"><i class="fas fa-star text-warning me-2"></i>Aval Institucional (Etapa Abierta)</span>
+<span class="badge bg-light text-primary">Disponible siempre</span>
+</div>
+<div class="card-body p-3">
+<div class="row g-2 mb-2">
+<div class="col-md-4"><div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" id="mEsRecomendado" onchange="toggleRecomendacionFieldsUI()">
+<label class="form-check-label small fw-bold" for="mEsRecomendado">¿Recomendado?</label></div></div>
+<div class="col-md-5"><label class="form-label small fw-bold">Recomendado por</label><input type="text" id="mRecomendadoPor" class="form-control"></div>
+<div class="col-md-3"><label class="form-label small fw-bold">Prioridad</label>
+<select id="mPrioridadAval" class="form-select"><option value="ALTA">Alta</option><option value="PREFERENCIAL">Preferencial</option><option value="REGULAR">Regular</option></select></div>
+<div class="col-12"><label class="form-label small fw-bold">Justificación</label><textarea id="mDetalleAval" class="form-control" rows="2"></textarea></div>
+</div>
+<div class="text-end"><button class="btn btn-inst" onclick="guardarAvalRecomendacionUI()"><i class="fas fa-save me-1"></i>Guardar Aval</button></div>
+</div>
+</div>
+
+<!-- 5B. Pre-Recomendación del Comité (NUEVO) -->
+<div class="card border mb-3" id="bloqueComiteDictamen">
+<div class="card-header bg-light py-2 fw-bold text-institucional d-flex align-items-center justify-content-between">
+<span><i class="fas fa-balance-scale text-primary me-2"></i>Pre-Recomendación del Comité</span>
+<span class="badge-cargo">Responsable: Comité</span>
+</div>
+<div class="card-body p-3">
+<div class="alert alert-info py-2 px-3 small mb-2">
+<i class="fas fa-info-circle me-1"></i>El Comité <strong>no autoriza cupo</strong>: emite una pre-recomendación técnica cuando Dirección la solicita (modo OPCIONAL) o siempre (modo OBLIGATORIA).
+</div>
+<div class="row g-2 mb-2">
+<div class="col-md-4"><label class="form-label small fw-bold">Pre-Recomendación</label>
+<select id="mPreRecomendacion" class="form-select">
+<option value="">PENDIENTE</option>
+<option value="FAVORABLE">Favorable</option>
+<option value="FAVORABLE_CON_OBSERVACIONES">Favorable con observaciones</option>
+<option value="NO_FAVORABLE">No favorable</option>
+</select></div>
+<div class="col-md-8"><label class="form-label small fw-bold">Fundamentación <span class="text-danger">*</span></label><input type="text" id="mPreRecomendacionDetalle" class="form-control"></div>
+</div>
+<div class="text-end"><button class="btn btn-inst" onclick="guardarPreRecomendacionUI()"><i class="fas fa-save me-1"></i>Guardar Pre-Recomendación</button></div>
+</div>
+</div>
+
+<!-- 5C. ASISTENCIA IA GOOGLE GEMINI (NUEVO) -->
+<div class="card border mb-3 shadow-sm" id="bloqueIaRecomendacion" style="border-left: 4px solid #1a73e8!important;">
+<div class="card-header bg-white py-2 d-flex align-items-center justify-content-between">
+  <span class="fw-bold text-institucional"><i class="fas fa-robot text-primary me-2"></i>Asistente IA • Síntesis Ejecutiva de Admisión</span>
+  <span class="badge bg-light text-muted border"><i class="fas fa-shield-alt text-success me-1"></i>Zero PII Protegido</span>
+</div>
+<div class="card-body p-3">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+    <small class="text-muted"><i class="fas fa-lightbulb text-warning me-1"></i>Genera un resumen analítico de antecedentes, pruebas psicopedagógicas y fortalezas para apoyar la deliberación.</small>
+    <button type="button" class="btn btn-sm btn-outline-primary" id="btnGenerarSintesisGemini" onclick="solicitarSintesisGeminiUI()">
+      <i class="fas fa-magic me-1"></i>✨ Generar Síntesis Gemini
+    </button>
+  </div>
+  <div id="contenedorSintesisGemini" style="display:none;" class="mt-2 p-3 bg-light rounded border">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+      <span class="fw-bold text-institucional small"><i class="fas fa-file-alt text-primary me-1"></i>Síntesis Generada por Gemini</span>
+      <div>
+        <button class="btn btn-xs btn-outline-secondary me-1" onclick="copiarSintesisGemini()"><i class="fas fa-copy me-1"></i>Copiar</button>
+        <button class="btn btn-xs btn-outline-danger" onclick="cerrarSintesisGemini()"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+    <div id="textoRespuestaGemini" class="small text-dark lh-base" style="white-space:pre-wrap; max-height:280px; overflow-y:auto; font-family:inherit;"></div>
+    <div class="mt-2 text-end text-muted" style="font-size:0.72rem;">
+      <i class="fas fa-balance-scale me-1"></i>Asistencia consultiva orientativa. La decisión final corresponde a las instancias institucionales.
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- 5D. Recomendación oficial -->
+<div class="card border mb-0" id="bloqueRecomendacionOficial">
+<div class="card-header bg-light py-2 fw-bold text-institucional d-flex align-items-center justify-content-between">
+<span><i class="fas fa-stamp text-primary me-2"></i>Recomendación Oficial (solo Dirección/Admin)</span>
+<span class="badge-cargo">Responsable: Admin / Dirección</span>
+</div>
+<div class="card-body p-3">
+<div class="row g-2 mb-2">
+<div class="col-md-4"><label class="form-label small fw-bold">Recomendación</label>
+<select id="mRecomendacionDecision" class="form-select">
+<option value="PENDIENTE">Pendiente</option><option value="RECOMENDADO">Recomendado</option>
+<option value="CONDICIONAL">Recomendado con Compromiso</option><option value="NO_RECOMENDADO">No Recomendado</option>
+</select></div>
+<div class="col-md-8"><label class="form-label small fw-bold">Fundamentación <span class="text-danger">*</span></label><input type="text" id="mRecomendacionDetalle" class="form-control"></div>
+</div>
+<div class="text-end"><button class="btn btn-inst" onclick="guardarRecomendacionUI()"><i class="fas fa-save me-1"></i>Guardar Recomendación Oficial</button></div>
+</div>
+</div>
+</div>
+
+<!-- 5. DIRECCIÓN (CON PARALELO Y BALANCEADOR) -->
+<div class="tab-pane fade" id="mTabDireccion" role="tabpanel">
+<div class="banner-responsable"><span><i class="fas fa-gavel text-danger me-2"></i>Decisión final, curso y paralelo</span><span class="badge-cargo">Dirección de Nivel</span></div>
+<div class="alert alert-warning py-2 small mb-3">
+<i class="fas fa-exclamation-triangle me-1"></i>Si el aforo está colmado, pasa automáticamente a Lista de Espera. El paralelo es competencia exclusiva de Dirección.
+</div>
+<div class="card border mb-3 bg-light-subtle shadow-sm">
+  <div class="card-body py-2 px-3">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" type="checkbox" role="switch" id="mDireccionRequiereAval" onchange="toggleRequiereAvalUI(this.checked)">
+          <label class="form-check-label fw-bold text-dark small" for="mDireccionRequiereAval">
+            <i class="fas fa-certificate text-warning me-1"></i>Requerir Aval Institucional Obligatorio para este postulante
+          </label>
+        </div>
+        <div class="text-muted" style="font-size: 0.75rem; margin-left: 2.5rem;">
+          Por defecto el Aval y la Recomendación Oficial son <strong>opcionales</strong>. Si se activa, este postulante requerirá Aval o Recomendación Oficial para ser aprobado.
+        </div>
+      </div>
+      <div id="badgeEstadoAvalDireccion">
+        <span class="badge bg-secondary-subtle text-muted"><i class="fas fa-check me-1"></i>Aval Opcional (Por defecto)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border border-warning-subtle mb-3 bg-light shadow-sm" id="cardDireccionActa">
+  <div class="card-header bg-warning-subtle py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span class="fw-bold text-dark small"><i class="fas fa-file-contract text-warning-emphasis me-1"></i>Acta de Compromiso Pedagógico y Formativo</span>
+    <span class="badge bg-secondary-subtle text-muted" id="badgeEstadoActaDireccion"><i class="fas fa-clock me-1"></i>Compromiso</span>
+  </div>
+  <div class="card-body py-2 px-3">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+      <div class="small text-muted">
+        Dirección de Nivel puede abrir y editar el acta en Google Docs (editable por cualquier usuario del colegio), sellar el PDF oficial tras revisarlo, o imprimirla directamente.
+      </div>
+      <div class="d-flex gap-2 flex-wrap align-items-center">
+        <button type="button" class="btn btn-sm btn-outline-dark" onclick="imprimirCompromisoUI()" title="Imprimir Acta de Compromiso en papel oficial">
+          <i class="fas fa-print me-1"></i>Imprimir Acta
+        </button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnAbrirDocCompromisoDir" onclick="abrirOEditarActaGoogleDocUI()" title="Paso 1: Abrir y editar versión en Google Docs (editable por cualquier usuario del colegio)">
+          <i class="fab fa-google-drive me-1"></i>1. Abrir Acta en Google Docs
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-danger" id="btnGenerarPdfCompromisoDir" onclick="generarPdfDesdeActaDocUI()" title="Paso 2: Generar y descargar el PDF oficial una vez revisado el Google Doc">
+          <i class="fas fa-file-pdf me-1"></i>2. Generar PDF Definitivo
+        </button>
+      </div>
+    </div>
+    <div id="infoDocActaDireccion" class="small mt-1 text-muted"></div>
+    <div class="row g-2 align-items-center pt-2 border-top">
+      <div class="col-md-6">
+        <div class="form-check form-switch mb-1">
+          <input class="form-check-input" type="checkbox" role="switch" id="mDireccionActaFirmada">
+          <label class="form-check-label fw-bold text-success small" for="mDireccionActaFirmada">
+            <i class="fas fa-signature me-1"></i>Acta Firmada por Padres de Familia
+          </label>
+        </div>
+        <div id="mDireccionFotoActaLink" class="small text-muted">
+          <span>Sin fotografía de acta firmada</span>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-bold mb-1"><i class="fas fa-camera text-primary me-1"></i>Subir Foto / Escaneo del Acta Firmada</label>
+        <div class="input-group input-group-sm">
+          <input type="file" id="mDireccionFotoActaFile" class="form-control" accept="image/*,.pdf" capture="environment">
+          <button class="btn btn-institucional" type="button" onclick="subirFotoActaFirmadaUI()">
+            <i class="fas fa-cloud-arrow-up me-1"></i>Subir
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-2 mb-3">
+<div class="col-md-4"><label class="form-label small fw-bold">Decisión</label>
+<select id="mDireccionDecision" class="form-select" onchange="onDecisionChangeUI()">
+<option value="PENDIENTE">Pendiente (En evaluación / Reevaluación)</option>
+<option value="APROBADO">Aprobado (Reservar cupo)</option>
+<option value="LISTA_ESPERA">Lista de Espera</option>
+<option value="NO_APROBADO">No Aprobado</option>
+</select></div>
+<div class="col-md-4"><label class="form-label small fw-bold">Curso y Paralelo Asignado</label>
+<select id="mDireccionCurso" class="form-select" onchange="onDecisionChangeUI()"></select>
+<div id="colParaleloDireccion" class="d-none"><select id="mDireccionParalelo"><option value=""></option></select></div>
+<div id="badgeBalanceadorParalelo" class="mt-1" style="display:none;"></div>
+</div>
+<div class="col-md-4"><label class="form-label small fw-bold">Observación <span class="text-muted fw-normal">(Opcional)</span></label><input type="text" id="mDireccionObs" class="form-control" placeholder="Observación o justificación (opcional)"></div>
+</div>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <button class="btn btn-inst-acento" onclick="guardarDecisionDireccionUI()"><i class="fas fa-gavel me-1"></i>Registrar Decisión Final</button>
+  <button type="button" class="btn btn-sm btn-outline-primary" onclick="solicitarSintesisGeminiUI()"><i class="fas fa-robot me-1"></i>Consultar Síntesis IA</button>
+</div>
+</div>
+
+<!-- 6. MATRÍCULA -->
+<div class="tab-pane fade" id="mTabMatricula" role="tabpanel">
+<div class="banner-responsable"><span><i class="fas fa-file-signature text-primary me-2"></i>Formalización o renuncia</span><span class="badge-cargo">Secretaría / Caja</span></div>
+<div class="row g-3">
+<div class="col-12 col-md-6 border-end">
+<h6 class="fw-bold text-success mb-2">Formalizar Matrícula</h6>
+<div class="mb-2"><label class="form-label small fw-bold">Nro. Recibo</label><input type="text" id="mMatriculaRecibo" class="form-control"></div>
+<div class="mb-2"><label class="form-label small fw-bold">Fecha</label><input type="date" id="mMatriculaFecha" class="form-control"></div>
+<div class="mb-3"><label class="form-label small fw-bold">Observación</label><input type="text" id="mMatriculaObs" class="form-control"></div>
+<button class="btn btn-success" onclick="guardarMatriculaUI()"><i class="fas fa-user-check me-1"></i>Confirmar Matrícula</button>
+<button type="button" class="btn btn-outline-success ms-2" onclick="imprimirReporteProcesoAdmisionUI()" title="Imprimir reporte oficial del proceso de admisión"><i class="fas fa-print me-1"></i>Imprimir Reporte</button>
+</div>
+<div class="col-12 col-md-6">
+<h6 class="fw-bold text-danger mb-2">Registrar Renuncia</h6>
+<div class="mb-2"><label class="form-label small fw-bold">Motivo</label>
+<select id="mRenunciaMotivo" class="form-select"><option value="CAMBIO_RESIDENCIA">Cambio de domicilio</option><option value="MOTIVOS_ECONOMICOS">Motivos económicos</option><option value="OTRA_UNIDAD">Otro colegio</option><option value="PLAZO_VENCIDO">Plazo vencido</option><option value="OTRO">Otro</option></select></div>
+<div class="mb-3"><label class="form-label small fw-bold">Detalle</label><input type="text" id="mRenunciaObs" class="form-control"></div>
+<button class="btn btn-outline-danger" onclick="guardarRenunciaUI()"><i class="fas fa-ban me-1"></i>Registrar Renuncia y Liberar Cupo</button>
+</div>
+</div>
+
+<!-- Contrato de Servicios Educativos Personalizado -->
+<div class="card border border-primary border-opacity-25 bg-light p-3 rounded mt-3">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+    <div>
+      <h6 class="fw-bold text-primary mb-0"><i class="fas fa-file-signature me-2"></i>Contrato de Servicios Educativos Personalizado</h6>
+      <small class="text-muted">Generación documental automatizada con datos verificados de filiación, titular y aranceles por nivel y turno.</small>
+    </div>
+    <span class="badge bg-primary" id="badgeEstadoContrato">Documento Oficial</span>
+  </div>
+  <div class="row g-2 align-items-center mt-1">
+    <div class="col-md-7">
+      <div class="small text-secondary" id="infoTitularContratoMatricula">
+        <strong>Titular Contrato:</strong> <span id="lblTitularContratoMatricula">-</span> &nbsp;|&nbsp; <strong>C.I.:</strong> <span id="lblCiTitularContratoMatricula">-</span>
+      </div>
+      <div class="small text-muted mt-1" id="infoArchivoContratoMatricula">
+        <span>Aún no se ha generado el contrato para este estudiante.</span>
+      </div>
+    </div>
+    <div class="col-md-5 text-end d-flex gap-2 justify-content-end flex-wrap">
+      <button class="btn btn-sm btn-outline-primary" id="btnImprimirContratoUI" onclick="imprimirContratoUI()" title="Imprimir contrato de servicios educativos personalizado">
+        <i class="fas fa-print me-1"></i>Imprimir Contrato
+      </button>
+      <button class="btn btn-sm btn-primary" id="btnGenerarContratoUI" onclick="generarContratoPersonalizadoUI()">
+        <i class="fas fa-file-contract me-1"></i>Generar y Descargar PDF
+      </button>
+      <a class="btn btn-sm btn-outline-secondary d-none" id="btnVerDocContratoUI" target="_blank" href="#" title="Abrir versión editable en Google Docs">
+        <i class="fas fa-external-link-alt me-1"></i>Ver en Docs
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Acta de Compromiso Pedagógico y Formativo Personalizada -->
+<div class="card border border-warning border-opacity-50 bg-light p-3 rounded mt-3 d-none" id="cardCompromisoMatricula">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+    <div>
+      <h6 class="fw-bold text-dark mb-0"><i class="fas fa-handshake text-warning me-2"></i>Acta de Compromiso Pedagógico y Formativo Personalizada</h6>
+      <small class="text-muted">Requerida por dictamen de valoración para formalizar la matrícula con compromisos de apoyo formativo.</small>
+    </div>
+    <span class="badge bg-warning text-dark" id="badgeEstadoCompromiso">Compromiso Formativo</span>
+  </div>
+  <div class="p-2 bg-white border rounded mb-2">
+    <div class="small fw-bold text-primary mb-1"><i class="fas fa-list-check me-1"></i>Compromisos formativos acordados:</div>
+    <div id="listaCompromisosMatricula" class="d-flex flex-wrap gap-1">
+      <span class="badge bg-light text-dark border">Sin compromisos especificados</span>
+    </div>
+  </div>
+  <div class="row g-2 align-items-center mt-1">
+    <div class="col-md-6">
+      <div class="small text-secondary" id="infoTitularCompromisoMatricula">
+        <strong>Titular / Responsable:</strong> <span id="lblTitularCompromisoMatricula">-</span> &nbsp;|&nbsp; <strong>C.I.:</strong> <span id="lblCiTitularCompromisoMatricula">-</span>
+      </div>
+      <div class="small text-muted mt-1" id="infoArchivoCompromisoMatricula">
+        <span>Aún no se ha generado el acta de compromiso en Drive para este estudiante.</span>
+      </div>
+    </div>
+    <div class="col-md-6 text-end d-flex gap-2 justify-content-end flex-wrap">
+      <button class="btn btn-sm btn-outline-dark" id="btnImprimirCompromisoUI" onclick="imprimirCompromisoUI()" title="Imprimir Acta de Compromiso en papel oficial">
+        <i class="fas fa-print me-1"></i>Imprimir Compromiso
+      </button>
+      <button class="btn btn-sm btn-primary" id="btnAbrirDocCompromisoMat" onclick="abrirOEditarActaGoogleDocUI()" title="Paso 1: Abrir y editar versión en Google Docs">
+        <i class="fab fa-google-drive me-1"></i>1. Abrir en Docs
+      </button>
+      <button class="btn btn-sm btn-outline-danger" id="btnGenerarPdfCompromisoMat" onclick="generarPdfDesdeActaDocUI()" title="Paso 2: Generar PDF oficial definitivo tras revisar el documento">
+        <i class="fas fa-file-pdf me-1"></i>2. Generar PDF Definitivo
+      </button>
+      <a class="btn btn-sm btn-outline-secondary d-none" id="btnVerDocCompromisoUI" target="_blank" href="#" title="Abrir versión editable en Google Docs">
+        <i class="fas fa-external-link-alt me-1"></i>Ver en Docs
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Reporte Integral del Proceso de Admisión (Cierre) -->
+<div class="card border border-success border-opacity-50 bg-light p-3 rounded mt-3 mb-2 shadow-sm">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h6 class="fw-bold text-success mb-0"><i class="fas fa-file-invoice me-2"></i>Reporte del Proceso de Admisión</h6>
+      <small class="text-muted">Expediente oficial consolidado con el dictamen de todas las etapas (Documentos, Entrevista, Evaluaciones, IPDE, Dirección y Matrícula) con firmas institucionales.</small>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <button type="button" class="btn btn-sm btn-outline-success fw-semibold" onclick="abrirFichaPostulante(postulacionActual)" title="Ver expediente oficial en pantalla">
+        <i class="fas fa-id-card me-1"></i>Ver Expediente Oficial
+      </button>
+      <button type="button" class="btn btn-sm btn-success fw-bold shadow-sm" onclick="imprimirReporteProcesoAdmisionUI()" title="Imprimir / Guardar en PDF el reporte oficial de admisión">
+        <i class="fas fa-print me-1"></i>Imprimir Reporte de Admisión
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Banner de Impresión Oficial Unificada de Matrícula -->
+<div class="alert alert-info border-info border-opacity-50 mt-3 p-2 d-none" id="bannerImpresionMatricula">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <span class="small fw-bold text-dark"><i class="fas fa-print text-primary me-2"></i>Documentación Oficial de Matrícula:</span>
+      <span class="small text-muted ms-1">Impresión personalizada con salto de página continuo.</span>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <button type="button" class="btn btn-sm btn-outline-primary" onclick="imprimirContratoUI()"><i class="fas fa-file-contract me-1"></i>Imprimir Solo Contrato</button>
+      <button type="button" class="btn btn-sm btn-outline-dark" onclick="imprimirCompromisoUI()"><i class="fas fa-handshake me-1"></i>Imprimir Solo Compromiso</button>
+      <button type="button" class="btn btn-sm btn-success fw-bold shadow-sm" onclick="imprimirContratoYCompromisoUI()"><i class="fas fa-print me-1"></i>Imprimir Ambos (Contrato + Compromiso)</button>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- VISOR PDF -->

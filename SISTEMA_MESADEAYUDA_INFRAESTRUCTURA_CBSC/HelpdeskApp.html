@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Metadatos SEO, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet"/>
+  <title>CBSC — Mesa de Ayuda de Infraestructura & Aula Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <?!= include('CBSC_Design_Tokens'); ?>
+
+  <style>
+    :root {
+      --navy: #0A2540;
+      --navy-dark: #07121E;
+      --navy-light: #16365C;
+      --gold: #D4AF37;
+      --gold-light: #F7E9AA;
+      --white: #FFFFFF;
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(10,37,64,0.06);
+      --shadow: 0 6px 20px rgba(10,37,64,0.08);
+      --shadow-lg: 0 12px 32px rgba(10,37,64,0.12);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+    }
+
+    [data-theme="dark"] {
+      --bg: #07121E;
+      --card-bg: #0A2540;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border: #1E3A5F;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: var(--white);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .topbar-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 1.25rem;
+    }
+    .topbar-title h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      color: var(--white);
+    }
+    .topbar-title p {
+      font-size: 0.75rem;
+      color: var(--gold);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .user-pill {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 0.35rem 0.85rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #E2E8F0;
+    }
+    .user-pill i { color: var(--gold); }
+
+    /* Nav Tabs */
+    .nav-tabs {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      padding: 0.85rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+    .nav-tab:hover {
+      color: var(--navy);
+    }
+    .nav-tab.active {
+      color: var(--navy);
+      border-bottom-color: var(--gold);
+    }
+    [data-theme="dark"] .nav-tab:hover,
+    [data-theme="dark"] .nav-tab.active {
+      color: var(--gold);
+    }
+
+    /* Container */
+    .main-content {
+      flex: 1;
+      padding: 1.5rem;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    [data-theme="dark"] .card-header h2 {
+      color: var(--white);
+    }
+
+    /* Form & Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .form-group.col-span-full {
+      grid-column: 1 / -1;
+    }
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-label span.req { color: var(--danger); }
+    .form-control {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      background: var(--card-bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .form-control:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+    textarea.form-control {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    /* Category Selector Grid */
+    .cat-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .cat-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 0.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--card-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cat-card i {
+      font-size: 1.4rem;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .cat-card i { color: var(--gold); }
+    .cat-card span {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cat-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+    .cat-card.selected {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      box-shadow: 0 0 0 2px var(--gold);
+    }
+
+    /* Photo Upload Box */
+    .photo-upload-box {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg);
+      transition: border-color 0.2s;
+    }
+    .photo-upload-box:hover {
+      border-color: var(--gold);
+    }
+    .photo-preview {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: var(--radius-sm);
+      margin-top: 0.75rem;
+      display: none;
+      object-fit: cover;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: var(--white);
+      border: 1px solid var(--gold);
+    }
+    .btn-primary:hover {
+      background: var(--navy-light);
+      box-shadow: 0 4px 12px rgba(10,37,64,0.2);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #D4AF37 0%, #C59B27 100%);
+      color: #0A2540;
+      font-weight: 700;
+    }
+    .btn-gold:hover {
+      background: #E5C158;
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      background: rgba(0,0,0,0.04);
+    }
+    .btn-sm {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-pendiente { background: #FEF3C7; color: #92400E; }
+    .badge-atencion { background: #DBEAFE; color: #1E40AF; }
+    .badge-resuelto { background: #D1FAE5; color: #065F46; }
+    .badge-descartado { background: #F1F5F9; color: #475569; }
+
+    .badge-prio-critica { background: #FEE2E2; color: #991B1B; border: 1px solid #EF4444; }
+    .badge-prio-alta { background: #FFEDD5; color: #C2410C; }
+    .badge-prio-media { background: #FEF9C3; color: #854D0E; }
+    .badge-prio-baja { background: #E0E7FF; color: #3730A3; }
+
+    /* Tables */
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .table th {
+      background: var(--navy);
+      color: var(--white);
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    .table tr:hover {
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    /* KPI Stats */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+    .kpi-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    [data-theme="dark"] .kpi-val { color: var(--gold); }
+    .kpi-lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(10,37,64,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+    .modal-backdrop.active {
+      display: flex;
+    }
+    .modal-box {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 520px;
+      overflow: hidden;
+    }
+    .modal-header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h3 {
+      font-size: 1rem;
+      color: var(--gold);
+    }
+    .modal-body {
+      padding: 1.25rem;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+    .modal-footer {
+      padding: 0.85rem 1.25rem;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius-sm);
+      background: var(--navy);
+      color: var(--white);
+      border-left: 4px solid var(--gold);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.9rem;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* Loading state */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: var(--white);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar CBSC -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">
+        <i class="fa-solid fa-headset"></i>
+      </div>
+      <div class="topbar-title">
+        <h1>Colegio Británico Santa Cruz</h1>
+        <p>Mesa de Ayuda de Infraestructura & Soporte TIC</p>
+      </div>
+    </div>
+    <div class="topbar-actions header-actions" id="cbsc-header-actions" style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+      <!-- Botón de Instalación PWA (PC, Android, iOS) -->
+      <?!= include('CBSC_PWA_Install'); ?>
+
+      <!-- Tutorial Institucional -->
+      <button class="cbsc-btn-help" onclick="abrirModalTutorialCBSC('mesa_ayuda')" title="Guía de Mesa de Ayuda" type="button" style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+        <i class="fa-solid fa-circle-question" style="color: var(--gold);"></i> <span>Tutorial & Guía</span>
+      </button>
+
+      <!-- Control de Tamaño de Letra -->
+      <button id="btn-toggle-size" onclick="alternarTamanoTextoHelpdesk()" type="button" style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.65rem; border-radius: 6px; font-weight: 700; font-size: 0.8rem; cursor: pointer;" title="Ajustar tamaño de letra">A+</button>
+
+      <!-- Alternar Tema Claro / Oscuro -->
+      <button id="btn-toggle-theme" onclick="alternarTemaHelpdesk()" type="button" style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer;" title="Modo Claro / Oscuro"><i class="fa-solid fa-moon" style="color: var(--gold);" id="icon-theme"></i></button>
+
+      <!-- Píldora de Usuario Operador -->
+      <div class="user-pill" id="userPill" onclick="abrirSelectorCuentaGoogleCBSC()" style="cursor: pointer;" title="Clic para cambiar cuenta o ver sesión">
+        <i class="fa-solid fa-screwdriver-wrench" style="color: var(--gold);"></i>
+        <span id="userEmail">Cargando...</span>
+      </div>
+
+      <!-- Reloj en vivo (Zona Horaria America/La_Paz) -->
+      <div style="font-size: 0.8rem; color: #CBD5E1; font-family: monospace; font-weight: 700; background: rgba(255,255,255,0.08); padding: 0.35rem 0.65rem; border-radius: 6px;" id="live-clock-helpdesk">
+        --:--:--
+      </div>
+
+      <!-- Botón Lanzador Apps CBSC integrado en la barra sin superposición -->
+      <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+        <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Navegación por pestañas -->
+  <nav class="nav-tabs" id="navTabs">
+    <div class="nav-tab active" data-tab="reportar" onclick="cambiarTab('reportar')">
+      <i class="fa-solid fa-bolt-lightning"></i> Reporte Rápido (15s)
+    </div>
+    <div class="nav-tab" data-tab="tablero" onclick="cambiarTab('tablero')">
+      <i class="fa-solid fa-table-list"></i> Tablero de Incidencias
+    </div>
+    <div class="nav-tab" data-tab="metricas" onclick="cambiarTab('metricas')">
+      <i class="fa-solid fa-chart-line"></i> Métricas & SLA ISO 9001
+    </div>
+  </nav>
+
+  <!-- Contenedor Principal -->
+  <main class="main-content">
+
+    <!-- KPI Grid -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#EFF6FF;color:#2563EB;">
+          <i class="fa-solid fa-ticket"></i>
+        </div>
+        <div>
+          <div class="kpi-val" id="kpiTotalTickets">0</div>
+          <div class="kpi-lbl">Total Incidencias 2026</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#FEF3C7;color:#D97706;">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <div class="kpi-val" id="kpiPendientes">0</div>
+          <div class="kpi-lbl">Tickets Pendientes</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#DBEAFE;color:#1D4ED8;">
+          <i class="fa-solid fa-wrench"></i>
+        </div>
+        <div>
+          <div class="kpi-val" id="kpiEnAtencion">0</div>
+          <div class="kpi-lbl">En Atención / Taller</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#ECFDF5;color:#059669;">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+          <div class="kpi-val" id="kpiResueltos">0</div>
+          <div class="kpi-lbl">Resueltos Satisfechos</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: REPORTE RÁPIDO DE INCIDENCIA -->
+    <div class="tab-pane active" id="pane-reportar">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-paper-plane" style="color:var(--gold);"></i> Reportar Problema en Aula o Campus</h2>
+          <span style="font-size:0.8rem;color:var(--text-muted);">Notificación inmediata al personal de guardia</span>
+        </div>
+        <form id="formTicket" onsubmit="enviarTicket(event)">
+          <div class="form-grid">
+
+            <div class="form-group col-span-full">
+              <label class="form-label">1. Ubicación o Aula Exacta <span class="req">*</span></label>
+              <select id="tckUbicacion" class="form-control" required>
+                <option value="">-- Seleccione aula, laboratorio o área --</option>
+              </select>
+            </div>
+
+            <div class="form-group col-span-full">
+              <label class="form-label">2. Categoría de la Incidencia <span class="req">*</span></label>
+              <div class="cat-selector" id="gridCategorias"></div>
+              <input type="hidden" id="tckCategoria" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">3. Nivel de Urgencia / Prioridad <span class="req">*</span></label>
+              <select id="tckPrioridad" class="form-control" required>
+                <option value="MEDIA">Prioridad Normal (Atención programada)</option>
+                <option value="ALTA">Alta Prioridad (Afecta el desarrollo de la clase)</option>
+                <option value="CRÍTICA_AULA_PARALIZADA">🚨 Crítica (Aula paralizada / Riesgo de seguridad)</option>
+                <option value="BAJA">Baja Prioridad (Mejora estética o preventiva)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Reportado por</label>
+              <input type="text" id="tckReportadoPor" class="form-control" placeholder="Nombre del docente o funcionario">
+            </div>
+
+            <div class="form-group col-span-full">
+              <label class="form-label">4. Detalle Breve del Problema <span class="req">*</span></label>
+              <textarea id="tckDescripcion" class="form-control" placeholder="Ej: El proyector Data Display no enciende o el aire acondicionado gotea sobre los pupitres de la fila 2..." required></textarea>
+            </div>
+
+            <div class="form-group col-span-full">
+              <label class="form-label">5. Fotografía de Evidencia (Opcional pero recomendado)</label>
+              <div class="photo-upload-box" onclick="document.getElementById('inputFoto').click()">
+                <i class="fa-solid fa-camera" style="font-size:2rem;color:var(--gold);margin-bottom:0.5rem;"></i>
+                <p style="font-size:0.85rem;color:var(--text);">Haga clic aquí para tomar foto o adjuntar captura</p>
+                <input type="file" id="inputFoto" accept="image/*" capture="environment" style="display:none;" onchange="procesarFoto(this)">
+                <img id="imgPreview" class="photo-preview" alt="Vista previa">
+              </div>
+            </div>
+
+          </div>
+
+          <div style="margin-top:1.5rem;display:flex;justify-content:flex-end;gap:0.75rem;">
+            <button type="button" class="btn btn-outline" onclick="limpiarFormTicket()">Limpiar</button>
+            <button type="submit" class="btn btn-gold" id="btnEnviarTicket">
+              <i class="fa-solid fa-paper-plane"></i> Despachar Ticket de Soporte
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 2: TABLERO DE INCIDENCIAS -->
+    <div class="tab-pane" id="pane-tablero">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-list-check" style="color:var(--gold);"></i> Estado de Tickets de Mantenimiento</h2>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <select id="filtroEstado" class="form-control" style="max-width:180px;" onchange="filtrarTickets()">
+              <option value="">Todos los Estados</option>
+              <option value="PENDIENTE">Pendientes</option>
+              <option value="EN_ATENCION">En Atención</option>
+              <option value="RESUELTO">Resueltos</option>
+            </select>
+            <input type="text" id="filtroTexto" class="form-control" placeholder="Buscar ticket o aula..." oninput="filtrarTickets()" style="max-width:200px;">
+            <button class="btn btn-sm btn-outline" onclick="cargarDatos()"><i class="fa-solid fa-rotate"></i></button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table" id="tablaTickets">
+            <thead>
+              <tr>
+                <th>Ticket / Fecha</th>
+                <th>Ubicación / Aula</th>
+                <th>Categoría</th>
+                <th>Prioridad</th>
+                <th>Descripción</th>
+                <th>Foto</th>
+                <th>Estado</th>
+                <th style="text-align:right;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyTickets">
+              <tr>
+                <td colspan="8" style="text-align:center;padding:2rem;color:var(--text-muted);">
+                  <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando tickets...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MÉTRICAS Y GESTIÓN DE CALIDAD -->
+    <div class="tab-pane" id="pane-metricas">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-chart-pie" style="color:var(--gold);"></i> Indicadores de Infraestructura Escolar 2026</h2>
+          <button class="btn btn-sm btn-outline" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir Informe</button>
+        </div>
+        <div class="form-grid">
+          <div style="background:var(--bg);padding:1.25rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
+            <h4 style="font-size:0.9rem;margin-bottom:0.75rem;color:var(--navy);"><i class="fa-solid fa-layer-group"></i> Incidencias por Rubro Técnico</h4>
+            <div id="metricasRubros" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.85rem;">
+              Cargando estadísticas...
+            </div>
+          </div>
+          <div style="background:var(--bg);padding:1.25rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
+            <h4 style="font-size:0.9rem;margin-bottom:0.75rem;color:var(--navy);"><i class="fa-solid fa-door-open"></i> Aulas con Mayor Demanda</h4>
+            <div id="metricasAulas" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.85rem;">
+              Cargando estadísticas...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal de Actualización de Ticket -->
+  <div class="modal-backdrop" id="modalActualizar">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-wrench"></i> Actualizar Ticket de Soporte</h3>
+        <button class="btn btn-sm btn-outline" onclick="cerrarModal()" style="color:#fff;border-color:rgba(255,255,255,0.3);">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="modalTicketId">
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label class="form-label">Nuevo Estado del Ticket</label>
+          <select id="modalNuevoEstado" class="form-control">
+            <option value="EN_ATENCION">En Atención / Reparación en Curso</option>
+            <option value="RESUELTO">✅ Resuelto y Verificado</option>
+            <option value="DESCARTADO">Descartado / No procede</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label class="form-label">Técnico o Funcionario Responsable</label>
+          <input type="text" id="modalTecnico" class="form-control" placeholder="Ej: Mario Gómez (Intendencia)">
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label class="form-label">Observaciones de la Solución</label>
+          <textarea id="modalNotas" class="form-control" placeholder="Detalle la reparación realizada o piezas sustituidas..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tiempo Estimado de Atención (Horas)</label>
+          <input type="number" id="modalHoras" class="form-control" placeholder="Ej: 1.5" step="0.5">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="cerrarModal()">Cancelar</button>
+        <button type="button" class="btn btn-gold" id="btnGuardarModal" onclick="guardarActualizacionTicket()">
+          <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toastMsg">Operación completada exitosamente</span>
+  </div>
+
+  <script>
+    var APP_DATA = {
+      usuario: null,
+      tickets: [],
+      categorias: [],
+      ubicaciones: []
+    };
+    var FOTO_BASE64 = "";
+
+    window.addEventListener('DOMContentLoaded', function() {
+      cargarDatos();
+      iniciarRelojHelpdesk();
+      var tGuardado = localStorage.getItem('cbsc_theme') || 'light';
+      aplicarTemaHelpdesk(tGuardado);
+      var sGuardado = localStorage.getItem('cbsc_text_size') || 'normal';
+      aplicarTamanoTextoHelpdesk(sGuardado);
+    });
+
+    function iniciarRelojHelpdesk() {
+      function tick() {
+        var el = document.getElementById("live-clock-helpdesk");
+        if (el) {
+          el.textContent = new Date().toLocaleTimeString("es-BO", { timeZone: "America/La_Paz" }) + " (SCZ)";
+        }
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function aplicarTemaHelpdesk(tema) {
+      document.documentElement.setAttribute('data-theme', tema);
+      localStorage.setItem('cbsc_theme', tema);
+      var ic = document.getElementById('icon-theme');
+      if (ic) ic.className = tema === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+
+    function alternarTemaHelpdesk() {
+      var actual = document.documentElement.getAttribute('data-theme') || 'light';
+      aplicarTemaHelpdesk(actual === 'dark' ? 'light' : 'dark');
+    }
+
+    function aplicarTamanoTextoHelpdesk(tamano) {
+      document.documentElement.setAttribute('data-text-size', tamano);
+      localStorage.setItem('cbsc_text_size', tamano);
+      var btn = document.getElementById('btn-toggle-size');
+      if (btn) btn.textContent = tamano === 'large' ? 'A (Normal)' : 'A+';
+    }
+
+    function alternarTamanoTextoHelpdesk() {
+      var actual = document.documentElement.getAttribute('data-text-size') || 'normal';
+      aplicarTamanoTextoHelpdesk(actual === 'large' ? 'normal' : 'large');
+    }
+
+    function cambiarTab(tabId) {
+      document.querySelectorAll('.nav-tab').forEach(function(el) {
+        el.classList.toggle('active', el.getAttribute('data-tab') === tabId);
+      });
+      document.querySelectorAll('.tab-pane').forEach(function(el) {
+        el.classList.toggle('active', el.id === 'pane-' + tabId);
+      });
+    }
+
+    function showToast(msg, isError) {
+      var t = document.getElementById('toast');
+      var m = document.getElementById('toastMsg');
+      m.textContent = msg;
+      t.style.borderLeftColor = isError ? 'var(--danger)' : 'var(--gold)';
+      t.style.display = 'flex';
+      setTimeout(function() { t.style.display = 'none'; }, 4000);
+    }
+
+    function cargarDatos() {
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        console.warn('Entorno sin google.script.run');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.exito) {
+            showToast('Error cargando Helpdesk: ' + (res ? res.error : 'Desconocido'), true);
+            return;
+          }
+          APP_DATA = res;
+          if (res.usuario) {
+            document.getElementById('userEmail').textContent = res.usuario.email;
+            document.getElementById('tckReportadoPor').value = res.usuario.nombre;
+          }
+          poblarUbicaciones(res.ubicaciones || []);
+          renderCategoriasGrid(res.categorias || []);
+          renderTablero(res.tickets || []);
+          actualizarKPIs(res.tickets || []);
+          renderMetricas(res.tickets || []);
+        })
+        .withFailureHandler(function(err) {
+          showToast('Error de conexión: ' + err.message, true);
+        })
+        .obtenerDatosIniciales();
+    }
+
+    function poblarUbicaciones(lista) {
+      var sel = document.getElementById('tckUbicacion');
+      sel.innerHTML = '<option value="">-- Seleccione aula, laboratorio o área --</option>';
+      lista.forEach(function(u) {
+        var opt = document.createElement('option');
+        opt.value = u;
+        opt.textContent = u;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderCategoriasGrid(cats) {
+      var container = document.getElementById('gridCategorias');
+      container.innerHTML = '';
+      cats.forEach(function(c) {
+        var card = document.createElement('div');
+        card.className = 'cat-card';
+        card.innerHTML = '<i class="fa-solid ' + c.icono + '"></i><span>' + c.nombre.split('/')[0].trim() + '</span>';
+        card.onclick = function() {
+          document.querySelectorAll('.cat-card').forEach(function(el) { el.classList.remove('selected'); });
+          card.classList.add('selected');
+          document.getElementById('tckCategoria').value = c.nombre;
+        };
+        container.appendChild(card);
+      });
+    }
+
+    function procesarFoto(input) {
+      if (input.files && input.files[0]) {
+        var file = input.files[0];
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var img = new Image();
+          img.onload = function() {
+            var canvas = document.createElement('canvas');
+            var maxDim = 1200;
+            var w = img.width;
+            var h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            FOTO_BASE64 = canvas.toDataURL('image/jpeg', 0.8);
+            var prev = document.getElementById('imgPreview');
+            prev.src = FOTO_BASE64;
+            prev.style.display = 'inline-block';
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function enviarTicket(ev) {
+      ev.preventDefault();
+      var cat = document.getElementById('tckCategoria').value;
+      if (!cat) {
+        showToast('Seleccione una categoría para el problema.', true);
+        return;
+      }
+      var btn = document.getElementById('btnEnviarTicket');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Despachando...';
+
+      var payload = {
+        ubicacion: document.getElementById('tckUbicacion').value,
+        categoria: cat,
+        prioridad: document.getElementById('tckPrioridad').value,
+        reportadoPor: document.getElementById('tckReportadoPor').value,
+        descripcion: document.getElementById('tckDescripcion').value,
+        fotoBase64: FOTO_BASE64
+      };
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Despachar Ticket de Soporte';
+          if (!res || !res.exito) {
+            showToast('Error al enviar ticket: ' + (res ? res.error : 'Desconocido'), true);
+            return;
+          }
+          showToast(res.mensaje || 'Ticket generado exitosamente');
+          limpiarFormTicket();
+          cargarDatos();
+          cambiarTab('tablero');
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Despachar Ticket de Soporte';
+          showToast('Fallo al registrar ticket: ' + err.message, true);
+        })
+        .crearTicket(payload);
+    }
+
+    function limpiarFormTicket() {
+      document.getElementById('formTicket').reset();
+      FOTO_BASE64 = "";
+      document.getElementById('imgPreview').style.display = 'none';
+      document.querySelectorAll('.cat-card').forEach(function(el) { el.classList.remove('selected'); });
+      document.getElementById('tckCategoria').value = "";
+      if (APP_DATA.usuario) {
+        document.getElementById('tckReportadoPor').value = APP_DATA.usuario.nombre;
+      }
+    }
+
+    function renderTablero(tickets) {
+      var tbody = document.getElementById('tbodyTickets');
+      if (!tickets || tickets.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text-muted);"><i class="fa-solid fa-inbox"></i> Sin incidencias registradas.</td></tr>';
+        return;
+      }
+      var html = '';
+      tickets.forEach(function(t) {
+        var estadoBadge = 'badge-pendiente';
+        if (t.estado === 'EN_ATENCION') estadoBadge = 'badge-atencion';
+        else if (t.estado === 'RESUELTO') estadoBadge = 'badge-resuelto';
+        else if (t.estado === 'DESCARTADO') estadoBadge = 'badge-descartado';
+
+        var prioBadge = 'badge-prio-media';
+        if (t.prioridad === 'CRÍTICA_AULA_PARALIZADA') prioBadge = 'badge-prio-critica';
+        else if (t.prioridad === 'ALTA') prioBadge = 'badge-prio-alta';
+        else if (t.prioridad === 'BAJA') prioBadge = 'badge-prio-baja';
+
+        var fotoLink = t.fotoUrl ? '<a href="' + t.fotoUrl + '" target="_blank" style="color:var(--info);"><i class="fa-solid fa-image"></i> Ver</a>' : '—';
+
+        html += '<tr>' +
+          '<td><strong>' + t.id + '</strong><br><small style="color:var(--text-muted);">' + t.fecha + ' ' + t.hora + '</small></td>' +
+          '<td><strong>' + t.ubicacion + '</strong></td>' +
+          '<td>' + t.categoria.split('/')[0] + '</td>' +
+          '<td><span class="badge ' + prioBadge + '">' + t.prioridad.replace(/_/g, ' ') + '</span></td>' +
+          '<td>' + t.descripcion + '</td>' +
+          '<td>' + fotoLink + '</td>' +
+          '<td><span class="badge ' + estadoBadge + '">' + t.estado + '</span></td>' +
+          '<td style="text-align:right;">' +
+            '<button class="btn btn-sm btn-outline" onclick="abrirModalActualizar(\'' + t.id + '\', \'' + t.estado + '\')" title="Gestionar Ticket"><i class="fa-solid fa-pen-to-square"></i></button>' +
+          '</td>' +
+        '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    function filtrarTickets() {
+      var est = document.getElementById('filtroEstado').value;
+      var q = (document.getElementById('filtroTexto').value || '').toLowerCase().trim();
+
+      var filtrados = APP_DATA.tickets.filter(function(t) {
+        var coincideEst = !est || t.estado === est;
+        var coincideQ = !q || t.id.toLowerCase().indexOf(q) !== -1 ||
+                             t.ubicacion.toLowerCase().indexOf(q) !== -1 ||
+                             t.descripcion.toLowerCase().indexOf(q) !== -1;
+        return coincideEst && coincideQ;
+      });
+      renderTablero(filtrados);
+    }
+
+    function actualizarKPIs(tickets) {
+      var total = tickets.length;
+      var pend = 0;
+      var aten = 0;
+      var resu = 0;
+
+      tickets.forEach(function(t) {
+        if (t.estado === 'RESUELTO') resu++;
+        else if (t.estado === 'EN_ATENCION') aten++;
+        else pend++;
+      });
+
+      document.getElementById('kpiTotalTickets').textContent = total;
+      document.getElementById('kpiPendientes').textContent = pend;
+      document.getElementById('kpiEnAtencion').textContent = aten;
+      document.getElementById('kpiResueltos').textContent = resu;
+    }
+
+    function abrirModalActualizar(id, estado) {
+      document.getElementById('modalTicketId').value = id;
+      document.getElementById('modalNuevoEstado').value = (estado === 'PENDIENTE') ? 'EN_ATENCION' : estado;
+      document.getElementById('modalActualizar').classList.add('active');
+    }
+
+    function cerrarModal() {
+      document.getElementById('modalActualizar').classList.remove('active');
+    }
+
+    function guardarActualizacionTicket() {
+      var btn = document.getElementById('btnGuardarModal');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Guardando...';
+
+      var payload = {
+        idTicket: document.getElementById('modalTicketId').value,
+        nuevoEstado: document.getElementById('modalNuevoEstado').value,
+        tecnico: document.getElementById('modalTecnico').value,
+        observaciones: document.getElementById('modalNotas').value,
+        horasResolucion: document.getElementById('modalHoras').value
+      };
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios';
+          cerrarModal();
+          if (!res || !res.exito) {
+            showToast('Error al actualizar: ' + (res ? res.error : 'Desconocido'), true);
+            return;
+          }
+          showToast(res.mensaje);
+          cargarDatos();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios';
+          showToast('Error de servidor: ' + err.message, true);
+        })
+        .actualizarEstadoTicket(payload);
+    }
+
+    function renderMetricas(tickets) {
+      var cRubros = {};
+      var cAulas = {};
+
+      tickets.forEach(function(t) {
+        var r = t.categoria ? t.categoria.split('/')[0].trim() : 'Otros';
+        cRubros[r] = (cRubros[r] || 0) + 1;
+        var a = t.ubicacion || 'General';
+        cAulas[a] = (cAulas[a] || 0) + 1;
+      });
+
+      var divRub = document.getElementById('metricasRubros');
+      var htmlRub = '';
+      for (var kr in cRubros) {
+        htmlRub += '<div style="display:flex;justify-content:space-between;padding:0.35rem 0;border-bottom:1px solid var(--border);">' +
+          '<span>' + kr + '</span><strong>' + cRubros[kr] + '</strong>' +
+        '</div>';
+      }
+      divRub.innerHTML = htmlRub || 'Sin datos suficientes';
+
+      var divAul = document.getElementById('metricasAulas');
+      var htmlAul = '';
+      for (var ka in cAulas) {
+        htmlAul += '<div style="display:flex;justify-content:space-between;padding:0.35rem 0;border-bottom:1px solid var(--border);">' +
+          '<span>' + ka + '</span><strong>' + cAulas[ka] + '</strong>' +
+        '</div>';
+      }
+      divAul.innerHTML = htmlAul || 'Sin datos suficientes';
+    }
+  </script>
+
+  <!-- CBSC Componentes Universales -->
+  <?!= include('CBSC_Copilot_Universal'); ?>
+  <?!= include('CBSC_App_Launcher'); ?>
+  <?!= include('CBSC_Help_Tutorial'); ?>
+  <?!= include('CBSC_Account_Modal'); ?>
+  <?!= include('CBSC_PWA_Install'); ?>
+</body>
+</html>

@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Metadatos SEO, Open Graph, PWA & Favicon Universal CBSC -->
+  <?!= include('CBSC_Head_Meta'); ?>
+  <title>Portal de Códigos Classroom - Colegio Británico Santa Cruz</title>
+
+  <!-- Zero-FOUC Theme & Accessibility Initialization -->
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('cbsc_aulas_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        var size = localStorage.getItem('cbsc_aulas_text_size') || 'normal';
+        document.documentElement.setAttribute('data-text-size', size);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Fonts & FontAwesome 6.5.1 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <?!= include('CBSC_Design_Tokens'); ?>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      /* CBSC British Modern Palette */
+      --cbsc-navy: #0A2540;
+      --cbsc-navy-dark: #07121E;
+      --cbsc-gold: #D4AF37;
+      --cbsc-gold-light: #F3C853;
+      --cbsc-crimson: #C8102E;
+
+      --blue-main: #0A2540;
+      --red-main: #C8102E;
+      --white: #ffffff;
+      --bg: #f0f2f5;
+      --card-bg: #ffffff;
+      --text: #1E293B;
+      --border: #E2E8F0;
+    }
+
+    body {
+      background-color: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      padding-bottom: 50px;
+    }
+
+    /* Header Estilo Británico Moderno */
+    .header-box { 
+      background: linear-gradient(135deg, var(--cbsc-navy-dark) 0%, var(--cbsc-navy) 60%, #15457a 100%); 
+      color: white;
+      padding: 30px 20px 45px 20px;
+      border-radius: 0 0 30px 30px;
+      box-shadow: 0 8px 24px rgba(10,37,64,0.3);
+      border-bottom: 3px solid var(--cbsc-gold);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header-titles h2 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.75rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-titles p {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .header-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-clock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      font-family: monospace, sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-scz {
+      background: var(--cbsc-gold);
+      color: var(--cbsc-navy-dark);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .btn-header-tool {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-header-tool:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* Pestañas de Navegación Unificadas CBSC */
+    .nav-tabs-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .nav-tabs-bar {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px;
+      border-radius: 50px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      gap: 8px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    }
+    .nav-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 22px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.85);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .nav-tab-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.15);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .nav-tab-btn.active {
+      background: linear-gradient(135deg, var(--cbsc-gold) 0%, var(--cbsc-gold-light) 100%);
+      color: var(--cbsc-navy-dark) !important;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
+      text-decoration: none;
+    }
+    
+    /* Panel de Filtros */
+    .filter-card { 
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 24px; 
+      margin-top: -30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      border-top: 5px solid var(--cbsc-gold);
+      border: 1px solid var(--border);
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .form-label { color: var(--blue-main); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.5px; margin-bottom: 5px; }
+
+    /* Botones */
+    .btn-primary { 
+      background: linear-gradient(135deg, var(--cbsc-navy) 0%, #15457a 100%); 
+      border: none;
+      border-radius: 50px;
+      font-weight: 600;
+      padding: 6px 16px;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #15457a 0%, var(--cbsc-navy) 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-whatsapp-comunicado {
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      padding: 12px 20px;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.3);
+    }
+    .btn-whatsapp-comunicado:hover {
+      background: linear-gradient(135deg, #1ebe5d 0%, #0d6e63 100%);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+    }
+
+    .btn-copy-all { 
+      background: linear-gradient(135deg, var(--cbsc-navy) 0%, #1a365d 100%);
+      color: white; 
+      border: none; 
+      border-radius: 12px; 
+      font-weight: 700; 
+      padding: 12px 20px;
+      transition: 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(10,37,64,0.25);
+    }
+    .btn-copy-all:hover { 
+      background: linear-gradient(135deg, #15457a 0%, var(--cbsc-navy) 100%);
+      color: white;
+      transform: translateY(-2px); 
+    }
+
+    .code-badge { 
+      background: #E3F2FD; color: var(--blue-main); 
+      font-weight: bold; padding: 5px 10px; border-radius: 8px; 
+      border: 1.5px dashed var(--blue-main); font-family: monospace;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      user-select: all;
+    }
+    .original-name { font-size: 0.72rem; color: #888; font-style: italic; }
+
+    .table-custom {
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .badge-docente {
+      background-color: #E8F0FE;
+      color: #1A73E8;
+      border: 1px solid #D2E3FC;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* MODO OSCURO CBSC */
+    [data-theme="dark"] {
+      --bg: #07121E;
+      --card-bg: #0F1D2F;
+      --text: #F1F5F9;
+      --border: #1E334D;
+      --blue-main: #F3C853;
+    }
+
+    [data-theme="dark"] body {
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    [data-theme="dark"] .filter-card {
+      background: var(--card-bg);
+      border-color: var(--border);
+    }
+
+    [data-theme="dark"] .form-label {
+      color: var(--cbsc-gold-light);
+    }
+
+    [data-theme="dark"] .form-select,
+    [data-theme="dark"] .form-control {
+      background-color: #16263B;
+      border-color: var(--border);
+      color: #F1F5F9;
+    }
+
+    [data-theme="dark"] .form-select:focus,
+    [data-theme="dark"] .form-control:focus {
+      background-color: #16263B;
+      border-color: var(--cbsc-gold);
+      color: #F1F5F9;
+      box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.25);
+    }
+
+    [data-theme="dark"] .input-group-text {
+      background-color: #1a2c42;
+      border-color: var(--border);
+      color: var(--cbsc-gold-light);
+    }
+
+    [data-theme="dark"] .table {
+      color: #F1F5F9;
+      border-color: var(--border);
+    }
+
+    [data-theme="dark"] .table-light {
+      background-color: #16263B !important;
+      color: #F1F5F9 !important;
+    }
+
+    [data-theme="dark"] .table-light th {
+      background-color: #16263B !important;
+      color: #F1F5F9 !important;
+      border-color: var(--border);
+    }
+
+    [data-theme="dark"] .table-custom td {
+      border-color: var(--border);
+      background-color: var(--card-bg);
+    }
+
+    [data-theme="dark"] .code-badge {
+      background: #16263B;
+      color: #F3C853;
+      border-color: #F3C853;
+    }
+
+    [data-theme="dark"] .text-primary {
+      color: #F3C853 !important;
+    }
+
+    [data-theme="dark"] .original-name {
+      color: #94A3B8;
+    }
+
+    [data-theme="dark"] .badge-docente {
+      background-color: #16263B;
+      color: #60A5FA;
+      border-color: #2563EB;
+    }
+
+    [data-theme="dark"] .modal-content {
+      background-color: #0F1D2F;
+      color: #F1F5F9;
+      border: 1px solid var(--border);
+    }
+
+    [data-theme="dark"] .modal-header,
+    [data-theme="dark"] .modal-footer {
+      border-color: var(--border);
+    }
+
+    /* ACCESIBILIDAD TEXTO ESCALADO A+ */
+    [data-text-size="large"] {
+      font-size: 115%;
+    }
+    [data-text-size="large"] .form-select,
+    [data-text-size="large"] .form-control,
+    [data-text-size="large"] .btn-primary,
+    [data-text-size="large"] .btn-copy-all,
+    [data-text-size="large"] .btn-whatsapp-comunicado {
+      font-size: 16px;
+      min-height: 48px;
+    }
+
+    /* Toast Styles */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 420px;
+      pointer-events: none;
+    }
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.25);
+      font-size: 13.5px;
+      background: #ffffff;
+      color: #0f172a;
+      border-left: 5px solid;
+      pointer-events: auto;
+      animation: toastIn 0.3s ease;
+    }
+    [data-theme="dark"] .toast {
+      background: #111e30;
+      color: #f1f5f9;
+    }
+    .toast-success { border-color: #10b981; }
+    .toast-danger { border-color: #ef4444; }
+    .toast-warning { border-color: #f59e0b; }
+    .toast-info { border-color: #0284c7; }
+    .toast-icon { font-size: 18px; }
+    .toast-success .toast-icon { color: #10b981; }
+    .toast-danger .toast-icon { color: #ef4444; }
+    .toast-warning .toast-icon { color: #f59e0b; }
+    .toast-info .toast-icon { color: #0284c7; }
+    .toast-body { flex: 1; }
+    .toast-title { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+    .toast-time { font-size: 11px; opacity: 0.7; font-family: monospace; }
+    .toast-message { font-size: 12.5px; opacity: 0.9; }
+    .toast-close { background: none; border: none; font-size: 18px; color: inherit; cursor: pointer; opacity: 0.5; padding: 0 4px; }
+    .toast-close:hover { opacity: 1; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .table-custom thead { display: none; }
+      .table-custom tr { display: block; background: var(--card-bg); margin-bottom: 15px; border-radius: 15px; padding: 15px; border: 1px solid var(--border); }
+      .table-custom td { display: flex; justify-content: space-between; border: none; padding: 8px 0; align-items: center; }
+      .table-custom td::before { content: attr(data-label); font-weight: bold; color: var(--blue-main); }
+      .btn-mobile { width: 100%; margin-top: 10px; }
+    }
+
+    #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner-grow text-primary" style="color:var(--cbsc-gold) !important;" role="status"></div>
+  <p class="mt-3 fw-bold" style="color:var(--cbsc-navy);">🏛️ Conectando con Google Classroom CBSC 2026...</p>
+</div>
+
+<div class="header-box">
+  <div class="header-content">
+    <div class="header-titles">
+      <h2>🏫 Colegio Británico Santa Cruz</h2>
+      <p class="small mb-0">Portal de Códigos de Clase de Google Classroom · Gestión 2026 🎓</p>
+    </div>
+    <div class="header-toolbar header-actions" id="cbsc-header-actions">
+      <div class="live-clock-badge" title="Hora Oficial de Santa Cruz de la Sierra (UTC-4)">
+        <i class="fas fa-clock"></i> <span id="relojSantaCruz">--:--:--</span>
+        <span class="tag-scz">SCZ</span>
+      </div>
+      <button type="button" class="btn-header-tool" id="themeToggleBtn" onclick="alternarTema()" title="Cambiar tema claro/oscuro">
+        <i id="themeIcon" class="fas fa-moon"></i>
+      </button>
+      <button type="button" class="btn-header-tool" id="textSizeBtn" onclick="alternarTamanoTexto()" title="Tamaño de texto (Accesibilidad A+)">
+        <span style="font-weight:800; font-size:0.85rem;">A+</span>
+      </button>
+      <button type="button" class="btn-header-tool" onclick="abrirModalTutorialCBSC('declaracion')" title="Guía de Uso & Marco Institucional" style="display:flex; align-items:center; gap:0.35rem; width:auto; padding:0.35rem 0.65rem;">
+        <i class="fas fa-question-circle" style="color: #D4AF37;"></i> <span>Tutorial</span>
+      </button>
+      <button type="button" class="btn-header-tool" onclick="abrirSelectorCuentaGoogleCBSC()" title="Cambiar cuenta Google activa" style="display:flex; align-items:center; gap:0.35rem; width:auto; padding:0.35rem 0.65rem;">
+        <i class="fas fa-arrows-rotate" style="color: #D4AF37;"></i> <span>Cuenta</span>
+      </button>
+      <!-- Botón de Instalación PWA Universal CBSC -->
+      <?!= include('CBSC_PWA_Install'); ?>
+      <!-- Botón Lanzador Apps CBSC integrado en la barra sin superposición -->
+      <button id="cbsc-waffle-trigger-btn" class="cbsc-waffle-btn-trigger cbsc-waffle-docked" onclick="abrirLanzadorCBSC()" type="button" title="Explorador de Aplicaciones CBSC">
+        <i class="fa-solid fa-table-cells"></i> <span class="cbsc-waffle-btn-text">Apps CBSC</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Pestañas de Navegación del Sistema -->
+  <div class="nav-tabs-wrapper">
+    <div class="nav-tabs-bar">
+      <a href="?page=portal" onclick="irAPagina('portal'); return false;" target="_top" class="nav-tab-btn active">
+        <i class="fas fa-key"></i> Códigos de Clase
+      </a>
+      <a href="?page=dashboard" onclick="irAPagina('dashboard'); return false;" target="_top" class="nav-tab-btn">
+        <i class="fas fa-chart-line"></i> Dashboard de Uso de Classroom
+      </a>
+      <a href="?page=docente" onclick="irAPagina('docente'); return false;" target="_top" class="nav-tab-btn">
+        <i class="fas fa-chalkboard-teacher"></i> Mi Espacio & Publicador
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container mt-3">
+  <!-- Card de Filtros y Herramientas -->
+  <div class="filter-card">
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <label class="form-label"><i class="fas fa-graduation-cap"></i> NIVEL ACADÉMICO</label>
+        <select id="fNivel" class="form-select" onchange="filtrar()"></select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label"><i class="fas fa-layer-group"></i> CURSO / GRADO</label>
+        <select id="fCurso" class="form-select" onchange="filtrar()"></select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label"><i class="fas fa-font"></i> PARALELO</label>
+        <select id="fParalelo" class="form-select" onchange="filtrar()"></select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label"><i class="fas fa-sun"></i> TURNO</label>
+        <select id="fTurno" class="form-select" onchange="filtrar()"></select>
+      </div>
+
+      <!-- Fila 2: Búsqueda rápida por profesor/materia y botones de acción -->
+      <div class="col-12 col-md-7">
+        <label class="form-label"><i class="fas fa-search"></i> BUSCADOR RÁPIDO (PROFESOR O MATERIA)</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fas fa-chalkboard-teacher"></i></span>
+          <input type="text" id="fBusqueda" class="form-control" placeholder="Escribe el nombre o correo del profesor, materia..." oninput="filtrar()">
+        </div>
+      </div>
+
+      <div class="col-12 col-md-5 d-flex align-items-end gap-2 flex-wrap">
+        <button type="button" class="btn btn-outline-secondary flex-grow-1" onclick="limpiarFiltros()" title="Restablecer todos los filtros">
+          <i class="fas fa-undo"></i> Limpiar
+        </button>
+        <button type="button" class="btn btn-outline-primary flex-grow-1" onclick="filtrarMisAulas()" title="Filtrar por mi nombre o correo">
+          <i class="fas fa-user-check"></i> Mis Clases
+        </button>
+        <button type="button" class="btn btn-success flex-grow-1" onclick="exportarCodigosCSV()" title="Descargar planilla de códigos en CSV para Excel">
+          <i class="fas fa-file-excel"></i> Exportar CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de acciones colectivas para Docentes y Coordinadores -->
+    <div id="barraAccionesColectivas" class="mt-3 pt-3 border-top d-flex gap-2 flex-wrap" style="display:none !important;">
+      <button id="btnCopyAll" class="btn-copy-all" onclick="copiarTodo()">
+        <i class="fas fa-clipboard-list"></i> Copiar Lista de Códigos
+      </button>
+      <button id="btnWhatsAppModal" class="btn-whatsapp-comunicado" onclick="abrirModalWhatsApp()">
+        <i class="fab fa-whatsapp"></i> 📢 Generar Comunicado para Familias (WhatsApp)
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabla de Resultados -->
+  <div class="mt-4 px-2">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span id="contadorResultados" class="text-muted small fw-bold"></span>
+    </div>
+
+    <table class="table table-custom align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>📖 Materia y Aula</th>
+          <th>🧑‍🏫 Profesor Titular</th>
+          <th class="text-center">📶 Nivel / Grado</th>
+          <th class="text-center">🔑 Código de Acceso</th>
+          <th class="text-end">🚀 Enlace y Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tablaCuerpo">
+        <tr><td colspan="5" class="text-center p-5 text-muted">Selecciona los filtros para ver los datos del 2026.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal para Comunicado de Familias por WhatsApp -->
+<div class="modal fade" id="modalWhatsApp" tabindex="-1" aria-labelledby="modalWhatsAppLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title font-bold text-success" id="modalWhatsAppLabel">
+          <i class="fab fa-whatsapp"></i> Comunicado Oficial para Familias CBSC 2026
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted mb-2">
+          Puedes editar o personalizar este texto antes de copiarlo o enviarlo directamente al grupo de WhatsApp de tu curso:
+        </p>
+        <textarea id="textoWhatsAppPreview" class="form-control" rows="12" style="font-family: monospace; font-size: 13px;"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-primary" onclick="copiarTextoModalWhatsApp()">
+          <i class="fas fa-copy"></i> Copiar Texto
+        </button>
+        <button type="button" class="btn btn-success" onclick="enviarTextoWhatsAppWeb()">
+          <i class="fab fa-whatsapp"></i> Abrir WhatsApp Web
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let rawData = [];
+  let currentFiltered = [];
+  let modalWhatsAppInstancia = null;
+
+  // ==========================================================
+  // ESTÁNDAR CBSC: NORMALIZACIÓN DE NOMBRES EN MAYÚSCULAS
+  // ==========================================================
+  var DIRECTORIO_DOCENTES_CLIENTE = {
+    'lorenanunez': 'LORENA NÚÑEZ',
+    'jimenamelgar': 'JIMENA MELGAR',
+    'arielmelgar': 'ARIEL MELGAR',
+    'ariel_melgar': 'ARIEL MELGAR',
+    'lilianavargas': 'LILIANA VARGAS',
+    'alexandervigabriel': 'ALEXANDER VIGABRIEL LIJERÓN',
+    'nelsylitgonzales': 'NELSY LIT GONZALES',
+    'esperanzavillalobos': 'ESPERANZA VILLALOBOS MENACHO',
+    'yilmarflores': 'YILMAR FLORES LIJERÓN',
+    'miguelinanova': 'MIGUELINA NOVA TAPIA',
+    'marthayubanera': 'MARTHA YUBANERA CUELLAR',
+    'cristinagonzales': 'CRISTINA JULIA GONZALES VILLARROEL',
+    'alcideslessingsiles': 'ALCIDES LESSING SILES ROSSEL',
+    'zulemachoque': 'ZULEMA CHOQUE VERA',
+    'jorgeblanco': 'JORGE BLANCO ESPINOZA',
+    'samuelilizarbe': 'SAMUEL JESÚS ILIZARBE DE LA CRUZ',
+    'silviarocaparedes': 'SILVIA ROCA PAREDES',
+    'valeriaetcheverry': 'VALERIA ETCHEVERRY',
+    'yanineparada': 'YANINE PARADA',
+    'eiselabarba': 'EISELA BARBA',
+    'juanitaromero': 'JUANITA ROMERO',
+    'marlenecuellar': 'MARLENE CUELLAR',
+    'marielabarra': 'MARIELA BARRA',
+    'pilarluduena': 'PILAR LUDUEÑA',
+    'priscilapaz': 'PRISCILA PAZ',
+    'rosarioleanos': 'ROSARIO LEAÑOS',
+    'hurtadomercedes': 'MERCEDES HURTADO',
+    'rafael_basora': 'Directivo Demo 2',
+    'carlota_bravo': 'Administrativo Demo 1',
+    'cleversuarez': 'CLEVER SUÁREZ',
+    'karenflores': 'KAREN FLORES',
+    'eduardo_cabrera': 'EDUARDO CABRERA',
+    'eduardo': 'EDUARDO CABRERA',
+    'alexcamacho': 'Administrativo Demo 3',
+    'leidamenacho': 'Directivo Demo 4',
+    'directivo.demo': 'Directivo Demo 1',
+    'admin.demo': 'LUIS ALFREDO ANDIA VALVERDE',
+    'luis.andia.valverde': 'LUIS ALFREDO ANDIA VALVERDE',
+    'isabellapaz': 'Directivo Demo 3',
+    'gracecarballo': 'GRACE CARBALLO',
+    'nemeciochoquetilla': 'NEMECIO CHOQUETILLA',
+    'marthayriarte': 'MARTHA YRIARTE',
+    'edgar_perozo': 'EDGAR PEROZO',
+    'edgarperozo': 'EDGAR PEROZO',
+    'maribelvillagomez': 'MARIBEL VILLAGÓMEZ'
+  };
+
+  function CBSC_formatearNombreMayusculas(nombre, correoFallback) {
+    var nomStr = String(nombre || '').trim();
+    var corStr = String(correoFallback || '').trim().toLowerCase();
+    var userEmail = corStr.split('@')[0].toLowerCase().trim();
+
+    if (userEmail && DIRECTORIO_DOCENTES_CLIENTE[userEmail]) {
+      return DIRECTORIO_DOCENTES_CLIENTE[userEmail];
+    }
+    var nomCompacto = nomStr.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (nomCompacto && DIRECTORIO_DOCENTES_CLIENTE[nomCompacto]) {
+      return DIRECTORIO_DOCENTES_CLIENTE[nomCompacto];
+    }
+    if (nomStr && nomStr.length > 1 && nomStr.toLowerCase() !== userEmail) {
+      var conEspacios = nomStr.replace(/([a-z])([A-Z])/g, '$1 $2').trim();
+      return conEspacios.toUpperCase();
+    }
+    if (userEmail) {
+      if (/[._-]/.test(userEmail)) {
+        var partes = userEmail.split(/[._-]+/).filter(Boolean);
+        return partes.join(' ').toUpperCase();
+      }
+      var prefijos = [
+        'alexander', 'esperanza', 'miguelina', 'cristina', 'alcides', 'valeria', 'rosario',
+        'mariela', 'marlene', 'priscila', 'juanita', 'claudia', 'patricia', 'lorena', 'jimena',
+        'ariel', 'liliana', 'samuel', 'jorge', 'yilmar', 'zulema', 'martha', 'silvia', 'yanine', 'eisela',
+        'carlos', 'maria', 'jose', 'juan', 'luis', 'ana', 'pedro', 'david', 'mario', 'carla',
+        'paola', 'pilar', 'andrea', 'lucia', 'diego', 'sergio', 'rodrigo', 'fernando', 'alvaro',
+        'gabriel', 'javier', 'daniel', 'gonzalo', 'edwin', 'christian', 'victor', 'raul', 'hugo',
+        'gustavo', 'marcelo', 'ricardo', 'rafael', 'carlota', 'clever', 'karen', 'eduardo',
+        'alex', 'leida', 'mercedes', 'isabella', 'antonio', 'manuel', 'marcos', 'ruben'
+      ];
+      for (var i = 0; i < prefijos.length; i++) {
+        var pref = prefijos[i];
+        if (userEmail.startsWith(pref) && userEmail.length > pref.length) {
+          return (pref + ' ' + userEmail.substring(pref.length)).toUpperCase();
+        }
+      }
+      return userEmail.toUpperCase();
+    }
+    return 'DOCENTE CBSC';
+  }
+
+  // ==========================================================
+  // ESTÁNDAR CBSC BRITISH MODERN: TEMA, RELOJ Y TOASTS
+  // ==========================================================
+
+  function inicializarPreferenciasUI() {
+    try {
+      var savedTheme = localStorage.getItem('cbsc_aulas_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      actualizarIconoTema(savedTheme);
+
+      var savedSize = localStorage.getItem('cbsc_aulas_text_size') || 'normal';
+      document.documentElement.setAttribute('data-text-size', savedSize);
+      actualizarBotonTamanoTexto(savedSize);
+    } catch (e) {
+      console.warn('No se pudo acceder a localStorage para preferencias UI:', e);
+    }
+  }
+
+  function alternarTema() {
+    var actual = document.documentElement.getAttribute('data-theme') || 'light';
+    var nuevo = (actual === 'dark') ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nuevo);
+    try { localStorage.setItem('cbsc_aulas_theme', nuevo); } catch (e) {}
+    actualizarIconoTema(nuevo);
+    mostrarToast('Modo ' + (nuevo === 'dark' ? 'Oscuro institucional' : 'Claro') + ' activado', 'info');
+  }
+
+  function actualizarIconoTema(tema) {
+    var icon = document.getElementById('themeIcon');
+    if (icon) {
+      icon.className = (tema === 'dark') ? 'fas fa-sun' : 'fas fa-moon';
+    }
+  }
+
+  function alternarTamanoTexto() {
+    var actual = document.documentElement.getAttribute('data-text-size') || 'normal';
+    var nuevo = (actual === 'large') ? 'normal' : 'large';
+    document.documentElement.setAttribute('data-text-size', nuevo);
+    try { localStorage.setItem('cbsc_aulas_text_size', nuevo); } catch (e) {}
+    actualizarBotonTamanoTexto(nuevo);
+    mostrarToast('Tamaño de texto: ' + (nuevo === 'large' ? 'Grande (Accesibilidad A+)' : 'Estándar'), 'info');
+  }
+
+  function actualizarBotonTamanoTexto(tamano) {
+    var btn = document.getElementById('textSizeBtn');
+    if (btn) {
+      btn.innerHTML = (tamano === 'large') ? '<i class="fas fa-font"></i> A-' : '<i class="fas fa-font"></i> A+';
+      btn.title = (tamano === 'large') ? 'Reducir tamaño de fuente' : 'Aumentar tamaño de fuente';
+    }
+  }
+
+  function inicializarRelojSantaCruz() {
+    function actualizar() {
+      var el = document.getElementById('relojSantaCruz');
+      if (!el) return;
+      var now = new Date();
+      var str = now.toLocaleTimeString('es-BO', {
+        timeZone: 'America/La_Paz',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      el.textContent = str;
+    }
+    actualizar();
+    setInterval(actualizar, 1000);
+  }
+
+  function obtenerHoraSantaCruz() {
+    var now = new Date();
+    return now.toLocaleTimeString('es-BO', {
+      timeZone: 'America/La_Paz',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+  }
+
+  function mostrarToast(mensaje, tipo, titulo) {
+    var container = document.getElementById('toastContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'toastContainer';
+      container.className = 'toast-container';
+      document.body.appendChild(container);
+    }
+    tipo = tipo || 'info';
+    var icono = 'fa-info-circle';
+    var tituloDefault = 'CBSC Aulas Virtuales';
+    if (tipo === 'success') {
+      icono = 'fa-check-circle';
+      tituloDefault = 'Operación Exitosa';
+    } else if (tipo === 'danger' || tipo === 'error') {
+      tipo = 'danger';
+      icono = 'fa-exclamation-circle';
+      tituloDefault = 'Atención';
+    } else if (tipo === 'warning') {
+      icono = 'fa-exclamation-triangle';
+      tituloDefault = 'Aviso';
+    }
+    var hora = obtenerHoraSantaCruz();
+
+    var toast = document.createElement('div');
+    toast.className = 'toast toast-' + tipo;
+    toast.innerHTML = 
+      '<i class="fas ' + icono + ' toast-icon"></i>' +
+      '<div class="toast-body">' +
+        '<div class="toast-title">' + (titulo || tituloDefault) + ' <span class="toast-time">[' + hora + ']</span></div>' +
+        '<div class="toast-message">' + mensaje + '</div>' +
+      '</div>' +
+      '<button type="button" class="toast-close" onclick="this.parentElement.remove()" aria-label="Cerrar">&times;</button>';
+
+    container.appendChild(toast);
+
+    setTimeout(function() {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(20px)';
+      toast.style.transition = 'all 0.3s ease';
+      setTimeout(function() {
+        if (toast.parentElement) toast.remove();
+      }, 300);
+    }, 4500);
+  }
+
+  function irAPagina(pagina) {
+    // Usar la URL canónica inyectada por el backend (funciona tanto directo como desde iframe Hub)
+    var base = (typeof CBSC_SCRIPT_URL !== 'undefined' && CBSC_SCRIPT_URL)
+      ? CBSC_SCRIPT_URL
+      : window.location.href.split('?')[0];
+    var destino = base + '?page=' + pagina;
+    try {
+      // Si estamos en iframe del Hub, navegar en la ventana superior
+      if (window.top !== window) {
+        window.open(destino, '_blank');
+      } else {
+        window.location.href = destino;
+      }
+    } catch (e) {
+      window.open(destino, '_blank');
+    }
+  }
+
+  // ==========================================================
+  // CARGA DE DATOS Y GESTIÓN DE FILTROS
+  // ==========================================================
+
+  window.onload = () => {
+    inicializarPreferenciasUI();
+    inicializarRelojSantaCruz();
+
+    google.script.run
+      .withSuccessHandler(data => {
+        rawData = data || [];
+        poblarMenu();
+        document.getElementById('loader').style.display = 'none';
+        if (rawData.length > 0) {
+          mostrarToast('Se cargaron ' + rawData.length + ' cursos activos 2026', 'success', 'Classroom CBSC');
+          filtrar();
+        } else {
+          mostrarToast('No se encontraron cursos activos con códigos.', 'warning');
+        }
+      })
+      .withFailureHandler(err => {
+        document.getElementById('loader').style.display = 'none';
+        mostrarToast('Error al cargar datos: ' + (err ? err.message : 'Error de conexión'), 'danger');
+      })
+      .obtenerDatosParaPortal();
+  };
+
+  function poblarMenu() {
+    const ordenNivel = ["Inicial", "Primaria", "Secundaria"];
+    const niveles = [...new Set(rawData.map(d => d.nivel))].filter(Boolean)
+      .sort((a,b) => {
+        let ia = ordenNivel.indexOf(a);
+        let ib = ordenNivel.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
+
+    const ordenCurso = ["1º", "2º", "3º", "4º", "5º", "6º"];
+    const cursos = [...new Set(rawData.map(d => d.curso))].filter(Boolean)
+      .sort((a,b) => {
+        let ia = ordenCurso.indexOf(a);
+        let ib = ordenCurso.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
+
+    const paralelos = [...new Set(rawData.map(d => d.paralelo))].filter(Boolean).sort();
+    const turnos = [...new Set(rawData.map(d => d.turno))].filter(Boolean).sort();
+
+    fill('fNivel', niveles);
+    fill('fCurso', cursos);
+    fill('fParalelo', paralelos);
+    fill('fTurno', turnos);
+  }
+
+  function fill(id, items) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '<option value="">Todos</option>' + items.map(i => `<option value="${i}">${i}</option>`).join('');
+  }
+
+  function filtrar() {
+    const f = { 
+      n: document.getElementById('fNivel').value, 
+      c: document.getElementById('fCurso').value, 
+      p: document.getElementById('fParalelo').value, 
+      t: document.getElementById('fTurno').value,
+      b: (document.getElementById('fBusqueda') ? document.getElementById('fBusqueda').value.trim().toLowerCase() : '')
+    };
+    
+    currentFiltered = rawData.filter(d => {
+      const matchNivel = !f.n || d.nivel === f.n;
+      const matchCurso = !f.c || d.curso === f.c;
+      const matchParalelo = !f.p || d.paralelo === f.p;
+      const matchTurno = !f.t || d.turno === f.t;
+      
+      let matchBusqueda = true;
+      if (f.b) {
+        const strComp = (
+          (d.materia || '') + ' ' + 
+          (d.nombreOriginal || '') + ' ' + 
+          (d.docente || '') + ' ' + 
+          (d.curso || '') + ' ' + 
+          (d.paralelo || '')
+        ).toLowerCase();
+        matchBusqueda = strComp.includes(f.b);
+      }
+
+      return matchNivel && matchCurso && matchParalelo && matchTurno && matchBusqueda;
+    });
+
+    const barra = document.getElementById('barraAccionesColectivas');
+    if (barra) {
+      if (currentFiltered.length > 0 && (f.c || f.b || f.n)) {
+        barra.style.setProperty('display', 'flex', 'important');
+      } else {
+        barra.style.setProperty('display', 'none', 'important');
+      }
+    }
+
+    const contador = document.getElementById('contadorResultados');
+    if (contador) {
+      contador.textContent = `Mostrando ${currentFiltered.length} de ${rawData.length} aulas activas`;
+    }
+    
+    render(currentFiltered);
+  }
+
+  function limpiarFiltros() {
+    document.getElementById('fNivel').value = '';
+    document.getElementById('fCurso').value = '';
+    document.getElementById('fParalelo').value = '';
+    document.getElementById('fTurno').value = '';
+    if (document.getElementById('fBusqueda')) document.getElementById('fBusqueda').value = '';
+    filtrar();
+    mostrarToast('Filtros restablecidos.', 'info');
+  }
+
+  function filtrarMisAulas() {
+    let emailGuardado = localStorage.getItem('cbsc_mi_correo_docente') || '';
+    let nuevoEmail = prompt("Ingresa tu correo o apellido para ver solo tus clases asignadas:", emailGuardado);
+    if (nuevoEmail !== null && nuevoEmail.trim() !== "") {
+      nuevoEmail = nuevoEmail.trim();
+      localStorage.setItem('cbsc_mi_correo_docente', nuevoEmail);
+      document.getElementById('fBusqueda').value = nuevoEmail;
+      filtrar();
+      mostrarToast(`Mostrando clases de: ${nuevoEmail}`, 'success');
+    }
+  }
+
+  function render(data) {
+    const body = document.getElementById('tablaCuerpo');
+    if (data.length === 0) {
+      body.innerHTML = '<tr><td colspan="5" class="text-center p-5 text-muted"><i class="fas fa-search fa-2x mb-2 d-block opacity-50"></i>No se hallaron cursos con los filtros especificados.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = data.map(d => {
+      const docenteEmail = d.docente || '';
+      const docenteLimpio = typeof CBSC_formatearNombreMayusculas === 'function'
+        ? CBSC_formatearNombreMayusculas(d.docente, docenteEmail)
+        : (d.docente ? d.docente.split('@')[0].replace(/[._]/g, ' ').toUpperCase() : 'DOCENTE TITULAR');
+      let badgeNivelColor = 'bg-secondary';
+      if (d.nivel === 'Primaria') badgeNivelColor = 'bg-success';
+      else if (d.nivel === 'Secundaria') badgeNivelColor = 'bg-primary';
+      else if (d.nivel === 'Inicial') badgeNivelColor = 'bg-warning text-dark';
+
+      return `
+        <tr>
+          <td data-label="Materia">
+            <div class="fw-bold text-primary">📘 ${d.materia}</div>
+            <div class="original-name">${d.nombreOriginal}</div>
+          </td>
+          <td data-label="Docente">
+            <div class="badge-docente d-inline-block">
+              <i class="fas fa-chalkboard-teacher me-1"></i> <span class="fw-bold" style="text-transform: uppercase;">${docenteLimpio}</span>
+            </div>
+            ${docenteEmail ? `<div class="text-muted small" style="font-size:11px;">${docenteEmail}</div>` : ''}
+          </td>
+          <td data-label="Nivel / Curso" class="text-center">
+            <span class="badge ${badgeNivelColor} mb-1">${d.nivel}</span>
+            <div class="fw-bold">${d.curso} ${d.paralelo}</div>
+            <div class="small text-muted">${d.turno || 'Turno Regular'}</div>
+          </td>
+          <td data-label="Código" class="text-center">
+            <div class="d-inline-flex align-items-center gap-1">
+              <span class="code-badge">${d.codigo}</span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copiarTexto('${d.codigo}', 'Código ${d.codigo} copiado al portapapeles')" title="Copiar solo el código">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+          </td>
+          <td class="text-end" data-label="Acciones">
+            <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+              <a href="${d.enlace}" target="_blank" class="btn btn-primary btn-sm px-3" title="Abrir aula en Google Classroom">
+                <i class="fas fa-external-link-alt"></i> Entrar
+              </a>
+              <button type="button" class="btn btn-success btn-sm px-2" onclick="compartirWhatsAppIndividual('${encodeURIComponent(d.materia)}', '${d.curso} ${d.paralelo}', '${d.codigo}', '${encodeURIComponent(d.enlace)}')" title="Compartir este código por WhatsApp">
+                <i class="fab fa-whatsapp"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // ==========================================================
+  // HERRAMIENTAS DE COPIADO Y COMUNICADOS WHATSAPP
+  // ==========================================================
+
+  function copiarTexto(texto, mensajeExito) {
+    navigator.clipboard.writeText(texto).then(() => {
+      mostrarToast(mensajeExito || 'Copiado al portapapeles', 'success');
+    }).catch(() => {
+      mostrarToast('Por favor selecciona y copia manualmente.', 'warning');
+    });
+  }
+
+  function compartirWhatsAppIndividual(materiaEnc, curso, codigo, enlaceEnc) {
+    const materia = decodeURIComponent(materiaEnc);
+    const enlace = decodeURIComponent(enlaceEnc);
+    const mensaje = `🏫 *COLEGIO BRITÁNICO SANTA CRUZ*\n🎓 *Clase Virtual de Google Classroom 2026*\n\n📘 *Materia:* ${materia}\n📚 *Curso:* ${curso}\n🔑 *Código de Clase:* ${codigo}\n🔗 *Enlace directo:* ${enlace}\n\n_Para unirte, inicia sesión con tu cuenta institucional @colegiobritanico.edu.bo e ingresa el código._`;
+    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, '_blank');
+  }
+
+  function copiarTodo() {
+    if (currentFiltered.length === 0) return;
+    
+    const texto = currentFiltered.map(d => `▫️ *${d.materia}*: ${d.codigo}`).join('\n');
+    const intro = `🏫 *COLEGIO BRITÁNICO SANTA CRUZ*\n📚 *CÓDIGOS GOOGLE CLASSROOM 2026*\n📌 *Curso:* ${currentFiltered[0].curso} ${currentFiltered[0].paralelo} (${currentFiltered[0].nivel})\n\n`;
+    
+    navigator.clipboard.writeText(intro + texto).then(() => {
+      mostrarToast("¡Códigos copiados! Listos para pegar en WhatsApp o correo.", "success", "Portapapeles");
+    }).catch(() => {
+      mostrarToast("No se pudo copiar automáticamente. Por favor copia manualmente.", "warning");
+    });
+  }
+
+  function abrirModalWhatsApp() {
+    if (currentFiltered.length === 0) {
+      mostrarToast("No hay cursos filtrados para generar el comunicado.", "warning");
+      return;
+    }
+
+    const primer = currentFiltered[0];
+    const cursoRef = `${primer.curso || ''} ${primer.paralelo || ''}`.trim() || 'Gestión 2026';
+    const nivelRef = primer.nivel || 'Nivel Regular';
+
+    let cuerpoCursos = currentFiltered.map(d => {
+      return `🔹 *${d.materia}*\n   🔑 Código: \`${d.codigo}\`\n   🔗 Enlace: ${d.enlace}`;
+    }).join('\n\n');
+
+    let plantilla = 
+`🏫 *COLEGIO BRITÁNICO SANTA CRUZ*
+📚 *CÓDIGOS DE ACCESO A GOOGLE CLASSROOM 2026*
+━━━━━━━━━━━━━━━━━━━━━━━━
+Estimadas familias y estudiantes de *${nivelRef} - ${cursoRef}*:
+
+A continuación les compartimos los códigos oficiales y enlaces directos para unirse a las aulas virtuales de la gestión 2026:
+
+${cuerpoCursos}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+ℹ️ *Instrucciones para Familias:*
+1. Acceder siempre desde la cuenta institucional del estudiante (@colegiobritanico.edu.bo).
+2. Abrir la App Google Classroom o visitar: https://classroom.google.com
+3. Presionar el botón '+' y seleccionar 'Unirse a una clase'.
+4. Escribir el código correspondiente.
+
+¡Bienvenidos a un gran año escolar 2026! 🎓✨`;
+
+    document.getElementById('textoWhatsAppPreview').value = plantilla;
+    
+    if (!modalWhatsAppInstancia) {
+      modalWhatsAppInstancia = new bootstrap.Modal(document.getElementById('modalWhatsApp'));
+    }
+    modalWhatsAppInstancia.show();
+  }
+
+  function copiarTextoModalWhatsApp() {
+    const texto = document.getElementById('textoWhatsAppPreview').value;
+    navigator.clipboard.writeText(texto).then(() => {
+      mostrarToast("¡Comunicado copiado exitosamente al portapapeles!", "success", "WhatsApp CBSC");
+    }).catch(() => {
+      mostrarToast("Por favor selecciona el texto del cuadro y cópialo con Ctrl+C", "warning");
+    });
+  }
+
+  function enviarTextoWhatsAppWeb() {
+    const texto = document.getElementById('textoWhatsAppPreview').value;
+    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`;
+    window.open(url, '_blank');
+  }
+
+  // ==========================================================
+  // 📥 EXPORTADOR DE CÓDIGOS A ARCHIVO CSV
+  // ==========================================================
+
+  function exportarCodigosCSV() {
+    const lista = currentFiltered.length > 0 ? currentFiltered : rawData;
+    if (lista.length === 0) {
+      mostrarToast("No hay datos de aulas para exportar.", "warning");
+      return;
+    }
+
+    var csv = "\uFEFFNivel,Curso,Paralelo,Turno,Materia,Nombre Original,Docente Titular,Código de Clase,Enlace al Aula\n";
+    
+    lista.forEach(d => {
+      csv += `"${d.nivel}","${d.curso}","${d.paralelo}","${d.turno}","${d.materia.replace(/"/g, '""')}","${d.nombreOriginal.replace(/"/g, '""')}","${(d.docente || '').replace(/"/g, '""')}","${d.codigo}","${d.enlace}"\n`;
+    });
+
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var link = document.createElement("a");
+    var url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Codigos_Classroom_CBSC_2026_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    mostrarToast(`Se exportaron ${lista.length} aulas a archivo CSV compatible con Excel.`, "success");
+  }
+</script>
+
+<!-- Lanzador Rápido Universal de Apps CBSC (Waffle) -->
+<?!= include('CBSC_App_Launcher'); ?>
+
+<!-- Componente Universal de Ayuda, Tutorial y Declaración Institucional -->
+<?!= include('CBSC_Help_Tutorial'); ?>
+
+<!-- Componente Universal: Selector de Cuenta Google Multi-Sesión CBSC -->
+<?!= include('CBSC_Account_Modal'); ?>
+</body>
+</html>

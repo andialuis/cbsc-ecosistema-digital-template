@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expediente Oficial • <?= codigo ?></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <?!= include("Styles") ?>
+  <style>@media print { .no-print { display:none !important; } }</style>
+</head>
+<body class="bg-white">
+  <div class="container-fluid p-3 p-md-4 ficha-imprimible">
+    <div class="no-print d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+      <div>
+        <span class="badge bg-danger">EXPEDIENTE OFICIAL</span>
+        <span class="font-monospace fw-bold ms-1"><?= codigo ?></span>
+        <small class="text-muted ms-2">Emitido por: <?= usuario.nombre ?> (<?= usuario.rol ?>)</small>
+      </div>
+      <button class="btn btn-inst btn-sm" onclick="window.print()"><i class="fas fa-print me-1"></i>Imprimir / Guardar PDF</button>
+    </div>
+    <div id="contenidoInforme">
+      <div class="text-center py-5"><div class="spinner-border"></div><p class="mt-2 text-muted">Cargando expediente...</p></div>
+    </div>
+  </div>
+  <script>
+    var CODIGO_INFORME = '<?!= codigo ?>';
+    var PUEDE_VER_REC = <?!= puedeVerRecomendacion ? 'true' : 'false' ?>;
+    var PUEDE_VER_VAL = <?!= puedeVerValoracion ? 'true' : 'false' ?>;
+
+    document.addEventListener("DOMContentLoaded", function () {
+      google.script.run
+        .withSuccessHandler(renderInforme)
+        .withFailureHandler(function (e) {
+          document.getElementById("contenidoInforme").innerHTML = '<div class="alert alert-danger">Error: ' + esc(e.message) + '</div>';
+        })
+        .obtenerDetallePostulacion(CODIGO_INFORME);
+    });
+
+    function esc(t) { return String(t == null ? "" : t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function fFecha(f) { if (!f) return ""; var d = new Date(f); return isNaN(d.getTime()) ? String(f) : d.toLocaleDateString("es-ES", {day:"2-digit",month:"2-digit",year:"numeric"}); }
+
+    function renderInforme(det) {
+      if (!det) { document.getElementById("contenidoInforme").innerHTML = '<div class="alert alert-warning">Expediente no encontrado.</div>'; return; }
+      var nombre = [det["Nombres del postulante"], det["Apellido paterno del postulante"], det["Apellido materno del postulante"]].filter(Boolean).join(" ");
+      var cursoPost = det["Grado al que postula en nivel inicial"] || det["Grado al que postula en nivel primario"] || det["Grado al que postula en nivel secundario"] || "S/D";
+      var prio = det.prioridades || {};
+      var fila = function(et, fe, res, obs) {
+        return '<tr><td class="fw-bold">' + et + '</td><td>' + (fe || "S/F") + '</td><td>' + res + '</td><td class="small">' + obs + '</td></tr>';
+      };
+      var badge = function(t, c) { return '<span class="badge ' + c + '">' + t + '</span>'; };
+      var haInf = det.hermanosActivos || 0;
+      var hpInf = det.hermanosPostulando || 0;
+      var totInf = (det.totalHermanosInstitucion !== undefined) ? det.totalHermanosInstitucion : (haInf + hpInf + 1);
+      var es4RealInf = Boolean(det.esCuartoHermanoReal);
+      var es3RealInf = Boolean(det.esTercerHermanoReal);
+      var hermanoActivoColegio = det.hermanoActivoColegio || (prio && prio.esHermanoActivoFormulario) || (det["Hermano (s) que estudian en el Colegio"] && String(det["Hermano (s) que estudian en el Colegio"]).trim() !== "" && String(det["Hermano (s) que estudian en el Colegio"]).trim().toUpperCase() !== "NO");
+      var textoHermanoActivo = det.hermanosActivosTexto || (prio && prio.hermanoActivoFormularioTexto) || det["Hermano (s) que estudian en el Colegio"] || "";
+
+      var obsCita = [
+        esc(det["Lugar Cita Entrevista"] || ""),
+        det["Cita Entrevistador"] ? ("Entrevistador: " + esc(det["Cita Entrevistador"])) : "",
+        det["Cita Evaluador"] ? ("Evaluador: " + esc(det["Cita Evaluador"])) : ""
+      ].filter(Boolean).join(" | ");
+
+      var obsEnt = [
+        esc(det["Entrevista Observación"] || ""),
+        det["Titular del Contrato"] ? ("Titular Contrato: " + esc(det["Titular del Contrato"]) + (det["CI Titular del Contrato"] ? " (CI " + esc(det["CI Titular del Contrato"]) + ")" : "")) : "",
+        (det["Datos Verificados en Entrevista"] === "SI" || det.datosVerificados === "SI") ? "✔ Filiación cotejada" : ""
+      ].filter(Boolean).join(" | ");
+
+      var detalleAreas = [];
+      if (Array.isArray(det.pruebaPuntajes) && det.pruebaPuntajes.length){
+        for (var pIdx = 0; pIdx < det.pruebaPuntajes.length; pIdx++){
+          var ptVal = det.pruebaPuntajes[pIdx];
+          var arVal = (det.pruebaAreas && det.pruebaAreas[pIdx]) ? det.pruebaAreas[pIdx] : ("Prueba " + (pIdx + 1));
+          if (ptVal !== "" && ptVal !== null && ptVal !== undefined) {
+            detalleAreas.push(esc(arVal) + ": " + esc(ptVal) + "/100");
+          }
+        }
+      }
+      var psiRes = det.psicologiaResultado || det["Psicología Resultado"] || "";
+      var psiCom = det.psicologiaComentario || det["Psicología Comentario"] || "";
+      var psiCond = det.psicologiaConducta || det["Psicología Observaciones Conducta"] || "";
+      var psiTexto = psiRes ? ("Psicología: " + esc(psiRes) + (psiCom ? (" - " + esc(psiCom)) : "") + (psiCond ? (" (Conducta: " + esc(psiCond) + ")") : "")) : "";
+
+      var obsPru = [
+        esc(det["Prueba Observación"] || ""),
+        detalleAreas.length ? ("[" + detalleAreas.join(", ") + "]") : "",
+        psiTexto
+      ].filter(Boolean).join(" | ");
+
+      var obsMat = [
+        det["Nro Recibo Matrícula"] ? ("Recibo: " + esc(det["Nro Recibo Matrícula"])) : "",
+        det["Motivo Renuncia"] ? ("Motivo: " + esc(det["Motivo Renuncia"])) : "",
+        (det["URL Contrato PDF"] || det.urlContratoPdf) ? "Contrato emitido" : ""
+      ].filter(Boolean).join(" | ");
+
+      var mapaConcl = {
+        "ACORDE_EDAD": "Acorde a lo esperado, se recomienda la incorporación.",
+        "EN_PROCESO": "Habilidades en proceso, no presenta datos que impidan la incorporación.",
+        "REQUIERE_FORTALECIMIENTO": "Requiere fortalecimiento, se pone a consideración la incorporación.",
+        "EVALUACION_COMPLEMENTARIA": "Evaluación complementaria, se pone a consideración la incorporación.",
+        "NO_REUNE_CONDICIONES": "No reúne condiciones, no se recomienda la incorporación."
+      };
+      var valConcRaw = det["Valoración Conclusión"] || "";
+      var valConcTexto = mapaConcl[valConcRaw] || valConcRaw || "PENDIENTE";
+
+      var html =
+        '<div class="d-flex justify-content-between border-bottom pb-2 mb-3">' +
+        '<div><h5 class="fw-bold mb-0">COLEGIO BRITÁNICO</h5><div class="small text-muted">Admisiones • Periodo 2027</div></div>' +
+        '<div class="text-end"><div class="font-monospace fs-5 fw-bold">' + esc(det["Código"] || CODIGO_INFORME) + '</div><div class="small text-muted">' + new Date().toLocaleDateString("es-ES",{day:"2-digit",month:"long",year:"numeric"}) + '</div></div></div>' +
+        '<h6 class="fw-bold">' + esc(nombre) + '</h6>' +
+        '<p class="small mb-2">Postula a: <strong>' + esc(cursoPost) + '</strong>' +
+        (det["Curso Asignado"] ? ' | Asignado: <strong class="text-primary">' + esc(det["Curso Asignado"]) + (det["Paralelo Asignado"] ? " " + esc(det["Paralelo Asignado"]) : "") + '</strong>' : '') +
+        ' | Estado: ' + badge(esc(det["Estado Proceso"] || ""), "bg-secondary") + ' | Decisión: ' + badge(esc(det["Decisión Final"] || det["Dirección Decisión"] || "PENDIENTE"), "bg-secondary") + '</p>' +
+        (hermanoActivoColegio ? '<div class="alert alert-success py-1 px-2 small mb-2"><i class="fas fa-check-circle me-1"></i><strong>Hermano de estudiante activo en el Colegio:</strong> ' + esc(textoHermanoActivo) + '</div>' : '') +
+        ((es4RealInf || es3RealInf || prio.esHijoTrabajador || prio.esRecomendado)
+          ? '<div class="alert alert-warning py-2 small mb-2"><strong>Prioridades y Becas:</strong> ' +
+            (es4RealInf ? '🎓 Beca Completa (100% Cuarto Hermano o más). ' : (es3RealInf ? '🎓 Media Beca (50% Tercer Hermano). ' : '')) +
+            (prio.esHijoTrabajador ? '🏫 Hijo de personal. ' : '') +
+            (prio.esRecomendado ? '⭐ Recomendado por ' + esc(prio.recomendadoPor || "Institución") + '. ' : '') + '</div>' : '') +
+        '<table class="table table-bordered table-sm small"><thead class="table-light"><tr><th style="width:20%">Etapa</th><th style="width:15%">Fecha</th><th style="width:25%">Resultado</th><th>Observaciones</th></tr></thead><tbody>' +
+        fila("1. Registro", fFecha(det["Marca temporal"]), badge("Formulario OK","bg-success"), "Postulación recibida.") +
+        fila("2. Documentos", fFecha(det["Fecha Entrega Documentos"]), badge(esc(det["Documentos Entregados"] || "PENDIENTE"), "bg-secondary"), esc(det["Documentos Faltantes"] || det["Observación Documentos"] || "")) +
+        fila("3. Citación", fFecha(det["Fecha Cita Entrevista"]), badge(esc(det["Estado Cita"] || "SIN CITA"), "bg-secondary"), obsCita) +
+        fila("4. Entrevista", fFecha(det["Entrevista Fecha"]), badge(esc(det["Entrevista Resultado"] || "PENDIENTE"), "bg-secondary"), obsEnt) +
+        fila("5. Evaluación Integral", fFecha(det["Prueba Fecha"]), badge(esc(det["Prueba Resultado"] || "PENDIENTE"), "bg-secondary"), obsPru) +
+        fila("6. Valoración Gabinete", fFecha(det["Valoración Fecha"]), badge(esc(valConcTexto), (valConcRaw === "NO_REUNE_CONDICIONES" ? "bg-danger" : valConcRaw === "ACORDE_EDAD" ? "bg-success" : "bg-primary")), PUEDE_VER_VAL ? esc(det["Valoración Compromiso Formativo"] || "") : "<em>Información restringida</em>") +
+        (PUEDE_VER_REC ? fila("7. Recomendación / Comité", fFecha(det["Recomendación Fecha"]), badge(esc(det["Recomendación"] || "PENDIENTE"), "bg-secondary"), esc(det["Recomendación Detalle"] || "")) : "") +
+        fila("8. Decisión Dirección", fFecha(det["Dirección Fecha"]), badge(esc(det["Dirección Decisión"] || "PENDIENTE"), "bg-secondary"), esc(det["Dirección Observación"] || "")) +
+        fila("9. Matrícula / Cierre", fFecha(det["Fecha Matrícula"] || det["Fecha Renuncia"]), badge(esc(det["Estado Proceso"] || ""), "bg-secondary"), obsMat) +
+        '</tbody></table>' +
+        '<div class="row g-4 text-center mt-4 small"><div class="col-4"><div style="border-top:1px solid #000;margin-top:45px;padding-top:5px"><strong>Secretaría</strong></div></div>' +
+        '<div class="col-4"><div style="border-top:1px solid #000;margin-top:45px;padding-top:5px"><strong>Gabinete Psicopedagógico</strong></div></div>' +
+        '<div class="col-4"><div style="border-top:1px solid #000;margin-top:45px;padding-top:5px"><strong>Dirección</strong></div></div></div>';
+      document.getElementById("contenidoInforme").innerHTML = html;
+    }
+  </script>
+</body>
+</html>

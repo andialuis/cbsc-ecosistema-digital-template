@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso no autorizado &middot; Colegio Británico Santa Cruz</title>
+  <!-- Google Fonts: Cinzel & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <style>
+    :root {
+      --cbsc-navy: #0A2540;
+      --cbsc-navy-dark: #061524;
+      --cbsc-blue: #1558A2;
+      --cbsc-gold: #D4AF37;
+      --cbsc-danger: #C8102E;
+      --cbsc-danger-light: #FEE2E2;
+      --cbsc-bg: #F8FAFC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--cbsc-navy-dark) 0%, var(--cbsc-navy) 50%, #11437F 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card-acceso {
+      width: 100%;
+      max-width: 560px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .cabecera {
+      background: linear-gradient(135deg, #071F3F 0%, #0B2F5E 100%);
+      color: #FFFFFF;
+      padding: 28px 24px;
+      text-align: center;
+      border-bottom: 5px solid var(--cbsc-danger);
+      position: relative;
+    }
+
+    .cabecera .logo-box {
+      width: 64px;
+      height: 64px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      border: 2px solid var(--cbsc-gold);
+    }
+
+    .cabecera .logo-box img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .cabecera h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    .cabecera p {
+      font-size: 0.88rem;
+      color: #CBD5E1;
+      letter-spacing: 0.5px;
+    }
+
+    .cuerpo {
+      padding: 30px;
+    }
+
+    .titulo-bloqueo {
+      color: var(--cbsc-navy);
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .titulo-bloqueo i {
+      color: var(--cbsc-danger);
+    }
+
+    .alerta-motivo {
+      background: #FFFBEB;
+      border-left: 4px solid #F59E0B;
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: #92400E;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .seccion-cuenta {
+      margin-bottom: 20px;
+    }
+
+    .seccion-cuenta-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748B;
+      margin-bottom: 6px;
+    }
+
+    .badge-correo {
+      background: #EAF2FC;
+      color: var(--cbsc-navy);
+      border: 1px solid var(--cbsc-blue);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: inline-block;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+    }
+
+    .badge-invalido {
+      background: var(--cbsc-danger-light);
+      color: var(--cbsc-danger);
+      border-color: var(--cbsc-danger);
+    }
+
+    .caja-multi-cuenta {
+      background: #F0F7FF;
+      border: 1.5px solid #BFDBFE;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .caja-multi-cuenta-texto {
+      color: var(--cbsc-navy);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.45;
+    }
+
+    .caja-multi-cuenta-texto i {
+      color: #2563EB;
+      font-size: 1.1rem;
+      margin-top: 2px;
+    }
+
+    .grupo-botones-cuenta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-accion {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      box-sizing: border-box;
+      border: none;
+    }
+
+    .btn-principal {
+      background: linear-gradient(135deg, var(--cbsc-navy) 0%, var(--cbsc-blue) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(10, 37, 64, 0.2);
+    }
+
+    .btn-principal:hover {
+      background: linear-gradient(135deg, var(--cbsc-blue) 0%, var(--cbsc-navy) 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-secundario {
+      background: #FFFFFF;
+      color: var(--cbsc-navy);
+      border: 1.5px solid #CBD5E1;
+    }
+
+    .btn-secundario:hover {
+      background: #F8FAFC;
+      border-color: var(--cbsc-navy);
+    }
+
+    .btn-recargar {
+      background: #0A2540;
+      color: #D4AF37;
+      border: 1px solid #D4AF37;
+    }
+
+    .btn-recargar:hover {
+      background: #11365E;
+    }
+
+    .texto-ayuda {
+      font-size: 0.76rem;
+      color: #64748B;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
+
+    .pie-card {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #E2E8F0;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94A3B8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card-acceso">
+    <div class="cabecera">
+      <div class="logo-box">
+        <img src="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png" alt="CBSC Logo" onerror="this.style.display='none'">
+      </div>
+      <h3>Colegio Británico</h3>
+      <p id="tituloModulo"><?= (typeof tituloApp !== 'undefined' && tituloApp) ? tituloApp : 'Ecosistema Digital CBSC 2026' ?></p>
+    </div>
+
+    <div class="cuerpo">
+      <div class="titulo-bloqueo">
+        <i class="fa-solid fa-id-badge" style="color: var(--cbsc-gold);"></i>
+        <span>Conecta tu Cuenta Institucional CBSC</span>
+      </div>
+
+      <div class="alerta-motivo">
+        <?= (typeof mensajeMotivo !== 'undefined' && mensajeMotivo) ? mensajeMotivo : 'Para resguardar la privacidad y bienestar de nuestros estudiantes, esta herramienta requiere acceso con tu correo oficial @colegiobritanico.edu.bo. Elige una de las soluciones siguientes para continuar con tu trabajo:' ?>
+      </div>
+
+      <div class="seccion-cuenta">
+        <div class="seccion-cuenta-label">Cuenta activa en este navegador:</div>
+        <span class="badge-correo <?= (typeof emailUsuario !== 'undefined' && emailUsuario && emailUsuario.indexOf('@colegiobritanico.edu.bo') !== -1) ? '' : 'badge-invalido' ?>">
+          <?= (typeof emailUsuario !== 'undefined' && emailUsuario) ? emailUsuario : 'Esperando identificación de cuenta Google' ?>
+        </span>
+      </div>
+
+      <!-- Cambio de cuenta (solución multi-cuenta / cuenta personal) -->
+      <div class="caja-multi-cuenta">
+        <div class="caja-multi-cuenta-texto">
+          <i class="fa-solid fa-circle-check" style="color: #2563EB;"></i>
+          <span>Elige la alternativa más rápida para ingresar:</span>
+        </div>
+
+        <div class="grupo-botones-cuenta">
+          <button type="button" class="btn-accion btn-principal" onclick="elegirOtraCuentaGoogle()">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span>Conectar con mi cuenta @colegiobritanico.edu.bo</span>
+          </button>
+
+          <button type="button" class="btn-accion btn-secundario" onclick="cerrarSesionGoogle()">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Reiniciar sesiones para elegir cuenta</span>
+          </button>
+        </div>
+
+        <div class="texto-ayuda">
+          La primera opción te permite seleccionar tu perfil de trabajo en una nueva pestaña.
+          La segunda opción restablece las sesiones para ingresar desde cero con tu usuario institucional.
+        </div>
+      </div>
+
+      <button type="button" class="btn-accion btn-recargar" onclick="reintentarConEstaCuenta()">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Actualizar y comprobar acceso</span>
+      </button>
+
+      <div class="pie-card">
+        Colegio Británico Santa Cruz &middot; Sistema de Gobernanza y Acceso RBAC 2026<br>
+        <span style="font-size: 0.72rem; color: #94A3B8;">Soporte: tecnologia@tu-colegio.edu.bo</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var URL_APP = <?= JSON.stringify(typeof appUrl !== 'undefined' ? appUrl : '') ?>;
+
+    function obtenerAppUrl() {
+      if (URL_APP && URL_APP.indexOf('http') === 0) return URL_APP;
+      try {
+        if (window.location && window.location.href && window.location.href.indexOf('http') === 0) {
+          return window.location.href.split('#')[0];
+        }
+      } catch(e) {}
+      return 'https://script.google.com';
+    }
+
+    function elegirOtraCuentaGoogle() {
+      var app = obtenerAppUrl();
+      var selector = "https://accounts.google.com/AccountChooser?continue=" + encodeURIComponent(app);
+      window.open(selector, "_blank");
+    }
+
+    function cerrarSesionGoogle() {
+      if (!confirm("Esta acción cerrará la sesión actual para que puedas seleccionar tu cuenta institucional. ¿Deseas continuar?")) return;
+      var app = obtenerAppUrl();
+      window.location.href = "https://accounts.google.com/Logout?continue=" + encodeURIComponent(app);
+    }
+
+    function reintentarConEstaCuenta() {
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>
