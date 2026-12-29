@@ -9,7 +9,7 @@
 * **Sede:** Santa Cruz de la Sierra, Bolivia (Departamento de Santa Cruz)
 * **Zona Horaria IANA:** `America/La_Paz` (GMT-4 - Hora Oficial del Estado Plurinacional de Bolivia)
 * **Ciclo Lectivo:** 2026
-* **Dominio Institucional:** `@colegiobritanico.edu.bo` (alias secundario: `@britanico.edu.bo`)
+* **Dominio Institucional:** `@tu-colegio.edu.bo` (alias secundario: `@tu-colegio.edu.bo`)
 
 ---
 
@@ -171,7 +171,7 @@ Debido a que Google Apps Script tiene restricciones de infraestructura nativas, 
 
 ## 5. Integración con Google Workspace for Education Admin
 
-La Consola de Super Administrador (`CONSOLA_SUPER_ADMIN_CBSC`) incorpora administración directa del dominio escolar `@colegiobritanico.edu.bo`:
+La Consola de Super Administrador (`CONSOLA_SUPER_ADMIN_CBSC`) incorpora administración directa del dominio escolar `@tu-colegio.edu.bo`:
 
 1. **Gestión de Cuentas Institucionales:**
    * Creación de cuentas con nombre, apellidos, correo institucional, contraseña temporal y asignación a Unidades Organizativas (OUs: `/Estudiantes`, `/Docentes`, `/Directivos`, `/Administrativos`).

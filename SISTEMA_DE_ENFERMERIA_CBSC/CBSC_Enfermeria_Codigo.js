@@ -58,7 +58,7 @@ function doGet(e) {
     emailSesion = p.email || p.user || p.correo || "";
   }
   emailSesion = String(emailSesion || "").trim().toLowerCase();
-  var esDominioInstitucional = emailSesion.indexOf("@colegiobritanico.edu.bo") !== -1 || emailSesion.indexOf("@britanico.edu.bo") !== -1;
+  var esDominioInstitucional = emailSesion.emailSesion.indexOf("@tu-colegio.edu.bo") !== -1;
   var esSuperAdmin = emailSesion === "personal.05@tu-colegio.edu.bo" || 
                      emailSesion === "personal.06@tu-colegio.edu.bo" || 
                      emailSesion === "direccion@tu-colegio.edu.bo";
@@ -67,7 +67,7 @@ function doGet(e) {
     if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
       return CBSC_Auth_renderAccesoDenegado(
         "Enfermería y Salud Escolar",
-        "El módulo de atención clínica y gestión de Enfermería requiere autenticación con tu cuenta institucional @colegiobritanico.edu.bo (Ley 548).",
+        "El módulo de atención clínica y gestión de Enfermería requiere autenticación con tu cuenta institucional @tu-colegio.edu.bo (Ley 548).",
         emailSesion
       );
     }
@@ -417,7 +417,7 @@ function tienePermisoDatosMedicos(email) {
   if (!em) return false;
   if (esPersonalEnfermeria(em)) return true;
   // Personal institucional docente, directivo, psicopedagógico y administrativo
-  var esDominio = em.indexOf("@colegiobritanico.edu.bo") !== -1 || em.indexOf("@britanico.edu.bo") !== -1;
+  var esDominio = em.em.indexOf("@tu-colegio.edu.bo") !== -1;
   return esDominio;
 }
 

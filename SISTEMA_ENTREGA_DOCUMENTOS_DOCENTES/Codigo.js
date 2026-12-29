@@ -56,7 +56,7 @@ function doGet(e) {
       emailSesion = p.email || p.user || p.correo || "";
     }
     emailSesion = String(emailSesion || "").trim().toLowerCase();
-    var esDominioInstitucional = emailSesion.indexOf("@colegiobritanico.edu.bo") !== -1 || emailSesion.indexOf("@britanico.edu.bo") !== -1;
+    var esDominioInstitucional = emailSesion.emailSesion.indexOf("@tu-colegio.edu.bo") !== -1;
     var esSuperAdmin = emailSesion === "personal.05@tu-colegio.edu.bo" || 
                        emailSesion === "personal.06@tu-colegio.edu.bo" || 
                        emailSesion === "direccion@tu-colegio.edu.bo";
@@ -65,7 +65,7 @@ function doGet(e) {
       if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
         return CBSC_Auth_renderAccesoDenegado(
           "CBSC — Gestión Documental Docente ISO",
-          "Para acceder al Sistema de Gestión Documental Docente, debes conectar tu cuenta institucional @colegiobritanico.edu.bo.",
+          "Para acceder al Sistema de Gestión Documental Docente, debes conectar tu cuenta institucional @tu-colegio.edu.bo.",
           emailSesion
         );
       }
@@ -237,7 +237,7 @@ function inicializarEstructura_(ss) {
     'MATERIA',              // 8. Área de conocimiento
     'CURSO',                // 9. Grado / Paralelo
     'DOCENTE_NOMBRE',       // 10. Nombre completo
-    'DOCENTE_EMAIL',        // 11. Correo @colegiobritanico.edu.bo
+    'DOCENTE_EMAIL',        // 11. Correo @tu-colegio.edu.bo
     'ARCHIVO_URL',          // 12. Enlace en Google Drive
     'ARCHIVO_NOMBRE',       // 13. Nombre físico del archivo
     'VERSION',              // 14. v1.0, v1.1, etc.

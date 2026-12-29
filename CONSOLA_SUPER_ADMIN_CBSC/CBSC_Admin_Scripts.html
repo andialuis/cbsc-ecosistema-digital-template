@@ -488,12 +488,12 @@
   var _syncCuentaModalTimer = null;
 
   /**
-   * Programa la sincronización automática de datos de cuenta Google al escribir un correo @colegiobritanico.edu.bo.
+   * Programa la sincronización automática de datos de cuenta Google al escribir un correo @tu-colegio.edu.bo.
    */
   function programarSincronizacionCuentaModal(valorEmail) {
     clearTimeout(_syncCuentaModalTimer);
     var em = (valorEmail || "").trim().toLowerCase();
-    if (em.indexOf("@colegiobritanico.edu.bo") !== -1 || em.indexOf("@britanico.edu.bo") !== -1) {
+    if (em.em.indexOf("@tu-colegio.edu.bo") !== -1) {
       _syncCuentaModalTimer = setTimeout(function() {
         sincronizarCuentaInstitucionalModal(false);
       }, 450);
@@ -533,7 +533,7 @@
           '<i class="fa-brands fa-google"></i>' +
         '</div>';
       if (lblCuenta) lblCuenta.textContent = ctx.nombreCuenta ? ("Cuenta: " + ctx.nombreCuenta) : "Sin foto en cuenta Google";
-      if (subCuenta) subCuenta.textContent = ctx.email ? ctx.email : "Ingrese correo @colegiobritanico.edu.bo";
+      if (subCuenta) subCuenta.textContent = ctx.email ? ctx.email : "Ingrese correo @tu-colegio.edu.bo";
     }
 
     // 2. Renderizar Slot Foto 2: Foto Carnet / Ficha Docente
@@ -597,7 +597,7 @@
   }
 
   /**
-   * Consulta al servidor los datos de la cuenta institucional @colegiobritanico.edu.bo
+   * Consulta al servidor los datos de la cuenta institucional @tu-colegio.edu.bo
    * (nombre oficial, foto de cuenta Google y cruce con ficha docente) y actualiza el modal.
    */
   function sincronizarCuentaInstitucionalModal(mostrarNotificacion) {
@@ -643,7 +643,7 @@
 
     if (!emailVal || emailVal.indexOf("@") === -1) {
       if (mostrarNotificacion) {
-        mostrarToast("Ingresa o selecciona primero un correo institucional @colegiobritanico.edu.bo.", "warning");
+        mostrarToast("Ingresa o selecciona primero un correo institucional @tu-colegio.edu.bo.", "warning");
       }
       return;
     }
@@ -758,7 +758,7 @@
     if (!modal || !body) return;
 
     if (titulo) titulo.textContent = (subtituloTipo || "Fotografía de Cuenta Google") + " — " + (nombrePersona || "Usuario");
-    if (subtitulo) subtitulo.textContent = "Fotografía Oficial de Cuenta Google Workspace (@colegiobritanico.edu.bo)";
+    if (subtitulo) subtitulo.textContent = "Fotografía Oficial de Cuenta Google Workspace (@tu-colegio.edu.bo)";
     if (btnDrive) btnDrive.style.display = "none";
     if (btnDescargar) {
       btnDescargar.href = urlFoto;
@@ -1009,7 +1009,7 @@
 
     var nombreFinal = (perfil && perfil.nombre) || nombreDocente || '';
     var emailInicial = ((perfil && perfil.email) || emailDocente || '').toLowerCase().trim();
-    var esCorreoInstitucional = emailInicial.indexOf('@colegiobritanico.edu.bo') !== -1 || emailInicial.indexOf('@britanico.edu.bo') !== -1;
+    var esCorreoInstitucional = emailInicial.emailInicial.indexOf('@tu-colegio.edu.bo') !== -1;
 
     if (inputNombre) inputNombre.value = nombreFinal;
 
@@ -1048,7 +1048,7 @@
       validarFormularioUsuarioModal();
       var hintNoInst = document.getElementById('hint-usr-email');
       if (hintNoInst) {
-        hintNoInst.textContent = '⚠ En la ficha figura "' + (emailInicial || 'sin correo') + '". Selecciona o escribe su correo @colegiobritanico.edu.bo para vincular su cuenta y foto.';
+        hintNoInst.textContent = '⚠ En la ficha figura "' + (emailInicial || 'sin correo') + '". Selecciona o escribe su correo @tu-colegio.edu.bo para vincular su cuenta y foto.';
         hintNoInst.className = 'validation-hint hint-err';
       }
       setTimeout(function() {
@@ -1101,7 +1101,7 @@
     var activo = document.getElementById("usr-activo").checked;
 
     if (!email || email.indexOf("@") === -1) {
-      mostrarToast("Introduce un correo institucional válido (@colegiobritanico.edu.bo).", "error");
+      mostrarToast("Introduce un correo institucional válido (@tu-colegio.edu.bo).", "error");
       return;
     }
 
@@ -1370,7 +1370,7 @@
     if (elDep) elDep.value = a.departamento || "Santa Cruz";
     if (elZona) elZona.value = a.zonaHoraria || "America/La_Paz";
     if (elCiclo) elCiclo.value = a.cicloLectivo || "2026";
-    if (elDom) elDom.value = a.dominioInstitucional || "@colegiobritanico.edu.bo";
+    if (elDom) elDom.value = a.dominioInstitucional || "@tu-colegio.edu.bo";
     if (elPadron) elPadron.value = a.padronMasterUrl || "";
     if (elGemini) elGemini.value = a.geminiApiKey || "";
     if (elEmailSoporte) elEmailSoporte.value = a.emailSoporte || "tecnologia@tu-colegio.edu.bo";
@@ -1620,7 +1620,7 @@
       zonaHoraria: "America/La_Paz",
       zonaHorariaEtiqueta: "Hora Oficial del Estado Plurinacional de Bolivia (Sede Santa Cruz de la Sierra, UTC-4)",
       cicloLectivo: (document.getElementById("cfg-ciclo") || {}).value || "2026",
-      dominioInstitucional: (document.getElementById("cfg-dominio") || {}).value || "@colegiobritanico.edu.bo",
+      dominioInstitucional: (document.getElementById("cfg-dominio") || {}).value || "@tu-colegio.edu.bo",
       padronMasterUrl: (document.getElementById("cfg-padron") || {}).value || "",
       geminiApiKey: (document.getElementById("cfg-gemini-key") || {}).value || "",
       emailSoporte: (document.getElementById("cfg-email-soporte") || {}).value || "tecnologia@tu-colegio.edu.bo",
@@ -2780,7 +2780,7 @@
             var statusEl = document.getElementById("google-admin-status-text");
             if (statusEl) {
               if (resp.modo === "API_DIRECTORIO_REAL") {
-                statusEl.innerHTML = '<strong style="color: #15803D;">Conectado a Google Admin SDK en vivo</strong> (@colegiobritanico.edu.bo)';
+                statusEl.innerHTML = '<strong style="color: #15803D;">Conectado a Google Admin SDK en vivo</strong> (@tu-colegio.edu.bo)';
               } else {
                 statusEl.innerHTML = '<span style="color: #B45309;">Modo Integrado Local Activo</span> (Habilite "Admin SDK" en Google Cloud para enlace directo)';
               }
@@ -2876,7 +2876,7 @@
   function ejecutarCrearGoogleUser() {
     var nom = document.getElementById("gusr-nombre").value.trim();
     var ape = document.getElementById("gusr-apellidos").value.trim();
-    var username = document.getElementById("gusr-email").value.trim().toLowerCase().replace("@colegiobritanico.edu.bo", "").replace("@britanico.edu.bo", "");
+    var username = document.getElementById("gusr-email").value.trim().toLowerCase().replace("@tu-colegio.edu.bo", "").replace("@tu-colegio.edu.bo", "");
     var pass = document.getElementById("gusr-password").value.trim();
     var ou = document.getElementById("gusr-ou").value;
     var cambiarNext = document.getElementById("gusr-cambiar-next").checked;
@@ -2890,7 +2890,7 @@
       return;
     }
 
-    var fullEmail = username + "@colegiobritanico.edu.bo";
+    var fullEmail = username + "@tu-colegio.edu.bo";
     var btn = document.getElementById("btn-ejecutar-crear-google-user");
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Provisionando...';
@@ -3079,7 +3079,7 @@
    */
   function ejecutarCrearGoogleGrupo() {
     var nom = document.getElementById("ggrp-nombre").value.trim();
-    var em = document.getElementById("ggrp-email").value.trim().toLowerCase().replace("@colegiobritanico.edu.bo", "").replace("@britanico.edu.bo", "");
+    var em = document.getElementById("ggrp-email").value.trim().toLowerCase().replace("@tu-colegio.edu.bo", "").replace("@tu-colegio.edu.bo", "");
     var desc = document.getElementById("ggrp-desc").value.trim();
 
     if (!nom || !em) {
@@ -3087,7 +3087,7 @@
       return;
     }
 
-    var fullEmail = em + "@colegiobritanico.edu.bo";
+    var fullEmail = em + "@tu-colegio.edu.bo";
     var btn = document.getElementById("btn-ejecutar-crear-google-grupo");
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creando...';
@@ -3854,7 +3854,7 @@
 
     var fontSz = Math.round(sz * 0.38);
     var miniSz = Math.max(18, Math.round(sz * 0.36));
-    var dataEmailAttr = (emLow && emLow.indexOf("@colegiobritanico.edu.bo") !== -1)
+    var dataEmailAttr = (emLow && emLow.indexOf("@tu-colegio.edu.bo") !== -1)
       ? (' data-google-email="' + escapeHtml(emLow) + '"')
       : '';
 
@@ -3863,7 +3863,7 @@
     var badgeDobleFoto = "";
 
     if (tieneCarnet && tieneGoogle && googlePic !== fotoUrl) {
-      badgeDobleFoto = '<img src="' + escapeHtml(googlePic) + '" class="perfil-avatar-secondary-badge" title="Foto 1: Cuenta Google (@colegiobritanico.edu.bo) vinculada" style="position:absolute; bottom:-2px; left:-4px; width:' + miniSz + 'px; height:' + miniSz + 'px; border-radius:50%; object-fit:cover; border:2px solid #FFFFFF; box-shadow:0 2px 5px rgba(15,23,42,0.28); background:#FFFFFF; z-index:2;" onerror="this.style.display=\'none\';">';
+      badgeDobleFoto = '<img src="' + escapeHtml(googlePic) + '" class="perfil-avatar-secondary-badge" title="Foto 1: Cuenta Google (@tu-colegio.edu.bo) vinculada" style="position:absolute; bottom:-2px; left:-4px; width:' + miniSz + 'px; height:' + miniSz + 'px; border-radius:50%; object-fit:cover; border:2px solid #FFFFFF; box-shadow:0 2px 5px rgba(15,23,42,0.28); background:#FFFFFF; z-index:2;" onerror="this.style.display=\'none\';">';
     }
 
     if (fotoUrl && fotoUrl.toString().indexOf("data:image/") === 0) {
@@ -3901,7 +3901,7 @@
 
   /**
    * Resuelve en segundo plano las miniaturas de Drive vía servidor (Base64)
-   * y las fotografías de cuentas institucionales Google (@colegiobritanico.edu.bo).
+   * y las fotografías de cuentas institucionales Google (@tu-colegio.edu.bo).
    */
   function cargarMiniaturasDriveEnSegundoPlano() {
     if (typeof google === "undefined" || !google.script || !google.script.run) return;
@@ -3926,7 +3926,7 @@
     var emailsPendientesMap = {};
     slotsEmail.forEach(function(slot) {
       var em = (slot.getAttribute("data-google-email") || "").toLowerCase().trim();
-      if (!em || em.indexOf("@colegiobritanico.edu.bo") === -1) return;
+      if (!em || em.indexOf("@tu-colegio.edu.bo") === -1) return;
       if (ADMIN_STATE.cacheCuentasGoogle[em]) {
         if (ADMIN_STATE.cacheCuentasGoogle[em].fotoCuentaUrl) {
           aplicarFotoCuentaEnDom(em, ADMIN_STATE.cacheCuentasGoogle[em].fotoCuentaUrl);
@@ -4063,7 +4063,7 @@
         if (!badge) {
           badge = document.createElement("img");
           badge.className = "perfil-avatar-secondary-badge";
-          badge.title = "Foto 1: Cuenta Google (@colegiobritanico.edu.bo) vinculada";
+          badge.title = "Foto 1: Cuenta Google (@tu-colegio.edu.bo) vinculada";
           badge.style.cssText = "position:absolute; bottom:-2px; left:-4px; width:" + miniSz + "px; height:" + miniSz + "px; border-radius:50%; object-fit:cover; border:2px solid #FFFFFF; box-shadow:0 2px 5px rgba(15,23,42,0.28); background:#FFFFFF; z-index:2;";
           badge.onerror = function() { this.style.display = "none"; };
           slot.appendChild(badge);
@@ -4301,7 +4301,7 @@
 
     var docsHtml = '';
     if (p.fotoCuentaUrl) {
-      docsHtml += '<button type="button" class="perfil-doc-chip btn-ver-foto-google-trigger" data-url="' + escapeHtml(p.fotoCuentaUrl) + '" data-nombre="' + escapeHtml(p.nombre) + '" data-email="' + escapeHtml(p.email) + '" title="Ver Foto 1: Cuenta Google (@colegiobritanico.edu.bo)"><i class="fa-brands fa-google" style="color:#0284C7;"></i> Foto Google</button> ';
+      docsHtml += '<button type="button" class="perfil-doc-chip btn-ver-foto-google-trigger" data-url="' + escapeHtml(p.fotoCuentaUrl) + '" data-nombre="' + escapeHtml(p.nombre) + '" data-email="' + escapeHtml(p.email) + '" title="Ver Foto 1: Cuenta Google (@tu-colegio.edu.bo)"><i class="fa-brands fa-google" style="color:#0284C7;"></i> Foto Google</button> ';
     }
     if (p.fotoUrl) {
       docsHtml += '<button type="button" class="perfil-doc-chip btn-ver-adjunto-trigger" data-tipo="FOTO" data-file-id="' + escapeHtml(fIdFoto) + '" data-url="' + escapeHtml(p.fotoUrl) + '" data-nombre="' + escapeHtml(p.nombre) + '" data-email="' + escapeHtml(p.email) + '" data-fila="' + (p.filaIndice || "") + '" title="Ver Foto 2: Carnet / Ficha Docente"><i class="fa-solid fa-image" style="color:#2563EB;"></i> Foto Carnet</button> ';
@@ -5243,7 +5243,7 @@
       departamento: "Santa Cruz",
       zonaHoraria: "America/La_Paz",
       cicloLectivo: "2026",
-      dominioInstitucional: "@colegiobritanico.edu.bo",
+      dominioInstitucional: "@tu-colegio.edu.bo",
       padronMasterUrl: "https://docs.google.com/spreadsheets/d/TU_GOOGLE_ID_AQUI/edit?gid=161399527#gid=161399527",
       emailSoporte: "tecnologia@tu-colegio.edu.bo",
       geminiApiKey: "",

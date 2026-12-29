@@ -109,21 +109,21 @@ function doGet(e){
   if (!emailSesion && p) {
     emailSesion = p.email || p.user || p.correo || "";
   }
-  emailSesion = String(emailSesion || "").trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+  emailSesion = String(emailSesion || "").trim().toLowerCase();
 
   // 2. Control de Acceso Estricto: Exigir pertenencia al dominio institucional o lista de superadmins
   var esSuperAdmin = emailSesion.indexOf("rcrd.03") !== -1 || 
                      emailSesion.indexOf("admin.demo") !== -1 || 
                      emailSesion.indexOf("luis.andia.valverde") !== -1 || 
                      emailSesion.indexOf("directivo.demo") !== -1;
-  var esDominioInstitucional = emailSesion.indexOf("@colegiobritanico.edu.bo") !== -1;
+  var esDominioInstitucional = emailSesion.indexOf("@tu-colegio.edu.bo") !== -1;
 
   // 2. Control de Acceso: Solo bloquear si se detecta explícitamente una cuenta no autorizada
   if (!emailSesion || (!esDominioInstitucional && !esSuperAdmin)) {
     if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
       return CBSC_Auth_renderAccesoDenegado(
         "Sistema de Trazabilidad Holística",
-        "El Sistema de Trazabilidad Holística contiene expedientes curriculares protegidos, métricas de rendimiento, informes sociométricos (Coie & Dodge) y protocolos de convivencia. Para acceder, debes iniciar sesión con tu cuenta institucional @colegiobritanico.edu.bo.",
+        "El Sistema de Trazabilidad Holística contiene expedientes curriculares protegidos, métricas de rendimiento, informes sociométricos (Coie & Dodge) y protocolos de convivencia. Para acceder, debes iniciar sesión con tu cuenta institucional @tu-colegio.edu.bo.",
         emailSesion
       );
     }

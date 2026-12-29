@@ -23,7 +23,7 @@ El **Sistema de Trazabilidad Holística** es el cerebro analítico del Colegio B
 - **Script ID:** `1r7s796d19_Wb4v7n5_k1L6q8x4j9p0` *(ver `.clasp.json`)*
 - **Deployment ID Canónico:** `TU_DEPLOYMENT_ID_AQUI`
 - **Versión Activa:** `@162`
-- **Acceso:** Restringido por cuenta Google `@colegiobritanico.edu.bo` y roles RBAC (Directivos, Psicología, Docentes).
+- **Acceso:** Restringido por cuenta Google `@tu-colegio.edu.bo` y roles RBAC (Directivos, Psicología, Docentes).
 
 ---
 

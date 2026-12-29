@@ -41,6 +41,16 @@ var CBSC_MEDIOS_CONFIG = {
   PROP_KEY_FOLDER_ID: "CBSC_BANCO_MEDIOS_FOLDER_ID"
 };
 
+function cbscObtenerDominioMedios_() {
+  try {
+    var d = PropertiesService.getScriptProperties().getProperty("INSTITUTION_DOMAIN");
+    if (d && String(d).trim()) {
+      return String(d).trim().toLowerCase().replace(/^@/, "");
+    }
+  } catch (errDom) {}
+  return "tu-colegio.edu.bo";
+}
+
 function cbscVerificarSesionInstitucionalMedios_() {
   var emailSesion = "";
   try {
@@ -49,15 +59,15 @@ function cbscVerificarSesionInstitucionalMedios_() {
     emailSesion = "";
   }
   emailSesion = String(emailSesion || "").trim().toLowerCase();
+  var dominioActivo = cbscObtenerDominioMedios_();
   var esDominioInstitucional = emailSesion && (
-    emailSesion.indexOf("@colegiobritanico.edu.bo") !== -1 ||
-    emailSesion.indexOf("@britanico.edu.bo") !== -1
+    emailSesion.slice(-(dominioActivo.length + 1)) === "@" + dominioActivo
   );
   if (!esDominioInstitucional) {
     return {
       ok: false,
       email: "",
-      error: "Acceso denegado: requiere sesión institucional autenticada."
+      error: "Acceso denegado: requiere sesión institucional autenticada (@" + dominioActivo + ")."
     };
   }
   return { ok: true, email: emailSesion };
@@ -163,7 +173,7 @@ function doGet(e) {
     if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
       return CBSC_Auth_renderAccesoDenegado(
         "Banco de Medios & CDN Institucional",
-        "Para administrar y explorar los activos multimedia del colegio, debes conectar tu cuenta institucional @colegiobritanico.edu.bo.",
+        "Para administrar y explorar los activos multimedia del colegio, debes conectar tu cuenta institucional @" + cbscObtenerDominioMedios_() + ".",
         ""
       );
     }

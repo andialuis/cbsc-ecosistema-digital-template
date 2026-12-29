@@ -37,7 +37,7 @@ function obtenerEmailSesion() {
       const effective = Session.getEffectiveUser();
       if (effective) {
         const effEmail = String(effective.getEmail() || "").trim().toLowerCase();
-        if (effEmail.indexOf("@colegiobritanico.edu.bo") !== -1 || effEmail.indexOf("@britanico.edu.bo") !== -1) {
+        if (effEmail.effEmail.indexOf("@tu-colegio.edu.bo") !== -1) {
           email = effEmail;
         }
       }
@@ -59,7 +59,7 @@ function obtenerUsuarioRealSinSimulacion() {
   }
 
   const normalizarDominio = function(em) {
-    return String(em || "").trim().toLowerCase().replace(/@colegiobritanico\.edu\.bo$/i, "@britanico.edu.bo");
+    return String(em || "").trim().toLowerCase().replace(/@colegiobritanico\.edu\.bo$/i, "@tu-colegio.edu.bo");
   };
   const emailSuperadmin = String(getConfigValue("EMAIL_ADMIN", EMAIL_SUPERADMIN_DEFAULT)).trim().toLowerCase();
   const registrado = buscarUsuarioPorEmail(email);
@@ -207,7 +207,7 @@ function buscarUsuarioPorEmail(email) {
   if (!emailNorm) return null;
 
   const normalizarDominio = function(em) {
-    return String(em || "").trim().toLowerCase().replace(/@colegiobritanico\.edu\.bo$/i, "@britanico.edu.bo");
+    return String(em || "").trim().toLowerCase().replace(/@colegiobritanico\.edu\.bo$/i, "@tu-colegio.edu.bo");
   };
   const targetNorm = normalizarDominio(emailNorm);
 
@@ -596,7 +596,7 @@ function obtenerUsuariosInterno() {
   USUARIOS_INSTITUCIONALES_ADMISIONES.forEach(function(inst) {
     const idx = usuarios.findIndex(function(u) {
       return u.email.toLowerCase() === inst.email.toLowerCase() ||
-             u.email.toLowerCase().replace(/@colegiobritanico\.edu\.bo$/i, "@britanico.edu.bo") === inst.email.toLowerCase().replace(/@colegiobritanico\.edu\.bo$/i, "@britanico.edu.bo");
+             u.email.toLowerCase().replace(/@colegiobritanico\.edu\.bo$/i, "@tu-colegio.edu.bo") === inst.email.toLowerCase().replace(/@colegiobritanico\.edu\.bo$/i, "@tu-colegio.edu.bo");
     });
     if (idx === -1) {
       usuarios.push({

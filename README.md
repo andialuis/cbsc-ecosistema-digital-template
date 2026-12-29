@@ -9,6 +9,22 @@
 
 ---
 
+## Guía de adopción para otra institución (5 pasos)
+
+1. **Crea tu copia:** pulsa **Use this template → Create a new repository** en GitHub o clona este repositorio.
+2. **Adapta dominio, zona horaria y nombre en 1 comando:**
+   ```bash
+   python3 scripts/configure_institution.py --domain micolegio.edu.bo --timezone America/La_Paz --name "Mi Colegio"
+   ```
+   *(Agrega `--dry-run` primero si deseas previsualizar los cambios.)*
+3. **Configura `Script Properties`** en cada proyecto Apps Script según [`.env.example`](.env.example): `INSTITUTION_DOMAIN`, `PADRON_SPREADSHEET_ID`, `CBSC_BRIDGE_SECRET` (idéntico en *Gestión de Aulas Virtuales* y *Convivencia Escolar*) y tu propia `GEMINI_API_KEY`.
+4. **Sincroniza la capa compartida `_SHARED/`** antes de desplegar:
+   - Linux/macOS: `./sync-shared.sh`
+   - Windows: `.\sync-shared.ps1`
+5. **Verifica y despliega:** ejecuta `python3 scripts/verify_sanitization.py`, copia `.clasp.json.example` como `.clasp.json` en cada módulo y despliega *in-place* con `clasp push && clasp deploy -i <TU_DEPLOYMENT_ID>`.
+
+---
+
 # 🏛️ Ecosistema Digital CBSC 2026 — Monorepo Institucional
 ### Colegio Británico Santa Cruz &middot; Santa Cruz de la Sierra, Bolivia
 **Gestión Institucional:** Ciclo Lectivo 2026  
@@ -252,7 +268,7 @@ Los formularios complejos (registro de faltas, emisión de circulares, pases de 
 
 ## 🔐 6. Solución Universal Multi-Cuenta Google Workspace
 
-Muchos usuarios cuentan con múltiples cuentas de Google abiertas en el navegador (personal `@gmail.com` e institucional `@colegiobritanico.edu.bo`). Para evitar que queden bloqueados o que Google seleccione la sesión no autorizada:
+Muchos usuarios cuentan con múltiples cuentas de Google abiertas en el navegador (personal `@gmail.com` e institucional `@tu-colegio.edu.bo`). Para evitar que queden bloqueados o que Google seleccione la sesión no autorizada:
 
 1. **Selector Proactivo en Pantalla:**
    - Todas las apps cuentan con un botón interactivo `⇄ Cuenta` o el User Pill clicable en el encabezado.
@@ -263,7 +279,7 @@ Muchos usuarios cuentan con múltiples cuentas de Google abiertas en el navegado
      - `Cerrar sesión de Google y volver a entrar`: Invoca `https://accounts.google.com/Logout?continue=<URL>`.
      - `Reintentar con esta cuenta`: Recarga la página.
 3. **Recomendación para Docentes:**
-   - Crear un **Perfil de Google Chrome dedicado** exclusivamente a la cuenta `@colegiobritanico.edu.bo`.
+   - Crear un **Perfil de Google Chrome dedicado** exclusivamente a la cuenta `@tu-colegio.edu.bo`.
 
 ---
 

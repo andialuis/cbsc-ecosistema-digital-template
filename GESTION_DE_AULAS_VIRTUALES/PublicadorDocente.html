@@ -1314,7 +1314,7 @@
         email = urlParams.get('email') || urlParams.get('user') || urlParams.get('correo') || '';
       } catch(e) {}
     }
-    return email ? email.toLowerCase().trim().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo') : "";
+    return email ? email.toLowerCase().trim() : "";
   }
 
   function validarAccesoDirectivoManual() {

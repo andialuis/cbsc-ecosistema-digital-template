@@ -105,16 +105,16 @@ function esUsuarioAutorizado(email, activeRole) {
 
   // Dual Superadmin y Dirección General siempre autorizados
   if (prefix === "directivo.demo" || prefix === "admin.demo" || prefix === "direccion") {
-    if (dom === 'britanico.edu.bo' || dom === 'colegiobritanico.edu.bo' || !dom) return true;
+    if (dom === 'tu-colegio.edu.bo' || dom === 'tu-colegio.edu.bo' || !dom) return true;
   }
 
   for (var i = 0; i < lista.length; i++) {
     var aut = lista[i].trim().toLowerCase();
     var autPrefix = aut.split('@')[0];
     if (em === aut) return true;
-    if (prefix === autPrefix && (dom === 'britanico.edu.bo' || dom === 'colegiobritanico.edu.bo')) return true;
+    if (prefix === autPrefix && (dom === 'tu-colegio.edu.bo' || dom === 'tu-colegio.edu.bo')) return true;
   }
-  return dom === 'colegiobritanico.edu.bo' || dom === 'britanico.edu.bo';
+  return dom === 'tu-colegio.edu.bo' || dom === 'tu-colegio.edu.bo';
 }
 
 /**
@@ -128,7 +128,7 @@ function CBSC_ValidarAccesoServidorMutador_(accion) {
   try { email = Session.getActiveUser().getEmail(); } catch(e) {}
   email = String(email || "").trim().toLowerCase();
   if (!email || !esUsuarioAutorizado(email)) {
-    throw new Error("Acceso no autorizado: Se requiere una cuenta institucional (@colegiobritanico.edu.bo) con permisos directivos para " + (accion || "modificar datos") + ".");
+    throw new Error("Acceso no autorizado: Se requiere una cuenta institucional (@tu-colegio.edu.bo) con permisos directivos para " + (accion || "modificar datos") + ".");
   }
   return email;
 }
@@ -1045,7 +1045,7 @@ function doGet(e) {
     if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
       return CBSC_Auth_renderAccesoDenegado(
         "Dirección Secundaria TM",
-        "Tu cuenta no cuenta con permisos para acceder al Sistema de Gestión de Asistencia de Secundaria TM. Inicia sesión con una cuenta institucional autorizada (@colegiobritanico.edu.bo).",
+        "Tu cuenta no cuenta con permisos para acceder al Sistema de Gestión de Asistencia de Secundaria TM. Inicia sesión con una cuenta institucional autorizada (@tu-colegio.edu.bo).",
         emailParaEvaluar
       );
     }

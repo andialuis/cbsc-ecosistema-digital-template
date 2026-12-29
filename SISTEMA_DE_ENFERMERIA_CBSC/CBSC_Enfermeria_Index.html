@@ -3460,7 +3460,7 @@
             abrirSelectorCuentaGoogleCBSC();
           } else {
             var actual = localStorage.getItem("cbsc_active_user") || localStorage.getItem("cbsc_enfermeria_user") || "";
-            var nuevo = prompt("Cambiar cuenta institucional de enfermería (@britanico.edu.bo):", actual);
+            var nuevo = prompt("Cambiar cuenta institucional de enfermería (@tu-colegio.edu.bo):", actual);
             if (nuevo !== null && nuevo.trim()) {
               try {
                 localStorage.setItem("cbsc_enfermeria_user", nuevo.trim());

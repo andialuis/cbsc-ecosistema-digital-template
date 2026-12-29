@@ -2252,7 +2252,7 @@ function formatearFechaEspanolOficial(fecha) {
 }
 
 /**
- * Asegura que cualquier usuario con cuenta del colegio (@colegiobritanico.edu.bo)
+ * Asegura que cualquier usuario con cuenta del colegio (@tu-colegio.edu.bo)
  * tenga acceso directo de edición sobre el Google Doc del Acta.
  */
 function asegurarPermisosEdicionColegio(file) {
@@ -7772,7 +7772,7 @@ function exportarInteroperabilidadJSON(nivelFiltro, cursoFiltro, formatoLMS) {
           username: String(r.codigo || "").toLowerCase(),
           firstname: r.nombre || "",
           lastname: (r.apellidoPat ? r.apellidoPat + " " : "") + (r.apellidoMat || ""),
-          email: String(r.codigo || "").toLowerCase() + "@postulante.colegiobritanico.edu.bo",
+          email: String(r.codigo || "").toLowerCase() + "@postulante.tu-colegio.edu.bo",
           course1: r.cursoAsignado || r.cursoPostulado || "",
           group1: r.paraleloAsignado || "A",
           role1: "student"
@@ -7781,7 +7781,7 @@ function exportarInteroperabilidadJSON(nivelFiltro, cursoFiltro, formatoLMS) {
     } else if (formato === "CLASSROOM") {
       resultadoLMS = regs.map(function(r) {
         return {
-          userId: String(r.codigo || "").toLowerCase() + "@postulante.colegiobritanico.edu.bo",
+          userId: String(r.codigo || "").toLowerCase() + "@postulante.tu-colegio.edu.bo",
           name: {
             givenName: r.nombre || "",
             familyName: (r.apellidoPat ? r.apellidoPat + " " : "") + (r.apellidoMat || "")
@@ -7793,7 +7793,7 @@ function exportarInteroperabilidadJSON(nivelFiltro, cursoFiltro, formatoLMS) {
     } else if (formato === "TEAMS") {
       resultadoLMS = regs.map(function(r) {
         return {
-          UserPrincipalName: String(r.codigo || "").toLowerCase() + "@postulante.colegiobritanico.edu.bo",
+          UserPrincipalName: String(r.codigo || "").toLowerCase() + "@postulante.tu-colegio.edu.bo",
           DisplayName: (r.apellidoPat ? r.apellidoPat + " " : "") + (r.apellidoMat ? r.apellidoMat + " " : "") + (r.nombre || ""),
           GivenName: r.nombre || "",
           Surname: r.apellidoPat || "",

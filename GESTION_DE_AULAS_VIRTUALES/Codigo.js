@@ -130,7 +130,7 @@ function apiBuscarCursosProfesor(emailDocente) {
     
     // Autocompletado del dominio institucional
     if (!emailLimpiado.includes('@') && emailLimpiado !== 'me') {
-      emailLimpiado += '@colegiobritanico.edu.bo';
+      emailLimpiado += '@tu-colegio.edu.bo';
     }
     
     const formatoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpiado) || emailLimpiado === 'me';
@@ -1734,7 +1734,7 @@ var CBSC_SPREADSHEET_ID_CLASSROOM = CBSC_ResolverIDRecurso("CLASSROOM_MASTER", "
  */
 function esSuperAdminOAdminODirector_(email) {
   if (!email || typeof email !== 'string') return false;
-  var norm = String(email).trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+  var norm = String(email).trim().toLowerCase();
   if (!norm) return false;
 
   // 1. Superadministradores y Administradores de Dominio / Sistemas
@@ -1768,7 +1768,7 @@ function esSuperAdminOAdminODirector_(email) {
   // 3. Catálogo de Directivos Canónicos (CBSC_Utils.js)
   if (typeof DIRECTIVOS_EMAILS_CANONICOS !== 'undefined' && Array.isArray(DIRECTIVOS_EMAILS_CANONICOS)) {
     var estaEnDirectivos = DIRECTIVOS_EMAILS_CANONICOS.some(function(d) {
-      return String(d).trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo') === norm;
+      return String(d).trim().toLowerCase() === norm;
     });
     if (estaEnDirectivos) return true;
   }
@@ -1776,7 +1776,7 @@ function esSuperAdminOAdminODirector_(email) {
   // 4. Catálogo de Supervisores Excluidos de Aulas
   if (typeof SUPERVISORES_PREDETERMINADOS !== 'undefined' && Array.isArray(SUPERVISORES_PREDETERMINADOS)) {
     var estaEnSupervisores = SUPERVISORES_PREDETERMINADOS.some(function(s) {
-      return String(s).trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo') === norm;
+      return String(s).trim().toLowerCase() === norm;
     });
     if (estaEnSupervisores) return true;
   }
@@ -1800,7 +1800,7 @@ function esSuperAdminOAdminODirector_(email) {
  * @returns {Object} { ok: boolean, esPrivilegiado: boolean, email: string, nombre: string }
  */
 function verificarPrivilegioDirectivo(email) {
-  var emailLimpio = String(email || "").trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+  var emailLimpio = String(email || "").trim().toLowerCase();
   var esPriv = esSuperAdminOAdminODirector_(emailLimpio);
   var nombre = "Directivo / Administrador CBSC";
   if (emailLimpio.indexOf("ricardo") !== -1 || emailLimpio.indexOf("rcrd") !== -1) {
@@ -1865,10 +1865,23 @@ function cbscValidarTokenBridgeSociometria_(e, payload) {
   return { ok: true };
 }
 
+function cbscObtenerDominioClassroom_() {
+  if (typeof CBSC_ObtenerDominioInstitucional_ === 'function') {
+    return CBSC_ObtenerDominioInstitucional_();
+  }
+  try {
+    var d = PropertiesService.getScriptProperties().getProperty('INSTITUTION_DOMAIN');
+    if (d && String(d).trim()) {
+      return String(d).trim().toLowerCase().replace(/^@/, '');
+    }
+  } catch (errDom) {}
+  return 'tu-colegio.edu.bo';
+}
+
 function cbscValidarAdminDiagnostico_(e) {
   var emailReal = '';
   try {
-    emailReal = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+    emailReal = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();
   } catch (errSes) {
     emailReal = '';
   }
@@ -2176,15 +2189,16 @@ function doGet(e) {
   try {
     emailSesion = Session.getActiveUser().getEmail();
   } catch(eSes) {}
-  emailSesion = String(emailSesion || "").trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+  emailSesion = String(emailSesion || "").trim().toLowerCase();
   var esAdminODirectivo = emailSesion ? esSuperAdminOAdminODirector_(emailSesion) : false;
 
-  var esDominioInstitucional = emailSesion.indexOf("@colegiobritanico.edu.bo") !== -1 || emailSesion.indexOf("@britanico.edu.bo") !== -1;
+  var _domClassroom = cbscObtenerDominioClassroom_();
+  var esDominioInstitucional = emailSesion.slice(-(_domClassroom.length + 1)) === "@" + _domClassroom;
   if ((paginaSolicitada === 'dashboard' || paginaSolicitada === 'docente' || paginaSolicitada === 'publicador') && (!emailSesion || (!esDominioInstitucional && !esAdminODirectivo))) {
     if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
       return CBSC_Auth_renderAccesoDenegado(
         titulo,
-        "Para acceder al " + titulo + ", debes conectar tu cuenta institucional @colegiobritanico.edu.bo.",
+        "Para acceder al " + titulo + ", debes conectar tu cuenta institucional @" + _domClassroom + ".",
         emailSesion
       );
     }
@@ -2718,7 +2732,7 @@ function obtenerMapaFichasDocentes_() {
       var iteracionesAdmin = 0;
       do {
         var respAdmin = AdminDirectory.Users.list({
-          domain: 'colegiobritanico.edu.bo',
+          domain: 'tu-colegio.edu.bo',
           maxResults: 200,
           orderBy: 'email',
           pageToken: pageTokenAdmin
@@ -4794,7 +4808,7 @@ function obtenerListaDocentesDisponibles(emailCliente) {
   } catch(e) {}
   var emailFinal = typeof normalizarEmailInstitucional_ === 'function'
     ? normalizarEmailInstitucional_(emailSesion || emailCliente)
-    : String(emailSesion || emailCliente || "").trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+    : String(emailSesion || emailCliente || "").trim().toLowerCase();
   var esPrivilegiado = esSuperAdminOAdminODirector_(emailFinal);
 
   var datos = hoja.getDataRange().getDisplayValues();
@@ -4907,7 +4921,7 @@ function obtenerPerfilYMetasDocente(emailDocente, emailCliente) {
   if (!emailDocente) throw new Error("Correo del docente requerido.");
   var emailLimpio = typeof normalizarEmailInstitucional_ === 'function'
     ? normalizarEmailInstitucional_(emailDocente)
-    : String(emailDocente).trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+    : String(emailDocente).trim().toLowerCase();
 
   // CONTROL DE ACCESO ESTRICTO:
   // En Mi Espacio y Publicador, solo puede ver al docente si su correo coincide.
@@ -4918,7 +4932,7 @@ function obtenerPerfilYMetasDocente(emailDocente, emailCliente) {
   } catch(e) {}
   var emailAutenticado = typeof normalizarEmailInstitucional_ === 'function'
     ? normalizarEmailInstitucional_(emailSesion || emailCliente)
-    : String(emailSesion || emailCliente || "").trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+    : String(emailSesion || emailCliente || "").trim().toLowerCase();
   var esPrivilegiado = esSuperAdminOAdminODirector_(emailAutenticado);
 
   if (!esPrivilegiado && emailAutenticado) {
@@ -5543,8 +5557,8 @@ function publicarEnClassroomMasivo(payload) {
   var mensaje = String(payload.mensaje || "").trim();
   var enlace = String(payload.enlaceAdjunto || "").trim();
   var tema = String(payload.tema || "").trim();
-  var docenteEmail = String(payload.docenteEmail || "").trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
-  var emailCliente = String(payload.emailCliente || "").trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+  var docenteEmail = String(payload.docenteEmail || "").trim().toLowerCase();
+  var emailCliente = String(payload.emailCliente || "").trim().toLowerCase();
 
   // CONTROL DE ACCESO ESTRICTO:
   // Solo superadministradores, administradores y directores pueden publicar en nombre de cualquier docente.
@@ -5553,7 +5567,7 @@ function publicarEnClassroomMasivo(payload) {
   try {
     emailSesion = Session.getActiveUser().getEmail();
   } catch(e) {}
-  var emailAutenticado = String(emailSesion || emailCliente || "").trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+  var emailAutenticado = String(emailSesion || emailCliente || "").trim().toLowerCase();
   var esPrivilegiado = esSuperAdminOAdminODirector_(emailAutenticado);
 
   if (!esPrivilegiado && emailAutenticado) {

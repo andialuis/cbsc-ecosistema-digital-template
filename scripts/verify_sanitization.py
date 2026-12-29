@@ -1,6 +1,7 @@
 """Automated anti-leak and syntax verifier for cbsc-ecosistema-digital-template."""
 import os
 import re
+import py_compile
 import subprocess
 import sys
 
@@ -71,6 +72,8 @@ for root, dirs, files in os.walk(ROOT):
             txt = open(full, encoding="utf-8", errors="replace").read()
             if RE_FORBIDDEN_EMAIL.search(txt):
                 errors.append(f"Forbidden real domain email in: {rel_path}")
+            if re.search(r"colegiobritanico\.edu\.bo|britanico\.edu\.bo", txt, re.I):
+                errors.append(f"Hardcoded source school domain in: {rel_path}")
             if RE_DEPLOY_ID.search(txt):
                 errors.append(f"Real Apps Script deployment ID in: {rel_path}")
             for gid in RE_REAL_GID.findall(txt):
@@ -84,19 +87,21 @@ for root, dirs, files in os.walk(ROOT):
             if RE_PERSONAL_NAMES.search(txt):
                 errors.append(f"Residual staff personal name in: {rel_path}")
 
-# Validate JS syntax on _SHARED/*.js and hardened module scripts
+# Validate Python configurator compiles cleanly
+cfg_py = os.path.join(ROOT, "scripts", "configure_institution.py")
+if os.path.exists(cfg_py):
+    try:
+        py_compile.compile(cfg_py, doraise=True)
+    except py_compile.PyCompileError as exc:
+        errors.append(f"Python syntax error in scripts/configure_institution.py: {exc}")
+
+# Validate JS syntax on ALL .js files in repository
 js_targets = []
-shared_dir = os.path.join(ROOT, "_SHARED")
-for fn in sorted(os.listdir(shared_dir)):
-    if fn.endswith(".js"):
-        js_targets.append(os.path.join("_SHARED", fn))
-js_targets.extend([
-    "GESTION_DE_AULAS_VIRTUALES/Codigo.js",
-    "SISTEMA DE CONVIVENCIA ESCOLAR/scripts/ConvivenciaServicio.js",
-    "BANCO_DE_MEDIOS_Y_CDN_CBSC/CBSC_Medios_Codigo.js",
-    "CONSOLA_SUPER_ADMIN_CBSC/CBSC_Admin_Codigo.js",
-    "SISTEMA_CIRCULARES_COMUNICACIONES_CBSC/Codigo.js",
-])
+for r_js, d_js, f_js in os.walk(ROOT):
+    d_js[:] = sorted([d for d in d_js if d != ".git"])
+    for fn_js in sorted(f_js):
+        if fn_js.endswith(".js"):
+            js_targets.append(os.path.relpath(os.path.join(r_js, fn_js), ROOT))
 for rel_js in js_targets:
     full_js = os.path.join(ROOT, rel_js)
     if os.path.exists(full_js):

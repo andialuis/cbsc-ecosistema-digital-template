@@ -2700,7 +2700,7 @@ function obtenerDatosDifusionCurso(cursoId, nombreCurso, sheetRespuestasId) {
       }
     }
 
-    // 2.D Leer hoja User (Directorio de cuentas Google Workspace @colegiobritanico.edu.bo)
+    // 2.D Leer hoja User (Directorio de cuentas Google Workspace @tu-colegio.edu.bo)
     var shUsers = ssCla.getSheetByName('User') || ssCla.getSheetByName('USERS') || ssCla.getSheetByName('Usuarios');
     if (shUsers && shUsers.getLastRow() > 1) {
       var valsU = shUsers.getDataRange().getDisplayValues();

@@ -233,10 +233,10 @@
       var baseSinHash = partes[0];
       var hash = partes.length > 1 ? "#" + partes.slice(1).join("#") : "";
 
-      // Preservar contexto de dominio Workspace si la sesión actual corre bajo @colegiobritanico.edu.bo
-      var estaEnDominio = typeof window !== "undefined" && window.location && window.location.href.indexOf("colegiobritanico.edu.bo") !== -1;
+      // Preservar contexto de dominio Workspace si la sesión actual corre bajo @tu-colegio.edu.bo
+      var estaEnDominio = typeof window !== "undefined" && window.location && window.location.href.indexOf("tu-colegio.edu.bo") !== -1;
       if (estaEnDominio && baseSinHash.indexOf("script.google.com/macros/s/") !== -1 && baseSinHash.indexOf("/a/") === -1) {
-        baseSinHash = baseSinHash.replace("script.google.com/macros/s/", "script.google.com/a/colegiobritanico.edu.bo/macros/s/");
+        baseSinHash = baseSinHash.replace("script.google.com/macros/s/", "script.google.com/a/tu-colegio.edu.bo/macros/s/");
       }
 
       // Limpiar parámetros previos si existieran
@@ -1362,7 +1362,7 @@
       zonaHoraria: "America/La_Paz",
       zonaHorariaEtiqueta: "Hora Oficial de Bolivia (Sede Santa Cruz de la Sierra, UTC-4)",
       cicloLectivo: (document.getElementById("ajuste-ciclo") || {}).value || "2026",
-      dominioInstitucional: "@colegiobritanico.edu.bo",
+      dominioInstitucional: "@tu-colegio.edu.bo",
       padronMasterUrl: (document.getElementById("ajuste-padron-url") || {}).value || "",
       geminiApiKey: (document.getElementById("ajuste-gemini-key") || {}).value || "",
       emailSoporte: "tecnologia@tu-colegio.edu.bo"
@@ -1536,7 +1536,7 @@
   }
 
   // ==============================================================
-  // 👤 CAMBIADOR DE CUENTA INSTITUCIONAL (@colegiobritanico.edu.bo)
+  // 👤 CAMBIADOR DE CUENTA INSTITUCIONAL (@tu-colegio.edu.bo)
   // ==============================================================
 
   /**

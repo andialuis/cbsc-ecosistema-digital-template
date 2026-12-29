@@ -24,7 +24,7 @@ const CONFIG_CIRCULARES = {
   PREFIJO_ISO: "CBSC",
   CARPETA_RAIZ_DRIVE: "CBSC_CIRCULARES_COMUNICACIONES_2026",
   NOMBRE_HOJA_MAESTRA: "CBSC_CIRCULARES_COMUNICACIONES_2026",
-  EMAIL_DOMINIO: "@colegiobritanico.edu.bo",
+  EMAIL_DOMINIO: "@tu-colegio.edu.bo",
   ROLES_EMISORES: [
     "DIRECCION_GENERAL",
     "SECRETARIA_ACADEMICA",
@@ -47,7 +47,7 @@ function doGet(e) {
     emailSesion = p.email || p.user || p.correo || "";
   }
   emailSesion = String(emailSesion || "").trim().toLowerCase();
-  var esDominioInstitucional = emailSesion.indexOf("@colegiobritanico.edu.bo") !== -1 || emailSesion.indexOf("@britanico.edu.bo") !== -1;
+  var esDominioInstitucional = emailSesion.emailSesion.indexOf("@tu-colegio.edu.bo") !== -1;
   var esSuperAdmin = emailSesion === "personal.05@tu-colegio.edu.bo" || 
                      emailSesion === "personal.06@tu-colegio.edu.bo" || 
                      emailSesion === "direccion@tu-colegio.edu.bo";
@@ -56,7 +56,7 @@ function doGet(e) {
     if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
       return CBSC_Auth_renderAccesoDenegado(
         "Circulares & Comunicaciones Internas ISO",
-        "Para acceder a las circulares y comunicaciones oficiales, debes conectar tu cuenta institucional @colegiobritanico.edu.bo.",
+        "Para acceder a las circulares y comunicaciones oficiales, debes conectar tu cuenta institucional @tu-colegio.edu.bo.",
         emailSesion
       );
     }
@@ -729,7 +729,7 @@ const DIRECTORIO_NOMBRES_EMISORES_CBSC = {
 function esAutorizadoEmisionOficial_(email) {
   if (!email) return false;
   let norm = String(email).trim().toLowerCase();
-  norm = norm.replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+  norm = norm;
 
   // 1. Patrones canónicos de cargo/rol
   if (norm.indexOf('rcrd.03') !== -1 ||
@@ -1690,7 +1690,7 @@ function aplicarMaquetacionCompactaGoogleDoc_(doc, data) {
   pLogo.setSpacingAfter(0);
 
   try {
-    const LOGO_URL = "https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png";
+    const LOGO_URL = "https://tu-colegio.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png";
     const respLogo = UrlFetchApp.fetch(LOGO_URL, { muteHttpExceptions: true });
     if (respLogo.getResponseCode() === 200) {
       const blobLogo = respLogo.getBlob();

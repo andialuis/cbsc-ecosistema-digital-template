@@ -10,7 +10,7 @@ Módulo de administración central y gobierno de TI exclusivo para la Dirección
 * **Sede Territorial:** Santa Cruz de la Sierra, Departamento de Santa Cruz, Bolivia
 * **Zona Horaria IANA:** `America/La_Paz` (GMT-4 - Hora Oficial del Estado Plurinacional de Bolivia)
 * **Ciclo Lectivo:** 2026
-* **Dominio Institucional:** `@colegiobritanico.edu.bo` (alias secundario: `@britanico.edu.bo`)
+* **Dominio Institucional:** `@tu-colegio.edu.bo` (alias secundario: `@tu-colegio.edu.bo`)
 * **Padrón Central:** Hoja de Cálculo Maestra `TU_GOOGLE_ID_AQUI`
 
 ---

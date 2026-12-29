@@ -51,14 +51,14 @@ function doGet(e) {
     emailSesion = e.parameter.email || e.parameter.user || e.parameter.correo || "";
   }
   emailSesion = String(emailSesion || "").trim().toLowerCase();
-  var esDominioInstitucional = emailSesion.indexOf("@colegiobritanico.edu.bo") !== -1 || emailSesion.indexOf("@britanico.edu.bo") !== -1;
+  var esDominioInstitucional = emailSesion.emailSesion.indexOf("@tu-colegio.edu.bo") !== -1;
   var esSuperAdmin = esSuperadminEmail(emailSesion);
 
   if (!emailSesion || (!esDominioInstitucional && !esSuperAdmin)) {
     if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
       return CBSC_Auth_renderAccesoDenegado(
         "Caja de Herramientas Central",
-        "El Hub Central CBSC contiene accesos directos e información del personal docente y administrativo. Para ingresar, debes conectar tu cuenta institucional @colegiobritanico.edu.bo.",
+        "El Hub Central CBSC contiene accesos directos e información del personal docente y administrativo. Para ingresar, debes conectar tu cuenta institucional @tu-colegio.edu.bo.",
         emailSesion
       );
     }
@@ -102,11 +102,11 @@ function include(filename) {
  */
 /**
  * Normaliza una dirección de correo institucional admitiendo tanto el dominio primario
- * @colegiobritanico.edu.bo como el alias @britanico.edu.bo.
+ * @tu-colegio.edu.bo como el alias @tu-colegio.edu.bo.
  */
 function normalizarEmailInstitucional(email) {
   var em = (email || "").toLowerCase().trim();
-  return em.replace(/@britanico\.edu\.bo$/i, "@colegiobritanico.edu.bo");
+  return em.replace(/@britanico\.edu\.bo$/i, "@tu-colegio.edu.bo");
 }
 
 /**
@@ -962,7 +962,7 @@ function cargarAjustesGlobales(props) {
       zonaHoraria: "America/La_Paz",
       zonaHorariaEtiqueta: "Hora Oficial de Bolivia (Sede Santa Cruz de la Sierra, UTC-4)",
       cicloLectivo: "2026",
-      dominioInstitucional: "@colegiobritanico.edu.bo",
+      dominioInstitucional: "@tu-colegio.edu.bo",
       padronMasterUrl: "https://docs.google.com/spreadsheets/d/" + CBSC_IDS_MAESTROS.LISTA_NUBE_PADRON + "/edit?gid=161399527#gid=161399527",
       emailSoporte: "tecnologia@tu-colegio.edu.bo"
     };
