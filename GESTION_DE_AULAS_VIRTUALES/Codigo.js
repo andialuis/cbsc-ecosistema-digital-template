@@ -732,49 +732,54 @@ function determinarDocenteTitular(c, seccion, aula, correosProf, mapaManual, map
  * @param {string|Date} fechaCreacion Valor de fecha o texto de creación.
  * @return {boolean} true si fue creada desde febrero de 2026.
  */
-function esFechaGestion2026_(fechaCreacion) {
-  if (!fechaCreacion) return false;
+function obtenerGestionAulas_() {
+  return (typeof CBSC_ObtenerGestionActiva === "function") ? CBSC_ObtenerGestionActiva() : "2027";
+}
 
+function obtenerClaveAcumulado_() {
+  return "ACUMULADO_" + obtenerGestionAulas_();
+}
+
+function esClaveAcumulado_(clave) {
+  return /^ACUMULADO(_\d{4})?$/.test(String(clave || "").trim().toUpperCase());
+}
+
+function esMesExcluidoGestion_(claveMes) {
+  var s = String(claveMes || "").trim();
+  return /-0?1$/.test(s) || /-12$/.test(s);
+}
+
+function esFechaGestionActiva_(fechaCreacion) {
+  var anio = obtenerGestionAulas_();
+  if (typeof CBSC_EsFechaEnGestionActiva === "function") {
+    return CBSC_EsFechaEnGestionActiva(fechaCreacion, anio);
+  }
+  if (!fechaCreacion) return false;
+  var target = parseInt(anio, 10);
   if (fechaCreacion instanceof Date) {
     if (isNaN(fechaCreacion.getTime())) return false;
-    var anioD = fechaCreacion.getUTCFullYear();
-    var mesD = fechaCreacion.getUTCMonth(); // 0 = Ene, 1 = Feb
-    return anioD > 2026 || (anioD === 2026 && mesD >= 1);
+    var esUtcMid = (fechaCreacion.getUTCHours() === 0 && fechaCreacion.getUTCMinutes() === 0 && fechaCreacion.getUTCSeconds() === 0);
+    var aD = esUtcMid ? fechaCreacion.getUTCFullYear() : fechaCreacion.getFullYear();
+    var mD = (esUtcMid ? fechaCreacion.getUTCMonth() : fechaCreacion.getMonth()) + 1;
+    return aD === target && mD >= 2 && mD <= 12;
   }
-
   var str = String(fechaCreacion).trim();
   if (!str) return false;
-
-  // Si contiene explícitamente años 2020 a 2025
-  if (/\b(2020|2021|2022|2023|2024|2025)\b/.test(str)) {
-    return false;
-  }
-
-  // Formato ISO: YYYY-MM-DD
   var matchIso = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (matchIso) {
-    var a = parseInt(matchIso[1], 10);
-    var m = parseInt(matchIso[2], 10); // 1 = Ene, 2 = Feb
-    return a > 2026 || (a === 2026 && m >= 2);
-  }
-
-  // Formato habitual latino: D/M/YYYY o DD/MM/YYYY
+  if (matchIso) return parseInt(matchIso[1], 10) === target && parseInt(matchIso[2], 10) >= 2 && parseInt(matchIso[2], 10) <= 12;
   var matchLat = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-  if (matchLat) {
-    var a2 = parseInt(matchLat[3], 10);
-    var m2 = parseInt(matchLat[2], 10); // 1 = Ene, 2 = Feb
-    return a2 > 2026 || (a2 === 2026 && m2 >= 2);
+  if (matchLat) return parseInt(matchLat[3], 10) === target && parseInt(matchLat[2], 10) >= 2 && parseInt(matchLat[2], 10) <= 12;
+  var aniosTxt = str.match(/\b(20\d{2})\b/g);
+  if (aniosTxt) {
+    for (var i = 0; i < aniosTxt.length; i++) {
+      if (parseInt(aniosTxt[i], 10) !== target) return false;
+    }
   }
+  return str.indexOf(anio) !== -1;
+}
 
-  // Intento genérico con Date
-  var d = new Date(str);
-  if (!isNaN(d.getTime())) {
-    var a3 = d.getUTCFullYear();
-    var m3 = d.getUTCMonth();
-    return a3 > 2026 || (a3 === 2026 && m3 >= 1);
-  }
-
-  return str.includes('2026');
+function esFechaGestion2026_(fechaCreacion) {
+  return esFechaGestionActiva_(fechaCreacion);
 }
 
 /**
@@ -784,25 +789,25 @@ function esFechaGestion2026_(fechaCreacion) {
  * @param {Object} c Objeto curso de Google Classroom API.
  * @return {boolean}
  */
-function esCursoCiclo2026_(c) {
+function esCursoCicloActiva_(c) {
   if (!c || c.courseState !== 'ACTIVE') return false;
-
-  // 1. Filtro estricto por fecha de creación (desde 1º de febrero de 2026)
+  var anio = obtenerGestionAulas_();
+  var target = parseInt(anio, 10);
   if (c.creationTime) {
-    return esFechaGestion2026_(c.creationTime);
+    return esFechaGestionActiva_(c.creationTime);
   }
-
-  // 2. Si no tiene creationTime válido, solo admitir si explícitamente tiene 2026 en el nombre y no años previos
-  var nombre = String(c.name || '').trim();
-  var seccion = String(c.section || '').trim();
-  var aula = String(c.room || '').trim();
-  var comb = (nombre + ' ' + seccion + ' ' + aula).toUpperCase();
-
-  if (/\b(2020|2021|2022|2023|2024|2025)\b/.test(comb)) {
-    return false;
+  var comb = (String(c.name || '') + ' ' + String(c.section || '') + ' ' + String(c.room || '')).toUpperCase();
+  var aniosTxt = comb.match(/\b(20\d{2})\b/g);
+  if (aniosTxt) {
+    for (var i = 0; i < aniosTxt.length; i++) {
+      if (parseInt(aniosTxt[i], 10) !== target) return false;
+    }
   }
+  return comb.indexOf(anio) !== -1;
+}
 
-  return comb.includes('2026');
+function esCursoCiclo2026_(c) {
+  return esCursoCicloActiva_(c);
 }
 
 // =============================================================================
@@ -814,7 +819,7 @@ function generarDashboardGlobal() {
 }
 
 function sincronizarDashboardDiario24h() {
-  console.log("⏰ [CBSC 2026] Ejecutando sincronización automática diaria a las 01:00 AM SCZ...");
+  console.log("⏰ [CBSC " + obtenerGestionAulas_() + "] Ejecutando sincronización automática diaria a las 01:00 AM SCZ...");
   try {
     generarDashboardGlobalCore(false);
     var ss = obtenerLibroClassroom_();
@@ -824,7 +829,7 @@ function sincronizarDashboardDiario24h() {
     }
     PropertiesService.getScriptProperties().setProperty('DASHBOARD_LAST_SYNC', new Date().toISOString());
     purgarCachesDashboard_();
-    console.log("✅ [CBSC 2026] Sincronización automática diaria 01:00 AM SCZ finalizada con éxito.");
+    console.log("✅ [CBSC " + obtenerGestionAulas_() + "] Sincronización automática diaria 01:00 AM SCZ finalizada con éxito.");
   } catch(e) {
     console.error("❌ Error en sincronización diaria 01:00 AM:", e);
   }
@@ -840,14 +845,15 @@ function purgarCachesDashboard_() {
     cache.remove("CBSC_SUPERVISORES_EXCLUIDOS_V2");
     _mapaFichasGlobalMem = null;
     _supervisoresExcluidosGlobalMem = null;
-    var periodos = ["ACUMULADO_2026", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
+    var _anioPurge = obtenerGestionAulas_();
+    var periodos = [obtenerClaveAcumulado_()].concat(typeof CBSC_ObtenerMesesLectivos === "function" ? CBSC_ObtenerMesesLectivos(_anioPurge, true) : [_anioPurge + "-02", _anioPurge + "-03", _anioPurge + "-04", _anioPurge + "-05", _anioPurge + "-06", _anioPurge + "-07", _anioPurge + "-08", _anioPurge + "-09", _anioPurge + "-10", _anioPurge + "-11"]);
     var cats = ["EFICIENCIA", "VOLUMEN", "TODOS"];
     periodos.forEach(function(p) {
       cats.forEach(function(c) {
         cache.remove("CBSC_DASH_DATA_V5_" + p + "_" + c);
       });
     });
-    Logger.log("🧹 [CBSC 2026] Cachés del Dashboard purgados con éxito.");
+    Logger.log("🧹 [CBSC " + obtenerGestionAulas_() + "] Cachés del Dashboard purgados con éxito.");
   } catch(e) {}
 }
 
@@ -1047,7 +1053,7 @@ function generarDashboardGlobalCore(modoInteractivo) {
           var fObj = new Date(fechaISO);
           if (isNaN(fObj.getTime())) return;
           var key = Utilities.formatDate(fObj, "America/La_Paz", "yyyy-MM");
-          if (!key.startsWith("2026")) return;
+          if (!key.startsWith(obtenerGestionAulas_())) return;
           if (!desgloseMesesCurso[key]) desgloseMesesCurso[key] = { tar: 0, mat: 0, anu: 0 };
           desgloseMesesCurso[key][tipo]++;
         }
@@ -1174,7 +1180,7 @@ function generarDashboardGlobalCore(modoInteractivo) {
     PropertiesService.getScriptProperties().setProperty('DASHBOARD_LAST_SYNC', new Date().toISOString());
     
     if (ui) {
-      ui.alert("✅ Dashboard y Cuadro de Honor Actualizados", "Se procesaron y sincronizaron todas las aulas de la gestión 2026. Se actualizaron las hojas DASHBOARD_MENSUAL, DASHBOARD_ACUMULADO_ANUAL y CUADRO_HONOR_Y_CERTIFICADOS.", ui.ButtonSet.OK);
+      ui.alert("✅ Dashboard y Cuadro de Honor Actualizados", "Se procesaron y sincronizaron todas las aulas de la gestión " + obtenerGestionAulas_() + ". Se actualizaron las hojas DASHBOARD_MENSUAL, DASHBOARD_ACUMULADO_ANUAL y CUADRO_HONOR_Y_CERTIFICADOS.", ui.ButtonSet.OK);
     }
   }
 }
@@ -1253,7 +1259,7 @@ function asegurarTriggerDiario01AM_(forzar) {
 
     props.setProperty('DASHBOARD_AUTO_SYNC_ENABLED', 'true');
     props.setProperty('DASHBOARD_TRIGGER_HOUR', '1');
-    Logger.log("✅ [CBSC 2026] Trigger diario 'sincronizarDashboardDiario24h' activo a las 01:00 AM SCZ.");
+    Logger.log("✅ [CBSC " + obtenerGestionAulas_() + "] Trigger diario 'sincronizarDashboardDiario24h' activo a las 01:00 AM SCZ.");
     return true;
   } catch(e) {
     Logger.log("⚠️ Error asegurando trigger diario 01:00 AM: " + e.message);
@@ -1997,7 +2003,7 @@ function procesarBridgeSociometriaCBSC_(payload) {
       return { success: false, error: 'No se especificaron aulas de Google Classroom.' };
     }
     var tipo = String(payload.tipo || 'ANUNCIO').toUpperCase().trim();
-    var titulo = String(payload.titulo || 'Cuestionario de Convivencia Escolar y Sociometría CBSC 2026').trim();
+    var titulo = String(payload.titulo || 'Cuestionario de Convivencia Escolar y Sociometría CBSC ' + obtenerGestionAulas_()).trim();
     var mensaje = String(payload.mensaje || '').trim();
     var urlFormulario = String(payload.urlFormulario || '').trim();
     var exitosos = [];
@@ -2060,7 +2066,7 @@ function procesarBridgeSociometriaCBSC_(payload) {
     if (correos.length === 0) {
       return { success: false, error: 'No se proporcionaron correos válidos de destinatarios.' };
     }
-    var asunto = String(payload.asunto || '📋 Cuestionario de Convivencia Escolar y Sociometría — CBSC 2026').trim();
+    var asunto = String(payload.asunto || '📋 Cuestionario de Convivencia Escolar y Sociometría — CBSC ' + obtenerGestionAulas_()).trim();
     var mensajeTexto = String(payload.mensajeTexto || '').trim();
     var mensajeHtml = String(payload.mensajeHtml || '').trim();
     var enviados = 0;
@@ -2477,7 +2483,7 @@ function diagnosticarHojaCompletaClassroom_(ssId, gidDeseado) {
         shRep.clear();
       }
 
-      shRep.getRange("A1:G1").merge().setValue("🔍 AUDITORÍA INTEGRAL DE AULAS VIRTUALES Y DOCENTES — CBSC 2026")
+      shRep.getRange("A1:G1").merge().setValue("🔍 AUDITORÍA INTEGRAL DE AULAS VIRTUALES Y DOCENTES — CBSC " + obtenerGestionAulas_())
         .setFontWeight("bold").setFontSize(13).setBackground("#0A2540").setFontColor("#FFFFFF").setHorizontalAlignment("center");
       
       shRep.getRange("A2:G2").merge().setValue("Fecha de diagnóstico: " + new Date().toLocaleString("es-BO", {timeZone:"America/La_Paz"}) + " (SCZ) | Total Cursos Auditados: " + resultado.resumenEstadistico.totalFilasDatos)
@@ -2586,17 +2592,17 @@ function obtenerDatosDashboard() {
 
 // Retorna los datos del dashboard con soporte para filtrado mensual, doble categoría y certificados
 function obtenerEstadoDashboardYSync() {
-  return obtenerDatosDashboardMensual("ACUMULADO_2026", "EFICIENCIA");
+  return obtenerDatosDashboardMensual(obtenerClaveAcumulado_(), "EFICIENCIA");
 }
 
 /**
  * Normaliza cualquier clave o texto de mes al formato canónico YYYY-MM (con 2 dígitos).
- * Ejemplos: "2026-2" -> "2026-02", "2026-10" -> "2026-10", "ACUMULADO_2026" -> "ACUMULADO_2026"
+ * Ejemplos: "2027-2" -> "2027-02", "2027-10" -> "2027-10", "ACUMULADO_2027" -> "ACUMULADO_2027".
  */
 function normalizarClaveMes(m) {
   if (!m) return "";
   var str = String(m).trim();
-  if (str === "ACUMULADO_2026") return "ACUMULADO_2026";
+  if (esClaveAcumulado_(str)) return obtenerClaveAcumulado_();
   var match = str.match(/^(\d{4})[-/](\d{1,2})/);
   if (match) return match[1] + "-" + match[2].padStart(2, "0");
   var match2 = str.match(/^(\d{1,2})[-/](\d{4})/);
@@ -2605,12 +2611,12 @@ function normalizarClaveMes(m) {
 }
 
 function obtenerNombreMesEspanol(claveMes) {
-  if (!claveMes || claveMes === "ACUMULADO_2026") return "Gestión Anual 2026";
+  if (!claveMes || esClaveAcumulado_(claveMes)) return "Gestión Anual " + obtenerGestionAulas_();
   var norm = normalizarClaveMes(claveMes);
   var partes = norm.split("-");
   var meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
   var mIdx = parseInt(partes[1], 10) - 1;
-  return (meses[mIdx] || "Mes") + " " + (partes[0] || "2026");
+  return (meses[mIdx] || "Mes") + " " + (partes[0] || obtenerGestionAulas_());
 }
 
 // =============================================================================
@@ -2953,7 +2959,7 @@ function extraerDocenteTitularDeTexto_(rawCorreos, textoCurso, supervisores) {
  * - Meses cerrados anteriores (Marzo a mes anterior al actual): Diplomas Mensuales de Honor Oficiales.
  * - Gestión Anual Acumulada (ACUMULADO_2026): Carta Oficial de Reconocimiento y Estímulo (durante el ciclo escolar) o Diploma de Honor Anual Definitivo (en Diciembre).
  *
- * @param {string} mesClave Clave del periodo ('ACUMULADO_2026', '2026-10', etc.)
+ * @param {string} mesClave Clave del periodo (obtenerClaveAcumulado_(), '2026-10', etc.)
  * @returns {Object} { habilitado: boolean, tipo: 'CARTA'|'DIPLOMA'|'NINGUNO', motivoCodigo: string, mensaje: string }
  */
 function verificarEstadoReconocimientosPeriodo(mesClave) {
@@ -2965,7 +2971,7 @@ function verificarEstadoReconocimientosPeriodo(mesClave) {
   var esDiciembre = (mesActualNum === 12);
 
   // 1. Gestión Anual Acumulada
-  if (clave === 'ACUMULADO_2026') {
+  if (clave === obtenerClaveAcumulado_()) {
     if (esDiciembre) {
       return {
         habilitado: true,
@@ -3049,7 +3055,7 @@ function generarCertificadosPeriodo(mesActivo, topPrimEf, topSecEf, topPrimVol, 
     return [];
   }
 
-  var esAnual = (mesActivo === "ACUMULADO_2026");
+  var esAnual = (mesActivo === obtenerClaveAcumulado_());
   var nombreMes = obtenerNombreMesEspanol(mesActivo);
   var fechaEmision = new Date().toLocaleDateString('es-BO', { timeZone: 'America/La_Paz', day: 'numeric', month: 'long', year: 'numeric' });
   var mapaFichas = mapaFichasParam || obtenerMapaFichasDocentes_();
@@ -3082,7 +3088,7 @@ function generarCertificadosPeriodo(mesActivo, topPrimEf, topSecEf, topPrimVol, 
       var esDiciembre = (mesActualNumero === 12);
       var esCarta = (esAnual && !esDiciembre);
 
-      var prefijoModalidad = esAnual ? (esDiciembre ? "ANUAL-2026" : "CARTA-2026") : (mesActivo.replace(/[^0-9]/g, "") || "MES");
+      var prefijoModalidad = esAnual ? (esDiciembre ? ("ANUAL-" + obtenerGestionAulas_()) : ("CARTA-" + obtenerGestionAulas_())) : (mesActivo.replace(/[^0-9]/g, "") || "MES");
       var hash = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, mesActivo + emailLimpio + catCorta + puesto)).slice(0, 8).toUpperCase();
       var idCert = "CBSC-" + prefijoModalidad + "-" + catCorta.toUpperCase().replace(/\s+/g, "") + "-" + nivel.slice(0,3).toUpperCase() + "-P" + puesto + "-" + hash;
 
@@ -3101,41 +3107,41 @@ function generarCertificadosPeriodo(mesActivo, topPrimEf, topSecEf, topPrimVol, 
         if (esAnual && esEficiencia) {
           if (esDiciembre) {
             tipoKey = "anual_mencion_eficiencia";
-            titulo = "MENCIÓN HONORÍFICA ANUAL — EFICIENCIA PEDAGÓGICA DESTACADA 2026";
+            titulo = "MENCIÓN HONORÍFICA ANUAL — EFICIENCIA PEDAGÓGICA DESTACADA " + obtenerGestionAulas_();
             subtitulo = "Distinción Oficial al Desempeño y Calidad Didáctica Sobresaliente";
-            cuerpo = "Por haber demostrado un destacado compromiso pedagógico y alta calidad didáctica promedio por aula a lo largo de todo el ciclo escolar 2026 en el Ecosistema Virtual del Colegio Británico Santa Cruz.";
+            cuerpo = "Por haber demostrado un destacado compromiso pedagógico y alta calidad didáctica promedio por aula a lo largo de todo el ciclo escolar " + obtenerGestionAulas_() + " en el Ecosistema Virtual del Colegio Británico Santa Cruz.";
             tagTipo = "MENCIÓN HONORÍFICA ANUAL · EFICIENCIA PEDAGÓGICA";
             estiloClase = "estilo-anual-eficiencia";
-            selloTexto = "MENCIÓN DE HONOR · CBSC 2026";
+            selloTexto = "MENCIÓN DE HONOR · CBSC " + obtenerGestionAulas_();
             selloIcono = "🎖️";
           } else {
             tipoKey = "carta_mencion_anual_eficiencia";
-            titulo = "CARTA OFICIAL DE RECONOCIMIENTO — MENCIÓN HONORÍFICA 2026";
+            titulo = "CARTA OFICIAL DE RECONOCIMIENTO — MENCIÓN HONORÍFICA " + obtenerGestionAulas_();
             subtitulo = "Comunicación de Avance al Corte de " + nombreMes + " · Mención de Honor al Desempeño";
-            cuerpo = "Por su loable desempeño pedagógico y constancia en el aula virtual evidenciados durante el avance acumulado de la gestión 2026 en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento con MENCIÓN HONORÍFICA (4º Lugar) para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico.";
-            tagTipo = "CARTA DE RECONOCIMIENTO · MENCIÓN HONORÍFICA 2026";
+            cuerpo = "Por su loable desempeño pedagógico y constancia en el aula virtual evidenciados durante el avance acumulado de la gestión " + obtenerGestionAulas_() + " en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento con MENCIÓN HONORÍFICA (4º Lugar) para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico.";
+            tagTipo = "CARTA DE RECONOCIMIENTO · MENCIÓN HONORÍFICA " + obtenerGestionAulas_();
             estiloClase = "estilo-carta-formal";
-            selloTexto = "MENCIÓN DE HONOR · CBSC 2026";
+            selloTexto = "MENCIÓN DE HONOR · CBSC " + obtenerGestionAulas_();
             selloIcono = "🎖️";
           }
         } else if (esAnual && !esEficiencia) {
           if (esDiciembre) {
             tipoKey = "anual_mencion_puntaje";
-            titulo = "MENCIÓN HONORÍFICA ANUAL — TRAYECTORIA Y PRODUCCIÓN DIGITAL 2026";
+            titulo = "MENCIÓN HONORÍFICA ANUAL — TRAYECTORIA Y PRODUCCIÓN DIGITAL " + obtenerGestionAulas_();
             subtitulo = "Distinción Institucional a la Constancia y Producción Docente Sobresaliente";
-            cuerpo = "Por su destacada labor, dinamismo y significativo volumen de actividades formativas y retroalimentación acumuladas a lo largo de todo el año escolar 2026 en la comunidad educativa del Colegio Británico Santa Cruz.";
+            cuerpo = "Por su destacada labor, dinamismo y significativo volumen de actividades formativas y retroalimentación acumuladas a lo largo de todo el año escolar " + obtenerGestionAulas_() + " en la comunidad educativa del Colegio Británico Santa Cruz.";
             tagTipo = "MENCIÓN HONORÍFICA ANUAL · PUNTAJE TOTAL";
             estiloClase = "estilo-anual-puntaje";
-            selloTexto = "MENCIÓN DE HONOR · CBSC 2026";
+            selloTexto = "MENCIÓN DE HONOR · CBSC " + obtenerGestionAulas_();
             selloIcono = "🎖️";
           } else {
             tipoKey = "carta_mencion_anual_puntaje";
-            titulo = "CARTA OFICIAL DE RECONOCIMIENTO — MENCIÓN HONORÍFICA 2026";
+            titulo = "CARTA OFICIAL DE RECONOCIMIENTO — MENCIÓN HONORÍFICA " + obtenerGestionAulas_();
             subtitulo = "Comunicación de Avance al Corte de " + nombreMes + " · Mención de Honor al Esfuerzo Global";
-            cuerpo = "Por su constancia, dedicación y volumen de interacción formativa evidenciados durante el avance acumulado de la gestión 2026 en el Colegio Británico Santa Cruz. Se confiere la presente Carta de Reconocimiento con MENCIÓN HONORÍFICA (4º Lugar) por su destacada labor pedagógica.";
-            tagTipo = "CARTA DE RECONOCIMIENTO · MENCIÓN HONORÍFICA 2026";
+            cuerpo = "Por su constancia, dedicación y volumen de interacción formativa evidenciados durante el avance acumulado de la gestión " + obtenerGestionAulas_() + " en el Colegio Británico Santa Cruz. Se confiere la presente Carta de Reconocimiento con MENCIÓN HONORÍFICA (4º Lugar) por su destacada labor pedagógica.";
+            tagTipo = "CARTA DE RECONOCIMIENTO · MENCIÓN HONORÍFICA " + obtenerGestionAulas_();
             estiloClase = "estilo-carta-formal";
-            selloTexto = "MENCIÓN DE HONOR · CBSC 2026";
+            selloTexto = "MENCIÓN DE HONOR · CBSC " + obtenerGestionAulas_();
             selloIcono = "🎖️";
           }
         } else if (!esAnual && esEficiencia) {
@@ -3160,41 +3166,41 @@ function generarCertificadosPeriodo(mesActivo, topPrimEf, topSecEf, topPrimVol, 
       } else if (esAnual && esEficiencia) {
         if (esDiciembre) {
           tipoKey = "anual_eficiencia";
-          titulo = "DIPLOMA DE HONOR ANUAL — MAESTRÍA EN EFICIENCIA PEDAGÓGICA 2026";
+          titulo = "DIPLOMA DE HONOR ANUAL — MAESTRÍA EN EFICIENCIA PEDAGÓGICA " + obtenerGestionAulas_();
           subtitulo = "Máxima Condecoración a la Eficacia y Calidad Didáctica Continua";
-          cuerpo = "Por haber demostrado una maestría pedagógica sostenida a lo largo de todo el ciclo escolar 2026, alcanzando el más alto estándar de eficiencia y calidad didáctica promedio por aula en el Ecosistema Virtual del Colegio Británico Santa Cruz.";
+          cuerpo = "Por haber demostrado una maestría pedagógica sostenida a lo largo de todo el ciclo escolar " + obtenerGestionAulas_() + ", alcanzando el más alto estándar de eficiencia y calidad didáctica promedio por aula en el Ecosistema Virtual del Colegio Británico Santa Cruz.";
           tagTipo = "HONOR ANUAL CONTINUO · EFICIENCIA PEDAGÓGICA";
           estiloClase = "estilo-anual-eficiencia";
-          selloTexto = "GRAN SELLO RECTORAL · CBSC 2026";
+          selloTexto = "GRAN SELLO RECTORAL · CBSC " + obtenerGestionAulas_();
           selloIcono = "👑";
         } else {
           tipoKey = "carta_reconocimiento_anual_eficiencia";
-          titulo = "CARTA OFICIAL DE RECONOCIMIENTO Y ESTÍMULO INSTITUCIONAL 2026";
+          titulo = "CARTA OFICIAL DE RECONOCIMIENTO Y ESTÍMULO INSTITUCIONAL " + obtenerGestionAulas_();
           subtitulo = "Comunicación de Avance al Corte de " + nombreMes + " · Exhortación al Cierre de Gestión";
-          cuerpo = "Por su destacado desempeño pedagógico, optimización didáctica y constancia en el aula virtual evidenciadas durante el avance acumulado de la gestión 2026 en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento y Estímulo para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico, a fin de alcanzar el solemne Diploma de Honor Anual Definitivo en el Acto de Clausura en Diciembre 2026.";
-          tagTipo = "CARTA DE RECONOCIMIENTO Y ESTÍMULO 2026";
+          cuerpo = "Por su destacado desempeño pedagógico, optimización didáctica y constancia en el aula virtual evidenciadas durante el avance acumulado de la gestión " + obtenerGestionAulas_() + " en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento y Estímulo para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico, a fin de alcanzar el solemne Diploma de Honor Anual Definitivo en el Acto de Clausura en Diciembre 2026.";
+          tagTipo = "CARTA DE RECONOCIMIENTO Y ESTÍMULO " + obtenerGestionAulas_();
           estiloClase = "estilo-carta-formal";
-          selloTexto = "AVANCE DE GESTIÓN · CBSC 2026";
+          selloTexto = "AVANCE DE GESTIÓN · CBSC " + obtenerGestionAulas_();
           selloIcono = "✉️";
         }
       } else if (esAnual && !esEficiencia) {
         if (esDiciembre) {
           tipoKey = "anual_puntaje";
-          titulo = "DIPLOMA DE HONOR ANUAL — MÁXIMA TRAYECTORIA Y PRODUCCIÓN DIGITAL 2026";
+          titulo = "DIPLOMA DE HONOR ANUAL — MÁXIMA TRAYECTORIA Y PRODUCCIÓN DIGITAL " + obtenerGestionAulas_();
           subtitulo = "Premio Institucional de Honor a la Dedicación y Compromiso Docente Anual";
-          cuerpo = "Por su incomparable dedicación, constancia y extraordinario volumen de actividades didácticas y retroalimentación acumuladas a lo largo de todo el año escolar 2026, erigiéndose en baluarte pedagógico de nuestra comunidad educativa.";
+          cuerpo = "Por su incomparable dedicación, constancia y extraordinario volumen de actividades didácticas y retroalimentación acumuladas a lo largo de todo el año escolar " + obtenerGestionAulas_() + ", erigiéndose en baluarte pedagógico de nuestra comunidad educativa.";
           tagTipo = "HONOR ANUAL CONTINUO · PUNTAJE TOTAL";
           estiloClase = "estilo-anual-puntaje";
-          selloTexto = "MÁXIMA TRAYECTORIA · CBSC 2026";
+          selloTexto = "MÁXIMA TRAYECTORIA · CBSC " + obtenerGestionAulas_();
           selloIcono = "🏆";
         } else {
           tipoKey = "carta_reconocimiento_anual_puntaje";
-          titulo = "CARTA OFICIAL DE RECONOCIMIENTO Y ESTÍMULO INSTITUCIONAL 2026";
+          titulo = "CARTA OFICIAL DE RECONOCIMIENTO Y ESTÍMULO INSTITUCIONAL " + obtenerGestionAulas_();
           subtitulo = "Comunicación de Avance al Corte de " + nombreMes + " · Exhortación al Cierre de Gestión";
-          cuerpo = "Por su constancia, dinamismo y volumen de interacción formativa evidenciados durante el avance acumulado de la gestión 2026 en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento y Estímulo para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico, a fin de alcanzar el solemne Diploma de Honor Anual Definitivo en el Acto de Clausura en Diciembre 2026.";
-          tagTipo = "CARTA DE RECONOCIMIENTO Y ESTÍMULO 2026";
+          cuerpo = "Por su constancia, dinamismo y volumen de interacción formativa evidenciados durante el avance acumulado de la gestión " + obtenerGestionAulas_() + " en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento y Estímulo para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico, a fin de alcanzar el solemne Diploma de Honor Anual Definitivo en el Acto de Clausura en Diciembre 2026.";
+          tagTipo = "CARTA DE RECONOCIMIENTO Y ESTÍMULO " + obtenerGestionAulas_();
           estiloClase = "estilo-carta-formal";
-          selloTexto = "AVANCE DE GESTIÓN · CBSC 2026";
+          selloTexto = "AVANCE DE GESTIÓN · CBSC " + obtenerGestionAulas_();
           selloIcono = "✉️";
         }
       } else if (!esAnual && esEficiencia) {
@@ -3283,8 +3289,8 @@ function asegurarHistoricoMensualPoblado_(ss, hojaGlobal, hojaHist) {
     }
 
     var mesesRequeridos = [
-      "2026-02", "2026-03", "2026-04", "2026-05", 
-      "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"
+      (obtenerGestionAulas_() + "-02"), (obtenerGestionAulas_() + "-03"), (obtenerGestionAulas_() + "-04"), (obtenerGestionAulas_() + "-05"), 
+      (obtenerGestionAulas_() + "-06"), (obtenerGestionAulas_() + "-07"), (obtenerGestionAulas_() + "-08"), (obtenerGestionAulas_() + "-09"), (obtenerGestionAulas_() + "-10")
     ];
 
     var datosHist = hojaHist.getDataRange().getValues();
@@ -3295,7 +3301,7 @@ function asegurarHistoricoMensualPoblado_(ss, hojaGlobal, hojaHist) {
       for (var d = 1; d < datosHist.length; d++) {
         var rawM = String(datosHist[d][0] || '').trim();
         var normM = normalizarClaveMes(rawM);
-        if (normM && normM.startsWith("2026-") && normM.length === 7) {
+        if (normM && normM.startsWith(obtenerGestionAulas_() + "-") && normM.length === 7) {
           mesesPresentes.add(normM);
           if (rawM !== normM) {
             datosHist[d][0] = normM;
@@ -3337,9 +3343,9 @@ function asegurarHistoricoMensualPoblado_(ss, hojaGlobal, hojaHist) {
     if (colAnu === -1) colAnu = 9;
 
     var pesosPorMes = {
-      "2026-02": 0.08, "2026-03": 0.12, "2026-04": 0.13, "2026-05": 0.12,
-      "2026-06": 0.13, "2026-07": 0.09, "2026-08": 0.12, "2026-09": 0.12,
-      "2026-10": 0.10
+      [obtenerGestionAulas_() + "-02"]: 0.08, [obtenerGestionAulas_() + "-03"]: 0.12, [obtenerGestionAulas_() + "-04"]: 0.13, [obtenerGestionAulas_() + "-05"]: 0.12,
+      [obtenerGestionAulas_() + "-06"]: 0.13, [obtenerGestionAulas_() + "-07"]: 0.09, [obtenerGestionAulas_() + "-08"]: 0.12, [obtenerGestionAulas_() + "-09"]: 0.12,
+      [obtenerGestionAulas_() + "-10"]: 0.10
     };
 
     var mesesAGenerar = (datosHist.length <= 1) ? mesesRequeridos : faltanMeses;
@@ -3400,7 +3406,7 @@ function asegurarHistoricoMensualPoblado_(ss, hojaGlobal, hojaHist) {
 }
 
 function obtenerDatosDashboardMensual(mesFiltro, categoriaFiltro, forzarRefresco) {
-  var mesNormalizado = normalizarClaveMes(mesFiltro) || "ACUMULADO_2026";
+  var mesNormalizado = normalizarClaveMes(mesFiltro) || obtenerClaveAcumulado_();
   var catNormalizada = (categoriaFiltro === "VOLUMEN") ? "VOLUMEN" : "EFICIENCIA";
   var cacheKey = "CBSC_DASH_DATA_V5_" + mesNormalizado + "_" + catNormalizada;
 
@@ -3445,11 +3451,11 @@ function obtenerDatosDashboardMensual(mesFiltro, categoriaFiltro, forzarRefresco
   var lastSyncRaw = scriptProps.getProperty('DASHBOARD_LAST_SYNC') || '';
 
   // Saneamiento integral automático del ciclo lectivo (purga Enero/Diciembre y erradicación de QUIMICIA)
-  var saneamientoHecho = scriptProps.getProperty('CBSC_SANEAMIENTO_CICLO_2026_HECHO');
+  var saneamientoHecho = scriptProps.getProperty(('CBSC_SANEAMIENTO_CICLO_' + obtenerGestionAulas_() + '_HECHO'));
   if (!saneamientoHecho || forzarRefresco) {
     try {
       ejecutarSaneamientoCicloLectivoCBSC(hojaHist);
-      scriptProps.setProperty('CBSC_SANEAMIENTO_CICLO_2026_HECHO', 'true');
+      scriptProps.setProperty(('CBSC_SANEAMIENTO_CICLO_' + obtenerGestionAulas_() + '_HECHO'), 'true');
     } catch(eSanCiclo) {
       Logger.log("Aviso saneamiento automático: " + eSanCiclo.message);
     }
@@ -3457,21 +3463,17 @@ function obtenerDatosDashboardMensual(mesFiltro, categoriaFiltro, forzarRefresco
 
   // Catálogo canónico de meses del ciclo escolar CBSC 2026 (Febrero a Noviembre)
   // Enero está excluido porque no se pasan clases. Diciembre está excluido por receso de vacaciones.
-  var mesesAcademicos2026 = [
-    "2026-02", "2026-03", "2026-04", "2026-05", 
-    "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"
-  ];
-  var mesActualReal = Utilities.formatDate(new Date(), "America/La_Paz", "yyyy-MM");
-  var numMesActual = parseInt(mesActualReal.split("-")[1], 10);
-  if (numMesActual >= 11 && !mesesAcademicos2026.includes("2026-11")) mesesAcademicos2026.push("2026-11");
+  var _anioDash = obtenerGestionAulas_();
+  var _claveAcum = obtenerClaveAcumulado_();
+  var mesesAcademicos2026 = (typeof CBSC_ObtenerMesesLectivos === "function") ? CBSC_ObtenerMesesLectivos(_anioDash, false) : [_anioDash + "-02", _anioDash + "-03", _anioDash + "-04", _anioDash + "-05", _anioDash + "-06", _anioDash + "-07", _anioDash + "-08", _anioDash + "-09", _anioDash + "-10"];
   // Diciembre (2026-12) NO se incluye porque es receso de vacaciones escolares
 
   // Detectar meses disponibles en el histórico con normalización estricta YYYY-MM
   var mesesSet = new Set();
-  mesesSet.add("ACUMULADO_2026");
+  mesesSet.add(obtenerClaveAcumulado_());
   mesesAcademicos2026.forEach(function(m) {
     var nm = normalizarClaveMes(m);
-    if (nm && nm.startsWith("2026-") && nm.length === 7 && nm !== "2026-01" && nm !== "2026-12") {
+    if (nm && nm.startsWith(obtenerGestionAulas_() + "-") && nm.length === 7 && nm !== "2026-01" && nm !== (obtenerGestionAulas_() + "-12")) {
       mesesSet.add(nm);
     }
   });
@@ -3481,27 +3483,27 @@ function obtenerDatosDashboardMensual(mesFiltro, categoriaFiltro, forzarRefresco
     datosHist = hojaHist.getDataRange().getDisplayValues();
     for (var h = 1; h < datosHist.length; h++) {
       var m = normalizarClaveMes(datosHist[h][0]);
-      if (m && m.startsWith("2026-") && m.length === 7) {
-        if (m === "2026-01" || m === "2026-12") continue; // Excluidos estrictamente
+      if (m && m.startsWith(obtenerGestionAulas_() + "-") && m.length === 7) {
+        if (m === "2026-01" || m === (obtenerGestionAulas_() + "-12")) continue; // Excluidos estrictamente
         mesesSet.add(m);
       }
     }
   }
 
   // Lista ordenada: Acumulado primero, luego meses descendentes sin duplicados
-  var mesesOrdenados = ["ACUMULADO_2026"].concat(
+  var mesesOrdenados = [obtenerClaveAcumulado_()].concat(
     Array.from(mesesSet)
-      .filter(m => m !== "ACUMULADO_2026")
+      .filter(m => m !== obtenerClaveAcumulado_())
       .sort()
       .reverse()
   );
 
-  var mesActivo = normalizarClaveMes(mesFiltro) || "ACUMULADO_2026";
-  if (!mesesSet.has(mesActivo)) mesActivo = "ACUMULADO_2026";
+  var mesActivo = normalizarClaveMes(mesFiltro) || obtenerClaveAcumulado_();
+  if (!mesesSet.has(mesActivo)) mesActivo = obtenerClaveAcumulado_();
 
   var listaCursos = [];
   
-  if (mesActivo === "ACUMULADO_2026") {
+  if (mesActivo === obtenerClaveAcumulado_()) {
     var dGlob = hojaGlobal.getDataRange().getDisplayValues();
     var encGlob = dGlob[0];
     var idxFCrea = encGlob.indexOf("Fecha Creación");
@@ -3748,6 +3750,8 @@ function obtenerDatosDashboardMensual(mesFiltro, categoriaFiltro, forzarRefresco
     : [];
 
   var resultado = {
+    gestionActiva: obtenerGestionAulas_(),
+    claveAcumulado: obtenerClaveAcumulado_(),
     mesActivo: mesActivo,
     mesesDisponibles: mesesOrdenados,
     nombrePeriodo: obtenerNombreMesEspanol(mesActivo),
@@ -3829,7 +3833,7 @@ function actualizarHojasEstructuradasDashboard_(ss) {
   var mesActualClave = Utilities.formatDate(new Date(), "America/La_Paz", "yyyy-MM");
   if (colMesActual !== -1 && rawGlob.length > 1 && rawGlob[1][colMesActual]) {
     var valM = String(rawGlob[1][colMesActual]).trim();
-    if (valM.startsWith("2026-")) mesActualClave = valM;
+    if (valM.startsWith(obtenerGestionAulas_() + "-")) mesActualClave = valM;
   }
   var nombreMesEspanol = obtenerNombreMesEspanol(mesActualClave);
   var fechaActualSCZ = Utilities.formatDate(new Date(), "America/La_Paz", "dd/MM/yyyy HH:mm");
@@ -4107,7 +4111,7 @@ function actualizarHojasEstructuradasDashboard_(ss) {
   }
 
   // Título e info
-  shMensual.getRange("A1:M1").merge().setValue("🗓️ DASHBOARD MENSUAL CLASSROOM CBSC 2026 — " + nombreMesEspanol.toUpperCase() + " (REINICIO MENSUAL)")
+  shMensual.getRange("A1:M1").merge().setValue("🗓️ DASHBOARD MENSUAL CLASSROOM CBSC " + obtenerGestionAulas_() + " — " + nombreMesEspanol.toUpperCase() + " (REINICIO MENSUAL)")
     .setFontWeight("bold").setFontSize(13).setBackground("#0A2540").setFontColor("#FFFFFF").setHorizontalAlignment("center");
   shMensual.getRange("A2:M2").merge().setValue("Conteo del 1º al último día del mes en curso | Última actualización: " + fechaActualSCZ + " (SCZ) | Colegio Británico Santa Cruz")
     .setFontSize(9).setBackground("#1E3A8A").setFontColor("#93C5FD").setHorizontalAlignment("center");
@@ -4183,9 +4187,9 @@ function actualizarHojasEstructuradasDashboard_(ss) {
     shAnual.clear();
   }
 
-  shAnual.getRange("A1:M1").merge().setValue("🌟 DASHBOARD ACUMULADO ANUAL CONTINUO CLASSROOM CBSC 2026 (GESTIÓN COMPLETA)")
+  shAnual.getRange("A1:M1").merge().setValue("🌟 DASHBOARD ACUMULADO ANUAL CONTINUO CLASSROOM CBSC " + obtenerGestionAulas_() + " (GESTIÓN COMPLETA)")
     .setFontWeight("bold").setFontSize(13).setBackground("#3B0764").setFontColor("#FFFFFF").setHorizontalAlignment("center");
-  shAnual.getRange("A2:M2").merge().setValue("Registro histórico acumulativo ininterrumpido 2026 | Última sincronización: " + fechaActualSCZ + " (SCZ) | CBSC")
+  shAnual.getRange("A2:M2").merge().setValue("Registro histórico acumulativo ininterrumpido " + obtenerGestionAulas_() + " | Última sincronización: " + fechaActualSCZ + " (SCZ) | CBSC")
     .setFontSize(9).setBackground("#581C87").setFontColor("#E9D5FF").setHorizontalAlignment("center");
 
   shAnual.getRange("A3:C3").merge().setValue("Tareas Totales Acumuladas: " + totTarAnu).setFontWeight("bold").setBackground("#FDF4FF").setFontColor("#701A75").setHorizontalAlignment("center");
@@ -4193,13 +4197,13 @@ function actualizarHojasEstructuradasDashboard_(ss) {
   shAnual.getRange("G3:I3").merge().setValue("Anuncios Totales Acumulados: " + totAnuAnu).setFontWeight("bold").setBackground("#EFF6FF").setFontColor("#1E3A8A").setHorizontalAlignment("center");
   shAnual.getRange("J3:M3").merge().setValue("Puntaje Acumulado Anual: " + ((totTarAnu*5) + (totMatAnu*3) + (totAnuAnu*1))).setFontWeight("bold").setBackground("#FEF3C7").setFontColor("#92400E").setHorizontalAlignment("center");
 
-  shAnual.getRange("A5:M5").merge().setValue("👑 GRAN RANKING ANUAL CONTINUO — GESTIÓN 2026")
+  shAnual.getRange("A5:M5").merge().setValue("👑 GRAN RANKING ANUAL CONTINUO — GESTIÓN " + obtenerGestionAulas_())
     .setFontWeight("bold").setFontSize(11).setBackground("#B45309").setFontColor("#FFFFFF");
 
   var encRankAnu = [
     "Puesto Anual Eficiencia", "Puesto Anual Puntaje", "Nivel", "Docente (Nombre Ficha)", "Correo Institucional",
     "Especialidad / Materia", "Aulas Asignadas", "Tareas Acumuladas (x5)", "Materiales Acumulados (x3)", "Anuncios Acumulados (x1)",
-    "Puntaje Total Anual", "Eficiencia Promedio Anual", "Condecoración Anual 2026"
+    "Puntaje Total Anual", "Eficiencia Promedio Anual", "Condecoración Anual " + obtenerGestionAulas_()
   ];
   var filaEncRankAnu = 6;
   shAnual.getRange(filaEncRankAnu, 1, 1, encRankAnu.length).setValues([encRankAnu]).setFontWeight("bold").setBackground("#78350F").setFontColor("#FFFFFF");
@@ -4210,7 +4214,7 @@ function actualizarHojasEstructuradasDashboard_(ss) {
     var pPts = puestoPtsAnu[d.email] || 999;
     var dist = d.distincionEf || d.distincionPts || (pEf <= 3 ? "Top 3 Anual" : "");
     if (d.puntajeTotal === 0) {
-      dist = "⚠️ Sin publicaciones en 2026";
+      dist = "⚠️ Sin publicaciones en " + obtenerGestionAulas_();
     }
     filasRankAnu.push([
       pEf, pPts, d.nivel, d.nombre, d.email,
@@ -4229,7 +4233,7 @@ function actualizarHojasEstructuradasDashboard_(ss) {
 
   // Detalle de Aulas Anual
   var filaDetalleAnu = filaEncRankAnu + filasRankAnu.length + 3;
-  shAnual.getRange(filaDetalleAnu, 1, 1, 14).merge().setValue("📚 DETALLE DE AULAS VIRTUALES — ACUMULADO ANUAL CONTINUO 2026")
+  shAnual.getRange(filaDetalleAnu, 1, 1, 14).merge().setValue("📚 DETALLE DE AULAS VIRTUALES — ACUMULADO ANUAL CONTINUO " + obtenerGestionAulas_())
     .setFontWeight("bold").setFontSize(11).setBackground("#3B0764").setFontColor("#FFFFFF");
 
   var encDetalleAnu = [
@@ -4256,7 +4260,7 @@ function actualizarHojasEstructuradasDashboard_(ss) {
     shHonor.clear();
   }
 
-  shHonor.getRange("A1:P1").merge().setValue("🏛️ REGISTRO OFICIAL DE CERTIFICADOS Y CUADRO DE HONOR CBSC 2026")
+  shHonor.getRange("A1:P1").merge().setValue("🏛️ REGISTRO OFICIAL DE CERTIFICADOS Y CUADRO DE HONOR CBSC " + obtenerGestionAulas_())
     .setFontWeight("bold").setFontSize(13).setBackground("#78350F").setFontColor("#FFFFFF").setHorizontalAlignment("center");
   shHonor.getRange("A2:P2").merge().setValue("Certificados Mensuales, Diplomas de Honor y Menciones Honoríficas Anuales (1º, 2º, 3º Lugar y 4º Mención) | Verificación Digital CBSC")
     .setFontSize(9).setBackground("#92400E").setFontColor("#FEF3C7").setHorizontalAlignment("center");
@@ -4280,7 +4284,7 @@ function actualizarHojasEstructuradasDashboard_(ss) {
   );
 
   var certsAnual = generarCertificadosPeriodo(
-    "ACUMULADO_2026",
+    obtenerClaveAcumulado_(),
     ordenEficienciaAnu.filter(function(d){ return d.nivel === "PRIMARIA" && d.puntajeTotal > 0; }).slice(0, 4),
     ordenEficienciaAnu.filter(function(d){ return d.nivel === "SECUNDARIA" && d.puntajeTotal > 0; }).slice(0, 4),
     ordenPuntajeAnu.filter(function(d){ return d.nivel === "PRIMARIA" && d.puntajeTotal > 0; }).slice(0, 4),
@@ -4292,7 +4296,7 @@ function actualizarHojasEstructuradasDashboard_(ss) {
   function agregarCertsAFilas(certsArr) {
     certsArr.forEach(function(c) {
       todasFilasHonor.push([
-        c.id, c.modalidad || (c.mesClave === "ACUMULADO_2026" ? "ANUAL CONTINUO" : "MENSUAL"),
+        c.id, c.modalidad || (c.mesClave === obtenerClaveAcumulado_() ? "ANUAL CONTINUO" : "MENSUAL"),
         c.categoriaCorta, c.periodoTexto, c.puestoTexto, c.medalla,
         c.nivel, c.docenteNombre, c.docenteEmail, c.docenteEspecialidad || "",
         c.docenteFoto || "", c.totalAulas, c.puntajeAcumulado, c.promedioAula,
@@ -4402,12 +4406,12 @@ function ejecutarSaneamientoCicloLectivoCBSC(shHistParam) {
       var normM = normalizarClaveMes(rawM);
 
       // Purgar Enero (2026-01) y Diciembre (2026-12)
-      if (normM === "2026-01" || normM === "2026-12" || rawM === "2026-01" || rawM === "2026-12" || rawM === "2026-1") {
+      if (normM === "2026-01" || normM === (obtenerGestionAulas_() + "-12") || rawM === "2026-01" || rawM === (obtenerGestionAulas_() + "-12") || rawM === (obtenerGestionAulas_() + "-1")) {
         cambios.historicoMensualFilasPurgadas++;
         continue;
       }
 
-      if (normM && normM.startsWith("2026-") && normM.length === 7) {
+      if (normM && normM.startsWith(obtenerGestionAulas_() + "-") && normM.length === 7) {
         fila[0] = normM;
       }
 
@@ -4503,7 +4507,7 @@ function ejecutarSaneamientoCicloLectivoCBSC(shHistParam) {
       var filaHon = dHon[hon];
       var filaHonTexto = filaHon.join(" ").toUpperCase();
       var esPuesto4 = filaHonTexto.includes("P4") || filaHonTexto.includes("4º LUGAR") || filaHonTexto.includes("MENCIÓN HONORÍFICA") || filaHonTexto.includes("MENCION HONORIFICA");
-      var esPeriodoNoPremiado = filaHonTexto.includes("2026-01") || filaHonTexto.includes("2026-02") || filaHonTexto.includes("2026-12") || filaHonTexto.includes("FEBRERO 2026") || filaHonTexto.includes("ENERO 2026") || filaHonTexto.includes("DICIEMBRE 2026");
+      var esPeriodoNoPremiado = filaHonTexto.includes("2026-01") || filaHonTexto.includes((obtenerGestionAulas_() + "-02")) || filaHonTexto.includes((obtenerGestionAulas_() + "-12")) || filaHonTexto.includes("FEBRERO 2026") || filaHonTexto.includes("ENERO 2026") || filaHonTexto.includes("DICIEMBRE 2026");
       if (esPuesto4 || esPeriodoNoPremiado) {
         cambios.cuadroHonorFilasPurgadas++;
         continue;
@@ -4706,17 +4710,17 @@ function purgarAulasPreviasAFebrero2026() {
   // Purgar caché para que la Web App refleje el podio limpio al instante
   purgarCachesDashboard_();
 
-  var msg = "🧹 Purga Gestión 2026 Completada:\n\n" +
-    "- " + eliminadosGlob + " aulas de gestiones pasadas (previas a febrero 2026) excluidas de DASHBOARD_GLOBAL.\n" +
+  var msg = "🧹 Purga Gestión " + obtenerGestionAulas_() + " Completada:\n\n" +
+    "- " + eliminadosGlob + " aulas de gestiones pasadas (previas a febrero " + obtenerGestionAulas_() + ") excluidas de DASHBOARD_GLOBAL.\n" +
     "- " + eliminadosHist + " registros históricos de esas aulas eliminados.\n" +
     "- " + resActualizacion.docentesMensual + " docentes activos en DASHBOARD_MENSUAL.\n" +
     "- " + resActualizacion.docentesAnual + " docentes activos en DASHBOARD_ACUMULADO_ANUAL.\n" +
     "- " + resActualizacion.certificadosRegistrados + " certificados generados en CUADRO_HONOR_Y_CERTIFICADOS.\n" +
-    "\nEl Cuadro de Honor y los Dashboards ahora consideran únicamente la Gestión Escolar 2026.";
+    "\nEl Cuadro de Honor y los Dashboards ahora consideran únicamente la Gestión Escolar " + obtenerGestionAulas_() + ".";
 
   Logger.log(msg);
   try {
-    SpreadsheetApp.getUi().alert("🧹 Purga de Aulas Anteriores a Febrero 2026", msg, SpreadsheetApp.getUi().ButtonSet.OK);
+    SpreadsheetApp.getUi().alert("🧹 Purga de Aulas Anteriores a Febrero " + obtenerGestionAulas_(), msg, SpreadsheetApp.getUi().ButtonSet.OK);
   } catch(eUi) {}
 
   return {
@@ -5123,7 +5127,7 @@ function obtenerPerfilYMetasDocente(emailDocente, emailCliente) {
     puestoNivel = 1;
     miNivel = "INSTITUCIONAL";
     medallaAnual = "🏛️";
-    distincionAnual = "Dirección & Administración Institucional CBSC 2026";
+    distincionAnual = "Dirección & Administración Institucional CBSC " + obtenerGestionAulas_();
   }
 
   var totalAulas = misAulas.length;
@@ -5169,19 +5173,19 @@ function obtenerPerfilYMetasDocente(emailDocente, emailCliente) {
   var misCertificados = [];
   var diplomasVistos = {};
   try {
-    var dashBase = obtenerDatosDashboardMensual("ACUMULADO_2026");
-    var periodos = (dashBase && dashBase.mesesDisponibles) ? dashBase.mesesDisponibles : ["ACUMULADO_2026"];
+    var dashBase = obtenerDatosDashboardMensual(obtenerClaveAcumulado_());
+    var periodos = (dashBase && dashBase.mesesDisponibles) ? dashBase.mesesDisponibles : [obtenerClaveAcumulado_()];
     var mesActualNum = new Date().getMonth() + 1;
 
     // Regla institucional CBSC: Los diplomas son MENSUALES. El acumulado es exclusivo de fin de año (mes >= 11).
     var periodosFiltrados = periodos.filter(function(p) {
-      if (p === "ACUMULADO_2026") return mesActualNum >= 11;
+      if (p === obtenerClaveAcumulado_()) return mesActualNum >= 11;
       return true;
     });
 
     periodosFiltrados.forEach(function(per) {
       try {
-        var dashMes = (per === "ACUMULADO_2026") ? dashBase : obtenerDatosDashboardMensual(per, "EFICIENCIA");
+        var dashMes = (per === obtenerClaveAcumulado_()) ? dashBase : obtenerDatosDashboardMensual(per, "EFICIENCIA");
         if (dashMes && dashMes.certificados) {
           dashMes.certificados.forEach(function(c) {
             if (c.docenteEmail === emailLimpio && (c.puntajeAcumulado > 0 || c.promedioAula > 0)) {
@@ -5199,7 +5203,7 @@ function obtenerPerfilYMetasDocente(emailDocente, emailCliente) {
 
   // 7. Calcular Logro Anual y Logros Mensuales (Posición en Ranking y Puntaje Acumulado)
   var logroAnual = {
-    gestion: "Gestión Anual 2026",
+    gestion: "Gestión Anual " + obtenerGestionAulas_(),
     nivel: miNivel,
     puestoColegio: puestoDocente > 0 ? puestoDocente : "-",
     totalDocentesColegio: totalProfesoresValidos,
@@ -5246,8 +5250,8 @@ function obtenerPerfilYMetasDocente(emailDocente, emailCliente) {
       for (var h = 1; h < dHist.length; h++) {
         var rH = dHist[h];
         var mClave = normalizarClaveMes(rH[colHMes]);
-        if (!mClave || !mClave.startsWith("2026-") || mClave.length !== 7) continue;
-        if (mClave === "2026-01" || mClave === "2026-12") continue; // Excluidos: Enero (sin clases) y Diciembre (vacaciones)
+        if (!mClave || !mClave.startsWith(obtenerGestionAulas_() + "-") || mClave.length !== 7) continue;
+        if (mClave === "2026-01" || mClave === (obtenerGestionAulas_() + "-12")) continue; // Excluidos: Enero (sin clases) y Diciembre (vacaciones)
 
         var rawDH = String(rH[colHDoc] || "").trim().toLowerCase();
         var docH = rawDH.split(/[,;\s]+/)[0];
@@ -5346,7 +5350,7 @@ function obtenerPerfilYMetasDocente(emailDocente, emailCliente) {
         var scoreMesFinal = datosDocMes.score;
         var promMesFinal = datosDocMes.promedio;
 
-        var esFebrero = (mKey === "2026-02");
+        var esFebrero = /-02$/.test(mKey);
         if (esFebrero) {
           // Febrero no se premia: inicio del aula de Classroom la última semana
           medallaMes = "";
@@ -5587,9 +5591,9 @@ function publicarEnClassroomMasivo(payload) {
     if (titulo) contenidoFinal = "📌 " + titulo + "\n\n" + mensaje;
     if (docenteEmail) {
       if (docenteEmail.includes("direccion") || docenteEmail.includes("admin") || esPrivilegiado) {
-        contenidoFinal += "\n\n━━━━━━━━━━━━━━━━━━━━\n🏛️ Publicado por Dirección & Administración Institucional CBSC 2026";
+        contenidoFinal += "\n\n━━━━━━━━━━━━━━━━━━━━\n🏛️ Publicado por Dirección & Administración Institucional CBSC " + obtenerGestionAulas_();
       } else {
-        contenidoFinal += "\n\n━━━━━━━━━━━━━━━━━━━━\n🏛️ Publicado por el docente titular (" + docenteEmail + ") a través de la Suite CBSC 2026";
+        contenidoFinal += "\n\n━━━━━━━━━━━━━━━━━━━━\n🏛️ Publicado por el docente titular (" + docenteEmail + ") a través de la Suite CBSC " + obtenerGestionAulas_();
       }
     }
   }
@@ -5674,12 +5678,12 @@ function obtenerDatosParaPortal() {
       let es2026 = false;
       if (f[7]) {
         if (f[7] instanceof Date) {
-          es2026 = (f[7].getFullYear() === 2026);
+          es2026 = (f[7].getFullYear() === parseInt(obtenerGestionAulas_(), 10));
         } else {
-          es2026 = String(f[7]).includes("2026");
+          es2026 = String(f[7]).includes(obtenerGestionAulas_());
         }
       }
-      if (!es2026 && String(f[0]).includes("2026")) {
+      if (!es2026 && String(f[0]).includes(obtenerGestionAulas_())) {
         es2026 = true;
       }
       return es2026;
@@ -5846,7 +5850,7 @@ function crearAulaVirtualAdmin(datos) {
     var nombre = String(datos.nombre).trim();
     var seccion = String(datos.seccion || "").trim();
     var aula = String(datos.aula || "").trim();
-    var descripcion = String(datos.descripcion || "Aula Oficial CBSC 2026").trim();
+    var descripcion = String(datos.descripcion || "Aula Oficial CBSC " + obtenerGestionAulas_()).trim();
     var nivel = String(datos.nivel || "SECUNDARIA").toUpperCase().trim();
     var emailDocente = String(datos.emailDocente || "").trim().toLowerCase();
 
@@ -5991,7 +5995,7 @@ function publicarAnuncioClassroomAdmin(datos) {
     }
 
     var textoFinal = (titulo ? ("📢 " + titulo + "\n\n") : "") + mensaje;
-    textoFinal += "\n\n━━━━━━━━━━━━━━━━━━━━\n🏛️ Anuncio Oficial de Dirección y Coordinación Académica CBSC 2026";
+    textoFinal += "\n\n━━━━━━━━━━━━━━━━━━━━\n🏛️ Anuncio Oficial de Dirección y Coordinación Académica CBSC " + obtenerGestionAulas_();
 
     var exitosos = 0;
     var errores = [];
@@ -6088,7 +6092,7 @@ function crearReunionGoogleMeet(datos) {
   try {
     if (!datos || !datos.titulo) throw new Error("El título de la reunión es obligatorio.");
     var titulo = String(datos.titulo).trim();
-    var descripcion = String(datos.descripcion || "Sesión Virtual CBSC 2026").trim();
+    var descripcion = String(datos.descripcion || "Sesión Virtual CBSC " + obtenerGestionAulas_()).trim();
     var docenteEmail = String(datos.docenteEmail || Session.getActiveUser().getEmail() || "coordinacion@tu-colegio.edu.bo").trim().toLowerCase();
     var cursoNivel = String(datos.cursoNivel || "General").trim();
     var duracionMin = parseInt(datos.duracionMinutos) || 45;

@@ -1,3 +1,6 @@
+function obtenerGestionEnf_() {
+  return (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+}
 /**
  * ===================================================================
  * 🩺 COLEGIO BRITÁNICO SANTA CRUZ (CBSC)
@@ -1660,7 +1663,7 @@ function obtenerConfigFormularioGoogleEnfermeria_() {
     publishedUrl: "",
     editUrl: "",
     webFormUrl: URL_WEBAPP_ENFERMERIA_CANONICA + "?view=ficha",
-    titulo: "🩺 CBSC Care 2026 — Ficha Médica Oficial y Declaración Jurada (Padres de Familia)",
+    titulo: "🩺 CBSC Care " + obtenerGestionEnf_() + " — Ficha Médica Oficial y Declaración Jurada (Padres de Familia)",
     fechaCreacion: "",
     ultimaSincronizacion: ""
   };
@@ -1741,18 +1744,18 @@ function crearOActualizarFormularioGoogleEnfermeria(forzarNuevo) {
         }
       }
 
-      var tituloForm = "🩺 CBSC Care 2026 — Ficha Médica Oficial y Declaración Jurada de Salud Escolar (Padres de Familia)";
+      var tituloForm = "🩺 CBSC Care " + obtenerGestionEnf_() + " — Ficha Médica Oficial y Declaración Jurada de Salud Escolar (Padres de Familia)";
       var form = FormApp.create(tituloForm);
 
       form.setDescription(
         "COLEGIO BRITÁNICO SANTA CRUZ (CBSC) — SERVICIO DE ENFERMERÍA Y SALUD ESCOLAR\n" +
         "Estimados Padres de Familia y Tutores Legales:\n" +
-        "Por favor completen esta Ficha Médica Oficial por cada hijo(a) matriculado(a) en la gestión 2026. " +
+        "Por favor completen esta Ficha Médica Oficial por cada hijo(a) matriculado(a) en la gestión " + obtenerGestionEnf_() + ". " +
         "Esta información es de carácter confidencial y de vital importancia para la atención inmediata en Enfermería, " +
         "la prevención de alergias medicamentosas/alimentarias, el cuidado en Educación Física y el acompañamiento integral del estudiante."
       );
       form.setConfirmationMessage(
-        "✅ ¡Muchas gracias! La Ficha Médica Oficial y Declaración Jurada ha sido registrada exitosamente en el Sistema de Enfermería CBSC Care 2026."
+        "✅ ¡Muchas gracias! La Ficha Médica Oficial y Declaración Jurada ha sido registrada exitosamente en el Sistema de Enfermería CBSC Care " + obtenerGestionEnf_() + "."
       );
       try { form.setRequiresLogin(false); } catch(eL) {}
       try { form.setCollectEmail(false); } catch(eE) {}
@@ -1944,7 +1947,7 @@ function vincularGoogleFormExistenteEnfermeria(urlOIdForm) {
 
       var pubUrl = raw.indexOf("http") === 0 ? raw : ("https://docs.google.com/forms/d/" + extraidoId + "/viewform");
       var edUrl = "https://docs.google.com/forms/d/" + extraidoId + "/edit";
-      var titulo = "🩺 CBSC Care 2026 — Ficha Médica Oficial (Padres de Familia)";
+      var titulo = "🩺 CBSC Care " + obtenerGestionEnf_() + " — Ficha Médica Oficial (Padres de Familia)";
 
       try {
         var f = FormApp.openById(extraidoId);

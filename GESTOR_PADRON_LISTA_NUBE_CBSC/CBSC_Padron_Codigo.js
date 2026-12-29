@@ -1,3 +1,6 @@
+function obtenerGestionPadron_() {
+  return (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+}
 /**
  * ===================================================================
  * 🏛️ COLEGIO BRITÁNICO SANTA CRUZ (CBSC)
@@ -25,7 +28,7 @@ var CBSC_CONFIG = {
   INSTITUCION: "Colegio Británico Santa Cruz",
   SEDE: "Santa Cruz de la Sierra, Bolivia",
   ZONA_HORARIA: "America/La_Paz",
-  GESTION: "2026",
+  GESTION: obtenerGestionPadron_(),
   ID_PADRON_CENTRAL: "TU_GOOGLE_ID_AQUI",
   HOJA_ESTUDIANTES: "Hoja1",
   HOJA_HISTORIAL: "_NOVEDADES_HISTORIAL",
@@ -519,8 +522,8 @@ function ejecutarSaneamientoYRetiroSofiaMontoya() {
 
     var cols = _obtenerOConstruirIndicesColumnas_(shPadron);
     var fechaHoy = Utilities.formatDate(new Date(), CBSC_CONFIG.ZONA_HORARIA, "dd/MM/yyyy");
-    var motivoRetiro = "Retiro formal y definitivo de matrícula. Gestión 2026.";
-    var actaRetiro = "ACTA-RETIRO-CBSC-2026-SOFIA-MONTOYA";
+    var motivoRetiro = "Retiro formal y definitivo de matrícula. Gestión " + obtenerGestionPadron_() + ".";
+    var actaRetiro = "ACTA-RETIRO-CBSC-" + obtenerGestionPadron_() + "-SOFIA-MONTOYA";
 
     var filaSofia = -1;
     var codAluSofia = "";
@@ -698,7 +701,7 @@ function obtenerEstudiantesPadron(filtros) {
             sofiaRequiereSaneamiento = true;
             estadoRaw = "RETIRADO";
             estadoNorm = "RETIRADO";
-            observaciones = "Retiro formal registrado. Gestión 2026.";
+            observaciones = "Retiro formal registrado. Gestión " + obtenerGestionPadron_() + ".";
             fechaNovedad = Utilities.formatDate(new Date(), CBSC_CONFIG.ZONA_HORARIA, "dd/MM/yyyy");
           }
         }

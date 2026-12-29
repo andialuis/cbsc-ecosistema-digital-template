@@ -587,7 +587,7 @@ body[data-theme="dark"] .form-control:focus {
     <div class="shield-icon"><i class="fa-solid fa-folder-closed"></i></div>
     <div class="brand-text">
       <h1>Colegio Británico Santa Cruz</h1>
-      <p>Gestión y Entrega Documental Docente &middot; Ciclo 2026</p>
+      <p>Gestión y Entrega Documental Docente &middot; Gestión Activa</p>
     </div>
   </div>
   <div id="cbsc-header-actions" class="header-tools header-actions">
@@ -716,7 +716,7 @@ body[data-theme="dark"] .form-control:focus {
               <option value="1er Trimestre">1er Trimestre</option>
               <option value="2do Trimestre">2do Trimestre</option>
               <option value="3er Trimestre">3er Trimestre</option>
-              <option value="Anual">Gestión Anual 2026</option>
+              <option value="Anual">Gestión Anual</option>
             </select>
           </div>
 
@@ -787,7 +787,7 @@ body[data-theme="dark"] .form-control:focus {
       </div>
     </div>
 
-    <!-- 2. AVANCE Y RECONOCIMIENTO DE FIN DE AÑO (DICIEMBRE 2026) -->
+    <!-- 2. AVANCE Y RECONOCIMIENTO DE FIN DE AÑO (CIERRE DE GESTIÓN) -->
     <div class="card-box" id="box-reconocimiento-fin-ano" style="margin-bottom: 1.25rem; border-left: 5px solid #D4AF37;">
       <!-- Render dinámico: Progreso hacia Carta de Cumplimiento (>90%) o Diploma de Honor (100%) -->
       <div style="text-align: center; padding: 1rem; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Calculando avance hacia el reconocimiento de fin de año...</div>
@@ -893,7 +893,7 @@ body[data-theme="dark"] .form-control:focus {
                 <option value="1er Trimestre">1er Trimestre</option>
                 <option value="2do Trimestre">2do Trimestre</option>
                 <option value="3er Trimestre">3er Trimestre</option>
-                <option value="Gestión Anual 2026">Gestión Anual 2026</option>
+                <option value="Gestión Anual">Gestión Anual</option>
               </select>
             </div>
 
@@ -960,7 +960,7 @@ body[data-theme="dark"] .form-control:focus {
                     <input type="checkbox" id="chk-calendario" class="chk-indicador-fisica" checked onchange="alCambiarIndicadorFisica()">
                     <div>
                       <strong>2. Calendario Escolar</strong>
-                      <p>Calendario institucional 2026 con cronograma trimestral y fechas clave.</p>
+                      <p>Calendario institucional vigente con cronograma trimestral y fechas clave.</p>
                     </div>
                   </label>
                   <label class="cbsc-check-card">
@@ -1261,7 +1261,7 @@ body[data-theme="dark"] .form-control:focus {
                 <option value="1er Trimestre">1er Trimestre</option>
                 <option value="2do Trimestre">2do Trimestre</option>
                 <option value="3er Trimestre">3er Trimestre</option>
-                <option value="Anual">Gestión Anual 2026</option>
+                <option value="Anual">Gestión Anual</option>
               </select>
             </div>
 
@@ -1813,7 +1813,7 @@ function cargarMisEntregas() {
           + '</div>';
       }
 
-      // 2. Renderizar Progreso y Reconocimiento de Fin de Año (Diciembre 2026)
+      // 2. Renderizar Progreso y Reconocimiento de Fin de Año (Cierre de Gestión)
       var boxRec = document.getElementById('box-reconocimiento-fin-ano');
       if (boxRec) {
         var rec = m.reconocimientoFinAno || {};
@@ -1829,22 +1829,22 @@ function cargarMisEntregas() {
         if (pct === 100 && tieneEntregas) {
           badgeEstado = '<span style="background:#FEF3C7; color:#92400E; padding:4px 10px; border-radius:9999px; font-weight:800; font-size:0.78rem; border:1px solid #FCD34D;"><i class="fa-solid fa-graduation-cap"></i> Clasificado a Diploma de Honor CBSC</span>';
           colorBarra = 'linear-gradient(90deg, #F59E0B 0%, #D4AF37 100%)';
-          textoDiagnostico = '🏆 <strong>¡Récord Impecable!</strong> Mantienes el <strong>100% de puntualidad perfecta</strong>. Cumples el criterio para recibir el <strong>Diploma de Honor a la Excelencia Curricular CBSC 2026</strong>.';
+          textoDiagnostico = '🏆 <strong>¡Récord Impecable!</strong> Mantienes el <strong>100% de puntualidad perfecta</strong>. Cumples el criterio para recibir el <strong>Diploma de Honor a la Excelencia Curricular CBSC</strong>.';
           if (esDic) {
-            botonesRecHtml = '<button class="btn-gold" style="font-size:0.84rem; padding:0.45rem 1rem;" onclick="descargarReconocimientoFinAno(\'DIPLOMA_EXCELENCIA\')"><i class="fa-solid fa-graduation-cap"></i> Descargar Diploma de Honor Oficial (Diciembre 2026)</button>';
+            botonesRecHtml = '<button class="btn-gold" style="font-size:0.84rem; padding:0.45rem 1rem;" onclick="descargarReconocimientoFinAno(\'DIPLOMA_EXCELENCIA\')"><i class="fa-solid fa-graduation-cap"></i> Descargar Diploma de Honor Oficial (Cierre de Gestión)</button>';
           } else {
             botonesRecHtml = '<button class="btn-gold" style="font-size:0.84rem; padding:0.45rem 1rem;" onclick="descargarReconocimientoFinAno(\'DIPLOMA_EXCELENCIA\')"><i class="fa-solid fa-eye"></i> Previsualizar Diploma de Honor 2026</button>'
-              + ' <span style="font-size:0.75rem; color:#64748B; margin-left:0.5rem;"><i class="fa-solid fa-calendar"></i> Entrega oficial en Diciembre 2026</span>';
+              + ' <span style="font-size:0.75rem; color:#64748B; margin-left:0.5rem;"><i class="fa-solid fa-calendar"></i> Entrega oficial en Cierre de Gestión</span>';
           }
         } else if (pct >= 90 && tieneEntregas) {
           badgeEstado = '<span style="background:#EFF6FF; color:#1E40AF; padding:4px 10px; border-radius:9999px; font-weight:800; font-size:0.78rem; border:1px solid #BFDBFE;"><i class="fa-solid fa-file-contract"></i> Clasificado a Carta de Cumplimiento ISO 9001</span>';
           colorBarra = 'linear-gradient(90deg, #3B82F6 0%, #10B981 100%)';
           textoDiagnostico = '📜 <strong>¡Alto Rendimiento!</strong> Tu puntualidad es del <strong>' + pct + '% (≥90%)</strong>. Tienes asegurada tu <strong>Carta Oficial de Cumplimiento Curricular y Puntualidad ISO 9001</strong>.';
           if (esDic) {
-            botonesRecHtml = '<button class="btn-primary" style="font-size:0.84rem; padding:0.45rem 1rem;" onclick="descargarReconocimientoFinAno(\'CARTA_CUMPLIMIENTO\')"><i class="fa-solid fa-file-contract"></i> Descargar Carta Oficial de Cumplimiento (Diciembre 2026)</button>';
+            botonesRecHtml = '<button class="btn-primary" style="font-size:0.84rem; padding:0.45rem 1rem;" onclick="descargarReconocimientoFinAno(\'CARTA_CUMPLIMIENTO\')"><i class="fa-solid fa-file-contract"></i> Descargar Carta Oficial de Cumplimiento (Cierre de Gestión)</button>';
           } else {
             botonesRecHtml = '<button class="btn-outline" style="font-size:0.84rem; padding:0.45rem 1rem; border-color:var(--navy); color:var(--navy);" onclick="descargarReconocimientoFinAno(\'CARTA_CUMPLIMIENTO\')"><i class="fa-solid fa-eye"></i> Previsualizar Carta de Cumplimiento</button>'
-              + ' <span style="font-size:0.75rem; color:#64748B; margin-left:0.5rem;"><i class="fa-solid fa-calendar"></i> Entrega oficial en Diciembre 2026</span>';
+              + ' <span style="font-size:0.75rem; color:#64748B; margin-left:0.5rem;"><i class="fa-solid fa-calendar"></i> Entrega oficial en Cierre de Gestión</span>';
           }
         } else if (tieneEntregas) {
           badgeEstado = '<span style="background:#FFFBEB; color:#B45309; padding:4px 10px; border-radius:9999px; font-weight:800; font-size:0.78rem; border:1px solid #FDE68A;"><i class="fa-solid fa-hourglass-start"></i> En Camino (Meta: 90%)</span>';
@@ -1852,7 +1852,7 @@ function cargarMisEntregas() {
           var faltan = Math.max(0, 90 - pct);
           textoDiagnostico = '🎯 <strong>Meta de Fin de Año:</strong> Tu puntualidad actual es del <strong>' + pct + '%</strong>. Te faltan <strong>' + faltan + ' puntos porcentuales</strong> para alcanzar el 90% requerido para tu Carta de Cumplimiento. ¡Continúa entregando tus planificaciones en plazo!';
           botonesRecHtml = '<button class="btn-outline" style="font-size:0.82rem; padding:0.4rem 0.9rem; border-color:#CBD5E1; color:#94A3B8; cursor:not-allowed;" disabled><i class="fa-solid fa-lock"></i> Requiere 90% para habilitar Certificación Oficial</button>'
-            + ' <span style="font-size:0.75rem; color:#64748B; margin-left:0.5rem;"><i class="fa-solid fa-calendar"></i> Evaluación de cierre en Diciembre 2026</span>';
+            + ' <span style="font-size:0.75rem; color:#64748B; margin-left:0.5rem;"><i class="fa-solid fa-calendar"></i> Evaluación de cierre en Cierre de Gestión</span>';
         } else {
           badgeEstado = '<span style="background:#F1F5F9; color:#475569; padding:4px 10px; border-radius:9999px; font-weight:700; font-size:0.78rem;">Inicio de Gestión</span>';
           colorBarra = '#CBD5E1';
@@ -1863,7 +1863,7 @@ function cargarMisEntregas() {
         boxRec.innerHTML = ''
           + '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">'
           + '  <div>'
-          + '    <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:1px; color:#D4AF37; font-weight:800;"><i class="fa-solid fa-award"></i> Reconocimiento Institucional de Fin de Año (Diciembre 2026)</div>'
+          + '    <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:1px; color:#D4AF37; font-weight:800;"><i class="fa-solid fa-award"></i> Reconocimiento Institucional de Fin de Año (Cierre de Gestión)</div>'
           + '    <div style="font-size:1.1rem; font-weight:800; color:var(--navy); margin-top:0.2rem;">Carta Oficial de Cumplimiento (≥90%) y Diploma de Honor (100%)</div>'
           + '    <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">Monitorea en tiempo real tu clasificación para los galardones oficiales que se emiten al cierre de gestión.</div>'
           + '  </div>'
@@ -2063,7 +2063,7 @@ function cargarPanelDirectivo() {
         honorHtml += '<div style="background:linear-gradient(135deg, #0A2540 0%, #1e3a8a 100%); border-radius:var(--radius); padding:1.25rem 1.5rem; color:#fff; box-shadow:0 8px 24px rgba(10,37,64,0.15); margin-bottom:1.25rem;">'
           + '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">'
           + '  <div>'
-          + '    <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:1.5px; color:#D4AF37; font-weight:800;"><i class="fa-solid fa-award"></i> Estándar de Calidad Documental ISO 9001 · Ciclo 2026</div>'
+          + '    <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:1.5px; color:#D4AF37; font-weight:800;"><i class="fa-solid fa-award"></i> Estándar de Calidad Documental ISO 9001 · Gestión Activa</div>'
           + '    <div style="font-size:1.25rem; font-weight:800; margin-top:0.25rem; color:#FFFFFF;">' + badgeMadurez + '</div>'
           + '  </div>'
           + '  <div style="text-align:right;">'
@@ -2332,7 +2332,7 @@ function renderizarEstadisticasCarpetasFisicas(stats, esAdminSec) {
   var sub = document.getElementById('subtitulo-carpeta-fisica');
   var titMi = document.getElementById('titulo-mi-carpeta-fisica');
   if (esAdminSec) {
-    if (sub) sub.textContent = 'Auditoría curricular in situ, bitácora de control físico institucional y seguimiento psicopedagógico integral CBSC 2026.';
+    if (sub) sub.textContent = 'Auditoría curricular in situ, bitácora de control físico institucional y seguimiento psicopedagógico integral CBSC.';
     if (titMi) titMi.innerHTML = '<i class="fa-solid fa-id-card-clip" style="color:var(--navy);"></i> Estado Oficial de mi Carpeta Pedagógica Personal (Evaluador / Docente)';
   } else {
     if (sub) sub.textContent = 'Consulte el dictamen emitido por Secretaría Académica, métricas de cumplimiento de los 13 indicadores y estado de su carpeta física.';
@@ -3000,7 +3000,7 @@ function verDetalleRevisionFisica(id) {
     + '  <div style="font-size:0.82rem; font-weight:800; color:var(--navy); text-transform:uppercase; margin-bottom:0.5rem; border-bottom:1px solid #E2E8F0; padding-bottom:3px;">1. Organización Pedagógica General (7)</div>'
     + '  <div style="display:flex; flex-direction:column; gap:0.35rem;">'
     + checkTag(1, 'Registro Docente (Datos y carga horaria)', r.chkRegDocente)
-    + checkTag(2, 'Calendario Escolar Institucional 2026', r.chkCalendario)
+    + checkTag(2, 'Calendario Escolar Institucional', r.chkCalendario)
     + checkTag(3, 'Horario de Clases Pedagógico', r.chkHorario)
     + checkTag(4, 'Documentación Interna (Circulares)', r.chkDocInterna)
     + checkTag(5, 'Filiación (Nóminas y fichas de estudiantes)', r.chkFiliacion)

@@ -79,19 +79,97 @@ var CBSC_ESQUEMA_CURSOS_DEFAULT = {
   ]
 };
 
+var CBSC_FASES_APERTURA_ORDEN = [
+  "ESTRUCTURA_BASE",
+  "INICIAL",
+  "PRIMARIA_TM",
+  "PRIMARIA_TT",
+  "SECUNDARIA_TM",
+  "SECUNDARIA_TT"
+];
+
+var CBSC_LIBROS_SATELITE_APERTURA = [
+  { key: "MASTER_ASISTENCIAS", prefix: "CBSC_MASTER_ASISTENCIAS", hoja: "LOG_TRANSACCIONAL", headers: ["ID_REGISTRO", "FECHA", "CICLO", "CURSO", "COD_ESTUDIANTE", "NOMBRE_ESTUDIANTE", "ESTADO", "DOCENTE_EMAIL", "TIMESTAMP_MODIF", "ORIGEN", "OBSERVACIONES"] },
+  { key: "CLASSROOM_MASTER", prefix: "CBSC_CLASSROOM_MASTER", hoja: "DASHBOARD_GLOBAL", headers: ["ID_CURSO", "NOMBRE", "SECCION", "DOCENTE", "EMAIL", "ESTADO", "ALUMNOS", "FECHA_CREACION"] },
+  { key: "FICHAS_DOCENTES", prefix: "CBSC_FICHAS_DOCENTES", hoja: "RESPUESTAS", headers: ["TIMESTAMP", "DOCENTE", "EMAIL", "NIVEL", "TURNO", "ES_TUTOR", "CURSO_TUTOR", "HORARIO_ENTREVISTAS"] },
+  { key: "TRAZABILIDAD_INDICE", prefix: "CBSC_INDICE_TRAZABILIDAD", hoja: "INDICE_CURSOS", headers: ["CURSO", "URL", "GESTION", "ACTUALIZADO"] },
+  { key: "CONVIVENCIA_FALTAS_DB", prefix: "CBSC_CONVIVENCIA_FALTAS", hoja: "REGISTROS_FALTAS", headers: ["ID_CASO", "FECHA", "ESTUDIANTE", "CURSO", "NIVEL_FALTA", "CODIGO", "ESTADO"] },
+  { key: "CIRCULARES_DB", prefix: "CBSC_CIRCULARES_COMUNICACIONES", hoja: "COMUNICADOS_REGISTRO", headers: ["ID_COMUNICADO", "CODIGO_ISO", "TIPO", "EMISOR", "DESTINATARIO", "ASUNTO", "FECHA", "ESTADO"] },
+  { key: "ENTREGA_DOCUMENTOS_DB", prefix: "CBSC_ENTREGA_DOCUMENTOS", hoja: "DOCUMENTOS_ENTREGAS", headers: ["ID_ENTREGA", "CODIGO_ISO", "TIMESTAMP", "NIVEL", "TIPO", "TITULO", "TRIMESTRE", "MATERIA", "CURSO", "DOCENTE", "EMAIL", "ESTADO"] },
+  { key: "CITACIONES_DB", prefix: "CBSC_CITACIONES_ENTREVISTAS", hoja: "REGISTROS", headers: ["ID_CITA", "FECHA", "ESTUDIANTE", "CURSO", "TUTOR", "MOTIVO", "ESTADO"] },
+  { key: "MESA_AYUDA_DB", prefix: "CBSC_MESA_AYUDA", hoja: "TICKETS", headers: ["ID_TICKET", "FECHA", "SOLICITANTE", "AREA", "CATEGORIA", "PRIORIDAD", "ESTADO"] }
+];
+
+function obtenerOCrearCarpetaIdempotente_(parentFolder, nombre) {
+  var it = parentFolder.getFoldersByName(nombre);
+  if (it && it.hasNext()) {
+    return { folder: it.next(), creada: false };
+  }
+  return { folder: parentFolder.createFolder(nombre), creada: true };
+}
+
+function obtenerOCrearSpreadsheetIdempotente_(parentFolder, nombre, fnInicializar) {
+  var it = parentFolder.getFilesByName(nombre);
+  if (it && it.hasNext()) {
+    var f = it.next();
+    return { ss: SpreadsheetApp.openById(f.getId()), creada: false };
+  }
+  var ss = SpreadsheetApp.create(nombre);
+  DriveApp.getFileById(ss.getId()).moveTo(parentFolder);
+  if (typeof fnInicializar === "function") {
+    fnInicializar(ss);
+  }
+  return { ss: ss, creada: true };
+}
+
+function guardarProgresoApertura_(props, anio, resultado, activarInmediatamente) {
+  var claveMapa = "MAPA_GESTION_" + anio;
+  props.setProperty(claveMapa, JSON.stringify(resultado));
+  props.setProperty("ULTIMA_GESTION_CREADA", String(anio));
+
+  if (typeof CBSC_GuardarManifiestoCompartido_ === "function") {
+    var manif = (typeof CBSC_ObtenerManifiestoCompartido_ === "function" ? CBSC_ObtenerManifiestoCompartido_(true) : null) || {
+      gestionActiva: activarInmediatamente ? String(anio) : (typeof CBSC_ObtenerGestionActiva === "function" ? CBSC_ObtenerGestionActiva() : String(anio)),
+      fechaInicioGestion: resultado.fechaInicio || (String(anio) + "-02-01"),
+      overrides: {},
+      gestiones: {}
+    };
+    if (!manif.gestiones || typeof manif.gestiones !== "object") manif.gestiones = {};
+    manif.gestiones[String(anio)] = {
+      anio: anio,
+      fechaInicio: resultado.fechaInicio || (String(anio) + "-02-01"),
+      carpetasCreadas: resultado.carpetasCreadas || {},
+      librosCentralizadores: resultado.librosCentralizadores || {},
+      padronCentral: resultado.padronCentral || null,
+      recursos: resultado.recursos || {},
+      hojasCursos: resultado.hojasCursos || {},
+      fasesCompletadas: resultado.fasesCompletadas || [],
+      actualizadoEn: new Date().toISOString()
+    };
+    if (activarInmediatamente) {
+      manif.gestionActiva = String(anio);
+      manif.fechaInicioGestion = resultado.fechaInicio || (String(anio) + "-02-01");
+    }
+    var saveRes = CBSC_GuardarManifiestoCompartido_(manif);
+    resultado.manifiestoActualizado = Boolean(saveRes && saveRes.exito);
+    resultado.manifiestoFileId = saveRes && saveRes.fileId ? saveRes.fileId : "";
+  }
+}
+
 /**
- * Inicia la creación y aprovisionamiento automático de una nueva gestión lectiva.
- * Puede ejecutarse en modo Simulación (Dry Run) o Ejecución Real.
- * @param {Object} params { anioDestino: number|string, idCarpetaPadre?: string, esSimulacion?: boolean }
- * @return {Object} Resultado estructurado con IDs, enlaces y resumen de aprovisionamiento.
+ * Inicia la creación y aprovisionamiento automático, idempotente y por fases de una nueva gestión lectiva.
+ * Puede ejecutarse en modo Simulación (Dry Run), fase individual o Ejecución Completa (con guardia de 240s).
+ * @param {Object} params { anioDestino, fechaInicio?, idCarpetaPadre?, esSimulacion?, fase?, activarInmediatamente?, limiteMs? }
+ * @return {Object} Resultado estructurado con IDs, enlaces, estado parcial/completo y resumen.
  */
 function adminIniciarAperturaNuevaGestion(params) {
   return CBSC_Lock.ejecutarConBloqueo(30000, function() {
+    var inicioMs = Date.now();
+    var limiteMs = (params && params.limiteMs) ? parseInt(params.limiteMs, 10) : 240000;
     var emailOperador = "";
-    try { emailOperador = Session.getActiveUser().getEmail(); } catch(e) {}
+    try { emailOperador = Session.getActiveUser().getEmail(); } catch (e) {}
     emailOperador = String(emailOperador || "").trim().toLowerCase();
 
-    // Verificación estricta de Superadministrador
     if (!esSuperadminEmail(emailOperador)) {
       throw new Error("Acceso denegado: La apertura de gestión está reservada exclusivamente a Superadministradores.");
     }
@@ -99,43 +177,94 @@ function adminIniciarAperturaNuevaGestion(params) {
     var anio = parseInt((params && params.anioDestino) || (new Date().getFullYear() + 1), 10);
     var esSimulacion = Boolean(params && params.esSimulacion);
     var idCarpetaPadre = (params && params.idCarpetaPadre) || "";
+    var faseSolicitada = String((params && params.fase) || "COMPLETA").trim().toUpperCase();
+    var activarInmediatamente = Boolean(params && params.activarInmediatamente);
+    var fechaInicio = (params && params.fechaInicio && /^\d{4}-\d{2}-\d{2}$/.test(String(params.fechaInicio)))
+      ? String(params.fechaInicio)
+      : (String(anio) + "-02-01");
 
-    Logger.log("[Apertura Gestión] Iniciando proceso para Gestión " + anio + " (Simulación: " + esSimulacion + ")");
+    Logger.log("[Apertura Gestión] Iniciando Gestión " + anio + " (Fase: " + faseSolicitada + ", Simulación: " + esSimulacion + ")");
 
-    var resultado = {
+    var totalCursos = (
+      CBSC_ESQUEMA_CURSOS_DEFAULT.INICIAL.length +
+      CBSC_ESQUEMA_CURSOS_DEFAULT.PRIMARIA_TM.length +
+      CBSC_ESQUEMA_CURSOS_DEFAULT.PRIMARIA_TT.length +
+      CBSC_ESQUEMA_CURSOS_DEFAULT.SECUNDARIA_TM.length +
+      CBSC_ESQUEMA_CURSOS_DEFAULT.SECUNDARIA_TT.length
+    );
+
+    var props = PropertiesService.getScriptProperties();
+    var claveMapa = "MAPA_GESTION_" + anio;
+    var resultadoPrevio = null;
+    try {
+      var rawPrev = props.getProperty(claveMapa);
+      if (rawPrev) resultadoPrevio = JSON.parse(rawPrev);
+    } catch (ePrev) {}
+
+    var resultado = resultadoPrevio || {
       exito: true,
       anio: anio,
+      fechaInicio: fechaInicio,
       esSimulacion: esSimulacion,
       operador: emailOperador,
       fechaHora: Utilities.formatDate(new Date(), "GMT-4", "dd/MM/yyyy HH:mm:ss"),
       carpetasCreadas: {},
       librosCentralizadores: {},
+      recursos: {},
       hojasCursos: {},
       padronCentral: null,
+      fasesCompletadas: [],
       totalArchivos: 0,
       totalCarpetas: 0,
       mensajes: []
     };
 
+    resultado.anio = anio;
+    resultado.fechaInicio = fechaInicio;
+    resultado.esSimulacion = esSimulacion;
+    resultado.operador = emailOperador;
+    resultado.parcial = false;
+    resultado.siguienteFase = null;
+    if (!resultado.carpetasCreadas) resultado.carpetasCreadas = {};
+    if (!resultado.librosCentralizadores) resultado.librosCentralizadores = {};
+    if (!resultado.recursos) resultado.recursos = {};
+    if (!resultado.hojasCursos) resultado.hojasCursos = {};
+    if (!Array.isArray(resultado.fasesCompletadas)) resultado.fasesCompletadas = [];
+    if (!Array.isArray(resultado.mensajes)) resultado.mensajes = [];
+
     if (esSimulacion) {
-      resultado.mensajes.push("Simulación ejecutada con éxito. Se crearían 7 carpetas en Drive, 4 Centralizadores, 1 Padrón y " + 
-        (CBSC_ESQUEMA_CURSOS_DEFAULT.INICIAL.length + CBSC_ESQUEMA_CURSOS_DEFAULT.PRIMARIA_TM.length + CBSC_ESQUEMA_CURSOS_DEFAULT.PRIMARIA_TT.length + CBSC_ESQUEMA_CURSOS_DEFAULT.SECUNDARIA_TM.length + CBSC_ESQUEMA_CURSOS_DEFAULT.SECUNDARIA_TT.length) + 
-        " hojas de curso.");
+      resultado.mensajes.push(
+        "Simulación ejecutada con éxito. Se aprovisionarían de forma idempotente 8 subcarpetas en Drive, 4 Centralizadores, 1 Padrón, " +
+        CBSC_LIBROS_SATELITE_APERTURA.length + " libros satélite y " + totalCursos + " hojas de curso para la Gestión " + anio + "."
+      );
       return resultado;
     }
 
-    // 1. Resolver Carpeta Raíz
-    var carpetaRaiz;
+    var fasesAEjecutar = (faseSolicitada === "COMPLETA")
+      ? CBSC_FASES_APERTURA_ORDEN.slice()
+      : (faseSolicitada === "ESTRUCTURA_BASE" ? ["ESTRUCTURA_BASE"] : ["ESTRUCTURA_BASE", faseSolicitada]);
+
+    // 1. Resolver Carpeta Raíz idempotente
+    var carpetaRaiz = null;
     if (idCarpetaPadre) {
-      try { carpetaRaiz = DriveApp.getFolderById(idCarpetaPadre); } catch(e) {}
+      try { carpetaRaiz = DriveApp.getFolderById(idCarpetaPadre); } catch (e) {}
+    }
+    if (!carpetaRaiz && resultado.carpetasCreadas.RAIZ && resultado.carpetasCreadas.RAIZ.id) {
+      try { carpetaRaiz = DriveApp.getFolderById(resultado.carpetasCreadas.RAIZ.id); } catch (eR) {}
     }
     if (!carpetaRaiz) {
-      carpetaRaiz = DriveApp.createFolder("CBSC — Ecosistema Digital Gestión " + anio);
+      var nomRaiz = "CBSC — Ecosistema Digital Gestión " + anio;
+      var itRaiz = DriveApp.getFoldersByName(nomRaiz);
+      if (itRaiz && itRaiz.hasNext()) {
+        carpetaRaiz = itRaiz.next();
+      } else {
+        carpetaRaiz = DriveApp.createFolder(nomRaiz);
+        resultado.totalCarpetas++;
+      }
     }
     resultado.carpetasCreadas["RAIZ"] = { id: carpetaRaiz.getId(), url: carpetaRaiz.getUrl(), nombre: carpetaRaiz.getName() };
-    resultado.totalCarpetas++;
 
-    // 2. Crear Estructura de Subcarpetas
+    // 2. Asegurar Estructura de Subcarpetas
     var nombresSubcarpetas = [
       "01_Nivel_Inicial_" + anio,
       "02_Primaria_TM_" + anio,
@@ -143,17 +272,23 @@ function adminIniciarAperturaNuevaGestion(params) {
       "04_Secundaria_TM_" + anio,
       "05_Secundaria_TT_" + anio,
       "06_Centralizadores_Directivos_" + anio,
-      "07_Padron_Matricula_" + anio
+      "07_Padron_Matricula_" + anio,
+      "08_Ecosistema_Modulos_" + anio
     ];
     var subcarpetasMap = {};
     nombresSubcarpetas.forEach(function(nom) {
-      var f = carpetaRaiz.createFolder(nom);
-      subcarpetasMap[nom] = f;
-      resultado.carpetasCreadas[nom] = { id: f.getId(), url: f.getUrl() };
-      resultado.totalCarpetas++;
+      var resFld = obtenerOCrearCarpetaIdempotente_(carpetaRaiz, nom);
+      subcarpetasMap[nom] = resFld.folder;
+      resultado.carpetasCreadas[nom] = { id: resFld.folder.getId(), url: resFld.folder.getUrl() };
+      if (resFld.creada) resultado.totalCarpetas++;
     });
 
-    // 3. Crear los 4 Libros Centralizadores Oficiales
+    function marcarFase_(fName) {
+      if (resultado.fasesCompletadas.indexOf(fName) === -1) {
+        resultado.fasesCompletadas.push(fName);
+      }
+    }
+
     var centralizadoresInfo = [
       { key: "CENTRALIZADOR_PRIMARIA_TM", nombre: "CENTRALIZADOR DIRECCION PRIMARIA TM " + anio, sub: "06_Centralizadores_Directivos_" + anio, hoja: "CONSOLIDADO PRIMARIA" },
       { key: "CENTRALIZADOR_PRIMARIA_TT", nombre: "CENTRALIZADOR DIRECCION PRIMARIA E INICIAL TT " + anio, sub: "06_Centralizadores_Directivos_" + anio, hoja: "CONSOLIDADO PRIMARIA TT" },
@@ -161,108 +296,169 @@ function adminIniciarAperturaNuevaGestion(params) {
       { key: "CENTRALIZADOR_SECUNDARIA_TT", nombre: "CENTRALIZADOR DIRECCION SECUNDARIA TT " + anio, sub: "06_Centralizadores_Directivos_" + anio, hoja: "CONSOLIDADO SECUNDARIA TT" }
     ];
 
-    centralizadoresInfo.forEach(function(cent) {
-      var ss = SpreadsheetApp.create(cent.nombre);
-      var folderDestino = subcarpetasMap[cent.sub];
-      DriveApp.getFileById(ss.getId()).moveTo(folderDestino);
-
-      var shCons = ss.getSheets()[0];
-      shCons.setName(cent.hoja);
-      shCons.getRange("A1:J1").setValues([["CURSO", "CÓDIGO", "ESTUDIANTE", "FALTAS", "RETRASOS", "LICENCIAS", "ESTADO", "SEGUIMIENTO", "FECHA MOD.", "LINK"]])
-        .setBackground("#1a237e").setFontColor("white").setFontWeight("bold").setHorizontalAlignment("center");
-      shCons.setFrozenRows(1);
-
-      var shHist = ss.insertSheet("HISTORIAL");
-      shHist.getRange("A1:E1").setValues([["Fecha", "Total Faltas", "Total Retrasos", "Faltas Día", "Retrasos Día"]])
-        .setBackground("#1a237e").setFontColor("white").setFontWeight("bold").setHorizontalAlignment("center");
-      shHist.setFrozenRows(1);
-
-      var shPanel = ss.insertSheet("PANEL DIRECTIVO");
-      shPanel.getRange("A1:D1").setValues([["Métrica", "Valor", "Actualizado", "Observaciones"]])
-        .setBackground("#0A2540").setFontColor("white").setFontWeight("bold");
-
-      resultado.librosCentralizadores[cent.key] = {
-        id: ss.getId(),
-        nombre: cent.nombre,
-        url: ss.getUrl()
-      };
-      resultado.totalArchivos++;
-    });
-
-    // 4. Crear Padrón Central de Estudiantes y Familias
-    var ssPadron = SpreadsheetApp.create("PADRON OFICIAL DE MATRICULA CBSC " + anio);
-    DriveApp.getFileById(ssPadron.getId()).moveTo(subcarpetasMap["07_Padron_Matricula_" + anio]);
-    var shPadron = ssPadron.getSheets()[0];
-    shPadron.setName("PADRON_CENTRAL");
-    var cabecerasPadron = [
-      "ID_ESTUDIANTE", "APELLIDOS", "NOMBRES", "NOMBRE_COMPLETO", "NIVEL", "CURSO", "PARALELO", "TURNO", 
-      "ESTADO_MATRICULA", "EMAIL_INSTITUCIONAL", "CODIGO_FAMILIA", "TUTOR_NOMBRE", "TUTOR_TELEFONO", "TUTOR_EMAIL"
-    ];
-    shPadron.getRange(1, 1, 1, cabecerasPadron.length).setValues([cabecerasPadron])
-      .setBackground("#0A2540").setFontColor("white").setFontWeight("bold");
-    shPadron.setFrozenRows(1);
-    resultado.padronCentral = { id: ssPadron.getId(), url: ssPadron.getUrl() };
-    resultado.totalArchivos++;
-
-    // 5. Crear Hojas de Curso Limpias por Nivel
     var grupos = [
-      { lista: CBSC_ESQUEMA_CURSOS_DEFAULT.INICIAL, sub: "01_Nivel_Inicial_" + anio, cat: "INICIAL" },
-      { lista: CBSC_ESQUEMA_CURSOS_DEFAULT.PRIMARIA_TM, sub: "02_Primaria_TM_" + anio, cat: "PRIMARIA_TM" },
-      { lista: CBSC_ESQUEMA_CURSOS_DEFAULT.PRIMARIA_TT, sub: "03_Primaria_TT_" + anio, cat: "PRIMARIA_TT" },
-      { lista: CBSC_ESQUEMA_CURSOS_DEFAULT.SECUNDARIA_TM, sub: "04_Secundaria_TM_" + anio, cat: "SECUNDARIA_TM" },
-      { lista: CBSC_ESQUEMA_CURSOS_DEFAULT.SECUNDARIA_TT, sub: "05_Secundaria_TT_" + anio, cat: "SECUNDARIA_TT" }
+      { cat: "INICIAL", lista: CBSC_ESQUEMA_CURSOS_DEFAULT.INICIAL, sub: "01_Nivel_Inicial_" + anio },
+      { cat: "PRIMARIA_TM", lista: CBSC_ESQUEMA_CURSOS_DEFAULT.PRIMARIA_TM, sub: "02_Primaria_TM_" + anio },
+      { cat: "PRIMARIA_TT", lista: CBSC_ESQUEMA_CURSOS_DEFAULT.PRIMARIA_TT, sub: "03_Primaria_TT_" + anio },
+      { cat: "SECUNDARIA_TM", lista: CBSC_ESQUEMA_CURSOS_DEFAULT.SECUNDARIA_TM, sub: "04_Secundaria_TM_" + anio },
+      { cat: "SECUNDARIA_TT", lista: CBSC_ESQUEMA_CURSOS_DEFAULT.SECUNDARIA_TT, sub: "05_Secundaria_TT_" + anio }
     ];
 
-    resultado.hojasCursos = {};
-    grupos.forEach(function(grp) {
-      resultado.hojasCursos[grp.cat] = [];
-      var fld = subcarpetasMap[grp.sub];
-      grp.lista.forEach(function(cur) {
-        var nomArchivo = "ASISTENCIA " + cur.nombre.toUpperCase() + " " + anio;
-        var ssCur = SpreadsheetApp.create(nomArchivo);
-        DriveApp.getFileById(ssCur.getId()).moveTo(fld);
+    for (var fi = 0; fi < fasesAEjecutar.length; fi++) {
+      var faseActual = fasesAEjecutar[fi];
 
-        var shLista = ssCur.getSheets()[0];
-        shLista.setName("Lista");
-        shLista.getRange("A1:H1").setValues([["N°", "CÓDIGO", "CI", "APELLIDO PATERNO", "APELLIDO MATERNO", "NOMBRES", "TUTOR", "ESTADO"]])
-          .setBackground("#1a237e").setFontColor("white").setFontWeight("bold");
-        shLista.setFrozenRows(1);
+      if (Date.now() - inicioMs > limiteMs) {
+        resultado.parcial = true;
+        resultado.siguienteFase = faseActual;
+        guardarProgresoApertura_(props, anio, resultado, false);
+        resultado.mensajes.push("Progreso guardado de forma segura antes del límite de tiempo. Continúe con la fase: " + faseActual);
+        return resultado;
+      }
 
-        resultado.hojasCursos[grp.cat].push({
-          nombre: cur.nombre,
-          id: ssCur.getId(),
-          url: ssCur.getUrl()
+      if (faseActual === "ESTRUCTURA_BASE") {
+        // 3. Libros Centralizadores Oficiales (idempotente)
+        centralizadoresInfo.forEach(function(cent) {
+          var resCent = obtenerOCrearSpreadsheetIdempotente_(subcarpetasMap[cent.sub], cent.nombre, function(ss) {
+            var shCons = ss.getSheets()[0];
+            shCons.setName(cent.hoja);
+            shCons.getRange("A1:J1").setValues([["CURSO", "CÓDIGO", "ESTUDIANTE", "FALTAS", "RETRASOS", "LICENCIAS", "ESTADO", "SEGUIMIENTO", "FECHA MOD.", "LINK"]])
+              .setBackground("#1a237e").setFontColor("white").setFontWeight("bold").setHorizontalAlignment("center");
+            shCons.setFrozenRows(1);
+
+            var shHist = ss.insertSheet("HISTORIAL");
+            shHist.getRange("A1:E1").setValues([["Fecha", "Total Faltas", "Total Retrasos", "Faltas Día", "Retrasos Día"]])
+              .setBackground("#1a237e").setFontColor("white").setFontWeight("bold").setHorizontalAlignment("center");
+            shHist.setFrozenRows(1);
+
+            var shPanel = ss.insertSheet("PANEL DIRECTIVO");
+            shPanel.getRange("A1:D1").setValues([["Métrica", "Valor", "Actualizado", "Observaciones"]])
+              .setBackground("#0A2540").setFontColor("white").setFontWeight("bold");
+          });
+          var entryCent = { id: resCent.ss.getId(), nombre: cent.nombre, url: resCent.ss.getUrl() };
+          resultado.librosCentralizadores[cent.key] = entryCent;
+          resultado.recursos[cent.key] = entryCent;
+          if (resCent.creada) resultado.totalArchivos++;
         });
-        resultado.totalArchivos++;
+
+        // 4. Padrón Central Oficial (idempotente)
+        var nomPadron = "PADRON OFICIAL DE MATRICULA CBSC " + anio;
+        var resPad = obtenerOCrearSpreadsheetIdempotente_(subcarpetasMap["07_Padron_Matricula_" + anio], nomPadron, function(ssPadron) {
+          var shPadron = ssPadron.getSheets()[0];
+          shPadron.setName("PADRON_CENTRAL");
+          var cabecerasPadron = [
+            "ID_ESTUDIANTE", "APELLIDOS", "NOMBRES", "NOMBRE_COMPLETO", "NIVEL", "CURSO", "PARALELO", "TURNO",
+            "ESTADO_MATRICULA", "EMAIL_INSTITUCIONAL", "CODIGO_FAMILIA", "TUTOR_NOMBRE", "TUTOR_TELEFONO", "TUTOR_EMAIL"
+          ];
+          shPadron.getRange(1, 1, 1, cabecerasPadron.length).setValues([cabecerasPadron])
+            .setBackground("#0A2540").setFontColor("white").setFontWeight("bold");
+          shPadron.setFrozenRows(1);
+        });
+        resultado.padronCentral = { id: resPad.ss.getId(), nombre: nomPadron, url: resPad.ss.getUrl() };
+        resultado.recursos["PADRON_CENTRAL"] = resultado.padronCentral;
+        if (resPad.creada) resultado.totalArchivos++;
+
+        // 4.5 Libros Maestros Satélite en 08_Ecosistema_Modulos_<anio> (idempotente)
+        var fldModulos = subcarpetasMap["08_Ecosistema_Modulos_" + anio];
+        CBSC_LIBROS_SATELITE_APERTURA.forEach(function(lib) {
+          var nomLib = lib.prefix + "_" + anio;
+          var resLib = obtenerOCrearSpreadsheetIdempotente_(fldModulos, nomLib, function(ssLib) {
+            var sh0 = ssLib.getSheets()[0];
+            sh0.setName(lib.hoja);
+            sh0.getRange(1, 1, 1, lib.headers.length).setValues([lib.headers])
+              .setBackground("#0A2540").setFontColor("white").setFontWeight("bold");
+            sh0.setFrozenRows(1);
+          });
+          resultado.recursos[lib.key] = { id: resLib.ss.getId(), nombre: nomLib, url: resLib.ss.getUrl() };
+          if (resLib.creada) resultado.totalArchivos++;
+        });
+
+        marcarFase_("ESTRUCTURA_BASE");
+        guardarProgresoApertura_(props, anio, resultado, false);
+        continue;
+      }
+
+      // 5. Hojas de Curso Limpias por Nivel (idempotente y con guardia de tiempo)
+      var grp = null;
+      for (var gi = 0; gi < grupos.length; gi++) {
+        if (grupos[gi].cat === faseActual) { grp = grupos[gi]; break; }
+      }
+      if (!grp) continue;
+
+      if (!Array.isArray(resultado.hojasCursos[grp.cat])) resultado.hojasCursos[grp.cat] = [];
+      var existentesPorNombre = {};
+      resultado.hojasCursos[grp.cat].forEach(function(item) {
+        if (item && item.nombre) existentesPorNombre[item.nombre] = item;
       });
-    });
+      var fld = subcarpetasMap[grp.sub];
+      var interrumpido = false;
+      for (var ci = 0; ci < grp.lista.length; ci++) {
+        if (Date.now() - inicioMs > limiteMs) {
+          interrumpido = true;
+          break;
+        }
+        var cur = grp.lista[ci];
+        var nomArchivo = "ASISTENCIA " + cur.nombre.toUpperCase() + " " + anio;
+        var resCur = obtenerOCrearSpreadsheetIdempotente_(fld, nomArchivo, function(ssCur) {
+          var shLista = ssCur.getSheets()[0];
+          shLista.setName("Lista");
+          shLista.getRange("A1:H1").setValues([["N°", "CÓDIGO", "CI", "APELLIDO PATERNO", "APELLIDO MATERNO", "NOMBRES", "TUTOR", "ESTADO"]])
+            .setBackground("#1a237e").setFontColor("white").setFontWeight("bold");
+          shLista.setFrozenRows(1);
+        });
+        if (!existentesPorNombre[cur.nombre]) {
+          resultado.hojasCursos[grp.cat].push({
+            nombre: cur.nombre,
+            id: resCur.ss.getId(),
+            url: resCur.ss.getUrl()
+          });
+        }
+        if (resCur.creada) resultado.totalArchivos++;
+      }
 
-    // 6. Persistir el Mapa de IDs en PropertiesService y Auditoría
-    var props = PropertiesService.getScriptProperties();
-    var claveMapa = "MAPA_GESTION_" + anio;
-    props.setProperty(claveMapa, JSON.stringify(resultado));
-    props.setProperty("ULTIMA_GESTION_CREADA", String(anio));
+      if (interrumpido) {
+        resultado.parcial = true;
+        resultado.siguienteFase = faseActual;
+        guardarProgresoApertura_(props, anio, resultado, false);
+        resultado.mensajes.push("Progreso guardado en fase " + faseActual + " antes del límite de tiempo.");
+        return resultado;
+      }
 
-    registrarLog(props, "APERTURA_GESTION", "Aprovisionamiento", 
-      "Se completó la apertura de la Gestión " + anio + " con " + resultado.totalCarpetas + " carpetas y " + resultado.totalArchivos + " hojas de cálculo.", 
+      marcarFase_(faseActual);
+      guardarProgresoApertura_(props, anio, resultado, false);
+    }
+
+    // 6. Persistir estado final y propagar manifiesto compartido
+    guardarProgresoApertura_(props, anio, resultado, activarInmediatamente);
+    if (activarInmediatamente && typeof CBSC_EstablecerGestionActiva === "function") {
+      CBSC_EstablecerGestionActiva(anio, fechaInicio);
+    }
+
+    registrarLog(props, "APERTURA_GESTION", "Aprovisionamiento",
+      "Se completó fase '" + faseSolicitada + "' de Gestión " + anio + " (" + resultado.totalCarpetas + " carpetas nuevas, " + resultado.totalArchivos + " hojas nuevas).",
       "EXITO");
 
-    resultado.mensajes.push("Aprovisionamiento de Gestión " + anio + " completado exitosamente.");
+    resultado.mensajes.push("Aprovisionamiento de Gestión " + anio + " (fase " + faseSolicitada + ") completado exitosamente.");
     return resultado;
   });
 }
 
 /**
- * Consulta el estado y mapa de IDs de una gestión específica registrada en el sistema.
+ * Consulta el estado y mapa de IDs de una gestión específica registrada en ScriptProperties o manifiesto Drive.
  * @param {number|string} anio Gestión a consultar.
  * @return {Object} Datos del mapa de la gestión o null.
  */
 function adminConsultarMapaGestion(anio) {
+  var target = String(anio || (typeof CBSC_ObtenerGestionActiva === "function" ? CBSC_ObtenerGestionActiva() : new Date().getFullYear())).trim();
   var props = PropertiesService.getScriptProperties();
-  var claveMapa = "MAPA_GESTION_" + (anio || new Date().getFullYear());
-  var val = props.getProperty(claveMapa);
+  var val = props.getProperty("MAPA_GESTION_" + target);
   if (val) {
-    try { return JSON.parse(val); } catch(e) {}
+    try { return JSON.parse(val); } catch (e) {}
+  }
+  if (typeof CBSC_ObtenerManifiestoCompartido_ === "function") {
+    var manif = CBSC_ObtenerManifiestoCompartido_(false);
+    if (manif && manif.gestiones && manif.gestiones[target]) {
+      return manif.gestiones[target];
+    }
   }
   return null;
 }

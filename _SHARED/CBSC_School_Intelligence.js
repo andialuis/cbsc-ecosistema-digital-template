@@ -103,7 +103,7 @@ var CBSC_School_Intelligence = (function() {
             markdown: "🧑‍🏫 **Consulta de Horario Docente CBSC:**\n\n" +
               "No se encontró registro del horario de atención para el docente o profesora **\"" + capitalizar(nomExtraido) + "\"** en la nómina oficial cargada en Dirección.\n\n" +
               "💡 **Posibles motivos:**\n" +
-              "• Puede que aún no haya completado el formulario digital de horarios de entrevista para la gestión 2026.\n" +
+              "• Puede que aún no haya completado el formulario digital de horarios de entrevista para la gestión " + (typeof CBSC_ObtenerGestionActiva === "function" ? CBSC_ObtenerGestionActiva() : "2027") + ".\n" +
               "• Te recomendamos coordinar la cita directamente a través de **Secretaría Académica** o la Dirección de Primaria/Secundaria."
           };
         }
@@ -194,7 +194,7 @@ var CBSC_School_Intelligence = (function() {
             var mGr = meta.idCanonico.match(/\b([1-6]ro|[1-6]do|[1-6]to|[1-6])/i);
             if (mGr) etiquetaEquivD = " *(Equivalente a Paralelo " + mGr[1] + " D)*";
           }
-          var md = "👨‍🏫 **Ficha Oficial de Tutoría de Curso CBSC 2026 (Sincronizada):**\n\n" +
+          var md = "👨‍🏫 **Ficha Oficial de Tutoría de Curso CBSC " + (typeof CBSC_ObtenerGestionActiva === "function" ? CBSC_ObtenerGestionActiva() : "2027") + " (Sincronizada):**\n\n" +
             "• **Curso:** **" + (info.cursoLegible || info.cursoNombre || meta.idCanonico) + "** (`" + meta.idCanonico + "`)" + etiquetaEquivD + "\n" +
             "• **Tutor(a) de Curso:** " + estadoTxt + "\n";
           if (info && info.tutorEmail) md += "• **Correo Institucional:** `" + info.tutorEmail + "`\n";
@@ -362,7 +362,7 @@ var CBSC_School_Intelligence = (function() {
     var materiaEtiqueta = materiaFiltro ? ("en " + (materiaFiltro === "MATEM" ? "Matemáticas" : materiaFiltro)) : "";
 
     var md = "📊 **Reporte de Estudiantes con Reprobación / Alerta Académica:**\n" +
-      "**Filtro aplicado:** " + gradoEtiqueta + " " + materiaEtiqueta + " · **2do Trimestre 2026**\n" +
+      "**Filtro aplicado:** " + gradoEtiqueta + " " + materiaEtiqueta + " · **2do Trimestre " + (typeof CBSC_ObtenerGestionActiva === "function" ? CBSC_ObtenerGestionActiva() : "2027") + "**\n" +
       "*(Fuente: Centralizador Oficial y BD de Alertas de Trazabilidad Holística)*\n\n";
 
     if (filtrados.length === 0) {

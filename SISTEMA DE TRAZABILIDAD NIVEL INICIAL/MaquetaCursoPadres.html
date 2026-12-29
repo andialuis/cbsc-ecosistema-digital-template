@@ -531,7 +531,7 @@
         
         <div class="cover-meta">
             <span class="meta-chip meta-tri"><?= typeof trimestre !== 'undefined' ? trimestre : (typeof trimestreTexto !== 'undefined' ? trimestreTexto : '1ER TRIMESTRE') ?></span>
-            <span class="meta-chip meta-gest">GESTIÓN <?= gestion || '2026' ?></span>
+            <span class="meta-chip meta-gest">GESTIÓN <?= gestion || (typeof CBSC_ObtenerGestionActiva === 'function' ? CBSC_ObtenerGestionActiva() : '2027') ?></span>
         </div>
         
         <div class="cover-curso"><?= curso || 'CURSO' ?></div>

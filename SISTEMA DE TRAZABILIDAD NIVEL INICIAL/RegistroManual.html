@@ -72,7 +72,7 @@
   <div class="header">
     <div class="school-name">Colegio Británico Santa Cruz</div>
     <div class="report-title">Planilla de Calificación Manual de Indicadores de Logro</div>
-    <div class="report-sub"><?= tri === '2' ? '2DO' : (tri === '3' ? '3ER' : '1ER') ?> TRIMESTRE · GESTIÓN <?= gestion || '2026' ?></div>
+    <div class="report-sub"><?= tri === '2' ? '2DO' : (tri === '3' ? '3ER' : '1ER') ?> TRIMESTRE · GESTIÓN <?= gestion || (typeof CBSC_ObtenerGestionActiva === 'function' ? CBSC_ObtenerGestionActiva() : '2027') ?></div>
   </div>
 
   <table class="meta-table">

@@ -36,7 +36,7 @@ var CBSC_CONFIG = {
     departamento: "Santa Cruz",
     pais: "Bolivia",
     lema: "Excelencia académica con tradición e innovación",
-    añoLectivo: "2026",
+    añoLectivo: (typeof CBSC_ObtenerGestionActiva === "function" ? CBSC_ObtenerGestionActiva() : "2027"),
     zonaHoraria: "America/La_Paz", // IANA oficial para Bolivia (UTC-4)
     zonaHorariaEtiqueta: "Hora Oficial de Santa Cruz de la Sierra (UTC-4)",
     colores: {

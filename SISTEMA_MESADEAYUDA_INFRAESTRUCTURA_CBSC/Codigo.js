@@ -1,3 +1,6 @@
+function obtenerGestionHelpdesk_() {
+  return (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+}
 /**
  * ============================================================================
  * COLEGIO BRITÁNICO SANTA CRUZ - MESA DE AYUDA DE INFRAESTRUCTURA Y AULA DIGITAL
@@ -10,11 +13,11 @@
 
 var CONFIG_HELPDESK = {
   INSTITUCION: "Colegio Británico Santa Cruz",
-  GESTION: "2026",
+  GESTION: obtenerGestionHelpdesk_(),
   TIMEZONE: "America/La_Paz",
   PADRON_ID: "TU_GOOGLE_ID_AQUI",
-  HOJA_TICKETS: "_HELPDESK_TICKETS_2026",
-  DRIVE_FOLDER_NAME: "CBSC_Evidencias_Helpdesk_2026",
+  HOJA_TICKETS: "_HELPDESK_TICKETS_" + obtenerGestionHelpdesk_(),
+  DRIVE_FOLDER_NAME: "CBSC_Evidencias_Helpdesk_" + obtenerGestionHelpdesk_(),
   NOTIF_EMAILS: [
     "personal.85@tu-colegio.edu.bo",
     "sistemas@tu-colegio.edu.bo",
@@ -70,7 +73,7 @@ function obtenerCarpetaEvidencias_() {
       return folders.next();
     }
     var newFolder = DriveApp.createFolder(CONFIG_HELPDESK.DRIVE_FOLDER_NAME);
-    newFolder.setDescription("Almacenamiento de fotos de incidencias de infraestructura y tecnología CBSC 2026");
+    newFolder.setDescription("Almacenamiento de fotos de incidencias de infraestructura y tecnología CBSC " + obtenerGestionHelpdesk_());
     return newFolder;
   } catch(e) {
     console.warn("No se pudo obtener/crear carpeta Drive: " + e.message);

@@ -1121,7 +1121,7 @@
       </div>
       <div class="topbar-title">
         <h1>Colegio Británico Santa Cruz</h1>
-        <p>Portal de Citaciones & Entrevistas Familiares 2026</p>
+        <p>Portal de Citaciones & Entrevistas Familiares</p>
       </div>
     </div>
     <div class="topbar-actions header-actions" id="cbsc-header-actions" style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
@@ -1219,7 +1219,7 @@
         </div>
         <div>
           <div class="kpi-val" id="kpiTotal">0</div>
-          <div class="kpi-lbl">Total Citaciones 2026</div>
+          <div class="kpi-lbl">Total Citaciones</div>
         </div>
       </div>
       <div class="kpi-card">
@@ -2043,7 +2043,7 @@
     function inicializarCanalBroadcastTurnos() {
       try {
         if (typeof BroadcastChannel !== 'undefined') {
-          TV_STATE.canalBroadcast = new BroadcastChannel('cbsc_turnero_citaciones_2026');
+          TV_STATE.canalBroadcast = new BroadcastChannel('cbsc_turnero_citaciones');
           TV_STATE.canalBroadcast.onmessage = function(ev) {
             if (!ev || !ev.data) return;
             if (ev.data.tipo === 'LLAMADO_TURNO' && ev.data.eventoLlamado) {

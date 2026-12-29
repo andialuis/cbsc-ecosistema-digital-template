@@ -1,3 +1,23 @@
+
+function getGestionActivaAsis_() {
+  return (typeof CBSC_ObtenerGestionActiva === "function") ? CBSC_ObtenerGestionActiva() : "2027";
+}
+function getGestionActivaAsisNum_() {
+  return parseInt(getGestionActivaAsis_(), 10) || 2027;
+}
+function getFechaInicioGestionAsis_() {
+  if (typeof CBSC_ObtenerFechaInicioGestionDate === "function") {
+    return CBSC_ObtenerFechaInicioGestionDate(getGestionActivaAsis_());
+  }
+  return new Date(getGestionActivaAsisNum_(), 1, 1);
+}
+function getFechaInicioGestionAsisISO_() {
+  if (typeof CBSC_ObtenerFechaInicioGestion === "function") {
+    return CBSC_ObtenerFechaInicioGestion(getGestionActivaAsis_());
+  }
+  return getGestionActivaAsis_() + "-02-01";
+}
+
 // =================================================================
 // 🏢 CENTRO DE COMANDO - DIRECCIÓN SECUNDARIA TT 2026
 // Versión: 8.0 - Secundaria Turno Tarde con Timestamp, Métricas y PDFs
@@ -142,7 +162,7 @@ var DEFAULT_CONFIG = {
 
   // Personalización institucional
   institucionNombre: "COLEGIO BRITÁNICO SANTA CRUZ",
-  cicloGestion: "Secundaria Turno Tarde • Gestión 2026",
+  cicloGestion: "Secundaria Turno Tarde • Gestión " + getGestionActivaAsis_(),
   lemaInstitucional: "desde 1978 • Colegio Británico",
   cargoTutor: "Tutor(a) de Curso",
   cargoConvivencia: "Coord. de Convivencia",
@@ -281,7 +301,7 @@ function parsearCualquierFecha(val) {
   if (mIso) return new Date(+mIso[1], +mIso[2] - 1, +mIso[3]);
   var mNum = s.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?/);
   if (mNum) {
-    var d = +mNum[1], m = +mNum[2] - 1, y = mNum[3] ? +mNum[3] : 2026;
+    var d = +mNum[1], m = +mNum[2] - 1, y = mNum[3] ? +mNum[3] : getGestionActivaAsisNum_();
     if (y < 100) y += 2000;
     return new Date(y, m, d);
   }
@@ -289,7 +309,7 @@ function parsearCualquierFecha(val) {
   if (mTxt) {
     var d2 = +mTxt[1], mesStr = mTxt[2].substring(0, 3);
     if (MESES_MAP.hasOwnProperty(mesStr)) {
-      var m2 = MESES_MAP[mesStr], y2 = mTxt[3] ? +mTxt[3] : 2026;
+      var m2 = MESES_MAP[mesStr], y2 = mTxt[3] ? +mTxt[3] : getGestionActivaAsisNum_();
       if (y2 < 100) y2 += 2000;
       return new Date(y2, m2, d2);
     }
@@ -914,7 +934,7 @@ function construirInformeEstudianteHTML(curso, est) {
 // =================================================================
 
 function guardarPDFEnDrive(html, nombreArchivoFinal) {
-  var nombreCarpeta = "GESTIÓN_ESCOLAR_2026_DOCS";
+  var nombreCarpeta = "GESTIÓN_ESCOLAR_" + getGestionActivaAsis_() + "_DOCS";
   var carpetas = DriveApp.getFoldersByName(nombreCarpeta);
   var carpetaDestino = carpetas.hasNext() ? carpetas.next() : DriveApp.createFolder(nombreCarpeta);
   try { carpetaDestino.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW); } catch(e) {
@@ -936,7 +956,7 @@ function mostrarDialogoPDF(url, nombreArchivoFinal) {
     '<a href="' + url + '" target="_blank" style="background-color:#1a237e; color:white; padding:12px 25px; text-decoration:none; border-radius:5px; font-weight:bold; display:inline-block; margin:15px 0; font-size:14px;">📄 ABRIR DOCUMENTO</a>' +
     '<br><br><button onclick="google.script.host.close()" style="border:none; background:none; text-decoration:underline; cursor:pointer; color:#777; font-size:13px;">Cerrar ventana</button></div>'
   ).setWidth(450).setHeight(320);
-  ui.showModalDialog(htmlOutput, "Gestor Documental 2026");
+  ui.showModalDialog(htmlOutput, "Gestor Documental " + getGestionActivaAsis_());
 }
 
 function crearPDF(html, tipoDoc, nombreEstudiante, curso) {
@@ -1249,7 +1269,7 @@ function getCursosLista() {
         spreadsheetId: dest.spreadsheetId,
         totalEstudiantes: conteoPorCurso[c.nombre] || 0,
         url: cursoSpreadsheetUrl,
-        ingenieria: "MASTER_LEDGER_2026"
+        ingenieria: "MASTER_LEDGER_" + getGestionActivaAsis_()
       };
     });
 
@@ -1319,7 +1339,7 @@ function obtenerUrlsDescargaCurso(cursoIdONombre) {
       nombre: cursoIdONombre,
       url: ssUrl,
       spreadsheetId: dest ? dest.spreadsheetId : ID_CENTRALIZADOR,
-      ingenieria: "MASTER_LEDGER_2026"
+      ingenieria: "MASTER_LEDGER_" + getGestionActivaAsis_()
     };
   } catch (e) {
     return { success: false, message: e.message };
@@ -1644,17 +1664,17 @@ function obtenerMatrizAsistenciaDiaria(cursoNombre, filtroMes) {
 
     // Determinar los meses a procesar según el filtro seleccionado
     var mesesAProcesar = [];
-    var filtroMesAplicado = "Gestión Completa 2026";
+    var filtroMesAplicado = "Gestión Completa " + getGestionActivaAsis_();
 
     if (filtroMes === 'ACTUAL' || filtroMes === 'actual') {
       var mesActual = hoy.getMonth();
       if (mesesMap[mesActual]) {
         mesesAProcesar = [mesActual];
-        filtroMesAplicado = nombresMeses[mesActual] + " 2026";
+        filtroMesAplicado = nombresMeses[mesActual] + " " + getGestionActivaAsis_();
       } else if (mesesDisponibles.length > 0) {
         var ultimoMes = mesesDisponibles[mesesDisponibles.length - 1].mesNum;
         mesesAProcesar = [ultimoMes];
-        filtroMesAplicado = nombresMeses[ultimoMes] + " 2026";
+        filtroMesAplicado = nombresMeses[ultimoMes] + " " + getGestionActivaAsis_();
       }
     } else if (filtroMes !== undefined && filtroMes !== null && filtroMes !== '' && filtroMes !== 'TODOS' && filtroMes !== 'todos') {
       var p = parseInt(filtroMes);
@@ -1668,14 +1688,14 @@ function obtenerMatrizAsistenciaDiaria(cursoNombre, filtroMes) {
       }
       if (mesTarget !== null && mesesMap[mesTarget]) {
         mesesAProcesar = [mesTarget];
-        filtroMesAplicado = nombresMeses[mesTarget] + " 2026";
+        filtroMesAplicado = nombresMeses[mesTarget] + " " + getGestionActivaAsis_();
       } else {
         mesesAProcesar = mesesDisponibles.map(function(m) { return m.mesNum; });
-        filtroMesAplicado = "Gestión Completa 2026";
+        filtroMesAplicado = "Gestión Completa " + getGestionActivaAsis_();
       }
     } else {
       mesesAProcesar = mesesDisponibles.map(function(m) { return m.mesNum; });
-      filtroMesAplicado = "Gestión Completa 2026";
+      filtroMesAplicado = "Gestión Completa " + getGestionActivaAsis_();
     }
 
     // 3. Extraer nómina base de estudiantes
@@ -1820,7 +1840,7 @@ function obtenerMatrizAsistenciaDiaria(cursoNombre, filtroMes) {
       gruposMeses.push({
         mesNum: mId,
         mesNombre: nombresMeses[mId],
-        tituloPeriodo: nombresMeses[mId] + " 2026",
+        tituloPeriodo: nombresMeses[mId] + " " + getGestionActivaAsis_(),
         fechas: fechasMes,
         estudiantes: estudiantesMes,
         resumenPorDia: resumenPorDiaMes,
@@ -1904,7 +1924,7 @@ function obtenerMatrizAsistenciaDiaria(cursoNombre, filtroMes) {
  * Genera la Planilla de Asistencia con columnas por día en formato Excel (.xlsx).
  */
 function generarPlanillaDiariaExcel(cursoNombre, matriz, meta) {
-  var carpetaNombre = "PLANILLAS_OFICIALES_ASISTENCIA_2026";
+  var carpetaNombre = "PLANILLAS_OFICIALES_ASISTENCIA_" + getGestionActivaAsis_();
   var carpeta = null;
   try {
     var carpetas = DriveApp.getFoldersByName(carpetaNombre);
@@ -1914,7 +1934,7 @@ function generarPlanillaDiariaExcel(cursoNombre, matriz, meta) {
     carpeta = DriveApp.getRootFolder();
   }
 
-  var sufijoPeriodo = (matriz.filtroMesAplicado || 'Gestion_2026').replace(/\s+/g, '_');
+  var sufijoPeriodo = (matriz.filtroMesAplicado || 'Gestion_' + getGestionActivaAsis_()).replace(/\s+/g, '_');
   var nombreArchivo = "Planilla_Diaria_Asistencia_" + cursoNombre.replace(/\s+/g, '_') + "_" + sufijoPeriodo + "_Secundaria_TT";
 
   var ssNuevo = null;
@@ -1994,14 +2014,14 @@ function _poblarHojaMesExcel(sh, cursoNombre, grp, meta, turnoLabel) {
 
   // Fila 1: Banner Institucional
   sh.getRange(1, 1, 1, totalCols).merge();
-  sh.getRange("A1").setValue("COLEGIO BRITÁNICO SANTA CRUZ • GESTIÓN 2026")
+  sh.getRange("A1").setValue("COLEGIO BRITÁNICO SANTA CRUZ • GESTIÓN " + getGestionActivaAsis_())
     .setFontWeight("bold").setFontSize(13).setBackground("#0A2540").setFontColor("#D4AF37")
     .setHorizontalAlignment("center").setVerticalAlignment("middle");
   sh.setRowHeight(1, 34);
 
   // Fila 2: Subtítulo
   sh.getRange(2, 1, 1, totalCols).merge();
-  sh.getRange("A2").setValue("CONTROL DE ASISTENCIA DIARIA • " + cursoNombre.toUpperCase() + " (" + turnoLabel + ") • MES: " + grp.mesNombre.toUpperCase() + " 2026")
+  sh.getRange("A2").setValue("CONTROL DE ASISTENCIA DIARIA • " + cursoNombre.toUpperCase() + " (" + turnoLabel + ") • MES: " + grp.mesNombre.toUpperCase() + " " + getGestionActivaAsis_())
     .setFontWeight("bold").setFontSize(10).setBackground("#1E3A8A").setFontColor("#FFFFFF")
     .setHorizontalAlignment("center").setVerticalAlignment("middle");
   sh.setRowHeight(2, 22);
@@ -2127,7 +2147,7 @@ function _poblarHojaConsolidadoAnualExcel(sh, cursoNombre, matriz, meta, turnoLa
   var totalCols = 9;
 
   sh.getRange(1, 1, 1, totalCols).merge();
-  sh.getRange("A1").setValue("COLEGIO BRITÁNICO SANTA CRUZ • GESTIÓN 2026")
+  sh.getRange("A1").setValue("COLEGIO BRITÁNICO SANTA CRUZ • GESTIÓN " + getGestionActivaAsis_())
     .setFontWeight("bold").setFontSize(13).setBackground("#0A2540").setFontColor("#D4AF37")
     .setHorizontalAlignment("center").setVerticalAlignment("middle");
   sh.setRowHeight(1, 34);
@@ -2203,8 +2223,8 @@ function construirHtmlPlanillaDiariaCurso(cursoNombre, matriz, meta, esParaNaveg
   if (grupos.length === 0) {
     grupos = [{
       mesNum: 0,
-      mesNombre: matriz.filtroMesAplicado || 'Gestión 2026',
-      tituloPeriodo: matriz.filtroMesAplicado || 'Gestión 2026',
+      mesNombre: matriz.filtroMesAplicado || 'Gestión ' + getGestionActivaAsis_(),
+      tituloPeriodo: matriz.filtroMesAplicado || 'Gestión ' + getGestionActivaAsis_(),
       fechas: matriz.fechas || [],
       estudiantes: matriz.estudiantes || [],
       resumenPorDia: matriz.resumenPorDia || {},
@@ -2431,7 +2451,7 @@ function construirHtmlPlanillaDiariaCurso(cursoNombre, matriz, meta, esParaNaveg
 
   return '<!DOCTYPE html>\n'
     + '<html>\n<head>\n<meta charset="utf-8">\n'
-    + '<title>Planilla Oficial de Asistencia - ' + cursoNombre + ' - CBSC 2026</title>\n'
+    + '<title>Planilla Oficial de Asistencia - ' + cursoNombre + ' - CBSC ' + getGestionActivaAsis_() + '</title>\n'
     + '<style>\n'
     + '  @page { size: A4 landscape; margin: 6mm 6mm 5mm 6mm; }\n'
     + '  * { box-sizing: border-box; }\n'
@@ -2474,7 +2494,7 @@ function generarPlanillaDiariaOficialCurso(cursoNombre, formato, filtroMes) {
       throw new Error("No se pudo obtener la matriz diaria: " + (matriz ? matriz.error : "Error desconocido"));
     }
 
-    var carpetaNombre = "PLANILLAS_OFICIALES_ASISTENCIA_2026";
+    var carpetaNombre = "PLANILLAS_OFICIALES_ASISTENCIA_" + getGestionActivaAsis_();
     var carpeta = null;
     try {
       var carpetas = DriveApp.getFoldersByName(carpetaNombre);
@@ -2500,7 +2520,7 @@ function generarPlanillaDiariaOficialCurso(cursoNombre, formato, filtroMes) {
     if (formato === 'pdf') {
       var html = construirHtmlPlanillaDiariaCurso(cursoNombre, matriz, meta);
       var blobPdf = Utilities.newBlob(html, "text/html", "temp.html").getAs("application/pdf");
-      var sufijoPeriodo = (matriz.filtroMesAplicado || 'Gestion_2026').replace(/\s+/g, '_');
+      var sufijoPeriodo = (matriz.filtroMesAplicado || 'Gestion_' + getGestionActivaAsis_()).replace(/\s+/g, '_');
       var nombrePdf = "[PLANILLA DIARIA] " + cursoNombre.toUpperCase() + " - " + sufijoPeriodo + " - " + timestampStr + ".pdf";
       var archivoPdf = carpeta.createFile(blobPdf).setName(nombrePdf);
       try { archivoPdf.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW); } catch(eP) {}
@@ -2607,7 +2627,7 @@ function generarCentralizadorOficialCurso(cursoNombre, formato) {
       if (esEstadoAlerta(e.estado, cfg)) totAlertas++;
     });
 
-    var carpetaNombre = "PLANILLAS_OFICIALES_ASISTENCIA_2026";
+    var carpetaNombre = "PLANILLAS_OFICIALES_ASISTENCIA_" + getGestionActivaAsis_();
     var carpeta = null;
     try {
       var carpetas = DriveApp.getFoldersByName(carpetaNombre);
@@ -2619,7 +2639,7 @@ function generarCentralizadorOficialCurso(cursoNombre, formato) {
 
     // 1. FORMATO EXCEL (.xlsx)
     if (formato === 'xlsx' || formato === 'excel') {
-      var nombreArchivo = "Planilla_Oficial_Asistencia_" + cursoNombre.replace(/\s+/g, '_') + "_Secundaria_TT_2026";
+      var nombreArchivo = "Planilla_Oficial_Asistencia_" + cursoNombre.replace(/\s+/g, '_') + "_Secundaria_TT_" + getGestionActivaAsis_();
       
       var ssNuevo = null;
       var archivosExistentes = carpeta.getFilesByName(nombreArchivo);
@@ -2644,7 +2664,7 @@ function generarCentralizadorOficialCurso(cursoNombre, formato) {
       sh.clear();
 
       sh.getRange("A1:J1").merge();
-      sh.getRange("A1").setValue("COLEGIO BRITÁNICO SANTA CRUZ • GESTIÓN 2026")
+      sh.getRange("A1").setValue("COLEGIO BRITÁNICO SANTA CRUZ • GESTIÓN " + getGestionActivaAsis_())
         .setFontWeight("bold").setFontSize(13).setBackground("#0A2540").setFontColor("#D4AF37")
         .setHorizontalAlignment("center").setVerticalAlignment("middle");
       sh.setRowHeight(1, 36);
@@ -2778,7 +2798,7 @@ function generarCentralizadorOficialCurso(cursoNombre, formato) {
       success: true,
       formato: "drive",
       url: urlCentral,
-      nombreArchivo: "Consolidado Maestro Secundaria TT 2026",
+      nombreArchivo: "Consolidado Maestro Secundaria TT " + getGestionActivaAsis_(),
       curso: cursoNombre
     };
 
@@ -2872,7 +2892,7 @@ function construirHtmlPlanillaOficialCurso(cursoNombre, estudiantes, meta) {
         <div><b>Fecha:</b> ${fecha}</div>
         <div><b>Hora:</b> ${hora}</div>
         <div><b>Alumnos:</b> ${totalEst}</div>
-        <div style="color: #10B981; font-weight: bold; margin-top: 2px;">● Master Ledger 2026</div>
+        <div style="color: #10B981; font-weight: bold; margin-top: 2px;">● Master Ledger</div>
       </td>
     </tr>
   </table>
@@ -2945,7 +2965,7 @@ function construirHtmlPlanillaOficialCurso(cursoNombre, estudiantes, meta) {
   </table>
 
   <div style="margin-top: 15px; font-size: 7px; color: #94A3B8; text-align: center; border-top: 1px dashed #CBD5E1; padding-top: 4px;">
-    Documento oficial generado por la Reingeniería de Asistencias CBSC 2026 • Verificado contra el Master Ledger Centralizado • ${fecha} ${hora}
+    Documento oficial generado por la Reingeniería de Asistencias CBSC • Verificado contra el Master Ledger Centralizado • ${fecha} ${hora}
   </div>
 </body>
 </html>`;
@@ -3350,7 +3370,7 @@ function mostrarDialogoReparacionAsistencias_() {
     <html><body style="font-family: Arial, sans-serif; text-align: center; padding: 20px; color: #333;">
       <h3 style="color: #6366F1; margin-bottom: 8px;">🛠️ Reparación de Asistencias (Secundaria TT)</h3>
       <p style="font-size: 13px; color: #555; text-align: justify; line-height: 1.4;">
-        Audita los 6 cursos de Secundaria Turno Tarde desde el <b>22 de septiembre de 2026</b> hasta hoy.
+        Audita los 6 cursos de Secundaria Turno Tarde desde el <b>el inicio de la gestión activa</b> hasta hoy.
         Para cada día donde se tomó lista, completa con <b>'A'</b> las celdas en blanco o con '-' de todos los estudiantes activos,
         <b>respetando intactas el 100% de Faltas (F, FJ), Retrasos (R, RJ) y Licencias (L, E)</b>.
       </p>
@@ -3394,7 +3414,7 @@ function mostrarDialogoReparacionAsistencias_() {
 
 function ejecutarReparacionAsistenciasDirecta_() {
   var hoyServidor = Utilities.formatDate(new Date(), "GMT-4", "yyyy-MM-dd");
-  var fInicio = "2026-09-22";
+  var fInicio = getFechaInicioGestionAsisISO_();
   var fFin = hoyServidor;
   var mapaPadronG = obtenerMapaNombresPadron_();
   var reporteCursos = [];
@@ -3532,7 +3552,7 @@ function mostrarDialogoRegeneracionHistorial_() {
     <html><body style="font-family: Arial, sans-serif; text-align: center; padding: 20px; color: #333;">
       <h3 style="color: #6366F1; margin-bottom: 8px;">📈 Regenerar Historial Diario Consolidado</h3>
       <p style="font-size: 13px; color: #555; text-align: justify; line-height: 1.4;">
-        Reconstruye automáticamente los snapshots diarios de la pestaña <b>HISTORIAL</b> desde el <b>24 de agosto de 2026</b> hasta hoy,
+        Reconstruye automáticamente los snapshots diarios de la pestaña <b>HISTORIAL</b> desde el <b>el inicio de la gestión activa</b> hasta hoy,
         auditando los registros de asistencia de los 6 cursos de Secundaria Turno Tarde.
       </p>
       <div id="progreso-box" style="margin: 20px 0; display: none;">
@@ -3610,7 +3630,7 @@ function ejecutarRegeneracionHistorialDirecta_() {
   }
 
   // Generar días hábiles desde 24/08/2026 hasta hoy
-  var fechaInicio = new Date(2026, 7, 24);
+  var fechaInicio = getFechaInicioGestionAsis_();
   var hoy = new Date();
   var iter = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth(), fechaInicio.getDate());
   var fin = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
@@ -3725,7 +3745,7 @@ function actualizarCentralizadorMaestro() {
     var sincronizadoViaLedger = false;
     var mapaPadronSync = obtenerMapaNombresPadron_();
     try {
-      reportarProgreso("Consultando Master Ledger Centralizado 2026...", 15);
+      reportarProgreso("Consultando Master Ledger Centralizado...", 15);
       var ssMasterLedger = SpreadsheetApp.openById(CBSC_MASTER_ASISTENCIAS_ID);
       var shAcum = ssMasterLedger.getSheetByName("VISTA_ACUMULADOS");
       if (shAcum && shAcum.getLastRow() > 1) {
@@ -4323,7 +4343,7 @@ function auditarDiasSinTomaDeLista(limiteDias) {
     var fechaHoyStr = Utilities.formatDate(hoy, tz, "dd/MM/yyyy");
 
     // 1. Determinar rango de auditoría (Inicio del año escolar 2026: 02/02/2026)
-    var fechaInicio = new Date(2026, 1, 2); // 2 de febrero de 2026
+    var fechaInicio = getFechaInicioGestionAsis_(); // 2 de febrero de 2026
     var numDias = parseInt(limiteDias);
     if (!isNaN(numDias) && numDias > 0) {
       var fechaOffset = new Date(hoy.getTime() - (numDias * 24 * 60 * 60 * 1000));
