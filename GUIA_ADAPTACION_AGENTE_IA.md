@@ -1,8 +1,9 @@
 # 🤖 GUÍA DE ADAPTACIÓN PARA AGENTES DE INTELIGENCIA ARTIFICIAL
 ## Protocolo Maestro para Migrar y Portar el Ecosistema a Otra Escuela o Colegio
 **Destinatario:** Agentes de IA (Google Antigravity, Claude Code, Cursor, GitHub Copilot, OpenAI GPTs, Roo Code, Windsurf, etc.) o ingenieros de software asistidos por IA.  
-**Origen:** Ecosistema Digital CBSC 2026 (Colegio Británico Santa Cruz · Bolivia)  
-**Objetivo:** Clonar, desacoplar, renombrar, reparametrizar y desplegar este ecosistema completo en una nueva institución educativa sin romper enlaces, iframes, contratos de datos ni controles de acceso RBAC.
+**Origen:** Ecosistema Digital CBSC Multi-Gestión (2027+, Colegio Británico Santa Cruz · Bolivia)  
+**Objetivo:** Clonar, desacoplar, renombrar, reparametrizar (dominio, zona horaria, gestión académica `2027+` vía `scripts/configure_institution.py --year`) y desplegar este ecosistema completo en una nueva institución educativa sin romper enlaces, iframes, contratos de datos ni controles de acceso RBAC.  
+**Multi-gestión:** El cambio de año lectivo se propaga entre las 22 apps mediante `CBSC_ECOSISTEMA_MANIFIESTO.json` en Google Drive y `adminIniciarAperturaNuevaGestion` (idempotente y por fases).
 
 ---
 

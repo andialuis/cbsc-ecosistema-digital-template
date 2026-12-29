@@ -1,3 +1,6 @@
+function obtenerGestionCirc_() {
+  return (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+}
 /**
  * ============================================================================
  * COLEGIO BRITÁNICO SANTA CRUZ - SISTEMA DE CIRCULARES Y COMUNICACIONES INTERNAS
@@ -19,11 +22,11 @@
 
 const CONFIG_CIRCULARES = {
   INSTITUCION: "Colegio Británico Santa Cruz",
-  GESTION_ACTUAL: "2026",
+  GESTION_ACTUAL: obtenerGestionCirc_(),
   ZONA_HORARIA: "America/La_Paz",
   PREFIJO_ISO: "CBSC",
-  CARPETA_RAIZ_DRIVE: "CBSC_CIRCULARES_COMUNICACIONES_2026",
-  NOMBRE_HOJA_MAESTRA: "CBSC_CIRCULARES_COMUNICACIONES_2026",
+  CARPETA_RAIZ_DRIVE: "CBSC_CIRCULARES_COMUNICACIONES_" + obtenerGestionCirc_(),
+  NOMBRE_HOJA_MAESTRA: "CBSC_CIRCULARES_COMUNICACIONES_" + obtenerGestionCirc_(),
   EMAIL_DOMINIO: "@tu-colegio.edu.bo",
   ROLES_EMISORES: [
     "DIRECCION_GENERAL",
@@ -85,8 +88,17 @@ function include(filename) {
  */
 function obtenerHojaMaestraCirculares_() {
   const properties = PropertiesService.getScriptProperties();
-  let spreadsheetId = properties.getProperty("SPREADSHEET_CIRCULARES_ID") || "TU_GOOGLE_ID_AQUI";
   let ss = null;
+  if (typeof CBSC_ResolverIDRecurso === "function") {
+    const idRes = CBSC_ResolverIDRecurso("CIRCULARES_DB", "");
+    if (idRes && idRes !== "TU_GOOGLE_ID_AQUI") {
+      try {
+        ss = SpreadsheetApp.openById(idRes);
+        return ss;
+      } catch (eRes) {}
+    }
+  }
+  let spreadsheetId = properties.getProperty("SPREADSHEET_CIRCULARES_ID") || "TU_GOOGLE_ID_AQUI";
   
   if (spreadsheetId) {
     try {
@@ -204,8 +216,8 @@ function sembrarDatosInicialesCirculares_(sheetReg) {
   ];
 
   const circ2 = [
-    "COM-20260215-0002",
-    "CIR-CBSC-DIR-SEC-2026-002",
+    "COM-EJEMPLO-0002",
+    "CIR-CBSC-DIR-SEC-EJEMPLO-002",
     "Circular Normativa",
     "Dirección Académica",
     "Secundaria",
@@ -1608,7 +1620,7 @@ function generarGoogleDocCircular(payload) {
     // Mover archivo a carpeta designada en Drive de forma segura y tolerante
     try {
       const carpetaRaiz = obtenerCarpetaRaizDrive_();
-      const subDocs = obtenerOCrearSubcarpeta_(carpetaRaiz, "Documentos_Google_2026");
+      const subDocs = obtenerOCrearSubcarpeta_(carpetaRaiz, "Documentos_Google_" + obtenerGestionCirc_());
       const docFile = DriveApp.getFileById(docId);
       try {
         docFile.moveTo(subDocs);
@@ -1658,7 +1670,7 @@ function aplicarMaquetacionCompactaGoogleDoc_(doc, data) {
   body.setMarginLeft(42);
   body.setMarginRight(42);
 
-  const codigoISO = data.codigoISO || "CIR-CBSC-2026";
+  const codigoISO = data.codigoISO || "CIR-CBSC-" + obtenerGestionCirc_();
   const tipoDoc   = data.tipoDoc || "Circular Normativa";
   const emisor    = data.emisor || "Dirección Académica";
   const nivel     = data.nivel || "General CBSC";
@@ -1730,7 +1742,7 @@ function aplicarMaquetacionCompactaGoogleDoc_(doc, data) {
   pSub.setSpacingBefore(0);
   pSub.setSpacingAfter(1);
 
-  const pCiudad = cellTexto.appendParagraph("Santa Cruz de la Sierra, Bolivia • Gestión Escolar 2026");
+  const pCiudad = cellTexto.appendParagraph("Santa Cruz de la Sierra, Bolivia • Gestión Escolar " + obtenerGestionCirc_());
   pCiudad.setAlignment(DocumentApp.HorizontalAlignment.LEFT);
   pCiudad.setFontFamily("Arial");
   pCiudad.setFontSize(7);
@@ -2068,7 +2080,7 @@ function exportarDocAPdfOficial(payload) {
     const docId = payload.docId;
     if (!docId) throw new Error("Debe proporcionar el ID del Google Doc generado en el Paso 1.");
 
-    const codigoISO = payload.codigoISO || "CIR-CBSC-2026";
+    const codigoISO = payload.codigoISO || "CIR-CBSC-" + obtenerGestionCirc_();
     const asunto = payload.asunto || "Comunicado Oficial";
 
     // 1. Obtener blob PDF directamente desde DocumentApp o DriveApp
@@ -2086,7 +2098,7 @@ function exportarDocAPdfOficial(payload) {
 
     // 2. Guardar en carpeta oficial en Drive
     const carpetaRaiz = obtenerCarpetaRaizDrive_();
-    const subPdfs = obtenerOCrearSubcarpeta_(carpetaRaiz, "PDFs_Oficiales_2026");
+    const subPdfs = obtenerOCrearSubcarpeta_(carpetaRaiz, "PDFs_Oficiales_" + obtenerGestionCirc_());
     const pdfFile = subPdfs.createFile(pdfBlob);
     try {
       pdfFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -2188,7 +2200,7 @@ function obtenerOGenerarPdfCircular(idComunicado) {
 
     // 3. Guardar en carpeta oficial en Drive
     const carpetaRaiz = obtenerCarpetaRaizDrive_();
-    const subPdfs = obtenerOCrearSubcarpeta_(carpetaRaiz, "PDFs_Oficiales_2026");
+    const subPdfs = obtenerOCrearSubcarpeta_(carpetaRaiz, "PDFs_Oficiales_" + obtenerGestionCirc_());
     const pdfFile = subPdfs.createFile(pdfBlob);
     try {
       pdfFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -2203,7 +2215,7 @@ function obtenerOGenerarPdfCircular(idComunicado) {
 
     // Mover Google Doc a carpeta Documentos_Google_2026
     try {
-      const subDocs = obtenerOCrearSubcarpeta_(carpetaRaiz, "Documentos_Google_2026");
+      const subDocs = obtenerOCrearSubcarpeta_(carpetaRaiz, "Documentos_Google_" + obtenerGestionCirc_());
       const docFile = DriveApp.getFileById(docId);
       try { docFile.moveTo(subDocs); } catch(eM) { try { subDocs.addFile(docFile); } catch(eA) {} }
     } catch (eMoveDoc) {}

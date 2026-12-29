@@ -50,7 +50,7 @@
     
     <div class="header">
         <p class="school-name">Colegio Británico Santa Cruz</p>
-        <h1 class="report-title">INFORME DE RENDIMIENTO HOLÍSTICO - GESTIÓN <?= gestion || '2026' ?></h1>
+        <h1 class="report-title">INFORME DE RENDIMIENTO HOLÍSTICO - GESTIÓN <?= gestion || (typeof CBSC_ObtenerGestionActiva === 'function' ? CBSC_ObtenerGestionActiva() : '2027') ?></h1>
         <p class="trimestre"><?= typeof trimestre !== 'undefined' ? trimestre : (typeof trimestreTexto !== 'undefined' ? trimestreTexto : '1ER TRIMESTRE') ?> · EXPEDIENTE INTERNO</p>
     </div>
 

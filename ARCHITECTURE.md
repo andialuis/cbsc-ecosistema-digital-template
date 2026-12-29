@@ -116,3 +116,14 @@ La matriz de seguridad define 8 roles formales:
 6. `SEGURIDAD_PORTERIA`: Control perimetral, retiros autorizados y bitácora de visitantes.
 7. `PSICOLOGIA`: Seguimiento convivencial confidencial y planes de apoyo emocional.
 8. `SECRETARIA`: Emisión de certificados, inscripciones y legalizaciones.
+
+---
+
+## 📅 6. Arquitectura Multi-Gestión (2027+) y Manifiesto Compartido en Drive
+
+Debido a que en Google Apps Script `PropertiesService.getScriptProperties()` está aislado por proyecto, el ecosistema utiliza un **manifiesto JSON compartido en Google Drive** (`CBSC_ECOSISTEMA_MANIFIESTO.json`) administrado desde [`_SHARED/CBSC_Utils.js`](_SHARED/CBSC_Utils.js) y [`CONSOLA_SUPER_ADMIN_CBSC/CBSC_Apertura_Gestion.js`](CONSOLA_SUPER_ADMIN_CBSC/CBSC_Apertura_Gestion.js):
+
+1. **Propagación cross-project:** `CBSC_EstablecerGestionActiva(anio, fechaInicio)` y `CBSC_RegistrarIDRecurso(clave, id)` persisten los cambios en `CBSC_ECOSISTEMA_MANIFIESTO.json` y limpian `ScriptCache`, permitiendo que las 22 apps lean automáticamente la gestión activa (`2027` por defecto) y los IDs actualizados.
+2. **Resolución unificada de recursos:** `CBSC_ResolverIDRecurso` prioriza: `ScriptCache` → override local en `ScriptProperties` → manifiesto compartido en Drive (`overrides` y `gestiones[anio]`) → mapa local `MAPA_GESTION_<anio>` → catálogo canónico (18 claves incluyendo `PADRON_CENTRAL`, 4 `CENTRALIZADOR_*`, `MASTER_ASISTENCIAS`, `CLASSROOM_MASTER` y bases satélite).
+3. **Apertura idempotente por fases:** `adminIniciarAperturaNuevaGestion({ anioDestino, fase, fechaInicio, activarInmediatamente })` ejecuta por fases (`ESTRUCTURA_BASE`, `INICIAL`, `PRIMARIA_TM`, `PRIMARIA_TT`, `SECUNDARIA_TM`, `SECUNDARIA_TT`) con reutilización de carpetas/archivos existentes y guardia de tiempo de 240 s para evitar el límite de 6 minutos de Apps Script.
+4. **Verificación automatizada:** `node scripts/test_multi_year.js` valida en `vm` de Node.js la propagación cross-project, los filtros estrictos de fechas/aulas, el parseo de fechas cortas y la idempotencia de apertura.

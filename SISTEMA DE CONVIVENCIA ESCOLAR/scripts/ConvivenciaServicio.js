@@ -1651,7 +1651,7 @@ function generarInformeGoogleDoc(nombreCurso, markdownText, folderIdOpcional, im
   // Ficha Técnica Institucional (Metadatos)
   var fechaLegible = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm");
   var fichaData = [
-    ["INSTITUCIÓN", "Colegio Británico Santa Cruz (CBSC)", "GESTIÓN", "2026"],
+    ["INSTITUCIÓN", "Colegio Británico Santa Cruz (CBSC)", "GESTIÓN", cbscConvAnioActivo_()],
     ["CURSO EVALUADO", nombreCurso, "FECHA EMISIÓN", fechaLegible],
     ["MARCO METODOLÓGICO", "Análisis de Redes Sociales (ARS) + Modelo Coie & Dodge (1982)", "VERSIÓN INFORME", "v" + versionNum + " (Oficial)"]
   ];
@@ -2409,47 +2409,43 @@ function extraerMetaCursoSociometria_(cursoId, nombreCurso) {
  * Verifica estrictamente si un aula de Google Classroom fue creada en la presente gestión 2026
  * (desde febrero de 2026 en adelante), descartando aulas de gestiones pasadas (2020-2025).
  */
-function esAulaGestion2026_(fechaCreacion, nombreAula, seccionAula) {
+function cbscConvAnioActivo_() {
+  return (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+}
+
+function esAulaGestionActiva_(fechaCreacion, nombreAula, seccionAula) {
+  var anioStr = cbscConvAnioActivo_();
+  var anioNum = parseInt(anioStr, 10) || 2027;
   var textoCurso = (String(nombreAula || '') + ' ' + String(seccionAula || '')).toUpperCase();
-  // Si el título o sección menciona explícitamente un año anterior (2020 a 2025), descartar
-  if (/\b(2020|2021|2022|2023|2024|2025)\b/.test(textoCurso)) {
-    return false;
+  var aniosCurso = textoCurso.match(/\b(20\d{2})\b/g);
+  if (aniosCurso) {
+    for (var i = 0; i < aniosCurso.length; i++) {
+      if (parseInt(aniosCurso[i], 10) !== anioNum) return false;
+    }
   }
-
-  if (fechaCreacion instanceof Date) {
-    if (isNaN(fechaCreacion.getTime())) return false;
-    var anioD = fechaCreacion.getFullYear();
-    var mesD = fechaCreacion.getMonth(); // 0 = Ene, 1 = Feb
-    return anioD > 2026 || (anioD === 2026 && mesD >= 1);
+  if (fechaCreacion) {
+    if (typeof CBSC_EsFechaEnGestionActiva === 'function') {
+      return CBSC_EsFechaEnGestionActiva(fechaCreacion, anioStr);
+    }
+    if (fechaCreacion instanceof Date) {
+      if (isNaN(fechaCreacion.getTime())) return false;
+      var esUtcMid = (fechaCreacion.getUTCHours() === 0 && fechaCreacion.getUTCMinutes() === 0 && fechaCreacion.getUTCSeconds() === 0);
+      var aD = esUtcMid ? fechaCreacion.getUTCFullYear() : fechaCreacion.getFullYear();
+      var mD = (esUtcMid ? fechaCreacion.getUTCMonth() : fechaCreacion.getMonth()) + 1;
+      return aD === anioNum && mD >= 2 && mD <= 12;
+    }
+    var s = String(fechaCreacion).trim();
+    var mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (mIso) return parseInt(mIso[1], 10) === anioNum && parseInt(mIso[2], 10) >= 2 && parseInt(mIso[2], 10) <= 12;
+    var mLat = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if (mLat) return parseInt(mLat[3], 10) === anioNum && parseInt(mLat[2], 10) >= 2 && parseInt(mLat[2], 10) <= 12;
+    return s.indexOf(anioStr) !== -1;
   }
+  return textoCurso.indexOf(anioStr) !== -1;
+}
 
-  var str = String(fechaCreacion || '').trim();
-  if (!str) {
-    return textoCurso.indexOf('2026') !== -1;
-  }
-
-  // Descartar fechas que contengan años 2020 a 2025
-  if (/\b(2020|2021|2022|2023|2024|2025)\b/.test(str)) {
-    return false;
-  }
-
-  // Formato ISO: YYYY-MM-DD
-  var matchIso = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (matchIso) {
-    var a = parseInt(matchIso[1], 10);
-    var m = parseInt(matchIso[2], 10); // 1 = Ene, 2 = Feb
-    return a > 2026 || (a === 2026 && m >= 2);
-  }
-
-  // Formato habitual latino: D/M/YYYY o DD/MM/YYYY
-  var matchLat = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-  if (matchLat) {
-    var a2 = parseInt(matchLat[3], 10);
-    var m2 = parseInt(matchLat[2], 10); // 1 = Ene, 2 = Feb
-    return a2 > 2026 || (a2 === 2026 && m2 >= 2);
-  }
-
-  return str.indexOf('2026') !== -1;
+function esAulaGestion2026_(fechaCreacion, nombreAula, seccionAula) {
+  return esAulaGestionActiva_(fechaCreacion, nombreAula, seccionAula);
 }
 
 /**
@@ -2531,7 +2527,7 @@ function buscarEmailEnDirectorioWorkspace_(nombreCompleto, directorioWorkspace) 
 function formatearDocenteAulaSociometria_(docenteEmailONombre) {
   var raw = String(docenteEmailONombre || '').trim();
   if (!raw || raw === 'personal.64@tu-colegio.edu.bo' || raw === 'personal.65@tu-colegio.edu.bo') {
-    return 'Docente CBSC 2026';
+    return 'Docente CBSC ' + cbscConvAnioActivo_();
   }
   var primerCorreo = raw.split(',')[0].trim();
   if (typeof CBSC_formatearNombreMayusculas === 'function') {
@@ -2619,7 +2615,7 @@ function obtenerDatosDifusionCurso(cursoId, nombreCurso, sheetRespuestasId) {
       }
     }
 
-    // 2.B Leer CURSOS_ACTIVOS filtrando estrictamente por fecha de creación en la Gestión 2026
+    // 2.B Leer CURSOS_ACTIVOS filtrando estrictamente por fecha de creación en la gestión activa
     var shAct = ssCla.getSheetByName('CURSOS_ACTIVOS');
     if (shAct && shAct.getLastRow() > 1) {
       var valsAct = shAct.getDataRange().getDisplayValues();
@@ -2681,12 +2677,12 @@ function obtenerDatosDifusionCurso(cursoId, nombreCurso, sheetRespuestasId) {
         id: dItem.id,
         nombre: dItem.nombre,
         seccion: dItem.seccion,
-        area: 'Aula Virtual 2026',
+        area: 'Aula Virtual ' + cbscConvAnioActivo_(),
         curso: meta.gradoOrd,
         paralelo: meta.paralelo,
         nivel: 'SECUNDARIA',
         turno: meta.turno,
-        fechaCreacion: dItem.fechaCreacion || '2026',
+        fechaCreacion: dItem.fechaCreacion || cbscConvAnioActivo_(),
         codigoMatricula: '',
         docente: formatearDocenteAulaSociometria_(dItem.docente),
         alumnos: dItem.alumnos || 0,
@@ -2808,7 +2804,7 @@ function obtenerDatosDifusionCurso(cursoId, nombreCurso, sheetRespuestasId) {
       if (respBridge && respBridge.success && Array.isArray(respBridge.estudiantes)) {
         for (var b = 0; b < respBridge.estudiantes.length; b++) {
           var estB = respBridge.estudiantes[b];
-          registrarEstudianteCurso_(estB.nombre, estB.email, 'Google Classroom 2026');
+          registrarEstudianteCurso_(estB.nombre, estB.email, 'Google Classroom ' + cbscConvAnioActivo_());
         }
       }
     } catch (eBr) {
@@ -2829,7 +2825,7 @@ function obtenerDatosDifusionCurso(cursoId, nombreCurso, sheetRespuestasId) {
           if (ep.bloqueado || ep.situacion === 'RETIRADO') continue;
           var nomPad = ep.nombre || ep.nombreCompleto || ((ep.apellidos || '') + ' ' + (ep.nombres || '')).trim();
           var mailPad = ep.correo || ep.email || ep.correoEstudiante || '';
-          registrarEstudianteCurso_(nomPad, mailPad, 'Padrón Oficial 2026');
+          registrarEstudianteCurso_(nomPad, mailPad, 'Padrón Oficial ' + cbscConvAnioActivo_());
         }
       }
     }
@@ -2926,7 +2922,7 @@ function publicarCuestionarioClassroom(payload) {
   var rawCursoIds = payload.cursoIds || [];
   var cursoIds = Array.isArray(rawCursoIds) ? rawCursoIds : String(rawCursoIds).split(',').map(function(s) { return s.trim(); }).filter(Boolean);
   var tipo = String(payload.tipo || 'ANUNCIO').toUpperCase().trim();
-  var titulo = String(payload.titulo || ('📋 Cuestionario de Convivencia y Sociometría — ' + (payload.nombreCurso || 'CBSC 2026'))).trim();
+  var titulo = String(payload.titulo || ('📋 Cuestionario de Convivencia y Sociometría — ' + (payload.nombreCurso || 'CBSC ' + cbscConvAnioActivo_()))).trim();
   var mensaje = String(payload.mensaje || '').trim();
   var urlFormulario = String(payload.urlFormulario || '').trim();
 
@@ -2981,7 +2977,7 @@ function enviarCuestionarioCorreoGrupo(payload) {
         '<hr style="border:none;border-top:1px solid #E2E8F0;margin:20px 0 12px 0;">' +
         '<div style="font-size:11px;color:#94A3B8;text-align:center;">' +
           'Tus respuestas son confidenciales y nos ayudan a fortalecer la convivencia armónica y el bienestar de tu curso.<br>' +
-          '<strong>Colegio Británico Santa Cruz — Gestión 2026</strong>' +
+          '<strong>Colegio Británico Santa Cruz — Gestión ' + cbscConvAnioActivo_() + '</strong>' +
         '</div>' +
       '</div>' +
     '</div>';

@@ -1867,7 +1867,8 @@ function guardarFotoVisitanteDrive(base64Data, nombreVisitante, ciVisitante) {
     var blob = Utilities.newBlob(bytes, mime);
 
     // Carpeta en Google Drive institucional
-    var nombreCarpeta = "CBSC_Porteria_Fotos_Visitantes_2026";
+    var _anioPort = (typeof CBSC_ObtenerGestionActiva === "function") ? CBSC_ObtenerGestionActiva() : "2027";
+      var nombreCarpeta = "CBSC_Porteria_Fotos_Visitantes_" + _anioPort;
     var folders = DriveApp.getFoldersByName(nombreCarpeta);
     var folder = null;
     if (folders.hasNext()) {
@@ -1875,7 +1876,7 @@ function guardarFotoVisitanteDrive(base64Data, nombreVisitante, ciVisitante) {
     } else {
       folder = DriveApp.createFolder(nombreCarpeta);
       try {
-        folder.setDescription("Fotos de respaldo de visitantes registrados en garitas y porterías del Colegio Británico Santa Cruz (Gestión 2026).");
+        folder.setDescription("Fotos de respaldo de visitantes registrados en garitas y porterías del Colegio Británico Santa Cruz (Gestión " + _anioPort + ").");
       } catch(eDesc) {}
     }
 

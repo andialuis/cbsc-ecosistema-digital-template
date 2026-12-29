@@ -1,6 +1,9 @@
+function obtenerGestionDocs_() {
+  return (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+}
 /**
  * ============================================================================
- * SISTEMA DE GESTIÓN Y ENTREGA DOCUMENTAL DOCENTE - CBSC 2026
+ * SISTEMA DE GESTIÓN Y ENTREGA DOCUMENTAL DOCENTE - CBSC
  * Archivo: Codigo.js
  * 
  * Normas de Referencia: ISO 9001:2015 (Cláusula 7.5 Información Documentada)
@@ -13,14 +16,14 @@
 // ============================================================================
 // CONSTANTES Y CONFIGURACIÓN GLOBAL
 // ============================================================================
-var NOMBRE_HOJA_MAESTRA      = 'CBSC_ENTREGA_DOCUMENTOS_2026';
+var NOMBRE_HOJA_MAESTRA      = 'CBSC_ENTREGA_DOCUMENTOS_' + obtenerGestionDocs_();
 var HOJA_DOCUMENTOS          = 'DOCUMENTOS_ENTREGAS';
 var HOJA_PLAZOS              = 'CATALOGO_PLAZOS';
 var HOJA_AUDITORIA           = 'AUDITORIA_LOG';
 var HOJA_CONVOCATORIAS       = 'CONVOCATORIAS_PROGRAMADAS';
 var VERSION_APP              = '2.0.0 (ISO 9001/15489)';
 var TIMEZONE                 = 'America/La_Paz';
-var NOMBRE_CARPETA_DRIVE     = 'CBSC_ENTREGAS_DOCUMENTALES_2026';
+var NOMBRE_CARPETA_DRIVE     = 'CBSC_ENTREGAS_DOCUMENTALES_' + obtenerGestionDocs_();
 
 // Padrón Central CBSC (Single Source of Truth)
 var PADRON_SPREADSHEET_ID    = 'TU_GOOGLE_ID_AQUI';
@@ -193,8 +196,17 @@ function esAutorizadoRevisionDirectiva_(email) {
  */
 function obtenerHojaMaestra_() {
   var props = PropertiesService.getScriptProperties();
-  var ssId  = props.getProperty('DOCS_SS_ID');
   var ss;
+  if (typeof CBSC_ResolverIDRecurso === 'function') {
+    var idRes = CBSC_ResolverIDRecurso('ENTREGA_DOCUMENTOS_DB', '');
+    if (idRes && idRes !== 'TU_GOOGLE_ID_AQUI') {
+      try {
+        ss = SpreadsheetApp.openById(idRes);
+        return ss;
+      } catch(eRes) {}
+    }
+  }
+  var ssId  = props.getProperty('DOCS_SS_ID');
 
   if (ssId) {
     try {
@@ -262,8 +274,8 @@ function inicializarEstructura_(ss) {
   // Sembrar registros iniciales de demostración
   var hoyStr = ahoraEnSCZ_();
   hojaDocs.appendRow([
-    'ENT-2026-0001',
-    'CBSC-GD-SEC-PDC-2026-0001',
+    'ENT-' + obtenerGestionDocs_() + '-0001',
+    'CBSC-GD-SEC-PDC-' + obtenerGestionDocs_() + '-0001',
     hoyStr,
     'Secundaria',
     'PDC',
@@ -274,10 +286,10 @@ function inicializarEstructura_(ss) {
     'Prof. Carlos Suárez Justiniano',
     'personal.72@tu-colegio.edu.bo',
     'https://drive.google.com',
-    'CBSC_PDC_Matematica_3roSec_2026.pdf',
+    'CBSC_PDC_Matematica_3roSec_' + obtenerGestionDocs_() + '.pdf',
     'v1.0',
     'APROBADO',
-    '2026-03-10',
+    obtenerGestionDocs_() + '-03-10',
     'A_TIEMPO',
     'direccion.secundaria@tu-colegio.edu.bo',
     hoyStr,
@@ -286,8 +298,8 @@ function inicializarEstructura_(ss) {
     'SÍ'
   ]);
   hojaDocs.appendRow([
-    'ENT-2026-0002',
-    'CBSC-GD-PRI-REG-2026-0002',
+    'ENT-' + obtenerGestionDocs_() + '-0002',
+    'CBSC-GD-PRI-REG-' + obtenerGestionDocs_() + '-0002',
     hoyStr,
     'Primaria',
     'REG',
@@ -298,10 +310,10 @@ function inicializarEstructura_(ss) {
     'Lic. Andrea Morales Vaca',
     'personal.71@tu-colegio.edu.bo',
     'https://drive.google.com',
-    'CBSC_Registro_Lenguaje_5toPri_2026.xlsx',
+    'CBSC_Registro_Lenguaje_5toPri_' + obtenerGestionDocs_() + '.xlsx',
     'v1.0',
     'ENTREGADO',
-    '2026-05-05',
+    obtenerGestionDocs_() + '-05-05',
     'A_TIEMPO',
     '',
     '',
@@ -325,11 +337,11 @@ function inicializarEstructura_(ss) {
 
   // Pre-poblar plazos del Ciclo 2026 estándar
   var plazosIniciales = [
-    ['PLZ-2026-01', 'Entrega de Evaluaciones Diagnósticas Iniciales', 'DIA', 'TODOS', '1er Trimestre', '2026-02-28', 'SÍ', 'Diagnóstico pedagógico y de convivencia de inicio de gestión'],
-    ['PLZ-2026-02', 'Planes de Desarrollo Curricular (PDC) - Trimestre 1', 'PDC', 'TODOS', '1er Trimestre', '2026-03-10', 'SÍ', 'Planificación curricular con adaptaciones DUA'],
-    ['PLZ-2026-03', 'Baterías de Exámenes y Rúbricas - Trimestre 1', 'EXA', 'SECUNDARIA', '1er Trimestre', '2026-04-15', 'SÍ', 'Pruebas sumativas y criterios de evaluación'],
-    ['PLZ-2026-04', 'Registros Pedagógicos y Notas Parciales T1', 'REG', 'TODOS', '1er Trimestre', '2026-05-05', 'SÍ', 'Cuaderno pedagógico digital con dimensiones SER/SABER/HACER/DECIDIR'],
-    ['PLZ-2026-05', 'Informes Pedagógicos y Actas de Trimestre 1', 'INF', 'TODOS', '1er Trimestre', '2026-05-15', 'SÍ', 'Informe cuali-cuantitativo de avance y casos especiales']
+    ['PLZ-' + obtenerGestionDocs_() + '-01', 'Entrega de Evaluaciones Diagnósticas Iniciales', 'DIA', 'TODOS', '1er Trimestre', obtenerGestionDocs_() + '-02-28', 'SÍ', 'Diagnóstico pedagógico y de convivencia de inicio de gestión'],
+    ['PLZ-' + obtenerGestionDocs_() + '-02', 'Planes de Desarrollo Curricular (PDC) - Trimestre 1', 'PDC', 'TODOS', '1er Trimestre', obtenerGestionDocs_() + '-03-10', 'SÍ', 'Planificación curricular con adaptaciones DUA'],
+    ['PLZ-' + obtenerGestionDocs_() + '-03', 'Baterías de Exámenes y Rúbricas - Trimestre 1', 'EXA', 'SECUNDARIA', '1er Trimestre', obtenerGestionDocs_() + '-04-15', 'SÍ', 'Pruebas sumativas y criterios de evaluación'],
+    ['PLZ-' + obtenerGestionDocs_() + '-04', 'Registros Pedagógicos y Notas Parciales T1', 'REG', 'TODOS', '1er Trimestre', obtenerGestionDocs_() + '-05-05', 'SÍ', 'Cuaderno pedagógico digital con dimensiones SER/SABER/HACER/DECIDIR'],
+    ['PLZ-' + obtenerGestionDocs_() + '-05', 'Informes Pedagógicos y Actas de Trimestre 1', 'INF', 'TODOS', '1er Trimestre', obtenerGestionDocs_() + '-05-15', 'SÍ', 'Informe cuali-cuantitativo de avance y casos especiales']
   ];
   for (var p = 0; p < plazosIniciales.length; p++) {
     hojaPlazos.appendRow(plazosIniciales[p]);
@@ -390,14 +402,14 @@ function generarCodigoISO_(ss, nivel, tipoDoc) {
   var correlativoStr = ('0000' + correlativo).slice(-4);
   var nCode = (nivel || 'GEN').substring(0, 3).toUpperCase();
   var tCode = (tipoDoc || 'DOC').toUpperCase();
-  return 'CBSC-GD-' + nCode + '-' + tCode + '-2026-' + correlativoStr;
+  return 'CBSC-GD-' + nCode + '-' + tCode + '-' + obtenerGestionDocs_() + '-' + correlativoStr;
 }
 
 /**
  * Genera un hash criptográfico SHA-256 corto para el acuse de entrega (no repudio).
  */
 function generarHashAcuse_(codigoISO, email, timestamp) {
-  var raw = codigoISO + '|' + email + '|' + timestamp + '|CBSC2026';
+  var raw = codigoISO + '|' + email + '|' + timestamp + '|CBSC' + obtenerGestionDocs_();
   var signature = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw);
   var hash = '';
   for (var i = 0; i < 8; i++) {
@@ -545,7 +557,7 @@ function registrarEntregaDocumental(payload) {
         var blob = Utilities.newBlob(bytes, payload.mimeType || 'application/pdf', payload.archivoNombre);
         var carpeta = obtenerCarpetaDestino_(payload.nivel, payload.docenteNombre, payload.tipoDoc);
         var file = carpeta.createFile(blob);
-        file.setDescription('Entrega documental CBSC Ciclo 2026. Docente: ' + payload.docenteNombre + ' | Modalidad: ' + modalidad);
+        file.setDescription('Entrega documental CBSC Ciclo ' + obtenerGestionDocs_() + '. Docente: ' + payload.docenteNombre + ' | Modalidad: ' + modalidad);
         archivoUrl = file.getUrl();
         archivoNombre = file.getName();
       } catch(eDrive) {
@@ -696,7 +708,7 @@ function obtenerMisEntregas(emailSolicitado) {
           conRetraso: 0,
           tasaPuntualidad: 100,
           tasaAprobacion: 100,
-          distintivo: '🌟 Docente CBSC 2026',
+          distintivo: '🌟 Docente CBSC ' + obtenerGestionDocs_(),
           reconocimientoFinAno: {
             clasificadoCarta: false,
             clasificadoDiploma: false,
@@ -885,7 +897,7 @@ function revisarDocumento(idEntrega, nuevoEstado, observaciones, notificarDocent
             + '<small style="color:#64748b;">Revisado por: ' + emailRevisor + ' &middot; ' + ahora + '</small>'
             + '</div>'
             + (observaciones ? '<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:14px;margin:16px 0;font-size:13px;color:#92400e;"><strong>Comentarios / Observaciones de Dirección:</strong><br/>' + observaciones + '</div>' : '')
-            + '<p style="font-size:11px;color:#9ca3af;margin-top:20px;text-align:center;">Sistema de Gestión Documental ISO 9001 · Ciclo 2026</p>'
+            + '<p style="font-size:11px;color:#9ca3af;margin-top:20px;text-align:center;">Sistema de Gestión Documental ISO 9001 · Ciclo ' + obtenerGestionDocs_() + '</p>'
             + '</div></div>';
 
           GmailApp.sendEmail(docEmail, asunto, 'Dictamen y comentarios de entrega: ' + nuevoEstado + ' - ' + observaciones, {
@@ -975,7 +987,7 @@ function generarAcuseReciboDoc(idEntrega) {
 
 /**
  * Genera el documento oficial de Reconocimiento de Fin de Año en Google Docs:
- * - Diploma de Honor a la Excelencia Curricular CBSC 2026 (100% puntualidad perfecta)
+ * - Diploma de Honor a la Excelencia Curricular CBSC (100% puntualidad perfecta)
  * - Carta Oficial de Cumplimiento Curricular ISO 9001 (>= 90% puntualidad)
  * Diseñado para entrega y emisión oficial en Diciembre 2026 con seguimiento de avance en tiempo real.
  */
@@ -1016,7 +1028,7 @@ function generarReconocimientoFinDeAno(tipo, emailSolicitado) {
     var hoy = new Date();
     var mesActual = hoy.getMonth(); // 11 = Diciembre
     var esDiciembre = (mesActual === 11);
-    var anio = hoy.getFullYear() || 2026;
+    var anio = hoy.getFullYear() || parseInt(obtenerGestionDocs_(), 10);
 
     var tituloDoc = esDiploma 
       ? 'CBSC_Diploma_Excelencia_' + anio + '_' + emailDoc.split('@')[0]
@@ -1147,7 +1159,7 @@ function obtenerMetricasDocumentales() {
       fueraDePlazo: 0,
       porTipo: {},
       porNivel: { 'Inicial': 0, 'Primaria': 0, 'Secundaria': 0 },
-      // Estadísticas motivacionales CBSC 2026
+      // Estadísticas motivacionales CBSC
       tasaPuntualidad: 100,
       tasaAprobacion: 100,
       nivelMadurezISO: 'Nivel Diamante ISO (Excelencia y Rigor Institucional)',
@@ -1944,7 +1956,7 @@ function obtenerEstadoTriggerNotificaciones() {
 }
 
 // ============================================================================
-// MÓDULO: REVISIÓN FÍSICA DE CARPETA PEDAGÓGICA OFICIAL (CBSC 2026)
+// MÓDULO: REVISIÓN FÍSICA DE CARPETA PEDAGÓGICA OFICIAL (CBSC)
 // ============================================================================
 var HOJA_CARPETAS_FISICAS = '_REVISION_FISICA_CARPETAS';
 
@@ -2607,7 +2619,7 @@ function registrarRevisionCarpetaFisica(payload) {
           return '<tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;font-size:12px;">' + num + '. ' + label + '</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-size:12px;">' + ico + '</td></tr>';
         };
 
-        var asunto = '📋 Dictamen Oficial: Carpeta Pedagógica Física CBSC 2026 — ' + estadoTxt;
+        var asunto = '📋 Dictamen Oficial: Carpeta Pedagógica Física CBSC ' + obtenerGestionDocs_() + ' — ' + estadoTxt;
         var cuerpoHtml = '<div style="font-family:Arial,sans-serif;max-width:650px;margin:0 auto;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">'
           + '<div style="background:linear-gradient(135deg,#0A2540 0%,#1e40af 100%);padding:22px 24px;text-align:center;color:#fff;">'
           + '<h1 style="color:#D4AF37;font-size:18px;margin:0 0 4px 0;letter-spacing:1px;">COLEGIO BRITÁNICO SANTA CRUZ</h1>'
@@ -2660,7 +2672,7 @@ function registrarRevisionCarpetaFisica(payload) {
 
           + (payload.observaciones ? '<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:12px;margin:14px 0;font-size:12px;color:#92400e;"><strong>Orientaciones / Observaciones:</strong> ' + payload.observaciones + '</div>' : '')
           + (payload.fechaSubsanacion ? '<p style="font-size:12px;color:#dc2626;font-weight:bold;">⚠️ Fecha Límite de Complementación / Subsanación: ' + payload.fechaSubsanacion + '</p>' : '')
-          + '<p style="font-size:11px;color:#94a3b8;margin-top:20px;text-align:center;">Constancia Digital SHA-256: <code>' + hashConstancia + '</code><br/>Sistema de Gestión y Entrega Documental ISO 9001 · CBSC 2026</p>'
+          + '<p style="font-size:11px;color:#94a3b8;margin-top:20px;text-align:center;">Constancia Digital SHA-256: <code>' + hashConstancia + '</code><br/>Sistema de Gestión y Entrega Documental ISO 9001 · CBSC ' + obtenerGestionDocs_() + '</p>'
           + '</div></div>';
 
         GmailApp.sendEmail(payload.docenteEmail, asunto, 'Dictamen Oficial de Carpeta Pedagógica: ' + estadoTxt, {

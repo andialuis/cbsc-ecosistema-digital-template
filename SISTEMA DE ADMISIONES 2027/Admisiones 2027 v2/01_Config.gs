@@ -21,6 +21,24 @@ const EMAIL_SISTEMA_DEFAULT    = "info@tu-colegio.edu.bo";
 const DEFAULT_PERIODO_ETIQUETA = "ADM27";
 const DEFAULT_ANIO_PROCESO     = "2027";
 
+function getAdmisionesAnioProceso_() {
+  try {
+    var p = PropertiesService.getScriptProperties().getProperty("ADMISIONES_ANIO_PROCESO");
+    if (p && /^20\d{2}$/.test(String(p).trim())) return String(p).trim();
+  } catch (e) {}
+  return DEFAULT_ANIO_PROCESO;
+}
+
+function getAdmisionesPeriodoEtiqueta_() {
+  try {
+    var p = PropertiesService.getScriptProperties().getProperty("ADMISIONES_PERIODO_ETIQUETA");
+    if (p && String(p).trim()) return String(p).trim();
+  } catch (e) {}
+  var anio = getAdmisionesAnioProceso_();
+  if (anio === DEFAULT_ANIO_PROCESO) return DEFAULT_PERIODO_ETIQUETA;
+  return "ADM" + anio.slice(-2);
+}
+
 const ZONA_HORARIA = "America/La_Paz";
 
 /** Duraciones estándar de bloques de agenda (minutos) */

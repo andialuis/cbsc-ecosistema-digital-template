@@ -1,3 +1,6 @@
+function obtenerGestionCit_() {
+  return (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+}
 /**
  * ============================================================================
  * COLEGIO BRITÁNICO SANTA CRUZ - SISTEMA DE CITACIONES Y ENTREVISTAS FAMILIARES
@@ -10,14 +13,14 @@
 
 var CONFIG_CITACIONES = {
   INSTITUCION: "Colegio Británico Santa Cruz",
-  GESTION: "2026",
+  GESTION: obtenerGestionCit_(),
   TIMEZONE: "America/La_Paz",
   PADRON_ID: "TU_GOOGLE_ID_AQUI",
-  HOJA_CITACIONES: "_CITACIONES_ENTREVISTAS_2026",
-  HOJA_MINUTAS: "_MINUTAS_ACUERDOS_FAMILIAS_2026",
-  HOJA_ARCHIVO_DOCENTE: "_ARCHIVO_DOCENTE_AGENDA_2026",
-  HOJA_FILE_ESTUDIANTE: "_FILE_ESTUDIANTE_AGENDA_2026",
-  CARPETA_RAIZ_DRIVE: "CBSC_CITACIONES_AGENDA_ESCOLAR_2026"
+  HOJA_CITACIONES: "_CITACIONES_ENTREVISTAS_" + obtenerGestionCit_(),
+  HOJA_MINUTAS: "_MINUTAS_ACUERDOS_FAMILIAS_" + obtenerGestionCit_(),
+  HOJA_ARCHIVO_DOCENTE: "_ARCHIVO_DOCENTE_AGENDA_" + obtenerGestionCit_(),
+  HOJA_FILE_ESTUDIANTE: "_FILE_ESTUDIANTE_AGENDA_" + obtenerGestionCit_(),
+  CARPETA_RAIZ_DRIVE: "CBSC_CITACIONES_AGENDA_ESCOLAR_" + obtenerGestionCit_()
 };
 
 /**
@@ -415,7 +418,7 @@ function guardarEvidenciaAgendaEnDriveDoble_(imagenBase64, mimeType, infoMeta) {
     var mime = mimeType || "image/jpeg";
     var ext = mime.indexOf("png") !== -1 ? ".png" : ".jpg";
 
-    var nombreArchivo = "AGENDA_" + (infoMeta.fechaCita || "2026") + "_" +
+    var nombreArchivo = "AGENDA_" + (infoMeta.fechaCita || CONFIG_CITACIONES.GESTION) + "_" +
       String(infoMeta.curso || "CURSO").replace(/[^a-zA-Z0-9]/g, "_") + "_" +
       String(infoMeta.estudiante || "ESTUDIANTE").replace(/[^a-zA-Z0-9]/g, "_").substring(0, 28) + "_" +
       (infoMeta.idCitacion || "CIT") + ext;
@@ -795,7 +798,7 @@ function parsearTextoAgendaHeuristico_(texto, hoyIso, cursoPista) {
   if (mFecha) {
     var d = parseInt(mFecha[1], 10);
     var m = parseInt(mFecha[2], 10);
-    var y = mFecha[3] ? parseInt(mFecha[3], 10) : 2026;
+    var y = mFecha[3] ? parseInt(mFecha[3], 10) : parseInt(CONFIG_CITACIONES.GESTION, 10);
     if (y < 100) y += 2000;
     if (d >= 1 && d <= 31 && m >= 1 && m <= 12) {
       fechaCita = y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d;

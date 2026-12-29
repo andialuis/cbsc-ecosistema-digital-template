@@ -468,7 +468,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-xs font-bold text-gray-500 uppercase tracking-wider"><i class="fas fa-calendar-alt text-blue-600"></i> Periodo:</span>
                     <select id="selectPeriodoDashboard" onchange="cambiarPeriodoDashboard()" class="text-xs font-bold bg-gray-50 text-blue-900 border border-blue-300 rounded-lg px-3 py-2 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
-                        <option value="ACUMULADO_2026">Gestión Anual Acumulada 2026</option>
+                        <option value="ACUMULADO">Gestión Anual Acumulada</option>
                     </select>
                 </div>
 
@@ -1139,7 +1139,7 @@
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-xs font-bold text-gray-700 mb-1">Descripción / Encabezado</label>
-                            <input type="text" id="admAulaDesc" placeholder="Aula Virtual Oficial - Gestión Escolar CBSC 2026" class="w-full text-xs p-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-gray-50">
+                            <input type="text" id="admAulaDesc" placeholder="Aula Virtual Oficial - Gestión Escolar CBSC" class="w-full text-xs p-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-gray-50">
                         </div>
                     </div>
                     <div class="pt-3 flex justify-end">
@@ -1560,7 +1560,10 @@
         let datosPeriodoCompleto = null;
         let filtroNivelActivo = 'TODOS';
         let textoBusquedaActivo = '';
-        let periodoActivo = 'ACUMULADO_2026';
+        let gestionActivaUI = String(window.CBSC_GESTION_ACTIVA || '2027');
+  let periodoActivo = 'ACUMULADO_' + gestionActivaUI;
+  function esClaveAcumuladoUI_(k) { return /^ACUMULADO(_\d{4})?$/.test(String(k || '').trim()); }
+  function claveAcumuladoUI_() { return 'ACUMULADO_' + gestionActivaUI; }
         let categoriaActiva = 'EFICIENCIA'; // 'EFICIENCIA' o 'VOLUMEN'
 
         const SUPERVISORES_EXCLUIDOS = [
@@ -1663,7 +1666,8 @@
             actualizarSelectorPeriodos(resp.mesesDisponibles, resp.mesActivo);
 
             // Actualizar títulos de periodo
-            var nombrePer = resp.nombrePeriodo || "Gestión Anual 2026";
+            if (resp && resp.gestionActiva) { gestionActivaUI = String(resp.gestionActiva); if (esClaveAcumuladoUI_(periodoActivo)) periodoActivo = claveAcumuladoUI_(); }
+      var nombrePer = resp.nombrePeriodo || ("Gestión Anual " + gestionActivaUI);
             document.getElementById('podioTituloPeriodo').innerText = nombrePer;
             document.getElementById('graficoPeriodoTag').innerText = nombrePer;
             document.getElementById('galeriaPeriodoTexto').innerText = nombrePer;
@@ -1704,7 +1708,7 @@
         function normalizarClaveMes(m) {
             if (!m) return "";
             var str = String(m).trim();
-            if (str === "ACUMULADO_2026") return "ACUMULADO_2026";
+            if (esClaveAcumuladoUI_(str)) return claveAcumuladoUI_();
             var match = str.match(/^(\d{4})[-/](\d{1,2})/);
             if (match) return match[1] + '-' + match[2].padStart(2, '0');
             var match2 = str.match(/^(\d{1,2})[-/](\d{4})/);
@@ -1729,7 +1733,7 @@
             var esDiciembre = (mesActualNum === 12);
 
             // 1. Gestión Anual Acumulada
-            if (clave === 'ACUMULADO_2026') {
+            if (esClaveAcumuladoUI_(clave)) {
                 if (esDiciembre) {
                     return {
                         habilitado: true,
@@ -1820,14 +1824,14 @@
             var mesesUnicos = new Set();
             (mesesDisponibles || []).forEach(function(m) {
                 var norm = normalizarClaveMes(m);
-                if (norm && norm !== "ACUMULADO_2026" && norm.startsWith("2026-") && norm.length === 7) {
-                    if (norm === "2026-01" || norm === "2026-12") return; // Enero (sin clases) y Diciembre (vacaciones) excluidos
+                if (norm && !esClaveAcumuladoUI_(norm) && norm.startsWith(gestionActivaUI + "-") && norm.length === 7) {
+                    if (/-01$|-12$/.test(norm)) return; // Enero (sin clases) y Diciembre (vacaciones) excluidos
                     mesesUnicos.add(norm);
                 }
             });
 
             // Asegurar Gestión Anual Acumulada primero
-            html += '<option value="ACUMULADO_2026">Gestión Anual Acumulada 2026</option>';
+            html += '<option value="ACUMULADO">Gestión Anual Acumulada</option>';
 
             // Agregar meses ordenados descendente (Octubre 2026, Septiembre 2026, ..., Febrero 2026)
             Array.from(mesesUnicos).sort().reverse().forEach(function(m) {
@@ -2074,7 +2078,7 @@
                     btnHeader.classList.remove('hidden');
                     if (estadoRecon.tipo === 'CARTA') {
                         btnHeader.innerHTML = '<i class="fas fa-envelope-open-text"></i> Cartas de Reconocimiento';
-                        btnHeader.title = "Ver cartas oficiales de reconocimiento y estímulo docente de la gestión 2026";
+                        btnHeader.title = "Ver cartas oficiales de reconocimiento y estímulo docente de la gestión activa";
                         btnHeader.className = "bg-purple-900 hover:bg-purple-950 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs shadow flex items-center gap-1.5 transition cursor-pointer";
                     } else {
                         btnHeader.innerHTML = '<i class="fas fa-award"></i> Diplomas de Honor';
@@ -2494,8 +2498,8 @@
             var doc = todosLosDocentesMemoria.find(d => d.correo.toLowerCase() === email.toLowerCase());
             if (!doc) return;
 
-            var periodoNom = (datosPeriodoCompleto && datosPeriodoCompleto.nombrePeriodo) ? datosPeriodoCompleto.nombrePeriodo : "Gestión 2026";
-            var esAnual = (datosPeriodoCompleto && datosPeriodoCompleto.mesActivo === "ACUMULADO_2026");
+            var periodoNom = (datosPeriodoCompleto && datosPeriodoCompleto.nombrePeriodo) ? datosPeriodoCompleto.nombrePeriodo : ("Gestión " + gestionActivaUI);
+            var esAnual = (datosPeriodoCompleto && esClaveAcumuladoUI_(datosPeriodoCompleto.mesActivo));
             var esEf = (categoriaActiva === 'EFICIENCIA');
             var medallas = ["🥇", "🥈", "🥉", "🎖️"];
             var puestosTxt = ["PRIMER LUGAR", "SEGUNDO LUGAR", "TERCER LUGAR", "CUARTO LUGAR — MENCIÓN HONORÍFICA"];
@@ -2518,41 +2522,41 @@
                 if (esAnual && esEf) {
                     if (esDiciembre) {
                         tipoKey = "anual_mencion_eficiencia";
-                        titulo = "MENCIÓN HONORÍFICA ANUAL — EFICIENCIA PEDAGÓGICA DESTACADA 2026";
+                        titulo = "MENCIÓN HONORÍFICA ANUAL — EFICIENCIA PEDAGÓGICA DESTACADA " + gestionActivaUI;
                         subtitulo = "Distinción Oficial al Desempeño y Calidad Didáctica Sobresaliente";
                         cuerpo = "Por haber demostrado un destacado compromiso pedagógico y alta calidad didáctica promedio por aula a lo largo de todo el ciclo escolar 2026 en el Ecosistema Virtual del Colegio Británico Santa Cruz.";
                         tagTipo = "MENCIÓN HONORÍFICA ANUAL · EFICIENCIA PEDAGÓGICA";
                         estiloClase = "estilo-anual-eficiencia";
-                        selloTexto = "MENCIÓN DE HONOR · CBSC 2026";
+                        selloTexto = "MENCIÓN DE HONOR · CBSC " + gestionActivaUI;
                         selloIcono = "🎖️";
                     } else {
                         tipoKey = "carta_mencion_anual_eficiencia";
-                        titulo = "CARTA OFICIAL DE RECONOCIMIENTO — MENCIÓN HONORÍFICA 2026";
+                        titulo = "CARTA OFICIAL DE RECONOCIMIENTO — MENCIÓN HONORÍFICA " + gestionActivaUI;
                         subtitulo = "Comunicación de Avance al Corte de " + periodoNom + " · Mención de Honor al Desempeño";
-                        cuerpo = "Por su loable desempeño pedagógico y constancia en el aula virtual evidenciados durante el avance acumulado de la gestión 2026 en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento con MENCIÓN HONORÍFICA (4º Lugar) para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico.";
-                        tagTipo = "CARTA DE RECONOCIMIENTO · MENCIÓN HONORÍFICA 2026";
+                        cuerpo = "Por su loable desempeño pedagógico y constancia en el aula virtual evidenciados durante el avance acumulado de la gestión activa en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento con MENCIÓN HONORÍFICA (4º Lugar) para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico.";
+                        tagTipo = "CARTA DE RECONOCIMIENTO · MENCIÓN HONORÍFICA " + gestionActivaUI;
                         estiloClase = "estilo-carta-formal";
-                        selloTexto = "MENCIÓN DE HONOR · CBSC 2026";
+                        selloTexto = "MENCIÓN DE HONOR · CBSC " + gestionActivaUI;
                         selloIcono = "🎖️";
                     }
                 } else if (esAnual && !esEf) {
                     if (esDiciembre) {
                         tipoKey = "anual_mencion_puntaje";
-                        titulo = "MENCIÓN HONORÍFICA ANUAL — TRAYECTORIA Y PRODUCCIÓN DIGITAL 2026";
+                        titulo = "MENCIÓN HONORÍFICA ANUAL — TRAYECTORIA Y PRODUCCIÓN DIGITAL " + gestionActivaUI;
                         subtitulo = "Distinción Institucional a la Constancia y Producción Docente Sobresaliente";
                         cuerpo = "Por su destacada labor, dinamismo y significativo volumen de actividades formativas y retroalimentación acumuladas a lo largo de todo el año escolar 2026 en la comunidad educativa del Colegio Británico Santa Cruz.";
                         tagTipo = "MENCIÓN HONORÍFICA ANUAL · PUNTAJE TOTAL";
                         estiloClase = "estilo-anual-puntaje";
-                        selloTexto = "MENCIÓN DE HONOR · CBSC 2026";
+                        selloTexto = "MENCIÓN DE HONOR · CBSC " + gestionActivaUI;
                         selloIcono = "🎖️";
                     } else {
                         tipoKey = "carta_mencion_anual_puntaje";
-                        titulo = "CARTA OFICIAL DE RECONOCIMIENTO — MENCIÓN HONORÍFICA 2026";
+                        titulo = "CARTA OFICIAL DE RECONOCIMIENTO — MENCIÓN HONORÍFICA " + gestionActivaUI;
                         subtitulo = "Comunicación de Avance al Corte de " + periodoNom + " · Mención de Honor al Esfuerzo Global";
-                        cuerpo = "Por su constancia, dedicación y volumen de interacción formativa evidenciados durante el avance acumulado de la gestión 2026 en el Colegio Británico Santa Cruz. Se confiere la presente Carta de Reconocimiento con MENCIÓN HONORÍFICA (4º Lugar) por su destacada labor pedagógica.";
-                        tagTipo = "CARTA DE RECONOCIMIENTO · MENCIÓN HONORÍFICA 2026";
+                        cuerpo = "Por su constancia, dedicación y volumen de interacción formativa evidenciados durante el avance acumulado de la gestión activa en el Colegio Británico Santa Cruz. Se confiere la presente Carta de Reconocimiento con MENCIÓN HONORÍFICA (4º Lugar) por su destacada labor pedagógica.";
+                        tagTipo = "CARTA DE RECONOCIMIENTO · MENCIÓN HONORÍFICA " + gestionActivaUI;
                         estiloClase = "estilo-carta-formal";
-                        selloTexto = "MENCIÓN DE HONOR · CBSC 2026";
+                        selloTexto = "MENCIÓN DE HONOR · CBSC " + gestionActivaUI;
                         selloIcono = "🎖️";
                     }
                 } else if (!esAnual && esEf) {
@@ -2577,41 +2581,41 @@
             } else if (esAnual && esEf) {
                 if (esDiciembre) {
                     tipoKey = "anual_eficiencia";
-                    titulo = "DIPLOMA DE HONOR ANUAL — MAESTRÍA EN EFICIENCIA PEDAGÓGICA 2026";
+                    titulo = "DIPLOMA DE HONOR ANUAL — MAESTRÍA EN EFICIENCIA PEDAGÓGICA " + gestionActivaUI;
                     subtitulo = "Máxima Condecoración a la Eficacia y Calidad Didáctica Continua";
                     cuerpo = "Por haber demostrado una maestría pedagógica sostenida a lo largo de todo el ciclo escolar 2026, alcanzando el más alto estándar de eficiencia y calidad didáctica promedio por aula en el Ecosistema Virtual del Colegio Británico Santa Cruz.";
                     tagTipo = "HONOR ANUAL CONTINUO · EFICIENCIA PEDAGÓGICA";
                     estiloClase = "estilo-anual-eficiencia";
-                    selloTexto = "GRAN SELLO RECTORAL · CBSC 2026";
+                    selloTexto = "GRAN SELLO RECTORAL · CBSC " + gestionActivaUI;
                     selloIcono = "👑";
                 } else {
                     tipoKey = "carta_reconocimiento_anual_eficiencia";
-                    titulo = "CARTA OFICIAL DE RECONOCIMIENTO Y ESTÍMULO INSTITUCIONAL 2026";
+                    titulo = "CARTA OFICIAL DE RECONOCIMIENTO Y ESTÍMULO INSTITUCIONAL " + gestionActivaUI;
                     subtitulo = "Comunicación de Avance al Corte de " + periodoNom + " · Exhortación al Cierre de Gestión";
-                    cuerpo = "Por su destacado desempeño pedagógico, optimización didáctica y constancia en el aula virtual evidenciadas durante el avance acumulado de la gestión 2026 en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento y Estímulo para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico, a fin de alcanzar el solemne Diploma de Honor Anual Definitivo en el Acto de Clausura en Diciembre 2026.";
-                    tagTipo = "CARTA DE RECONOCIMIENTO Y ESTÍMULO 2026";
+                    cuerpo = "Por su destacado desempeño pedagógico, optimización didáctica y constancia en el aula virtual evidenciadas durante el avance acumulado de la gestión activa en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento y Estímulo para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico, a fin de alcanzar el solemne Diploma de Honor Anual Definitivo en el Acto de Clausura en Diciembre 2026.";
+                    tagTipo = "CARTA DE RECONOCIMIENTO Y ESTÍMULO " + gestionActivaUI;
                     estiloClase = "estilo-carta-formal";
-                    selloTexto = "AVANCE DE GESTIÓN · CBSC 2026";
+                    selloTexto = "AVANCE DE GESTIÓN · CBSC " + gestionActivaUI;
                     selloIcono = "✉️";
                 }
             } else if (esAnual && !esEf) {
                 if (esDiciembre) {
                     tipoKey = "anual_puntaje";
-                    titulo = "DIPLOMA DE HONOR ANUAL — MÁXIMA TRAYECTORIA Y PRODUCCIÓN DIGITAL 2026";
+                    titulo = "DIPLOMA DE HONOR ANUAL — MÁXIMA TRAYECTORIA Y PRODUCCIÓN DIGITAL " + gestionActivaUI;
                     subtitulo = "Premio Institucional de Honor a la Dedicación y Compromiso Docente Anual";
                     cuerpo = "Por su incomparable dedicación, constancia y extraordinario volumen de actividades didácticas y retroalimentación acumuladas a lo largo de todo el año escolar 2026, erigiéndose en baluarte pedagógico de nuestra comunidad educativa.";
                     tagTipo = "HONOR ANUAL CONTINUO · PUNTAJE TOTAL";
                     estiloClase = "estilo-anual-puntaje";
-                    selloTexto = "MÁXIMA TRAYECTORIA · CBSC 2026";
+                    selloTexto = "MÁXIMA TRAYECTORIA · CBSC " + gestionActivaUI;
                     selloIcono = "🏆";
                 } else {
                     tipoKey = "carta_reconocimiento_anual_puntaje";
-                    titulo = "CARTA OFICIAL DE RECONOCIMIENTO Y ESTÍMULO INSTITUCIONAL 2026";
+                    titulo = "CARTA OFICIAL DE RECONOCIMIENTO Y ESTÍMULO INSTITUCIONAL " + gestionActivaUI;
                     subtitulo = "Comunicación de Avance al Corte de " + periodoNom + " · Exhortación al Cierre de Gestión";
-                    cuerpo = "Por su constancia, dinamismo y volumen de interacción formativa evidenciados durante el avance acumulado de la gestión 2026 en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento y Estímulo para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico, a fin de alcanzar el solemne Diploma de Honor Anual Definitivo en el Acto de Clausura en Diciembre 2026.";
-                    tagTipo = "CARTA DE RECONOCIMIENTO Y ESTÍMULO 2026";
+                    cuerpo = "Por su constancia, dinamismo y volumen de interacción formativa evidenciados durante el avance acumulado de la gestión activa en el Colegio Británico Santa Cruz. Conforme a las directrices institucionales, se confiere la presente Carta de Reconocimiento y Estímulo para exhortarle a continuar con el mismo entusiasmo y compromiso didáctico, a fin de alcanzar el solemne Diploma de Honor Anual Definitivo en el Acto de Clausura en Diciembre 2026.";
+                    tagTipo = "CARTA DE RECONOCIMIENTO Y ESTÍMULO " + gestionActivaUI;
                     estiloClase = "estilo-carta-formal";
-                    selloTexto = "AVANCE DE GESTIÓN · CBSC 2026";
+                    selloTexto = "AVANCE DE GESTIÓN · CBSC " + gestionActivaUI;
                     selloIcono = "✉️";
                 }
             } else if (!esAnual && esEf) {
@@ -2634,7 +2638,7 @@
                 selloIcono = "🚀";
             }
 
-            var prefijoId = esAnual ? (esDiciembre ? "ANUAL-2026" : "CARTA-2026") : "MES";
+            var prefijoId = esAnual ? (esDiciembre ? ("ANUAL-" + gestionActivaUI) : ("CARTA-" + gestionActivaUI)) : "MES";
             var certSintetico = {
                 id: "CBSC-" + prefijoId + "-" + (esEf ? "EFIC" : "PUNT") + "-" + nivelStr.slice(0,3).toUpperCase() + "-P" + puesto + "-" + doc.correo.split('@')[0].toUpperCase(),
                 tipoDocumento: esCarta ? "CARTA" : "DIPLOMA",
@@ -2842,8 +2846,8 @@
             var modal = document.getElementById('modalGaleriaDiplomas');
             if (!modal) return;
 
-            var perNom = (datosPeriodoCompleto && datosPeriodoCompleto.nombrePeriodo) ? datosPeriodoCompleto.nombrePeriodo : "Gestión 2026";
-            var esAnual = (datosPeriodoCompleto && datosPeriodoCompleto.mesActivo === "ACUMULADO_2026");
+            var perNom = (datosPeriodoCompleto && datosPeriodoCompleto.nombrePeriodo) ? datosPeriodoCompleto.nombrePeriodo : ("Gestión " + gestionActivaUI);
+            var esAnual = (datosPeriodoCompleto && esClaveAcumuladoUI_(datosPeriodoCompleto.mesActivo));
             var esDiciembre = (new Date().getMonth() + 1 === 12);
             var esCarta = (esAnual && !esDiciembre);
 
@@ -2944,7 +2948,7 @@
                 return;
             }
 
-            var periodoNom = (datosPeriodoCompleto && datosPeriodoCompleto.nombrePeriodo) ? datosPeriodoCompleto.nombrePeriodo : "Gestion_2026";
+            var periodoNom = (datosPeriodoCompleto && datosPeriodoCompleto.nombrePeriodo) ? datosPeriodoCompleto.nombrePeriodo : ("Gestion_" + gestionActivaUI);
             var criterio = (categoriaActiva === 'EFICIENCIA') ? "Eficiencia_Promedio_Aula" : "Volumen_Puntaje_Total";
 
             var csv = "\uFEFFPuesto,Usuario,Nombre Completo,Especialidad,Correo Institucional,Nivel,Total Aulas,Tareas Publicadas,Materiales,Anuncios,Puntaje Total,Promedio por Aula,Periodo,Categoria\n";

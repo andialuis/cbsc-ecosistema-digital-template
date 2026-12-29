@@ -976,7 +976,7 @@ function enviarMensajeChatbot(mensajeUsuario, historial) {
     var visitasActivas = CBSC_Storage.leerArraySeguro(props, "CBSC_VISITAS_ACTIVAS", []).length;
 
     var contexto = "Hora actual en Santa Cruz de la Sierra: " + horaSantaCruz + " (UTC-4). " +
-                   "Ciclo lectivo: " + (ajustes.cicloLectivo || "2026") + ". " +
+                   "Ciclo lectivo: " + (ajustes.cicloLectivo || cbscAdminAnioActivo_()) + ". " +
                    "Estudiantes en pasillo actualmente: " + pasesActivos + ". " +
                    "Visitas externas en campus actualmente: " + visitasActivas + ". " +
                    "Usuario que consulta: " + email + ". " +
@@ -1489,7 +1489,7 @@ function cargarAjustesGlobales(props) {
     departamento: "Santa Cruz",
     zonaHoraria: "America/La_Paz",
     zonaHorariaEtiqueta: "Hora Oficial de Bolivia (Sede Santa Cruz de la Sierra, UTC-4)",
-    cicloLectivo: "2026",
+    cicloLectivo: cbscAdminAnioActivo_(),
     dominioInstitucional: "@tu-colegio.edu.bo",
     padronMasterUrl: "https://docs.google.com/spreadsheets/d/" + CBSC_IDS_MAESTROS.LISTA_NUBE_PADRON + "/edit?gid=161399527#gid=161399527",
     emailSoporte: "tecnologia@tu-colegio.edu.bo",
@@ -2692,11 +2692,11 @@ function subirFotoPerfilDocente(payload) {
       try { folder = DriveApp.getFolderById(folderId); } catch (eF) { folder = null; }
     }
     if (!folder) {
-      var iter = DriveApp.getFoldersByName("CBSC_FOTOS_PERFILES_DOCENTES_2026");
+      var iter = DriveApp.getFoldersByName("CBSC_FOTOS_PERFILES_DOCENTES_" + cbscAdminAnioActivo_());
       if (iter.hasNext()) {
         folder = iter.next();
       } else {
-        folder = DriveApp.createFolder("CBSC_FOTOS_PERFILES_DOCENTES_2026");
+        folder = DriveApp.createFolder("CBSC_FOTOS_PERFILES_DOCENTES_" + cbscAdminAnioActivo_());
         try {
           folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
         } catch (eShF) {}
@@ -2833,12 +2833,12 @@ function enviarRecordatorioFormularioPersonal(destinatarios, mensajeOpcional) {
       return { exito: false, mensaje: "Debe especificar al menos un correo destinatario." };
     }
     var formUrl = "https://docs.google.com/forms/d/" + CBSC_IDS_MAESTROS.FORMULARIO_PERFILES_DOCENTES + "/viewform";
-    var asunto = "Colegio Británico Santa Cruz — Actualización de Ficha de Personal 2026";
+    var asunto = "Colegio Británico Santa Cruz — Actualización de Ficha de Personal " + cbscAdminAnioActivo_();
     var cuerpoHtml = `
       <div style="font-family:sans-serif; max-width:600px; margin:0 auto; padding:20px; border:1px solid #E2E8F0; border-radius:10px;">
         <div style="background:#0A2540; color:#FFFFFF; padding:15px; border-radius:8px; text-align:center;">
           <h2 style="margin:0; font-size:18px;">Colegio Británico Santa Cruz</h2>
-          <p style="margin:4px 0 0 0; color:#D4AF37; font-size:13px;">Dirección y Coordinación Académica 2026</p>
+          <p style="margin:4px 0 0 0; color:#D4AF37; font-size:13px;">Dirección y Coordinación Académica</p>
         </div>
         <div style="padding:20px 0; color:#1E293B; line-height:1.6;">
           <p>Estimado(a) docente / personal institucional:</p>
@@ -2888,7 +2888,7 @@ function enviarRecordatorioFormularioPersonal(destinatarios, mensajeOpcional) {
 // Conserva el 100% de los IDs unívocos en Google Drive sin romper ninguna app.
 
 var CBSC_DRIVE_CONFIG = {
-  NOMBRE_RAIZ: "🏛️ CBSC - ECOSISTEMA DIGITAL 2026",
+  NOMBRE_RAIZ: "🏛️ CBSC - ECOSISTEMA DIGITAL " + cbscAdminAnioActivo_(),
   RAMAS: {
     GOBERNANZA: "01_GOBERNANZA_Y_PADRON_CENTRAL",
     ASISTENCIAS: "02_ASISTENCIAS_Y_CENTRO_DE_COMANDO",
@@ -3095,6 +3095,10 @@ function cbscMoverCarpetaSegura(folder, targetFolder, nombreInstitucional) {
  * @param {boolean} incluirAppsScript Si se deben mover también los 17 archivos de Apps Script.
  * @return {Object} Reporte detallado de la reubicación.
  */
+function cbscAdminAnioActivo_() {
+  return (typeof CBSC_ObtenerGestionActiva === "function") ? CBSC_ObtenerGestionActiva() : "2027";
+}
+
 function ejecutarOrganizacionDriveCBSC(incluirAppsScript) {
   if (typeof incluirAppsScript === "undefined") incluirAppsScript = true;
   var inicio = new Date();
@@ -3113,7 +3117,7 @@ function ejecutarOrganizacionDriveCBSC(incluirAppsScript) {
       carpetaRaiz = iterRaiz.next();
     } else {
       carpetaRaiz = DriveApp.createFolder(nombreRaiz);
-      carpetaRaiz.setDescription("Directorio Raíz Institucional del Ecosistema Digital CBSC 2026. Colegio Británico Santa Cruz (Santa Cruz de la Sierra, Bolivia).");
+      carpetaRaiz.setDescription("Directorio Raíz Institucional del Ecosistema Digital CBSC " + cbscAdminAnioActivo_() + ". Colegio Británico Santa Cruz (Santa Cruz de la Sierra, Bolivia).");
     }
 
     var idRaiz = carpetaRaiz.getId();
@@ -3277,22 +3281,22 @@ function ejecutarOrganizacionDriveCBSC(incluirAppsScript) {
     procesarArchivos(archivosGobernanza, fGobernanza, "Gobernanza y Padrón");
 
     // Carpetas del sistema en Gobernanza
-    procesarCarpetasPorNombre("CBSC_BANCO_DE_MEDIOS_2026", fGobernanza, "Banco de Medios CDN");
-    procesarCarpetasPorNombre("_BACKUPS_CBSC_2026", fGobernanza, "Backups de Auditoría");
-    procesarCarpetasPorNombre("_SANDBOX_CBSC_2026", fGobernanza, "Sandbox de Pruebas");
+    procesarCarpetasPorNombre("CBSC_BANCO_DE_MEDIOS_" + cbscAdminAnioActivo_(), fGobernanza, "Banco de Medios CDN");
+    procesarCarpetasPorNombre("_BACKUPS_CBSC_" + cbscAdminAnioActivo_(), fGobernanza, "Backups de Auditoría");
+    procesarCarpetasPorNombre("_SANDBOX_CBSC_" + cbscAdminAnioActivo_(), fGobernanza, "Sandbox de Pruebas");
 
     // =========================================================================
     // B. REUBICACIÓN: ASISTENCIAS, MASTER LEDGER 2026 Y ARCHIVO HISTÓRICO
     // =========================================================================
     // 1. Master Ledger Consolidado 2026 en 02_ASISTENCIAS_Y_CENTRO_DE_COMANDO
-    var masterAsis = [{ id: CBSC_IDS_MAESTROS.MASTER_ASISTENCIAS, nombre: "CBSC_MASTER_ASISTENCIAS_2026 (Consolidado Institucional)" }];
+    var masterAsis = [{ id: CBSC_IDS_MAESTROS.MASTER_ASISTENCIAS, nombre: "CBSC_MASTER_ASISTENCIAS_" + cbscAdminAnioActivo_() + " (Consolidado Institucional)" }];
     procesarArchivos(masterAsis, fAsistencias, "Master Ledger Asistencias");
 
     // 2. Accesos Directos al Master Ledger en cada subrama de nivel
-    asegurarAccesoDirecto(CBSC_IDS_MAESTROS.MASTER_ASISTENCIAS, fSecTM, "📊 CBSC_MASTER_ASISTENCIAS_2026 (Libro Maestro Consolidado)");
-    asegurarAccesoDirecto(CBSC_IDS_MAESTROS.MASTER_ASISTENCIAS, fSecTT, "📊 CBSC_MASTER_ASISTENCIAS_2026 (Libro Maestro Consolidado)");
-    asegurarAccesoDirecto(CBSC_IDS_MAESTROS.MASTER_ASISTENCIAS, fPriTM, "📊 CBSC_MASTER_ASISTENCIAS_2026 (Libro Maestro Consolidado)");
-    asegurarAccesoDirecto(CBSC_IDS_MAESTROS.MASTER_ASISTENCIAS, fPriIniTT, "📊 CBSC_MASTER_ASISTENCIAS_2026 (Libro Maestro Consolidado)");
+    asegurarAccesoDirecto(CBSC_IDS_MAESTROS.MASTER_ASISTENCIAS, fSecTM, "📊 CBSC_MASTER_ASISTENCIAS_" + cbscAdminAnioActivo_() + " (Libro Maestro Consolidado)");
+    asegurarAccesoDirecto(CBSC_IDS_MAESTROS.MASTER_ASISTENCIAS, fSecTT, "📊 CBSC_MASTER_ASISTENCIAS_" + cbscAdminAnioActivo_() + " (Libro Maestro Consolidado)");
+    asegurarAccesoDirecto(CBSC_IDS_MAESTROS.MASTER_ASISTENCIAS, fPriTM, "📊 CBSC_MASTER_ASISTENCIAS_" + cbscAdminAnioActivo_() + " (Libro Maestro Consolidado)");
+    asegurarAccesoDirecto(CBSC_IDS_MAESTROS.MASTER_ASISTENCIAS, fPriIniTT, "📊 CBSC_MASTER_ASISTENCIAS_" + cbscAdminAnioActivo_() + " (Libro Maestro Consolidado)");
 
     // 3. Accesos Directos al Archivo Histórico de 50 Hojas Migradas en cada subrama
     asegurarAccesoDirecto(fHojasMigradas.getId(), fSecTM, "📦 Acceso a Histórico - Hojas Individuales Migradas");
@@ -3376,10 +3380,10 @@ function ejecutarOrganizacionDriveCBSC(incluirAppsScript) {
     procesarArchivos(hojasPriIniTT, fHojasMigradas, "Histórico Asistencia Prim/Ini TT");
 
     // Carpetas de reportes de asistencias
-    procesarCarpetasPorNombre("GESTIÓN_ESCOLAR_2026_DOCS", fReportesAsis, "Reportes PDF Asistencias");
+    procesarCarpetasPorNombre("GESTIÓN_ESCOLAR_" + cbscAdminAnioActivo_() + "_DOCS", fReportesAsis, "Reportes PDF Asistencias");
 
     // Carpeta temporal de asistencias ahora a no conectados
-    procesarCarpetasPorNombre("ASISTENCIAS_CBSC_2026", fNoConectados, "Carpeta Temporal Migrada");
+    procesarCarpetasPorNombre("ASISTENCIAS_CBSC_" + cbscAdminAnioActivo_(), fNoConectados, "Carpeta Temporal Migrada");
 
     // =========================================================================
     // C. REUBICACIÓN: TRAZABILIDAD ACADÉMICA Y HOLÍSTICA
@@ -3391,10 +3395,10 @@ function ejecutarOrganizacionDriveCBSC(incluirAppsScript) {
     procesarArchivos(archivosTrazabilidad, fTrazabilidad, "Trazabilidad Holística");
 
     // Carpetas de Trazabilidad y File Personal del Estudiante
-    procesarCarpetasPorNombre("BORRADORES_HOLISTICOS_2026", fTrazabilidad, "Borradores Holísticos");
-    procesarCarpetasPorNombre("CBSC_FILE_PERSONAL_ESTUDIANTES_2026", fTrazabilidad, "File Personal Estudiantes (Agendas y Actas)");
-    procesarCarpetasPorNombre("Expedientes Trazabilidad - Inicial 2026", fTrazIni, "Expedientes Inicial");
-    procesarCarpetasPorNombre("Informes PDF Nivel Inicial - 2026", fTrazIni, "Informes PDF Inicial");
+    procesarCarpetasPorNombre("BORRADORES_HOLISTICOS_" + cbscAdminAnioActivo_(), fTrazabilidad, "Borradores Holísticos");
+    procesarCarpetasPorNombre("CBSC_FILE_PERSONAL_ESTUDIANTES_" + cbscAdminAnioActivo_(), fTrazabilidad, "File Personal Estudiantes (Agendas y Actas)");
+    procesarCarpetasPorNombre("Expedientes Trazabilidad - Inicial " + cbscAdminAnioActivo_(), fTrazIni, "Expedientes Inicial");
+    procesarCarpetasPorNombre("Informes PDF Nivel Inicial - " + cbscAdminAnioActivo_(), fTrazIni, "Informes PDF Inicial");
 
     // Enlaces institucionales Aula de Apoyo Primaria
     asegurarAccesoDirecto(fAulaApoyo.getId(), fTrazabilidad, "🏫 Expedientes y Diagnósticos - Aula de Apoyo Primaria");
@@ -3430,9 +3434,9 @@ function ejecutarOrganizacionDriveCBSC(incluirAppsScript) {
     asegurarAccesoDirecto("TU_GOOGLE_ID_AQUI", fNormativas, "📢 Protocolo de Comunicación Institucional CBSC");
 
     // Carpetas del sistema documental, circulares y archivo personal docente
-    procesarCarpetasPorNombre("CBSC_CIRCULARES_COMUNICACIONES_2026", fCirculares, "Circulares y Comunicados");
-    procesarCarpetasPorNombre("CBSC_ENTREGAS_DOCUMENTALES_2026", fGestionDoc, "Entregas Documentales ISO");
-    procesarCarpetasPorNombre("CBSC_ARCHIVO_PERSONAL_DOCENTES_2026", fGestionDoc, "Archivo Personal Docentes (Citaciones Agenda)");
+    procesarCarpetasPorNombre("CBSC_CIRCULARES_COMUNICACIONES_" + cbscAdminAnioActivo_(), fCirculares, "Circulares y Comunicados");
+    procesarCarpetasPorNombre("CBSC_ENTREGAS_DOCUMENTALES_" + cbscAdminAnioActivo_(), fGestionDoc, "Entregas Documentales ISO");
+    procesarCarpetasPorNombre("CBSC_ARCHIVO_PERSONAL_DOCENTES_" + cbscAdminAnioActivo_(), fGestionDoc, "Archivo Personal Docentes (Citaciones Agenda)");
 
     // =========================================================================
     // G. REUBICACIÓN: LOS 22 PROYECTOS GOOGLE APPS SCRIPT EN PRODUCCIÓN
@@ -3540,14 +3544,14 @@ function ordenarPestanasHojasMaestrasCBSC() {
     var reglasPadron = [
       // 🔵 Bloque 1: Padrón Maestro y Gobernanza (#0284C7)
       { patterns: ["LISTA DE ESTUDIANTES", "ESTUDIANTES", "PADRON", "ALUMNOS"], color: "#0284C7", headerBg: "#0A2540" },
-      { patterns: ["_TUTORES_CURSOS_2026", "TUTORES", "PERSONAL", "DOCENTES", "DIRECTORIO", "USUARIOS", "MAESTROS"], color: "#0284C7", headerBg: "#0A2540" },
+      { patterns: ["_TUTORES_CURSOS_" + cbscAdminAnioActivo_(), "TUTORES", "PERSONAL", "DOCENTES", "DIRECTORIO", "USUARIOS", "MAESTROS"], color: "#0284C7", headerBg: "#0A2540" },
       { patterns: ["CURSOS", "GRADOS", "CONFIG", "PARAMETROS", "NOVEDADES"], color: "#0284C7", headerBg: "#0A2540" },
       // 🟣 Bloque 2: File Personal del Estudiante, Citaciones y Actas (#7C3AED)
-      { patterns: ["_FILE_ESTUDIANTE_AGENDA_2026"], color: "#7C3AED", headerBg: "#4C1D95" },
-      { patterns: ["_ARCHIVO_DOCENTE_CITACIONES_2026"], color: "#7C3AED", headerBg: "#4C1D95" },
-      { patterns: ["_CITACIONES_ENTREVISTAS_2026"], color: "#7C3AED", headerBg: "#4C1D95" },
-      { patterns: ["_MINUTAS_ACUERDOS_2026"], color: "#7C3AED", headerBg: "#4C1D95" },
-      { patterns: ["_DISPONIBILIDAD_DOCENTE_2026"], color: "#7C3AED", headerBg: "#4C1D95" },
+      { patterns: ["_FILE_ESTUDIANTE_AGENDA_" + cbscAdminAnioActivo_()], color: "#7C3AED", headerBg: "#4C1D95" },
+      { patterns: ["_ARCHIVO_DOCENTE_CITACIONES_" + cbscAdminAnioActivo_()], color: "#7C3AED", headerBg: "#4C1D95" },
+      { patterns: ["_CITACIONES_ENTREVISTAS_" + cbscAdminAnioActivo_()], color: "#7C3AED", headerBg: "#4C1D95" },
+      { patterns: ["_MINUTAS_ACUERDOS_" + cbscAdminAnioActivo_()], color: "#7C3AED", headerBg: "#4C1D95" },
+      { patterns: ["_DISPONIBILIDAD_DOCENTE_" + cbscAdminAnioActivo_()], color: "#7C3AED", headerBg: "#4C1D95" },
       // 🩺 Bloque 3: Salud Escolar y Enfermería (#E11D48)
       { patterns: ["_FICHAS_MEDICAS_OFICIALES"], color: "#E11D48", headerBg: "#881337" },
       { patterns: ["_HISTORIAL_ENFERMERIA_ATENCIONES", "ENFERMERIA"], color: "#E11D48", headerBg: "#881337" },
@@ -4066,7 +4070,7 @@ function provisionarYAuditarEcosistemaSheetsYDrive() {
       reporte.carpetas.verificadas.push({ nombre: nombreRaiz, id: carpetaRaiz.getId(), rol: "Directorio Raíz Institucional" });
     } else {
       carpetaRaiz = DriveApp.createFolder(nombreRaiz);
-      carpetaRaiz.setDescription("Directorio Raíz Institucional del Ecosistema Digital CBSC 2026. Colegio Británico Santa Cruz.");
+      carpetaRaiz.setDescription("Directorio Raíz Institucional del Ecosistema Digital CBSC " + cbscAdminAnioActivo_() + ". Colegio Británico Santa Cruz.");
       reporte.carpetas.creadas.push({ nombre: nombreRaiz, id: carpetaRaiz.getId(), rol: "Directorio Raíz Institucional" });
     }
     props.setProperty("CBSC_DRIVE_ROOT_FOLDER_ID", carpetaRaiz.getId());
@@ -4097,9 +4101,9 @@ function provisionarYAuditarEcosistemaSheetsYDrive() {
     var fObsoletos      = asegurarCarpeta(carpetaRaiz, CBSC_DRIVE_CONFIG.RAMAS.OBSOLETOS, "Archivos Obsoletos y Hojas Migradas");
 
     // 1.2 Subcarpetas en Gobernanza
-    asegurarCarpeta(fGobernanza, "CBSC_BANCO_DE_MEDIOS_2026", "CDN institucional de logotipos y recursos gráficos");
-    asegurarCarpeta(fGobernanza, "_BACKUPS_CBSC_2026", "Copias de seguridad automáticas y auditoría");
-    asegurarCarpeta(fGobernanza, "_SANDBOX_CBSC_2026", "Entorno aislado para homologaciones y pruebas");
+    asegurarCarpeta(fGobernanza, "CBSC_BANCO_DE_MEDIOS_" + cbscAdminAnioActivo_(), "CDN institucional de logotipos y recursos gráficos");
+    asegurarCarpeta(fGobernanza, "_BACKUPS_CBSC_" + cbscAdminAnioActivo_(), "Copias de seguridad automáticas y auditoría");
+    asegurarCarpeta(fGobernanza, "_SANDBOX_CBSC_" + cbscAdminAnioActivo_(), "Entorno aislado para homologaciones y pruebas");
 
     // 1.3 Subcarpetas en Asistencias
     var fSecTM    = asegurarCarpeta(fAsistencias, CBSC_DRIVE_CONFIG.SUBRAMAS_ASISTENCIA.SEC_TM);
@@ -4107,29 +4111,29 @@ function provisionarYAuditarEcosistemaSheetsYDrive() {
     var fPriTM    = asegurarCarpeta(fAsistencias, CBSC_DRIVE_CONFIG.SUBRAMAS_ASISTENCIA.PRI_TM);
     var fPriIniTT = asegurarCarpeta(fAsistencias, CBSC_DRIVE_CONFIG.SUBRAMAS_ASISTENCIA.PRI_INI_TT);
     var fReportesAs = asegurarCarpeta(fAsistencias, CBSC_DRIVE_CONFIG.SUBRAMAS_ASISTENCIA.REPORTES);
-    asegurarCarpeta(fReportesAs, "GESTIÓN_ESCOLAR_2026_DOCS", "Documentación y reportes ejecutivos de asistencia");
+    asegurarCarpeta(fReportesAs, "GESTIÓN_ESCOLAR_" + cbscAdminAnioActivo_() + "_DOCS", "Documentación y reportes ejecutivos de asistencia");
 
     // 1.4 Subcarpetas en Trazabilidad
     var fTrazIni = asegurarCarpeta(fTrazabilidad, CBSC_DRIVE_CONFIG.SUBRAMAS_TRAZABILIDAD.NIVEL_INICIAL);
-    asegurarCarpeta(fTrazabilidad, "BORRADORES_HOLISTICOS_2026", "Borradores pedagógicos y análisis de avance");
-    asegurarCarpeta(fTrazIni, "Expedientes Trazabilidad - Inicial 2026", "Expedientes individualizados Nivel Inicial");
-    asegurarCarpeta(fTrazIni, "Informes PDF Nivel Inicial - 2026", "Informes y boletines oficiales Nivel Inicial");
+    asegurarCarpeta(fTrazabilidad, "BORRADORES_HOLISTICOS_" + cbscAdminAnioActivo_(), "Borradores pedagógicos y análisis de avance");
+    asegurarCarpeta(fTrazIni, "Expedientes Trazabilidad - Inicial " + cbscAdminAnioActivo_(), "Expedientes individualizados Nivel Inicial");
+    asegurarCarpeta(fTrazIni, "Informes PDF Nivel Inicial - " + cbscAdminAnioActivo_(), "Informes y boletines oficiales Nivel Inicial");
 
     // 1.5 Subcarpetas en Convivencia y Salud Escolar
-    var fConvCasos  = asegurarCarpeta(fConvivencia, "01_CONVIVENCIA_Y_EXPEDIENTES_2026", "Actas y expedientes de acuerdos formativos (Ley 548)");
-    asegurarCarpeta(fConvivencia, "02_ENFERMERIA_FICHAS_Y_ATENCIONES_2026", "Atenciones de enfermería y fichas médicas");
+    var fConvCasos  = asegurarCarpeta(fConvivencia, "01_CONVIVENCIA_Y_EXPEDIENTES_" + cbscAdminAnioActivo_(), "Actas y expedientes de acuerdos formativos (Ley 548)");
+    asegurarCarpeta(fConvivencia, "02_ENFERMERIA_FICHAS_Y_ATENCIONES_" + cbscAdminAnioActivo_(), "Atenciones de enfermería y fichas médicas");
 
     // 1.6 Subcarpetas en Infraestructura y Seguridad
-    asegurarCarpeta(fInfraestructura, "01_SISTEMA_DE_ADMISIONES_2027");
+    asegurarCarpeta(fInfraestructura, "01_SISTEMA_DE_ADMISIONES_" + String(parseInt(cbscAdminAnioActivo_(), 10) + 1));
     var fPorteria     = asegurarCarpeta(fInfraestructura, "02_CONTROL_DE_ACCESO_Y_PORTERIA");
-    asegurarCarpeta(fPorteria, "CBSC_Porteria_Fotos_Visitantes_2026", "Fotografías de visitantes y controles de garita");
-    asegurarCarpeta(fInfraestructura, "03_PASE_DE_PASILLO_REGISTROS_2026", "Registros y reportes de pases de pasillo");
-    var fCirculares   = asegurarCarpeta(fInfraestructura, "04_CIRCULARES_Y_COMUNICACIONES_2026");
-    var fCircularesSub= asegurarCarpeta(fCirculares, "CBSC_CIRCULARES_COMUNICACIONES_2026", "Archivos adjuntos y PDFs de comunicados");
-    asegurarCarpeta(fCircularesSub, "Circulares_2026", "Circulares emitidas en 2026");
-    asegurarCarpeta(fCircularesSub, "Comunicados_2026", "Comunicados y avisos institucionales");
-    var fDocentesDocs = asegurarCarpeta(fInfraestructura, "05_GESTION_DOCUMENTAL_ENTREGAS_2026");
-    asegurarCarpeta(fDocentesDocs, "CBSC_ENTREGAS_DOCUMENTALES_2026", "Repositorio de carpetas pedagógicas y PDCs");
+    asegurarCarpeta(fPorteria, "CBSC_Porteria_Fotos_Visitantes_" + cbscAdminAnioActivo_(), "Fotografías de visitantes y controles de garita");
+    asegurarCarpeta(fInfraestructura, "03_PASE_DE_PASILLO_REGISTROS_" + cbscAdminAnioActivo_(), "Registros y reportes de pases de pasillo");
+    var fCirculares   = asegurarCarpeta(fInfraestructura, "04_CIRCULARES_Y_COMUNICACIONES_" + cbscAdminAnioActivo_());
+    var fCircularesSub= asegurarCarpeta(fCirculares, "CBSC_CIRCULARES_COMUNICACIONES_" + cbscAdminAnioActivo_(), "Archivos adjuntos y PDFs de comunicados");
+    asegurarCarpeta(fCircularesSub, "Circulares_" + cbscAdminAnioActivo_(), "Circulares emitidas en " + cbscAdminAnioActivo_());
+    asegurarCarpeta(fCircularesSub, "Comunicados_" + cbscAdminAnioActivo_(), "Comunicados y avisos institucionales");
+    var fDocentesDocs = asegurarCarpeta(fInfraestructura, "05_GESTION_DOCUMENTAL_ENTREGAS_" + cbscAdminAnioActivo_());
+    asegurarCarpeta(fDocentesDocs, "CBSC_ENTREGAS_DOCUMENTALES_" + cbscAdminAnioActivo_(), "Repositorio de carpetas pedagógicas y PDCs");
 
     // 1.7 Subcarpetas en Obsoletos
     asegurarCarpeta(fObsoletos, CBSC_DRIVE_CONFIG.SUBRAMAS_OBSOLETOS.HOJAS_MIGRADAS);
@@ -4228,13 +4232,13 @@ function provisionarYAuditarEcosistemaSheetsYDrive() {
     // 2.2 CBSC_ENTREGA_DOCUMENTOS_2026
     var ssDocs = null;
     try {
-      var itDocs = DriveApp.getFilesByName("CBSC_ENTREGA_DOCUMENTOS_2026");
+      var itDocs = DriveApp.getFilesByName("CBSC_ENTREGA_DOCUMENTOS_" + cbscAdminAnioActivo_());
       if (itDocs.hasNext()) {
         ssDocs = SpreadsheetApp.open(itDocs.next());
-        reporte.hojasCalculo.verificadas.push({ nombre: "CBSC_ENTREGA_DOCUMENTOS_2026", id: ssDocs.getId() });
+        reporte.hojasCalculo.verificadas.push({ nombre: "CBSC_ENTREGA_DOCUMENTOS_" + cbscAdminAnioActivo_(), id: ssDocs.getId() });
       } else {
-        ssDocs = SpreadsheetApp.create("CBSC_ENTREGA_DOCUMENTOS_2026");
-        reporte.hojasCalculo.creadas.push({ nombre: "CBSC_ENTREGA_DOCUMENTOS_2026", id: ssDocs.getId() });
+        ssDocs = SpreadsheetApp.create("CBSC_ENTREGA_DOCUMENTOS_" + cbscAdminAnioActivo_());
+        reporte.hojasCalculo.creadas.push({ nombre: "CBSC_ENTREGA_DOCUMENTOS_" + cbscAdminAnioActivo_(), id: ssDocs.getId() });
       }
       props.setProperty("DOCS_SS_ID", ssDocs.getId());
 
@@ -4263,22 +4267,22 @@ function provisionarYAuditarEcosistemaSheetsYDrive() {
         "ACCIONES_COMPLEMENTARIAS", "REVISOR_NOMBRE", "REVISOR_EMAIL", "HASH_CONSTANCIA"
       ], "#0A2540", "#C084FC");
 
-      cbscMoverArchivoSeguro(DriveApp.getFileById(ssDocs.getId()), fDocentesDocs, "CBSC_ENTREGA_DOCUMENTOS_2026 (Hoja Maestra)");
+      cbscMoverArchivoSeguro(DriveApp.getFileById(ssDocs.getId()), fDocentesDocs, "CBSC_ENTREGA_DOCUMENTOS_" + cbscAdminAnioActivo_() + " (Hoja Maestra)");
 
     } catch(eDocs) {
-      reporte.hojasCalculo.errores.push({ nombre: "CBSC_ENTREGA_DOCUMENTOS_2026", error: eDocs.message });
+      reporte.hojasCalculo.errores.push({ nombre: "CBSC_ENTREGA_DOCUMENTOS_" + cbscAdminAnioActivo_(), error: eDocs.message });
     }
 
     // 2.3 CBSC_CONVIVENCIA_FALTAS_2026
     var ssFaltas = null;
     try {
-      var itFaltas = DriveApp.getFilesByName("CBSC_CONVIVENCIA_FALTAS_2026");
+      var itFaltas = DriveApp.getFilesByName("CBSC_CONVIVENCIA_FALTAS_" + cbscAdminAnioActivo_());
       if (itFaltas.hasNext()) {
         ssFaltas = SpreadsheetApp.open(itFaltas.next());
-        reporte.hojasCalculo.verificadas.push({ nombre: "CBSC_CONVIVENCIA_FALTAS_2026", id: ssFaltas.getId() });
+        reporte.hojasCalculo.verificadas.push({ nombre: "CBSC_CONVIVENCIA_FALTAS_" + cbscAdminAnioActivo_(), id: ssFaltas.getId() });
       } else {
-        ssFaltas = SpreadsheetApp.create("CBSC_CONVIVENCIA_FALTAS_2026");
-        reporte.hojasCalculo.creadas.push({ nombre: "CBSC_CONVIVENCIA_FALTAS_2026", id: ssFaltas.getId() });
+        ssFaltas = SpreadsheetApp.create("CBSC_CONVIVENCIA_FALTAS_" + cbscAdminAnioActivo_());
+        reporte.hojasCalculo.creadas.push({ nombre: "CBSC_CONVIVENCIA_FALTAS_" + cbscAdminAnioActivo_(), id: ssFaltas.getId() });
       }
       props.setProperty("FALTAS_SS_ID", ssFaltas.getId());
 
@@ -4297,22 +4301,22 @@ function provisionarYAuditarEcosistemaSheetsYDrive() {
         "FECHA_HORA", "USUARIO", "ACCION", "DETALLE", "IP_ORIGEN"
       ], "#1E293B", "#94A3B8");
 
-      cbscMoverArchivoSeguro(DriveApp.getFileById(ssFaltas.getId()), fConvCasos, "CBSC_CONVIVENCIA_FALTAS_2026 (Hoja Maestra)");
+      cbscMoverArchivoSeguro(DriveApp.getFileById(ssFaltas.getId()), fConvCasos, "CBSC_CONVIVENCIA_FALTAS_" + cbscAdminAnioActivo_() + " (Hoja Maestra)");
 
     } catch(eFaltas) {
-      reporte.hojasCalculo.errores.push({ nombre: "CBSC_CONVIVENCIA_FALTAS_2026", error: eFaltas.message });
+      reporte.hojasCalculo.errores.push({ nombre: "CBSC_CONVIVENCIA_FALTAS_" + cbscAdminAnioActivo_(), error: eFaltas.message });
     }
 
     // 2.4 CBSC_CIRCULARES_COMUNICACIONES_2026 (CREAR SI FALTA)
     var ssCirculares = null;
     try {
-      var itCirc = DriveApp.getFilesByName("CBSC_CIRCULARES_COMUNICACIONES_2026");
+      var itCirc = DriveApp.getFilesByName("CBSC_CIRCULARES_COMUNICACIONES_" + cbscAdminAnioActivo_());
       if (itCirc.hasNext()) {
         ssCirculares = SpreadsheetApp.open(itCirc.next());
-        reporte.hojasCalculo.verificadas.push({ nombre: "CBSC_CIRCULARES_COMUNICACIONES_2026", id: ssCirculares.getId() });
+        reporte.hojasCalculo.verificadas.push({ nombre: "CBSC_CIRCULARES_COMUNICACIONES_" + cbscAdminAnioActivo_(), id: ssCirculares.getId() });
       } else {
-        ssCirculares = SpreadsheetApp.create("CBSC_CIRCULARES_COMUNICACIONES_2026");
-        reporte.hojasCalculo.creadas.push({ nombre: "CBSC_CIRCULARES_COMUNICACIONES_2026", id: ssCirculares.getId() });
+        ssCirculares = SpreadsheetApp.create("CBSC_CIRCULARES_COMUNICACIONES_" + cbscAdminAnioActivo_());
+        reporte.hojasCalculo.creadas.push({ nombre: "CBSC_CIRCULARES_COMUNICACIONES_" + cbscAdminAnioActivo_(), id: ssCirculares.getId() });
       }
       props.setProperty("SPREADSHEET_CIRCULARES_ID", ssCirculares.getId());
 
@@ -4332,10 +4336,10 @@ function provisionarYAuditarEcosistemaSheetsYDrive() {
         "FECHA_HORA", "USUARIO", "ACCION", "DETALLES", "HASH_VERIFICACION"
       ], "#1E293B", "#94A3B8");
 
-      cbscMoverArchivoSeguro(DriveApp.getFileById(ssCirculares.getId()), fCirculares, "CBSC_CIRCULARES_COMUNICACIONES_2026 (Hoja Maestra)");
+      cbscMoverArchivoSeguro(DriveApp.getFileById(ssCirculares.getId()), fCirculares, "CBSC_CIRCULARES_COMUNICACIONES_" + cbscAdminAnioActivo_() + " (Hoja Maestra)");
 
     } catch(eCirc) {
-      reporte.hojasCalculo.errores.push({ nombre: "CBSC_CIRCULARES_COMUNICACIONES_2026", error: eCirc.message });
+      reporte.hojasCalculo.errores.push({ nombre: "CBSC_CIRCULARES_COMUNICACIONES_" + cbscAdminAnioActivo_(), error: eCirc.message });
     }
 
     // =========================================================================
@@ -4344,17 +4348,17 @@ function provisionarYAuditarEcosistemaSheetsYDrive() {
     var masterLedgerId = "TU_GOOGLE_ID_AQUI";
     try {
       var ssLedger = SpreadsheetApp.openById(masterLedgerId);
-      reporte.hojasCalculo.verificadas.push({ nombre: "CBSC_MASTER_ASISTENCIAS_2026", id: masterLedgerId, pestanas: ssLedger.getSheets().map(function(s){ return s.getName(); }) });
-      cbscMoverArchivoSeguro(DriveApp.getFileById(masterLedgerId), fAsistencias, "CBSC_MASTER_ASISTENCIAS_2026 (Consolidado Institucional)");
+      reporte.hojasCalculo.verificadas.push({ nombre: "CBSC_MASTER_ASISTENCIAS_" + cbscAdminAnioActivo_(), id: masterLedgerId, pestanas: ssLedger.getSheets().map(function(s){ return s.getName(); }) });
+      cbscMoverArchivoSeguro(DriveApp.getFileById(masterLedgerId), fAsistencias, "CBSC_MASTER_ASISTENCIAS_" + cbscAdminAnioActivo_() + " (Consolidado Institucional)");
     } catch(eLedger) {
-      reporte.hojasCalculo.errores.push({ nombre: "CBSC_MASTER_ASISTENCIAS_2026", id: masterLedgerId, error: eLedger.message });
+      reporte.hojasCalculo.errores.push({ nombre: "CBSC_MASTER_ASISTENCIAS_" + cbscAdminAnioActivo_(), id: masterLedgerId, error: eLedger.message });
     }
 
     var centralSecTTId = "TU_GOOGLE_ID_AQUI";
     try {
       var ssCentralTT = SpreadsheetApp.openById(centralSecTTId);
       reporte.hojasCalculo.verificadas.push({ nombre: "CENTRALIZADOR_SEC_TT", id: centralSecTTId, pestanas: ssCentralTT.getSheets().map(function(s){ return s.getName(); }) });
-      cbscMoverArchivoSeguro(DriveApp.getFileById(centralSecTTId), fSecTT, "CENTRALIZADOR DIRECCION - SECUNDARIA TT 2026");
+      cbscMoverArchivoSeguro(DriveApp.getFileById(centralSecTTId), fSecTT, "CENTRALIZADOR DIRECCION - SECUNDARIA TT " + cbscAdminAnioActivo_());
     } catch(eCentr) {
       reporte.hojasCalculo.errores.push({ nombre: "CENTRALIZADOR_SEC_TT", id: centralSecTTId, error: eCentr.message });
     }
@@ -4363,7 +4367,7 @@ function provisionarYAuditarEcosistemaSheetsYDrive() {
     try {
       var ssIndice = SpreadsheetApp.openById(indiceId);
       reporte.hojasCalculo.verificadas.push({ nombre: "HOJA_INDICE_PERFILES_DOCENTES", id: indiceId, pestanas: ssIndice.getSheets().map(function(s){ return s.getName(); }) });
-      cbscMoverArchivoSeguro(DriveApp.getFileById(indiceId), fGobernanza, "INDICE DE CARPETAS Y PERFILES DOCENTES 2026");
+      cbscMoverArchivoSeguro(DriveApp.getFileById(indiceId), fGobernanza, "INDICE DE CARPETAS Y PERFILES DOCENTES " + cbscAdminAnioActivo_());
     } catch(eInd) {
       reporte.hojasCalculo.errores.push({ nombre: "HOJA_INDICE_PERFILES_DOCENTES", id: indiceId, error: eInd.message });
     }
@@ -4438,13 +4442,13 @@ function exportarPaqueteCompletoEcosistema() {
 
     var paquete = {
       _tipo: "CBSC_ECOSISTEMA_BACKUP_PACKAGE",
-      _version: "2026.1",
+      _version: cbscAdminAnioActivo_() + ".1",
       metadatos: {
         institucion: ajustes.institucion || "Colegio Británico Santa Cruz",
         sede: ajustes.ciudadSede || "Santa Cruz de la Sierra, Bolivia",
         departamento: ajustes.departamento || "Santa Cruz",
         zonaHoraria: "America/La_Paz",
-        cicloLectivo: ajustes.cicloLectivo || "2026",
+        cicloLectivo: ajustes.cicloLectivo || cbscAdminAnioActivo_(),
         fechaExportacion: timestampIso,
         fechaLegible: timestampLegible,
         emisor: (Session.getActiveUser().getEmail() || "admin@tu-colegio.edu.bo"),
@@ -4670,15 +4674,15 @@ function adminActualizarIDRecurso(clave, nuevoId) {
  * @param {number|string} anio Año lectivo de destino.
  * @return {Object} Resultado estructurado.
  */
-function adminEstablecerGestionActiva(anio) {
+function adminEstablecerGestionActiva(anio, fechaInicioOpcional) {
   var email = "";
   try { email = Session.getActiveUser().getEmail(); } catch(e) {}
   if (!esSuperadminEmail(email)) {
     throw new Error("Acceso denegado: Se requieren permisos de Super Administrador.");
   }
-  var res = CBSC_EstablecerGestionActiva(anio);
+  var res = CBSC_EstablecerGestionActiva(anio, fechaInicioOpcional);
   var props = PropertiesService.getScriptProperties();
-  registrarLog(props, "CAMBIO_GESTION_ACTIVA", "Ecosistema", "Gestión activa del ecosistema establecida en: " + anio, "ALERTA");
+  registrarLog(props, "CAMBIO_GESTION_ACTIVA", "Ecosistema", "Gestión activa del ecosistema establecida en: " + anio + (res.propagadoDrive ? " (propagada al manifiesto Drive)" : " (solo local)"), "ALERTA");
   return res;
 }
 

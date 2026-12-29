@@ -95,13 +95,19 @@ if os.path.exists(cfg_py):
     except py_compile.PyCompileError as exc:
         errors.append(f"Python syntax error in scripts/configure_institution.py: {exc}")
 
-# Validate JS syntax on ALL .js files in repository
+# Validate JS/GS syntax on ALL .js and .gs files in repository
+import tempfile
 js_targets = []
+gs_targets = []
 for r_js, d_js, f_js in os.walk(ROOT):
     d_js[:] = sorted([d for d in d_js if d != ".git"])
     for fn_js in sorted(f_js):
+        rel_p = os.path.relpath(os.path.join(r_js, fn_js), ROOT)
         if fn_js.endswith(".js"):
-            js_targets.append(os.path.relpath(os.path.join(r_js, fn_js), ROOT))
+            js_targets.append(rel_p)
+        elif fn_js.endswith(".gs"):
+            gs_targets.append(rel_p)
+
 for rel_js in js_targets:
     full_js = os.path.join(ROOT, rel_js)
     if os.path.exists(full_js):
@@ -109,10 +115,39 @@ for rel_js in js_targets:
         if proc.returncode != 0:
             errors.append(f"JS syntax error in {rel_js}: {proc.stderr.strip()[:200]}")
 
+for rel_gs in gs_targets:
+    full_gs = os.path.join(ROOT, rel_gs)
+    if os.path.exists(full_gs):
+        with tempfile.NamedTemporaryFile(suffix=".js", mode="w", encoding="utf-8", delete=False) as tf:
+            tf.write(open(full_gs, encoding="utf-8", errors="replace").read())
+            tmp_name = tf.name
+        try:
+            proc = subprocess.run(["node", "--check", tmp_name], capture_output=True, text=True)
+            if proc.returncode != 0:
+                errors.append(f"GS syntax error in {rel_gs}: {proc.stderr.strip()[:200]}")
+        finally:
+            if os.path.exists(tmp_name):
+                os.unlink(tmp_name)
+
+# Multi-year anti-regression check on functional .js/.gs code (ignoring comments)
+RE_2026_BLOCKER = re.compile(
+    r"new\s+Date\s*\(\s*2026\s*,|2026-09-22|startsWith\s*\(\s*['\"]2026-|getFullYear\s*\(\s*\)\s*===\s*2026|\banioD\s*>\s*2026\b|\ba\s*>\s*2026\b|\ba2\s*>\s*2026\b|'2026-'\s*\+\s*meses\["
+)
+for rel_code in js_targets + gs_targets:
+    if rel_code == os.path.join("scripts", "test_multi_year.js"):
+        continue
+    full_code = os.path.join(ROOT, rel_code)
+    for ln_no, ln in enumerate(open(full_code, encoding="utf-8", errors="replace"), 1):
+        st = ln.strip()
+        if st.startswith("//") or st.startswith("*") or st.startswith("/*"):
+            continue
+        if RE_2026_BLOCKER.search(st):
+            errors.append(f"Hardcoded 2026 blocker in {rel_code}:{ln_no}: {st[:100]}")
+
 if errors:
     print(f"FAIL: {len(errors)} sanitization/syntax issue(s) found:")
     for e in errors[:50]:
         print("  -", e)
     sys.exit(1)
 
-print(f"OK: Template passed all anti-leak checks and JS syntax validation ({len(js_targets)} JS files checked).")
+print(f"OK: Template passed all anti-leak, multi-year, and syntax checks ({len(js_targets)} JS + {len(gs_targets)} GS files checked).")

@@ -1,10 +1,13 @@
+function obtenerGestionFaltas_() {
+  return (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+}
 /**
  * ============================================================================
- * SISTEMA DE CONVIVENCIA Y REGISTRO DE FALTAS DISCIPLINARIAS - CBSC 2026
+ * SISTEMA DE CONVIVENCIA Y REGISTRO DE FALTAS DISCIPLINARIAS - CBSC
  * Archivo: Codigo.js
  * 
  * Backend principal: enrutador HTTP, endpoints RPC y motor de datos.
- * Reglamento base: Régimen Disciplinario Estudiantil CBSC 2026 (Art. 3-9)
+ * Reglamento base: Régimen Disciplinario Estudiantil CBSC (Art. 3-9)
  * Protocolo: Prevención de Violencia Física, Psicológica y Sexual (MINEDU Bolivia)
  * ============================================================================
  */
@@ -12,7 +15,7 @@
 // ============================================================================
 // CONSTANTES GLOBALES
 // ============================================================================
-var NOMBRE_HOJA_MAESTRA   = 'CBSC_CONVIVENCIA_FALTAS_2026';
+var NOMBRE_HOJA_MAESTRA   = 'CBSC_CONVIVENCIA_FALTAS_' + obtenerGestionFaltas_();
 var HOJA_REGISTRO         = 'REGISTRO_FALTAS';
 var HOJA_CATALOGO         = 'CATALOGO_CONDUCTAS';
 var HOJA_AUDITORIA        = 'AUDITORIA_LOG';
@@ -123,8 +126,17 @@ function include(filename) {
  */
 function obtenerHojaMaestra_() {
   var props = PropertiesService.getScriptProperties();
-  var ssId  = props.getProperty('FALTAS_SS_ID');
   var ss;
+  if (typeof CBSC_ResolverIDRecurso === 'function') {
+    var idRes = CBSC_ResolverIDRecurso('CONVIVENCIA_FALTAS_DB', '');
+    if (idRes && idRes !== 'TU_GOOGLE_ID_AQUI') {
+      try {
+        ss = SpreadsheetApp.openById(idRes);
+        return ss;
+      } catch (eRes) {}
+    }
+  }
+  var ssId  = props.getProperty('FALTAS_SS_ID');
 
   if (ssId) {
     try { ss = SpreadsheetApp.openById(ssId); } catch (e) { ssId = null; }
@@ -169,7 +181,7 @@ function inicializarEstructura_(ss) {
     hojacat.getRange(1, 1, 1, encCatalogo.length)
       .setBackground('#0A2540').setFontColor('#FFFFFF').setFontWeight('bold');
 
-    // Poblar catálogo con todas las conductas del Reglamento CBSC 2026
+    // Poblar catálogo con todas las conductas del Reglamento CBSC
     var conductas = obtenerCatalogoConductas_();
     conductas.forEach(function(c) {
       hojacat.appendRow([c.nivel, c.nivelNum, c.codigo, c.descripcion, c.sancion, c.norma]);
@@ -211,7 +223,7 @@ function generarIdRegistro_(ss) {
 }
 
 // ============================================================================
-// CATÁLOGO DE CONDUCTAS (Reglamento CBSC 2026, Art. 4-7 o Personalizado)
+// CATÁLOGO DE CONDUCTAS (Reglamento CBSC, Art. 4-7 o Personalizado)
 // ============================================================================
 
 function obtenerCatalogoConductas_() {
@@ -252,54 +264,54 @@ function obtenerCatalogoConductas_() {
     }
   } catch(eParam) {}
 
-  // 3. Catálogo Canónico Oficial CBSC 2026 (por defecto institucional)
+  // 3. Catálogo Canónico Oficial CBSC (por defecto institucional)
   return [
     // NIVEL I - FALTAS LEVES (Art. 4)
-    { nivel:'LEVE', nivelNum:1, codigo:'L-01', descripcion:'Retraso injustificado al ingreso o a periodos de clase (1-3 en el mes)', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4a, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-02', descripcion:'Llegar tarde al aula después de recreos o cambios de periodo', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4b, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-03', descripcion:'Desorden menor (gritos, ruidos, juegos bruscos) que afecten la enseñanza', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4c, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-04', descripcion:'Presentarse sin uniforme reglamentario o con prendas no autorizadas', sancion:'Amonestación verbal + registro en Agenda Estudiantil', norma:'Art. 4d, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-05', descripcion:'Asistir sin tareas, libros o materiales necesarios', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4e, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-06', descripcion:'No entregar circulares, comunicados o reportes del colegio a padres/tutores', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4f, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-07', descripcion:'Consumir alimentos o bebidas en clase/laboratorio/biblioteca sin permiso; masticar chicle', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4g, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-08', descripcion:'Correr, gritar o generar ruidos estridentes en pasillos, gradas o áreas de estudio', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4h, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-09', descripcion:'Depositar basura o desperdicios fuera del contenedor correspondiente', sancion:'Amonestación verbal + acción restaurativa (limpiar área)', norma:'Art. 4i, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-10', descripcion:'Permanecer en el aula durante los recreos sin autorización del docente', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4j, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-11', descripcion:'Uso de celular, audífonos, smartwatch o dispositivos personales durante la jornada escolar', sancion:'Retención temporal del dispositivo + amonestación verbal', norma:'Art. 4, RM 001/2026, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-12', descripcion:'Falta de Integridad Académica (Nivel A): Plagio en tareas, uso indebido de IA, copia en exámenes menores', sancion:'Amonestación verbal + reelaboración del trabajo', norma:'Art. 4, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-13', descripcion:'Negar u ocultar la agenda estudiantil o dispositivos solicitados por docente o autoridad', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-14', descripcion:'Salir del aula, laboratorio o área designada sin autorización', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-15', descripcion:'Desobediencia o falta de respeto a instrucciones de docentes o personal del colegio', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-16', descripcion:'Daño por descuido o mal uso a la propiedad del colegio (rayar bancos, maltrato de equipos)', sancion:'Amonestación verbal + reparación o resarcimiento', norma:'Art. 4, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-17', descripcion:'Ingresar a áreas restringidas (sala de profesores, oficinas, laboratorios) sin supervisión', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4, Reg. CBSC 2026' },
-    { nivel:'LEVE', nivelNum:1, codigo:'L-18', descripcion:'Arrojar objetos (papeles, borradores) a compañeros o personal del colegio', sancion:'Amonestación verbal + disculpa formal', norma:'Art. 4, Reg. CBSC 2026' },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-01', descripcion:'Retraso injustificado al ingreso o a periodos de clase (1-3 en el mes)', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4a, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-02', descripcion:'Llegar tarde al aula después de recreos o cambios de periodo', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4b, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-03', descripcion:'Desorden menor (gritos, ruidos, juegos bruscos) que afecten la enseñanza', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4c, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-04', descripcion:'Presentarse sin uniforme reglamentario o con prendas no autorizadas', sancion:'Amonestación verbal + registro en Agenda Estudiantil', norma:'Art. 4d, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-05', descripcion:'Asistir sin tareas, libros o materiales necesarios', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4e, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-06', descripcion:'No entregar circulares, comunicados o reportes del colegio a padres/tutores', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4f, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-07', descripcion:'Consumir alimentos o bebidas en clase/laboratorio/biblioteca sin permiso; masticar chicle', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4g, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-08', descripcion:'Correr, gritar o generar ruidos estridentes en pasillos, gradas o áreas de estudio', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4h, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-09', descripcion:'Depositar basura o desperdicios fuera del contenedor correspondiente', sancion:'Amonestación verbal + acción restaurativa (limpiar área)', norma:'Art. 4i, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-10', descripcion:'Permanecer en el aula durante los recreos sin autorización del docente', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4j, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-11', descripcion:'Uso de celular, audífonos, smartwatch o dispositivos personales durante la jornada escolar', sancion:'Retención temporal del dispositivo + amonestación verbal', norma:'Art. 4, RM 001/2026, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-12', descripcion:'Falta de Integridad Académica (Nivel A): Plagio en tareas, uso indebido de IA, copia en exámenes menores', sancion:'Amonestación verbal + reelaboración del trabajo', norma:'Art. 4, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-13', descripcion:'Negar u ocultar la agenda estudiantil o dispositivos solicitados por docente o autoridad', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-14', descripcion:'Salir del aula, laboratorio o área designada sin autorización', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-15', descripcion:'Desobediencia o falta de respeto a instrucciones de docentes o personal del colegio', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-16', descripcion:'Daño por descuido o mal uso a la propiedad del colegio (rayar bancos, maltrato de equipos)', sancion:'Amonestación verbal + reparación o resarcimiento', norma:'Art. 4, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-17', descripcion:'Ingresar a áreas restringidas (sala de profesores, oficinas, laboratorios) sin supervisión', sancion:'Amonestación verbal + acción restaurativa inmediata', norma:'Art. 4, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'LEVE', nivelNum:1, codigo:'L-18', descripcion:'Arrojar objetos (papeles, borradores) a compañeros o personal del colegio', sancion:'Amonestación verbal + disculpa formal', norma:'Art. 4, Reg. CBSC ' + obtenerGestionFaltas_() },
     // NIVEL II - FALTAS GRAVES (Art. 5)
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-01', descripcion:'Uso de lenguaje ofensivo, degradante o humillante (palabras soeces, burlas, apodos despectivos)', sancion:'Amonestación escrita + citación padres + disculpa formal', norma:'Art. 5a, Reg. CBSC 2026' },
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-02', descripcion:'Juegos bruscos o riñas que pongan en peligro la integridad física dentro o fuera del aula', sancion:'Amonestación escrita + citación padres + acciones restaurativas', norma:'Art. 5b, Reg. CBSC 2026' },
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-03', descripcion:'Reincidencia: más de 3 faltas de Nivel I en el mismo trimestre', sancion:'Amonestación escrita + citación padres + Compromiso de Mejora Conductual', norma:'Art. 5c, Reg. CBSC 2026' },
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-04', descripcion:'Acoso Escolar (Bullying): violencia, hostigamiento o exclusión sistemática contra un par', sancion:'Amonestación escrita + citación padres + plan de intervención psicopedagógico', norma:'Art. 5m, Reg. CBSC 2026; Ley 548' },
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-05', descripcion:'Ciberacoso (Cyberbullying): uso de redes sociales o chats para denigrar, amenazar o exponer intimidad', sancion:'Amonestación escrita + citación padres + acciones restaurativas + posible denuncia', norma:'Art. 5n, Reg. CBSC 2026; Ley 1636' },
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-06', descripcion:'Abandono del colegio durante el horario escolar sin autorización escrita de la Dirección y presencia del tutor', sancion:'Amonestación escrita + citación padres inmediata', norma:'Art. 5o, Reg. CBSC 2026; Ley 548' },
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-07', descripcion:'Consumo o tenencia de tabaco, cigarrillos electrónicos (vapes), alcohol o inhalantes en el colegio', sancion:'Amonestación escrita + citación padres + confiscación + orientación psicológica', norma:'Art. 5, Reg. CBSC 2026; Ley 548 Art. 147' },
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-08', descripcion:'Agresión Física: golpes, peleas que resulten en daño físico', sancion:'Amonestación escrita + citación padres + acciones restaurativas + posible denuncia', norma:'Art. 5, Reg. CBSC 2026; Ley 548; Cód. Penal' },
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-09', descripcion:'Falta de Integridad Académica (Nivel B): fraude sistemático en exámenes trimestrales o suplantación de identidad', sancion:'Amonestación escrita + calificación 0 + citación padres + Compromiso de Mejora', norma:'Art. 5, Reg. CBSC 2026' },
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-10', descripcion:'Discriminación: actos de racismo, discriminación por género, religión o condición socioeconómica', sancion:'Amonestación escrita + citación padres + plan de intervención + posible denuncia', norma:'Art. 5, Reg. CBSC 2026; Ley 045' },
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-11', descripcion:'Vulneración de la imagen institucional: actos inmorales o desórdenes públicos portando uniforme', sancion:'Amonestación escrita + citación padres + acciones restaurativas integrales', norma:'Art. 5, Reg. CBSC 2026' },
-    { nivel:'GRAVE', nivelNum:2, codigo:'G-12', descripcion:'Reincidencia Grave: acumular dos o más faltas de Nivel II sancionadas en el mismo año escolar', sancion:'Amonestación escrita + citación padres + proceso disciplinario escalado a Nivel III', norma:'Art. 5, Reg. CBSC 2026' },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-01', descripcion:'Uso de lenguaje ofensivo, degradante o humillante (palabras soeces, burlas, apodos despectivos)', sancion:'Amonestación escrita + citación padres + disculpa formal', norma:'Art. 5a, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-02', descripcion:'Juegos bruscos o riñas que pongan en peligro la integridad física dentro o fuera del aula', sancion:'Amonestación escrita + citación padres + acciones restaurativas', norma:'Art. 5b, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-03', descripcion:'Reincidencia: más de 3 faltas de Nivel I en el mismo trimestre', sancion:'Amonestación escrita + citación padres + Compromiso de Mejora Conductual', norma:'Art. 5c, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-04', descripcion:'Acoso Escolar (Bullying): violencia, hostigamiento o exclusión sistemática contra un par', sancion:'Amonestación escrita + citación padres + plan de intervención psicopedagógico', norma:'Art. 5m, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 548' },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-05', descripcion:'Ciberacoso (Cyberbullying): uso de redes sociales o chats para denigrar, amenazar o exponer intimidad', sancion:'Amonestación escrita + citación padres + acciones restaurativas + posible denuncia', norma:'Art. 5n, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 1636' },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-06', descripcion:'Abandono del colegio durante el horario escolar sin autorización escrita de la Dirección y presencia del tutor', sancion:'Amonestación escrita + citación padres inmediata', norma:'Art. 5o, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 548' },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-07', descripcion:'Consumo o tenencia de tabaco, cigarrillos electrónicos (vapes), alcohol o inhalantes en el colegio', sancion:'Amonestación escrita + citación padres + confiscación + orientación psicológica', norma:'Art. 5, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 548 Art. 147' },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-08', descripcion:'Agresión Física: golpes, peleas que resulten en daño físico', sancion:'Amonestación escrita + citación padres + acciones restaurativas + posible denuncia', norma:'Art. 5, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 548; Cód. Penal' },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-09', descripcion:'Falta de Integridad Académica (Nivel B): fraude sistemático en exámenes trimestrales o suplantación de identidad', sancion:'Amonestación escrita + calificación 0 + citación padres + Compromiso de Mejora', norma:'Art. 5, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-10', descripcion:'Discriminación: actos de racismo, discriminación por género, religión o condición socioeconómica', sancion:'Amonestación escrita + citación padres + plan de intervención + posible denuncia', norma:'Art. 5, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 045' },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-11', descripcion:'Vulneración de la imagen institucional: actos inmorales o desórdenes públicos portando uniforme', sancion:'Amonestación escrita + citación padres + acciones restaurativas integrales', norma:'Art. 5, Reg. CBSC ' + obtenerGestionFaltas_() },
+    { nivel:'GRAVE', nivelNum:2, codigo:'G-12', descripcion:'Reincidencia Grave: acumular dos o más faltas de Nivel II sancionadas en el mismo año escolar', sancion:'Amonestación escrita + citación padres + proceso disciplinario escalado a Nivel III', norma:'Art. 5, Reg. CBSC ' + obtenerGestionFaltas_() },
     // NIVEL III - FALTAS MUY GRAVES (Art. 6)
-    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-01', descripcion:'Tráfico y microtráfico: posesión con fines de distribución o suministro de narcóticos', sancion:'Suspensión 1-5 días + plan de intervención + notificación DNA + denuncia policial', norma:'Art. 6a, Reg. CBSC 2026; Ley 548; Cód. Penal' },
-    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-02', descripcion:'Portación de armas: armas de fuego, armas blancas (navajas, cuchillos) o artefactos explosivos', sancion:'Suspensión 1-5 días + notificación DNA + denuncia policial inmediata', norma:'Art. 6b, Reg. CBSC 2026; Cód. Penal' },
-    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-03', descripcion:'Delitos contra la Libertad Sexual: toques impúdicos, exhibicionismo, acoso sexual', sancion:'Suspensión 1-5 días + protocolo de violencia activado + notificación DNA + denuncia', norma:'Art. 6c, Reg. CBSC 2026; Ley 1636; Ley 348' },
-    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-04', descripcion:'Difusión de material pornográfico (incluyendo deepfakes generados por IA de carácter sexual)', sancion:'Suspensión 1-5 días + protocolo de violencia + notificación DNA + denuncia', norma:'Art. 6c, Reg. CBSC 2026; Ley 1636' },
-    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-05', descripcion:'Agresiones gravísimas: actos de violencia que pongan en riesgo la vida o causen lesiones permanentes', sancion:'Suspensión 1-5 días + protocolo de violencia + notificación DNA + denuncia policial', norma:'Art. 6e, Reg. CBSC 2026; Cód. Penal Art. 270-271' },
-    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-06', descripcion:'Robo y hurto: apoderarse de bienes ajenos con fuerza, intimidación o engaño', sancion:'Suspensión 1-5 días + restitución del bien + notificación DNA + posible denuncia', norma:'Art. 6f, Reg. CBSC 2026; Cód. Penal' },
-    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-07', descripcion:'Pertenecer, fomentar o formar parte de pandillas con fines delictivos o de amedrentamiento', sancion:'Suspensión 1-5 días + plan de intervención especializado + notificación DNA', norma:'Art. 6h, Reg. CBSC 2026; Ley 548' },
-    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-08', descripcion:'Reincidencia Muy Grave: acumular dos faltas de Nivel III sancionadas en el mismo año escolar', sancion:'Suspensión 1-5 días + proceso de retiro definitivo iniciado', norma:'Art. 6i, Reg. CBSC 2026' },
+    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-01', descripcion:'Tráfico y microtráfico: posesión con fines de distribución o suministro de narcóticos', sancion:'Suspensión 1-5 días + plan de intervención + notificación DNA + denuncia policial', norma:'Art. 6a, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 548; Cód. Penal' },
+    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-02', descripcion:'Portación de armas: armas de fuego, armas blancas (navajas, cuchillos) o artefactos explosivos', sancion:'Suspensión 1-5 días + notificación DNA + denuncia policial inmediata', norma:'Art. 6b, Reg. CBSC ' + obtenerGestionFaltas_() + '; Cód. Penal' },
+    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-03', descripcion:'Delitos contra la Libertad Sexual: toques impúdicos, exhibicionismo, acoso sexual', sancion:'Suspensión 1-5 días + protocolo de violencia activado + notificación DNA + denuncia', norma:'Art. 6c, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 1636; Ley 348' },
+    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-04', descripcion:'Difusión de material pornográfico (incluyendo deepfakes generados por IA de carácter sexual)', sancion:'Suspensión 1-5 días + protocolo de violencia + notificación DNA + denuncia', norma:'Art. 6c, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 1636' },
+    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-05', descripcion:'Agresiones gravísimas: actos de violencia que pongan en riesgo la vida o causen lesiones permanentes', sancion:'Suspensión 1-5 días + protocolo de violencia + notificación DNA + denuncia policial', norma:'Art. 6e, Reg. CBSC ' + obtenerGestionFaltas_() + '; Cód. Penal Art. 270-271' },
+    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-06', descripcion:'Robo y hurto: apoderarse de bienes ajenos con fuerza, intimidación o engaño', sancion:'Suspensión 1-5 días + restitución del bien + notificación DNA + posible denuncia', norma:'Art. 6f, Reg. CBSC ' + obtenerGestionFaltas_() + '; Cód. Penal' },
+    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-07', descripcion:'Pertenecer, fomentar o formar parte de pandillas con fines delictivos o de amedrentamiento', sancion:'Suspensión 1-5 días + plan de intervención especializado + notificación DNA', norma:'Art. 6h, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 548' },
+    { nivel:'MUY GRAVE', nivelNum:3, codigo:'MG-08', descripcion:'Reincidencia Muy Grave: acumular dos faltas de Nivel III sancionadas en el mismo año escolar', sancion:'Suspensión 1-5 días + proceso de retiro definitivo iniciado', norma:'Art. 6i, Reg. CBSC ' + obtenerGestionFaltas_() },
     // NIVEL IV - FALTAS GRAVÍSIMAS / TIPO PENAL (Art. 7)
-    { nivel:'GRAVÍSIMA', nivelNum:4, codigo:'GR-01', descripcion:'Delito tipificado en Ley 548 (Código Niña, Niño y Adolescente) cometido en el ámbito escolar', sancion:'Retiro Definitivo + remisión inmediata a autoridades policiales/judiciales + Dirección Distrital', norma:'Art. 7, Reg. CBSC 2026; Ley 548' },
-    { nivel:'GRAVÍSIMA', nivelNum:4, codigo:'GR-02', descripcion:'Delito tipificado en el Código Penal Boliviano cometido en el ámbito escolar', sancion:'Retiro Definitivo + remisión inmediata a autoridades policiales/judiciales', norma:'Art. 7, Reg. CBSC 2026; Cód. Penal Bolivia' },
-    { nivel:'GRAVÍSIMA', nivelNum:4, codigo:'GR-03', descripcion:'Delito tipificado en Ley 1636 (libertad sexual) cometido en el ámbito escolar', sancion:'Retiro Definitivo + protocolo de violencia + remisión a autoridades policiales/judiciales', norma:'Art. 7, Reg. CBSC 2026; Ley 1636' },
-    { nivel:'GRAVÍSIMA', nivelNum:4, codigo:'GR-04', descripcion:'Violación o agresión sexual confirmada (Art. 308 CP y Art. 83 Ley 348)', sancion:'Retiro Definitivo + protocolo de violencia activado + denuncia penal inmediata', norma:'Art. 7, Reg. CBSC 2026; Art. 308 CP; Ley 348' }
+    { nivel:'GRAVÍSIMA', nivelNum:4, codigo:'GR-01', descripcion:'Delito tipificado en Ley 548 (Código Niña, Niño y Adolescente) cometido en el ámbito escolar', sancion:'Retiro Definitivo + remisión inmediata a autoridades policiales/judiciales + Dirección Distrital', norma:'Art. 7, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 548' },
+    { nivel:'GRAVÍSIMA', nivelNum:4, codigo:'GR-02', descripcion:'Delito tipificado en el Código Penal Boliviano cometido en el ámbito escolar', sancion:'Retiro Definitivo + remisión inmediata a autoridades policiales/judiciales', norma:'Art. 7, Reg. CBSC ' + obtenerGestionFaltas_() + '; Cód. Penal Bolivia' },
+    { nivel:'GRAVÍSIMA', nivelNum:4, codigo:'GR-03', descripcion:'Delito tipificado en Ley 1636 (libertad sexual) cometido en el ámbito escolar', sancion:'Retiro Definitivo + protocolo de violencia + remisión a autoridades policiales/judiciales', norma:'Art. 7, Reg. CBSC ' + obtenerGestionFaltas_() + '; Ley 1636' },
+    { nivel:'GRAVÍSIMA', nivelNum:4, codigo:'GR-04', descripcion:'Violación o agresión sexual confirmada (Art. 308 CP y Art. 83 Ley 348)', sancion:'Retiro Definitivo + protocolo de violencia activado + denuncia penal inmediata', norma:'Art. 7, Reg. CBSC ' + obtenerGestionFaltas_() + '; Art. 308 CP; Ley 348' }
   ];
 }
 
@@ -866,7 +878,7 @@ function obtenerDatosReporte(mes) {
 
     return {
       ok: true,
-      mes: mesFiltro === 'TODOS' ? 'Gestión 2026 Completa' : mesFiltro,
+      mes: mesFiltro === 'TODOS' ? 'Gestión ' + obtenerGestionFaltas_() + ' Completa' : mesFiltro,
       total: totalMes,
       porNivel: contNivel,
       top5Conductas: top5,
@@ -907,11 +919,11 @@ function generarInformeExpediente(nombreEstudiante) {
     encabezado.setHeading(DocumentApp.ParagraphHeading.HEADING1);
     encabezado.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
 
-    body.appendParagraph('Informe Oficial de Convivencia y Acompañamiento Formativo — Gestión 2026')
+    body.appendParagraph('Informe Oficial de Convivencia y Acompañamiento Formativo — Gestión ' + obtenerGestionFaltas_())
       .setAlignment(DocumentApp.HorizontalAlignment.CENTER);
     body.appendParagraph('Fecha de emisión: ' + fechaHoy + ' | Emitido por: ' + email)
       .setAlignment(DocumentApp.HorizontalAlignment.CENTER);
-    body.appendParagraph('Marco normativo: Reglamento de Convivencia CBSC 2026 y Ley 548 (Código Niña, Niño y Adolescente)')
+    body.appendParagraph('Marco normativo: Reglamento de Convivencia CBSC ' + obtenerGestionFaltas_() + ' y Ley 548 (Código Niña, Niño y Adolescente)')
       .setAlignment(DocumentApp.HorizontalAlignment.CENTER);
 
     body.appendHorizontalRule();

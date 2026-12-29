@@ -72,7 +72,7 @@ function doGet(e) {
     try {
       var modoParam = e.parameter.completarPrimaria || e.parameter.repararAsistencias;
       var modoEjecucion = String(modoParam) === "ejecutar";
-      var fechaDesde = e.parameter.desde || "2026-09-22";
+      var fechaDesde = e.parameter.desde || (typeof CBSC_ObtenerFechaInicioGestion === "function" ? CBSC_ObtenerFechaInicioGestion() : "2027-02-01");
       var fechaHasta = e.parameter.hasta || Utilities.formatDate(new Date(), "GMT-4", "yyyy-MM-dd");
       var fechasExtra = e.parameter.fechas ? String(e.parameter.fechas).split(",") : [];
       var nivelParam = e.parameter.nivel || "PRIMARIA_TM";
@@ -1270,7 +1270,7 @@ function revertirMarcaRapida(cursoId, estudianteClave, fechaStr) {
  * y protegiendo al 100% las novedades preexistentes (F, FJ, R, RJ, L, E).
  *
  * @param {boolean} ejecutarEscritura Si es true, escribe en las hojas. Si false, solo audita.
- * @param {Array<string>} [fechasForzadas] Fechas ISO opcionales para forzar ("2026-09-22", etc.)
+ * @param {Array<string>} [fechasForzadas] Fechas ISO opcionales para forzar ("2027-02-01", etc.)
  * @param {string} [fechaDesde='2026-09-22'] Fecha de inicio del escaneo (defecto 22 de septiembre)
  * @param {string} [fechaHasta] Fecha final del escaneo (defecto hoy)
  * @param {string} [nivelParam='PRIMARIA_TM'] Nivel a reparar ('PRIMARIA_TM', 'TARDE', 'SECUNDARIA_TM', 'SECUNDARIA_TT', 'TODOS')
@@ -1278,7 +1278,7 @@ function revertirMarcaRapida(cursoId, estudianteClave, fechaStr) {
  */
 function repararAsistenciasEnBlancoCBSC_(ejecutarEscritura, fechasForzadas, fechaDesde, fechaHasta, nivelParam) {
   var hoyServidor = Utilities.formatDate(new Date(), "GMT-4", "yyyy-MM-dd");
-  var fInicio = String(fechaDesde || "2026-09-22").trim();
+  var fInicio = String(fechaDesde || (typeof CBSC_ObtenerFechaInicioGestion === "function" ? CBSC_ObtenerFechaInicioGestion() : "2027-02-01")).trim();
   var fFin = String(fechaHasta || hoyServidor).trim();
   var nivel = String(nivelParam || "PRIMARIA_TM").trim().toUpperCase();
 
@@ -1470,7 +1470,7 @@ function repararAsistenciasEnBlancoCBSC_(ejecutarEscritura, fechasForzadas, fech
  * Alias de retrocompatibilidad institucional con la función previa.
  */
 function repararAsistenciasEnBlancoPrimariaTM_(ejecutarEscritura, fechasForzadas, fDesde, fHasta) {
-  return repararAsistenciasEnBlancoCBSC_(ejecutarEscritura, fechasForzadas, fDesde || "2026-09-22", fHasta, "PRIMARIA_TM");
+  return repararAsistenciasEnBlancoCBSC_(ejecutarEscritura, fechasForzadas, fDesde || (typeof CBSC_ObtenerFechaInicioGestion === "function" ? CBSC_ObtenerFechaInicioGestion() : "2027-02-01"), fHasta, "PRIMARIA_TM");
 }
 
 // =================================================================

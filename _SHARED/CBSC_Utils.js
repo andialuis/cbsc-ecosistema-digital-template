@@ -512,8 +512,8 @@ var escapeHtml_ = escapeHtmlCBSC_;
 var CBSC_ASISTENCIA_CONFIG = {
   MASTER_SS_KEY: 'CBSC_MASTER_ASISTENCIAS_ID',
   DEFAULT_MASTER_SS_ID: 'TU_GOOGLE_ID_AQUI',
-  NOMBRE_SPREADSHEET_MASTER: 'CBSC_MASTER_ASISTENCIAS_2026',
-  CARPETA_CONTENEDORA: 'ASISTENCIAS_CBSC_2026',
+  NOMBRE_SPREADSHEET_MASTER: 'CBSC_MASTER_ASISTENCIAS',
+  CARPETA_CONTENEDORA: 'ASISTENCIAS_CBSC',
   PESTANA_LOG: 'LOG_TRANSACCIONAL',
   PESTANA_ACUMULADOS: 'VISTA_ACUMULADOS',
   PESTANA_SESIONES: 'SESIONES_REGISTRADAS',
@@ -538,8 +538,10 @@ var CBSC_ASISTENCIA_CONFIG = {
  * @return {GoogleAppsScript.Spreadsheet.Spreadsheet}
  */
 function CBSC_Asistencia_obtenerOCrearMasterSS_() {
-  var idConfig = CBSC_Config_get_(CBSC_ASISTENCIA_CONFIG.MASTER_SS_KEY, CBSC_ASISTENCIA_CONFIG.DEFAULT_MASTER_SS_ID);
-  if (idConfig) {
+  var anioActivo = (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+  var idResuelto = (typeof CBSC_ResolverIDRecurso === 'function') ? CBSC_ResolverIDRecurso('MASTER_ASISTENCIAS', '') : '';
+  var idConfig = (idResuelto && idResuelto !== 'TU_GOOGLE_ID_AQUI') ? idResuelto : CBSC_Config_get_(CBSC_ASISTENCIA_CONFIG.MASTER_SS_KEY, CBSC_ASISTENCIA_CONFIG.DEFAULT_MASTER_SS_ID);
+  if (idConfig && idConfig !== 'TU_GOOGLE_ID_AQUI') {
     try {
       return SpreadsheetApp.openById(idConfig);
     } catch(e) {
@@ -547,13 +549,15 @@ function CBSC_Asistencia_obtenerOCrearMasterSS_() {
     }
   }
 
-  // Si no existe, crear nuevo libro maestro
-  var ss = SpreadsheetApp.create(CBSC_ASISTENCIA_CONFIG.NOMBRE_SPREADSHEET_MASTER);
+  // Si no existe, crear nuevo libro maestro para la gestión activa
+  var nombreMaster = 'CBSC_MASTER_ASISTENCIAS_' + anioActivo;
+  var carpetaCont = 'ASISTENCIAS_CBSC_' + anioActivo;
+  var ss = SpreadsheetApp.create(nombreMaster);
   var nuevoId = ss.getId();
 
   // Ubicar en carpeta fija de Drive si está disponible
   try {
-    var carpeta = CBSC_Drive_obtenerCarpetaRaiz_(CBSC_ASISTENCIA_CONFIG.CARPETA_CONTENEDORA);
+    var carpeta = CBSC_Drive_obtenerCarpetaRaiz_(carpetaCont);
     if (carpeta) {
       var archivo = DriveApp.getFileById(nuevoId);
       carpeta.addFile(archivo);
@@ -948,7 +952,7 @@ function CBSC_SimularYVerificarTrazabilidadAsistencia(opciones) {
       }
 
       resultado.paso3_appGestionAsistencias = {
-        metodoLectura: 'VIA_RAPIDA_MASTER_LEDGER_2026',
+        metodoLectura: 'VIA_RAPIDA_MASTER_LEDGER_' + CBSC_ObtenerGestionActiva(),
         cursoReconocido: cursoNombre,
         estudianteIdentificado: acumuladoMaster.nombre,
         metricas: {
@@ -1346,7 +1350,8 @@ function _normalizarFechaHistoricaCBSC_(val) {
   var m2 = s.toLowerCase().match(/^(\d{1,2})[\s\-\/]([a-z]{3})$/);
   if (m2 && meses[m2[2]]) {
     var dia = m2[1].length === 1 ? '0' + m2[1] : m2[1];
-    return '2026-' + meses[m2[2]] + '-' + dia;
+    var anioRef = (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+    return anioRef + '-' + meses[m2[2]] + '-' + dia;
   }
   return null;
 }
@@ -1750,7 +1755,7 @@ var CBSC_TUTORES_CONFIG = {
   PADRON_SS_ID: 'TU_GOOGLE_ID_AQUI',
   INDICE_SS_ID: 'TU_GOOGLE_ID_AQUI',
   PERFILES_DOCENTES_SS_ID: 'TU_GOOGLE_ID_AQUI',
-  PESTANA_TUTORES: '_TUTORES_CURSOS_2026',
+  PESTANA_TUTORES: '_TUTORES_CURSOS_2026', // Alias retrocompatible; usar CBSC_ObtenerPestanaTutores_()
   CACHE_KEY: 'CBSC_MAPA_TUTORES_ECOSISTEMA_V4',
   CACHE_TTL: 600,
   COLUMNAS: [
@@ -1896,6 +1901,16 @@ function _cbscIndexarAliasCursoTutor_(indice, idCanonico, registroTutor) {
  * @param {boolean} [forzarRecarga] Si es true, omite la caché y recarga desde Google Sheets.
  * @return {Object} { porCanonico: Object, porCodigoCorto: Object, porAlias: Object, listaCursos: Array }
  */
+function CBSC_ObtenerPestanaTutores_() {
+  var anio = (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+  return '_TUTORES_CURSOS_' + anio;
+}
+
+function CBSC_ObtenerCacheKeyTutores_() {
+  var anio = (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+  return CBSC_TUTORES_CONFIG.CACHE_KEY + '_' + anio;
+}
+
 function CBSC_ObtenerMapaTutoresCursos_(forzarRecarga) {
   if (!forzarRecarga && _CBSC_MEM_MAPA_TUTORES) {
     return _CBSC_MEM_MAPA_TUTORES;
@@ -1903,7 +1918,7 @@ function CBSC_ObtenerMapaTutoresCursos_(forzarRecarga) {
 
   if (!forzarRecarga) {
     try {
-      var cached = CBSC_Cache_getLarge_(CBSC_TUTORES_CONFIG.CACHE_KEY);
+      var cached = CBSC_Cache_getLarge_(CBSC_ObtenerCacheKeyTutores_());
       if (cached && cached.porCanonico && cached.porCodigoCorto) {
         _CBSC_MEM_MAPA_TUTORES = cached;
         return cached;
@@ -2061,7 +2076,8 @@ function CBSC_ObtenerMapaTutoresCursos_(forzarRecarga) {
           }
         }
 
-        var verificadosRef = CBSC_TUTORES_CONFIG.TUTORES_OFICIALES_VERIFICADOS_2026 || {};
+        var anioTut = (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+        var verificadosRef = (anioTut === '2026' && CBSC_TUTORES_CONFIG.TUTORES_OFICIALES_VERIFICADOS_2026) ? CBSC_TUTORES_CONFIG.TUTORES_OFICIALES_VERIFICADOS_2026 : {};
         for (var dIdx = 0; dIdx < docentesConsolidados.length; dIdx++) {
           var docItem = docentesConsolidados[dIdx];
           if (!docItem.curTutor) continue;
@@ -2090,7 +2106,7 @@ function CBSC_ObtenerMapaTutoresCursos_(forzarRecarga) {
             email: docItem.email,
             telefono: docItem.telefono,
             entrevistas: docItem.entrevistas
-          }, 'FICHA_DOCENTE_2026', false);
+          }, 'FICHA_DOCENTE_' + anioTut, false);
         }
       }
     }
@@ -2098,8 +2114,9 @@ function CBSC_ObtenerMapaTutoresCursos_(forzarRecarga) {
     Logger.log('Aviso leyendo HOJA_PERFILES_DOCENTES en CBSC_ObtenerMapaTutoresCursos_: ' + ePerf.message);
   }
 
-  // 2.5 Capa 2.5: Nómina Oficial Verificada CBSC 2026 (prioridad sobre formularios no depurados)
-  var verificados = CBSC_TUTORES_CONFIG.TUTORES_OFICIALES_VERIFICADOS_2026 || {};
+  // 2.5 Capa 2.5: Nómina Oficial Verificada (solo se inyecta en gestión 2026 para evitar datos vencidos en 2027+)
+  var anioActivoTut = (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+  var verificados = (anioActivoTut === '2026' && CBSC_TUTORES_CONFIG.TUTORES_OFICIALES_VERIFICADOS_2026) ? CBSC_TUTORES_CONFIG.TUTORES_OFICIALES_VERIFICADOS_2026 : {};
   for (var curVerif in verificados) {
     if (!Object.prototype.hasOwnProperty.call(verificados, curVerif)) continue;
     var nomVerif = verificados[curVerif];
@@ -2114,7 +2131,7 @@ function CBSC_ObtenerMapaTutoresCursos_(forzarRecarga) {
         }
       } catch (ePV) {}
     }
-    asignarTutorEnMapa_(curVerif, datosVerif, nomVerif ? 'NOMINA_OFICIAL_DIRECCION_2026' : 'PENDIENTE', true);
+    asignarTutorEnMapa_(curVerif, datosVerif, nomVerif ? ('NOMINA_OFICIAL_DIRECCION_' + anioActivoTut) : 'PENDIENTE', true);
   }
 
   // 3. Capa 3: Pestaña maestra compartida _TUTORES_CURSOS_2026 en el Padrón Central Nube
@@ -2123,9 +2140,9 @@ function CBSC_ObtenerMapaTutoresCursos_(forzarRecarga) {
   var shTutores = null;
   try {
     if (typeof SpreadsheetApp !== 'undefined') {
-      var idPadron = CBSC_Config_get_('PADRON_SPREADSHEET_ID', CBSC_TUTORES_CONFIG.PADRON_SS_ID);
+      var idPadron = (typeof CBSC_ResolverIDRecurso === 'function') ? CBSC_ResolverIDRecurso('PADRON_CENTRAL', CBSC_TUTORES_CONFIG.PADRON_SS_ID) : CBSC_Config_get_('PADRON_SPREADSHEET_ID', CBSC_TUTORES_CONFIG.PADRON_SS_ID);
       ssPadron = SpreadsheetApp.openById(idPadron);
-      shTutores = ssPadron.getSheetByName(CBSC_TUTORES_CONFIG.PESTANA_TUTORES);
+      shTutores = ssPadron.getSheetByName(CBSC_ObtenerPestanaTutores_());
 
       if (shTutores && shTutores.getLastRow() > 1) {
         var rowsT = shTutores.getDataRange().getValues();
@@ -2210,7 +2227,7 @@ function CBSC_ObtenerMapaTutoresCursos_(forzarRecarga) {
   if (requiereSembrarHojaCentral && ssPadron) {
     try {
       if (!shTutores) {
-        shTutores = ssPadron.insertSheet(CBSC_TUTORES_CONFIG.PESTANA_TUTORES);
+        shTutores = ssPadron.insertSheet(CBSC_ObtenerPestanaTutores_());
       } else {
         shTutores.clear();
       }
@@ -2261,7 +2278,7 @@ function CBSC_ObtenerMapaTutoresCursos_(forzarRecarga) {
 
   _CBSC_MEM_MAPA_TUTORES = resultado;
   try {
-    CBSC_Cache_putLarge_(CBSC_TUTORES_CONFIG.CACHE_KEY, resultado, CBSC_TUTORES_CONFIG.CACHE_TTL);
+    CBSC_Cache_putLarge_(CBSC_ObtenerCacheKeyTutores_(), resultado, CBSC_TUTORES_CONFIG.CACHE_TTL);
   } catch (eSaveC) {}
 
   return resultado;
@@ -2424,11 +2441,12 @@ function CBSC_GuardarTutorCurso_(cursoEntrada, nombreTutor, opciones) {
 
     // 2. Escribir en el Padrón Central (_TUTORES_CURSOS_2026)
     try {
-      var idPadron = CBSC_Config_get_('PADRON_SPREADSHEET_ID', CBSC_TUTORES_CONFIG.PADRON_SS_ID);
+      var idPadron = (typeof CBSC_ResolverIDRecurso === 'function') ? CBSC_ResolverIDRecurso('PADRON_CENTRAL', CBSC_TUTORES_CONFIG.PADRON_SS_ID) : CBSC_Config_get_('PADRON_SPREADSHEET_ID', CBSC_TUTORES_CONFIG.PADRON_SS_ID);
       var ssPad = SpreadsheetApp.openById(idPadron);
-      var shTut = ssPad.getSheetByName(CBSC_TUTORES_CONFIG.PESTANA_TUTORES);
+      var pestanaTut = CBSC_ObtenerPestanaTutores_();
+      var shTut = ssPad.getSheetByName(pestanaTut);
       if (!shTut) {
-        shTut = ssPad.insertSheet(CBSC_TUTORES_CONFIG.PESTANA_TUTORES);
+        shTut = ssPad.insertSheet(pestanaTut);
         shTut.appendRow(CBSC_TUTORES_CONFIG.COLUMNAS);
         shTut.getRange(1, 1, 1, CBSC_TUTORES_CONFIG.COLUMNAS.length)
           .setBackground('#0A2540')
@@ -2474,8 +2492,11 @@ function CBSC_GuardarTutorCurso_(cursoEntrada, nombreTutor, opciones) {
     _CBSC_MEM_MAPA_TUTORES = null;
     try {
       var cache = CacheService.getScriptCache();
+      var ckTut = CBSC_ObtenerCacheKeyTutores_();
+      cache.remove(ckTut);
+      cache.remove(ckTut + '_chunks');
       cache.remove(CBSC_TUTORES_CONFIG.CACHE_KEY);
-      cache.remove(CBSC_TUTORES_CONFIG.CACHE_KEY + '_chunks');
+      cache.remove('CBSC_MAPA_TUTORES_' + CBSC_ObtenerGestionActiva() + '_V1');
       cache.remove('CBSC_MAPA_TUTORES_2026_V1');
     } catch (eCache) {}
 
@@ -3036,8 +3057,9 @@ function CBSC_ExtraerFilaPadronHoja1_(row, cols) {
  * @return {Object} Objeto con estado, versión, nómina compacta o indicación sinCambios.
  */
 function CBSC_ObtenerPadronCompactoEcosistema(hashVersionCliente) {
-  var CACHE_KEY_PADRON = "CBSC_PADRON_COMPACTO_TABULAR_V2026";
-  var CACHE_KEY_VERSION = "CBSC_PADRON_COMPACTO_VERSION_V2026";
+  var anioPad = (typeof CBSC_ObtenerGestionActiva === "function") ? CBSC_ObtenerGestionActiva() : "2027";
+  var CACHE_KEY_PADRON = "CBSC_PADRON_COMPACTO_TABULAR_V" + anioPad;
+  var CACHE_KEY_VERSION = "CBSC_PADRON_COMPACTO_VERSION_V" + anioPad;
   var EXPIRACION_SEGUNDOS = 21600; // 6 horas
 
   try {
@@ -3127,7 +3149,7 @@ function CBSC_ObtenerPadronCompactoEcosistema(hashVersionCliente) {
       return a[0].localeCompare(b[0], "es");
     });
 
-    var nuevaVersion = "V2026_" + Date.now().toString(36) + "_" + filasCompactas.length;
+    var nuevaVersion = "V" + anioPad + "_" + Date.now().toString(36) + "_" + filasCompactas.length;
 
     var paqueteCompleto = {
       version: nuevaVersion,
@@ -3279,7 +3301,7 @@ function CBSC_EsUsuarioAsistenciaAutorizado(email, activeRole, listaExtraUsuario
   }
 
   // 9. Nómina oficial verificada de tutores de curso 2026 (CBSC_TUTORES_CONFIG)
-  if (typeof CBSC_TUTORES_CONFIG !== 'undefined' && CBSC_TUTORES_CONFIG.TUTORES_OFICIALES_VERIFICADOS_2026) {
+  if (typeof CBSC_ObtenerGestionActiva === 'function' && CBSC_ObtenerGestionActiva() === '2026' && typeof CBSC_TUTORES_CONFIG !== 'undefined' && CBSC_TUTORES_CONFIG.TUTORES_OFICIALES_VERIFICADOS_2026) {
     var tutoresNom = CBSC_TUTORES_CONFIG.TUTORES_OFICIALES_VERIFICADOS_2026;
     var normTarget = prefix.replace(/[^a-z0-9]/g, '');
     for (var curKey in tutoresNom) {
@@ -3738,7 +3760,8 @@ function CBSC_SimularYVerificarTrazabilidadDocumentalDocente(opciones) {
   var materia = opciones.materia || 'Matemática';
   var curso = opciones.curso || '3ro Secundaria A y B';
   var trimestre = opciones.trimestre || '1er Trimestre';
-  var titulo = opciones.titulo || 'Plan de Desarrollo Curricular con DUA - 1er Trimestre 2026';
+  var anioSim = (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+  var titulo = opciones.titulo || ('Plan de Desarrollo Curricular con DUA - 1er Trimestre ' + anioSim);
 
   var ahora = new Date();
   var timestampStr = obtenerTimestampSCZ_();
@@ -3782,7 +3805,7 @@ function CBSC_SimularYVerificarTrazabilidadDocumentalDocente(opciones) {
       }
     }
     if (!ss) {
-      var archivos = DriveApp.getFilesByName('CBSC_ENTREGA_DOCUMENTOS_2026');
+      var archivos = DriveApp.getFilesByName('CBSC_ENTREGA_DOCUMENTOS_' + anioSim);
       if (archivos.hasNext()) {
         ss = SpreadsheetApp.open(archivos.next());
         props.setProperty('DOCS_SS_ID', ss.getId());
@@ -3790,7 +3813,7 @@ function CBSC_SimularYVerificarTrazabilidadDocumentalDocente(opciones) {
     }
 
     if (!ss) {
-      resultado.conclusion.observaciones.push('La hoja CBSC_ENTREGA_DOCUMENTOS_2026 aún no existe; se simula en modo virtual.');
+      resultado.conclusion.observaciones.push('La hoja CBSC_ENTREGA_DOCUMENTOS_' + anioSim + ' aún no existe; se simula en modo virtual.');
       resultado.conclusion.trazabilidadValida = true;
       resultado.conclusion.tiempoRespuestaMs = 5;
       return resultado;
@@ -3803,7 +3826,7 @@ function CBSC_SimularYVerificarTrazabilidadDocumentalDocente(opciones) {
 
     var correlativo = shDocs.getLastRow();
     var padNum = ('000' + correlativo).slice(-4);
-    var codigoISO = 'CBSC-GD-' + nivel.substring(0, 3).toUpperCase() + '-' + tipoDoc + '-2026-' + padNum;
+    var codigoISO = 'CBSC-GD-' + nivel.substring(0, 3).toUpperCase() + '-' + tipoDoc + '-' + anioSim + '-' + padNum;
     var idEntrega = 'DOC-' + Utilities.formatDate(ahora, 'America/La_Paz', 'yyyyMMdd-HHmmss');
     
     // Hash SHA-256 no repudio
@@ -3834,7 +3857,7 @@ function CBSC_SimularYVerificarTrazabilidadDocumentalDocente(opciones) {
       'PDC_Trazabilidad_Simulacion.pdf',
       'v1.0',
       'APROBADO',
-      '2026-03-31',
+      anioSim + '-03-31',
       'A_TIEMPO',
       'direccion.academica@tu-colegio.edu.bo',
       timestampStr,
@@ -3900,7 +3923,8 @@ function CBSC_SimularYVerificarTrazabilidadDocumentalDocente(opciones) {
 function CBSC_SimularYVerificarTrazabilidadCirculares(opciones) {
   opciones = opciones || {};
   var emisor = opciones.emisor || 'DIRECCION_GENERAL';
-  var asunto = opciones.asunto || 'Disposiciones de Seguridad Escolar y Simulacros de Evacuación 2026';
+  var anioSim = (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+  var asunto = opciones.asunto || ('Disposiciones de Seguridad Escolar y Simulacros de Evacuación ' + anioSim);
   var docente = opciones.docente || 'personal.72@tu-colegio.edu.bo';
   var docenteNombre = opciones.docenteNombre || 'Prof. Carlos Suárez Justiniano';
 
@@ -3941,7 +3965,7 @@ function CBSC_SimularYVerificarTrazabilidadCirculares(opciones) {
       }
     }
     if (!ss) {
-      var archivos = DriveApp.getFilesByName('CBSC_CIRCULARES_COMUNICACIONES_2026');
+      var archivos = DriveApp.getFilesByName('CBSC_CIRCULARES_COMUNICACIONES_' + anioSim);
       if (archivos.hasNext()) {
         ss = SpreadsheetApp.open(archivos.next());
         props.setProperty('SPREADSHEET_CIRCULARES_ID', ss.getId());
@@ -3949,7 +3973,7 @@ function CBSC_SimularYVerificarTrazabilidadCirculares(opciones) {
     }
 
     if (!ss) {
-      resultado.conclusion.observaciones.push('La hoja CBSC_CIRCULARES_COMUNICACIONES_2026 aún no existe; se simula en modo virtual.');
+      resultado.conclusion.observaciones.push('La hoja CBSC_CIRCULARES_COMUNICACIONES_' + anioSim + ' aún no existe; se simula en modo virtual.');
       resultado.conclusion.trazabilidadValida = true;
       resultado.conclusion.tiempoRespuestaMs = 6;
       return resultado;
@@ -3963,7 +3987,7 @@ function CBSC_SimularYVerificarTrazabilidadCirculares(opciones) {
     }
 
     var idCom = 'COM-' + Utilities.formatDate(ahora, 'America/La_Paz', 'yyyyMMdd-HHmmss');
-    var isoCode = 'CIR-CBSC-DG-ALL-2026-SIM';
+    var isoCode = 'CIR-CBSC-DG-ALL-' + anioSim + '-SIM';
 
     var filaCom = [
       idCom,
@@ -3978,7 +4002,7 @@ function CBSC_SimularYVerificarTrazabilidadCirculares(opciones) {
       'ALTA',
       'SÍ',
       timestampStr,
-      '2026-04-15',
+      anioSim + '-04-15',
       '',
       'PUBLICADO',
       'direccion@tu-colegio.edu.bo',
@@ -4384,6 +4408,38 @@ function CBSC_VerificarPermiso(email, rolRequerido) {
 // 🌐 DIRECTORIO DINÁMICO DE RECURSOS E IDS ECOSISTÉMICOS (FASE 3)
 // ============================================================================
 
+var CBSC_GESTION_DEFAULTS = {
+  ANIO_DEFECTO: "2027",
+  FECHA_INICIO_DEFECTO: "2027-02-01",
+  MES_INICIO: 2,
+  MES_FIN: 11,
+  MESES_EXCLUIDOS: [1, 12],
+  MANIFIESTO_FILENAME: "CBSC_ECOSISTEMA_MANIFIESTO.json",
+  MANIFIESTO_FILE_ID_KEY: "CBSC_MANIFIESTO_FILE_ID",
+  CACHE_KEY_MANIFIESTO: "CBSC_MANIFIESTO_JSON_V1"
+};
+
+/**
+ * Función hoisted inmune al orden de carga alfabético de archivos en Google Apps Script.
+ * Garantiza defaults multi-gestión incluso si otro archivo llama a CBSC_ObtenerGestionActiva()
+ * antes de que se evalúe `var CBSC_GESTION_DEFAULTS`.
+ */
+function CBSC_GetGestionDefaults_() {
+  if (typeof CBSC_GESTION_DEFAULTS !== "undefined" && CBSC_GESTION_DEFAULTS) {
+    return CBSC_GESTION_DEFAULTS;
+  }
+  return {
+    ANIO_DEFECTO: "2027",
+    FECHA_INICIO_DEFECTO: "2027-02-01",
+    MES_INICIO: 2,
+    MES_FIN: 11,
+    MESES_EXCLUIDOS: [1, 12],
+    MANIFIESTO_FILENAME: "CBSC_ECOSISTEMA_MANIFIESTO.json",
+    MANIFIESTO_FILE_ID_KEY: "CBSC_MANIFIESTO_FILE_ID",
+    CACHE_KEY_MANIFIESTO: "CBSC_MANIFIESTO_JSON_V1"
+  };
+}
+
 /**
  * Catálogo Canónico Oficial de Recursos Compartidos del Ecosistema CBSC.
  * Proporciona metadatos y valores por defecto canónicos para desacoplar IDs en duro.
@@ -4442,17 +4498,398 @@ var CBSC_CATALOGO_RECURSOS_CANONICOS = {
     nombre: "Índice Maestro de Trazabilidad Holística",
     tipo: "SPREADSHEET",
     descripcion: "Consolidador multidimensional DUA/CBL de Primaria, Secundaria e Inicial"
+  },
+  "CONVIVENCIA_FALTAS_DB": {
+    id: "TU_GOOGLE_ID_AQUI",
+    nombre: "Base Maestra de Convivencia y Faltas",
+    tipo: "SPREADSHEET",
+    descripcion: "Registro disciplinario, protocolos y seguimiento formativo"
+  },
+  "CIRCULARES_DB": {
+    id: "TU_GOOGLE_ID_AQUI",
+    nombre: "Base Maestra de Circulares y Comunicaciones",
+    tipo: "SPREADSHEET",
+    descripcion: "Circulares oficiales, comunicados ISO y acuses de lectura"
+  },
+  "CITACIONES_DB": {
+    id: "TU_GOOGLE_ID_AQUI",
+    nombre: "Base Maestra de Citaciones y Entrevistas",
+    tipo: "SPREADSHEET",
+    descripcion: "Agendas, citaciones familiares, minutas y acuerdos"
+  },
+  "ENTREGA_DOCUMENTOS_DB": {
+    id: "TU_GOOGLE_ID_AQUI",
+    nombre: "Base Maestra de Entrega de Documentos Docentes",
+    tipo: "SPREADSHEET",
+    descripcion: "Entregas PDC/EXA/REG/INF, plazos y auditoría ISO"
+  },
+  "MESA_AYUDA_DB": {
+    id: "TU_GOOGLE_ID_AQUI",
+    nombre: "Base Maestra de Mesa de Ayuda e Infraestructura",
+    tipo: "SPREADSHEET",
+    descripcion: "Tickets de mantenimiento, TI e infraestructura escolar"
+  },
+  "ENFERMERIA_DB": {
+    id: "TU_GOOGLE_ID_AQUI",
+    nombre: "Base Maestra de Enfermería CBSC Care",
+    tipo: "SPREADSHEET",
+    descripcion: "Fichas médicas, atenciones diarias y control de bioseguridad"
+  },
+  "PORTERIA_DB": {
+    id: "TU_GOOGLE_ID_AQUI",
+    nombre: "Base Maestra de Control de Portería",
+    tipo: "SPREADSHEET",
+    descripcion: "Registro de ingresos, salidas y visitantes en garitas"
+  },
+  "PASE_PASILLO_DB": {
+    id: "TU_GOOGLE_ID_AQUI",
+    nombre: "Base Maestra de Pases de Pasillo",
+    tipo: "SPREADSHEET",
+    descripcion: "Control digital de salidas temporales del aula"
+  },
+  "ADMISIONES_DB": {
+    id: "TU_GOOGLE_ID_AQUI",
+    nombre: "Base Maestra de Admisiones",
+    tipo: "SPREADSHEET",
+    descripcion: "Postulantes, entrevistas, cupos y confirmaciones de matrícula"
   }
 };
 
 /**
+ * Lee el manifiesto JSON compartido del ecosistema almacenado en Google Drive.
+ * Permite propagar la gestión activa y los IDs de recursos entre los 22 proyectos
+ * Apps Script aislados (que no comparten ScriptProperties entre sí).
+ *
+ * @param {boolean} [forzarRecarga] Si es true, omite ScriptCache.
+ * @return {Object|null} Manifiesto parseado o null si aún no existe / no hay acceso a Drive.
+ */
+function CBSC_ObtenerManifiestoCompartido_(forzarRecarga) {
+  var cacheKey = CBSC_GetGestionDefaults_().CACHE_KEY_MANIFIESTO;
+  var cache = null;
+  try { cache = CacheService.getScriptCache(); } catch (eCacheInit) {}
+
+  if (!forzarRecarga && cache) {
+    try {
+      var cachedRaw = cache.get(cacheKey);
+      if (cachedRaw) return JSON.parse(cachedRaw);
+    } catch (eCacheRead) {}
+  }
+
+  var props = null;
+  try { props = PropertiesService.getScriptProperties(); } catch (eProps) {}
+
+  try {
+    if (typeof DriveApp === "undefined") return null;
+    var file = null;
+    var fileId = props ? props.getProperty(CBSC_GetGestionDefaults_().MANIFIESTO_FILE_ID_KEY) : "";
+    if (fileId && String(fileId).trim().length > 10 && String(fileId).indexOf("TU_") !== 0) {
+      try { file = DriveApp.getFileById(String(fileId).trim()); } catch (eById) { file = null; }
+    }
+    if (!file) {
+      var it = DriveApp.getFilesByName(CBSC_GetGestionDefaults_().MANIFIESTO_FILENAME);
+      if (it && it.hasNext()) {
+        file = it.next();
+        if (props) {
+          try { props.setProperty(CBSC_GetGestionDefaults_().MANIFIESTO_FILE_ID_KEY, file.getId()); } catch (eSaveId) {}
+        }
+      }
+    }
+    if (!file) return null;
+    var txt = file.getBlob().getDataAsString("UTF-8");
+    if (!txt) return null;
+    var obj = JSON.parse(txt);
+    if (obj && typeof obj === "object") {
+      if (cache) {
+        try { cache.put(cacheKey, JSON.stringify(obj), 900); } catch (eCachePut) {}
+      }
+      return obj;
+    }
+  } catch (eDrive) {}
+
+  return null;
+}
+
+/**
+ * Crea o actualiza en el lugar el manifiesto JSON compartido en Google Drive.
+ *
+ * @param {Object} manifiesto Objeto de configuración global multi-gestión.
+ * @param {GoogleAppsScript.Drive.Folder} [carpetaOpcional] Carpeta destino si se crea por primera vez.
+ * @return {Object} { exito, fileId, gestionActiva, error? }
+ */
+function CBSC_GuardarManifiestoCompartido_(manifiesto, carpetaOpcional) {
+  var data = (manifiesto && typeof manifiesto === "object") ? manifiesto : {};
+  if (!data.gestionActiva) data.gestionActiva = CBSC_GetGestionDefaults_().ANIO_DEFECTO;
+  if (!data.overrides || typeof data.overrides !== "object") data.overrides = {};
+  if (!data.gestiones || typeof data.gestiones !== "object") data.gestiones = {};
+  data.actualizadoEn = new Date().toISOString();
+
+  var json = JSON.stringify(data, null, 2);
+  var props = null;
+  try { props = PropertiesService.getScriptProperties(); } catch (eP) {}
+
+  try {
+    if (typeof DriveApp === "undefined") {
+      return { exito: false, error: "DriveApp no disponible en este contexto." };
+    }
+    var file = null;
+    var fileId = props ? props.getProperty(CBSC_GetGestionDefaults_().MANIFIESTO_FILE_ID_KEY) : "";
+    if (fileId && String(fileId).trim().length > 10 && String(fileId).indexOf("TU_") !== 0) {
+      try { file = DriveApp.getFileById(String(fileId).trim()); } catch (eById) { file = null; }
+    }
+    if (!file) {
+      var it = DriveApp.getFilesByName(CBSC_GetGestionDefaults_().MANIFIESTO_FILENAME);
+      if (it && it.hasNext()) {
+        file = it.next();
+      }
+    }
+    if (file) {
+      file.setContent(json);
+    } else if (carpetaOpcional && typeof carpetaOpcional.createFile === "function") {
+      file = carpetaOpcional.createFile(CBSC_GetGestionDefaults_().MANIFIESTO_FILENAME, json, "application/json");
+    } else {
+      file = DriveApp.createFile(CBSC_GetGestionDefaults_().MANIFIESTO_FILENAME, json, "application/json");
+    }
+    var finalId = file.getId();
+    if (props) {
+      try { props.setProperty(CBSC_GetGestionDefaults_().MANIFIESTO_FILE_ID_KEY, finalId); } catch (eSaveId) {}
+    }
+    try {
+      CacheService.getScriptCache().put(CBSC_GetGestionDefaults_().CACHE_KEY_MANIFIESTO, json, 900);
+    } catch (eCP) {}
+    return { exito: true, fileId: finalId, gestionActiva: String(data.gestionActiva) };
+  } catch (eSave) {
+    return { exito: false, error: eSave && eSave.message ? eSave.message : String(eSave) };
+  }
+}
+
+/**
+ * Normaliza un año lectivo a cadena de 4 dígitos.
+ */
+function CBSC_NormalizarAnioGestion_(val) {
+  var m = String(val || "").trim().match(/^(20\d{2})$/);
+  return m ? m[1] : "";
+}
+
+/**
+ * Retorna la gestión lectiva activa como string de 4 dígitos (ej. "2027").
+ * Prioridad:
+ * 1. ScriptProperties local ("GESTION_ACTIVA_CBSC")
+ * 2. Manifiesto compartido en Drive (CBSC_ECOSISTEMA_MANIFIESTO.json)
+ * 3. ScriptProperties local ("ULTIMA_GESTION_CREADA")
+ * 4. CBSC_GetGestionDefaults_().ANIO_DEFECTO ("2027")
+ */
+function CBSC_ObtenerGestionActiva() {
+  var props = null;
+  try { props = PropertiesService.getScriptProperties(); } catch (eP) {}
+  if (props) {
+    try {
+      var local = CBSC_NormalizarAnioGestion_(props.getProperty("GESTION_ACTIVA_CBSC"));
+      if (local) return local;
+    } catch (eL) {}
+  }
+
+  var manifiesto = CBSC_ObtenerManifiestoCompartido_(false);
+  if (manifiesto && manifiesto.gestionActiva) {
+    var deManif = CBSC_NormalizarAnioGestion_(manifiesto.gestionActiva);
+    if (deManif) return deManif;
+  }
+
+  if (props) {
+    try {
+      var ultima = CBSC_NormalizarAnioGestion_(props.getProperty("ULTIMA_GESTION_CREADA"));
+      if (ultima) return ultima;
+    } catch (eU) {}
+  }
+
+  return CBSC_GetGestionDefaults_().ANIO_DEFECTO;
+}
+
+/**
+ * Retorna la gestión lectiva activa como entero (ej. 2027).
+ */
+function CBSC_ObtenerGestionActivaNum() {
+  var n = parseInt(CBSC_ObtenerGestionActiva(), 10);
+  return (!isNaN(n) && n >= 2020 && n <= 2099) ? n : parseInt(CBSC_GetGestionDefaults_().ANIO_DEFECTO, 10);
+}
+
+/**
+ * Retorna la fecha ISO de inicio de gestión ("YYYY-MM-DD").
+ * @param {string|number} [anioOpcional]
+ * @return {string}
+ */
+function CBSC_ObtenerFechaInicioGestion(anioOpcional) {
+  var anio = CBSC_NormalizarAnioGestion_(anioOpcional) || CBSC_ObtenerGestionActiva();
+  var props = null;
+  try { props = PropertiesService.getScriptProperties(); } catch (eP) {}
+  if (props) {
+    try {
+      var fProp = String(props.getProperty("FECHA_INICIO_GESTION_" + anio) || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(fProp)) return fProp;
+    } catch (eF) {}
+  }
+
+  var manifiesto = CBSC_ObtenerManifiestoCompartido_(false);
+  if (manifiesto) {
+    if (manifiesto.gestiones && manifiesto.gestiones[anio] && /^\d{4}-\d{2}-\d{2}$/.test(String(manifiesto.gestiones[anio].fechaInicio || ""))) {
+      return String(manifiesto.gestiones[anio].fechaInicio);
+    }
+    if (manifiesto.fechaInicioGestion && String(manifiesto.fechaInicioGestion).indexOf(anio + "-") === 0 && /^\d{4}-\d{2}-\d{2}$/.test(String(manifiesto.fechaInicioGestion))) {
+      return String(manifiesto.fechaInicioGestion);
+    }
+  }
+
+  if (anio === CBSC_GetGestionDefaults_().ANIO_DEFECTO && /^\d{4}-\d{2}-\d{2}$/.test(CBSC_GetGestionDefaults_().FECHA_INICIO_DEFECTO)) {
+    return CBSC_GetGestionDefaults_().FECHA_INICIO_DEFECTO;
+  }
+  return anio + "-02-01";
+}
+
+/**
+ * Retorna la fecha de inicio de gestión como objeto Date local (medianoche).
+ * @param {string|number} [anioOpcional]
+ * @return {Date}
+ */
+function CBSC_ObtenerFechaInicioGestionDate(anioOpcional) {
+  var iso = CBSC_ObtenerFechaInicioGestion(anioOpcional);
+  var m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) {
+    return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+  }
+  var n = parseInt(CBSC_ObtenerGestionActiva(), 10);
+  return new Date(n, 1, 1);
+}
+
+/**
+ * Genera la lista oficial de meses lectivos ("YYYY-MM") para la gestión indicada.
+ * Excluye enero (sin clases) y diciembre (vacaciones) por defecto.
+ * @param {string|number} [anioOpcional]
+ * @param {boolean} [incluirNoviembre]
+ * @return {Array<string>}
+ */
+function CBSC_ObtenerMesesLectivos(anioOpcional, incluirNoviembre) {
+  var anio = CBSC_NormalizarAnioGestion_(anioOpcional) || CBSC_ObtenerGestionActiva();
+  var anioNum = parseInt(anio, 10);
+  var meses = [];
+  for (var m = CBSC_GetGestionDefaults_().MES_INICIO; m <= 10; m++) {
+    meses.push(anio + "-" + (m < 10 ? "0" + m : String(m)));
+  }
+  var hoy = new Date();
+  var incluirNov = Boolean(incluirNoviembre) || (hoy.getFullYear() > anioNum) || (hoy.getFullYear() === anioNum && (hoy.getMonth() + 1) >= 11);
+  if (incluirNov) {
+    meses.push(anio + "-11");
+  }
+  return meses;
+}
+
+/**
+ * Valida estrictamente si una fecha o etiqueta pertenece a la gestión académica indicada
+ * (desde febrero hasta diciembre del mismo año; descarta cualquier año distinto).
+ *
+ * @param {Date|string} fechaVal Fecha de creación, texto ISO, DD/MM/YYYY o nombre de aula.
+ * @param {string|number} [anioOpcional] Año lectivo objetivo (por defecto gestión activa).
+ * @return {boolean}
+ */
+function CBSC_EsFechaEnGestionActiva(fechaVal, anioOpcional) {
+  if (!fechaVal) return false;
+  var target = parseInt(CBSC_NormalizarAnioGestion_(anioOpcional) || CBSC_ObtenerGestionActiva(), 10);
+  var mesMin = CBSC_GetGestionDefaults_().MES_INICIO; // 2 = Febrero
+
+  if (fechaVal instanceof Date || (typeof fechaVal === "object" && typeof fechaVal.getTime === "function")) {
+    if (isNaN(fechaVal.getTime())) return false;
+    // Usar componentes locales para fechas construidas en medianoche local;
+    // evitar que UTC+X desplace Feb 1 local a Ene 31 UTC.
+    var anioLocal = fechaVal.getFullYear();
+    var mesLocal = fechaVal.getMonth() + 1;
+    var anioUtc = fechaVal.getUTCFullYear();
+    var mesUtc = fechaVal.getUTCMonth() + 1;
+    var esUtcMidnight = (fechaVal.getUTCHours() === 0 && fechaVal.getUTCMinutes() === 0 && fechaVal.getUTCSeconds() === 0);
+    var anioD = esUtcMidnight ? anioUtc : anioLocal;
+    var mesD = esUtcMidnight ? mesUtc : mesLocal;
+    return anioD === target && mesD >= mesMin && mesD <= 12;
+  }
+
+  var str = String(fechaVal).trim();
+  if (!str) return false;
+
+  // Formato ISO: YYYY-MM-DD (incluye timestamps ISO con Z) — evaluar ANTES de new Date()
+  var matchIso = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (matchIso) {
+    var a = parseInt(matchIso[1], 10);
+    var m = parseInt(matchIso[2], 10);
+    return a === target && m >= mesMin && m <= 12;
+  }
+
+  // Formato latino: D/M/YYYY o DD/MM/YYYY
+  var matchLat = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (matchLat) {
+    var a2 = parseInt(matchLat[3], 10);
+    var m2 = parseInt(matchLat[2], 10);
+    return a2 === target && m2 >= mesMin && m2 <= 12;
+  }
+
+  // Si contiene cualquier año explícito 20xx distinto al target, rechazar
+  var añosEnTexto = str.match(/\b(20\d{2})\b/g);
+  if (añosEnTexto) {
+    for (var i = 0; i < añosEnTexto.length; i++) {
+      if (parseInt(añosEnTexto[i], 10) !== target) {
+        return false;
+      }
+    }
+  }
+
+  var d = new Date(str);
+  if (!isNaN(d.getTime())) {
+    var a3 = d.getFullYear();
+    var m3 = d.getMonth() + 1;
+    return a3 === target && m3 >= mesMin && m3 <= 12;
+  }
+
+  return str.indexOf(String(target)) !== -1;
+}
+
+/**
+ * Construye un nombre de carpeta, hoja o clave con el sufijo de la gestión activa.
+ * @param {string} prefijo Ej. "CBSC_MASTER_ASISTENCIAS"
+ * @param {string|number} [anioOpcional]
+ * @return {string} Ej. "CBSC_MASTER_ASISTENCIAS_2027"
+ */
+function CBSC_NombreConGestion(prefijo, anioOpcional) {
+  var anio = CBSC_NormalizarAnioGestion_(anioOpcional) || CBSC_ObtenerGestionActiva();
+  return String(prefijo || "") + "_" + anio;
+}
+
+/**
+ * Extrae el ID de un recurso desde un mapa de gestión (manifiesto Drive o ScriptProperties).
+ */
+function CBSC_BuscarIDEnMapaGestion_(mapa, claveNorm) {
+  if (!mapa || typeof mapa !== "object") return "";
+  if (mapa.recursos && mapa.recursos[claveNorm]) {
+    var rec = mapa.recursos[claveNorm];
+    var idRec = (typeof rec === "string") ? rec : (rec && rec.id ? rec.id : "");
+    if (idRec && String(idRec).trim().length > 10 && String(idRec).indexOf("TU_") !== 0) {
+      return String(idRec).trim();
+    }
+  }
+  if (claveNorm === "PADRON_CENTRAL" && mapa.padronCentral && mapa.padronCentral.id) {
+    var idPad = String(mapa.padronCentral.id).trim();
+    if (idPad.length > 10 && idPad.indexOf("TU_") !== 0) return idPad;
+  }
+  if (mapa.librosCentralizadores && mapa.librosCentralizadores[claveNorm] && mapa.librosCentralizadores[claveNorm].id) {
+    var idCent = String(mapa.librosCentralizadores[claveNorm].id).trim();
+    if (idCent.length > 10 && idCent.indexOf("TU_") !== 0) return idCent;
+  }
+  return "";
+}
+
+/**
  * Resuelve dinámicamente el ID de un recurso ecosistémico (Hoja de Cálculo o Carpeta).
  * 1. Consulta ScriptCache (TTL 15 min).
- * 2. Consulta PropertiesService (override individual CBSC_RES_[CLAVE]).
- * 3. Consulta Mapa de Gestión Activa ("MAPA_GESTION_[Año]").
- * 4. Consulta Catálogo Canónico Institucional.
- * 5. Retorna idFallback si ninguna fuente anterior lo encuentra (100% retrocompatible).
- * 
+ * 2. Consulta PropertiesService local (override individual CBSC_RES_[CLAVE]).
+ * 3. Consulta Manifiesto Compartido en Drive (propagado a las 22 apps).
+ * 4. Consulta Mapa de Gestión Activa local ("MAPA_GESTION_[Año]").
+ * 5. Consulta Catálogo Canónico Institucional.
+ * 6. Retorna idFallback si ninguna fuente anterior lo encuentra.
+ *
  * @param {string} claveRecurso Identificador canónico (ej. "PADRON_CENTRAL", "MASTER_ASISTENCIAS").
  * @param {string} idFallback ID por defecto hardcodeado como salvaguarda.
  * @return {string} ID efectivo del recurso.
@@ -4468,57 +4905,72 @@ function CBSC_ResolverIDRecurso(claveRecurso, idFallback) {
     if (cached) return cached;
   } catch (eC) {}
 
-  // 2. Override explícito en PropertiesService
+  // 2. Override explícito en PropertiesService local
   var props = null;
   try { props = PropertiesService.getScriptProperties(); } catch (eP) {}
 
   if (props) {
     try {
       var idDirecto = props.getProperty("CBSC_RES_" + claveNorm);
-      if (idDirecto && String(idDirecto).trim().length > 10) {
+      if (idDirecto && String(idDirecto).trim().length > 10 && String(idDirecto).indexOf("TU_") !== 0) {
         var idRes = String(idDirecto).trim();
-        try { CacheService.getScriptCache().put(cacheKey, idRes, 900); } catch(e) {}
+        try { CacheService.getScriptCache().put(cacheKey, idRes, 900); } catch (e) {}
         return idRes;
       }
     } catch (eD) {}
+  }
 
-    // 3. Resolución desde Mapa de Gestión Activa (si existe)
+  var gestionActiva = CBSC_ObtenerGestionActiva();
+
+  // 3. Manifiesto compartido en Google Drive (cross-project)
+  try {
+    var manifiesto = CBSC_ObtenerManifiestoCompartido_(false);
+    if (manifiesto) {
+      if (manifiesto.overrides && manifiesto.overrides[claveNorm]) {
+        var idOv = String(manifiesto.overrides[claveNorm]).trim();
+        if (idOv.length > 10 && idOv.indexOf("TU_") !== 0) {
+          try { CacheService.getScriptCache().put(cacheKey, idOv, 900); } catch (e) {}
+          return idOv;
+        }
+      }
+      if (manifiesto.gestiones && manifiesto.gestiones[gestionActiva]) {
+        var idManif = CBSC_BuscarIDEnMapaGestion_(manifiesto.gestiones[gestionActiva], claveNorm);
+        if (idManif) {
+          try { CacheService.getScriptCache().put(cacheKey, idManif, 900); } catch (e) {}
+          return idManif;
+        }
+      }
+    }
+  } catch (eManif) {}
+
+  // 4. Resolución desde Mapa de Gestión Activa local (si existe)
+  if (props) {
     try {
-      var gestionActiva = props.getProperty("GESTION_ACTIVA_CBSC") || props.getProperty("ULTIMA_GESTION_CREADA");
-      if (gestionActiva) {
-        var mapaJson = props.getProperty("MAPA_GESTION_" + gestionActiva);
-        if (mapaJson) {
-          var mapa = JSON.parse(mapaJson);
-          if (mapa) {
-            if (claveNorm === "PADRON_CENTRAL" && mapa.padronCentral && mapa.padronCentral.id) {
-              var idPad = mapa.padronCentral.id;
-              try { CacheService.getScriptCache().put(cacheKey, idPad, 900); } catch(e) {}
-              return idPad;
-            }
-            if (mapa.librosCentralizadores && mapa.librosCentralizadores[claveNorm] && mapa.librosCentralizadores[claveNorm].id) {
-              var idCent = mapa.librosCentralizadores[claveNorm].id;
-              try { CacheService.getScriptCache().put(cacheKey, idCent, 900); } catch(e) {}
-              return idCent;
-            }
-          }
+      var mapaJson = props.getProperty("MAPA_GESTION_" + gestionActiva);
+      if (mapaJson) {
+        var mapa = JSON.parse(mapaJson);
+        var idLocalMapa = CBSC_BuscarIDEnMapaGestion_(mapa, claveNorm);
+        if (idLocalMapa) {
+          try { CacheService.getScriptCache().put(cacheKey, idLocalMapa, 900); } catch (e) {}
+          return idLocalMapa;
         }
       }
     } catch (eG) {}
   }
 
-  // 4. Catálogo canónico por defecto
-  if (CBSC_CATALOGO_RECURSOS_CANONICOS[claveNorm]) {
+  // 5. Catálogo canónico por defecto
+  if (typeof CBSC_CATALOGO_RECURSOS_CANONICOS !== "undefined" && CBSC_CATALOGO_RECURSOS_CANONICOS && CBSC_CATALOGO_RECURSOS_CANONICOS[claveNorm]) {
     var idCan = CBSC_CATALOGO_RECURSOS_CANONICOS[claveNorm].id;
-    try { CacheService.getScriptCache().put(cacheKey, idCan, 900); } catch(e) {}
+    try { CacheService.getScriptCache().put(cacheKey, idCan, 900); } catch (e) {}
     return idCan;
   }
 
-  // 5. Fallback retrocompatible
+  // 6. Fallback retrocompatible
   return idFallback || "";
 }
 
 /**
- * Registra o actualiza el ID dinámico de un recurso en PropertiesService.
+ * Registra o actualiza el ID dinámico de un recurso en PropertiesService y en el manifiesto compartido en Drive.
  * Invalida automáticamente la caché para reflejar el cambio inmediato.
  * @param {string} claveRecurso Clave institucional (ej. "PADRON_CENTRAL").
  * @param {string} nuevoId Nuevo ID de Google Sheets o Drive.
@@ -4528,18 +4980,44 @@ function CBSC_RegistrarIDRecurso(claveRecurso, nuevoId) {
   if (!claveRecurso || !nuevoId) throw new Error("Clave y nuevo ID son obligatorios.");
   var claveNorm = String(claveRecurso).trim().toUpperCase();
   var idVal = String(nuevoId).trim();
-  
+
   var props = PropertiesService.getScriptProperties();
   props.setProperty("CBSC_RES_" + claveNorm, idVal);
   try {
     CacheService.getScriptCache().remove("CBSC_RES_" + claveNorm);
   } catch (e) {}
 
+  var propagadoDrive = false;
+  try {
+    var gestionActiva = CBSC_ObtenerGestionActiva();
+    var manifiesto = CBSC_ObtenerManifiestoCompartido_(true) || {
+      gestionActiva: gestionActiva,
+      fechaInicioGestion: CBSC_ObtenerFechaInicioGestion(gestionActiva),
+      overrides: {},
+      gestiones: {}
+    };
+    if (!manifiesto.overrides || typeof manifiesto.overrides !== "object") manifiesto.overrides = {};
+    if (!manifiesto.gestiones || typeof manifiesto.gestiones !== "object") manifiesto.gestiones = {};
+    if (!manifiesto.gestiones[gestionActiva] || typeof manifiesto.gestiones[gestionActiva] !== "object") {
+      manifiesto.gestiones[gestionActiva] = { fechaInicio: CBSC_ObtenerFechaInicioGestion(gestionActiva), recursos: {} };
+    }
+    if (!manifiesto.gestiones[gestionActiva].recursos || typeof manifiesto.gestiones[gestionActiva].recursos !== "object") {
+      manifiesto.gestiones[gestionActiva].recursos = {};
+    }
+    manifiesto.overrides[claveNorm] = idVal;
+    manifiesto.gestiones[gestionActiva].recursos[claveNorm] = { id: idVal };
+    if (claveNorm === "PADRON_CENTRAL") {
+      manifiesto.gestiones[gestionActiva].padronCentral = { id: idVal };
+    }
+    var gRes = CBSC_GuardarManifiestoCompartido_(manifiesto);
+    propagadoDrive = Boolean(gRes && gRes.exito);
+  } catch (eM) {}
+
   if (typeof CBSC_Logger !== 'undefined') {
-    CBSC_Logger.info("CBSC_DIRECTORIO", "ACTUALIZACION_ID", "ID de recurso actualizado dinámicamente: " + claveNorm, { id: idVal });
+    CBSC_Logger.info("CBSC_DIRECTORIO", "ACTUALIZACION_ID", "ID de recurso actualizado dinámicamente: " + claveNorm, { id: idVal, propagadoDrive: propagadoDrive });
   }
 
-  return { exito: true, clave: claveNorm, id: idVal };
+  return { exito: true, clave: claveNorm, id: idVal, propagadoDrive: propagadoDrive };
 }
 
 /**
@@ -4547,10 +5025,8 @@ function CBSC_RegistrarIDRecurso(claveRecurso, nuevoId) {
  * @return {Array<Object>} Lista de recursos.
  */
 function CBSC_ObtenerDirectorioCompletoRecursos() {
-  var catalogo = Object.assign({}, CBSC_CATALOGO_RECURSOS_CANONICOS);
-  var props = null;
-  try { props = PropertiesService.getScriptProperties(); } catch(e) {}
-  var gestionActiva = props ? (props.getProperty("GESTION_ACTIVA_CBSC") || props.getProperty("ULTIMA_GESTION_CREADA") || "2026") : "2026";
+  var catalogo = Object.assign({}, (typeof CBSC_CATALOGO_RECURSOS_CANONICOS !== "undefined" && CBSC_CATALOGO_RECURSOS_CANONICOS) ? CBSC_CATALOGO_RECURSOS_CANONICOS : {});
+  var gestionActiva = CBSC_ObtenerGestionActiva();
 
   var lista = [];
   Object.keys(catalogo).forEach(function(clave) {
@@ -4571,30 +5047,60 @@ function CBSC_ObtenerDirectorioCompletoRecursos() {
 }
 
 /**
- * Invalida toda la memoria intermedia de IDs de recursos en ScriptCache.
+ * Invalida toda la memoria intermedia de IDs de recursos y manifiesto en ScriptCache.
  */
 function CBSC_InvalidarCacheRecursos() {
   try {
     var cache = CacheService.getScriptCache();
-    Object.keys(CBSC_CATALOGO_RECURSOS_CANONICOS).forEach(function(k) {
+    var _catInv = (typeof CBSC_CATALOGO_RECURSOS_CANONICOS !== "undefined" && CBSC_CATALOGO_RECURSOS_CANONICOS) ? CBSC_CATALOGO_RECURSOS_CANONICOS : {};
+    Object.keys(_catInv).forEach(function(k) {
       cache.remove("CBSC_RES_" + k);
     });
+    cache.remove(CBSC_GetGestionDefaults_().CACHE_KEY_MANIFIESTO);
     return { exito: true, mensaje: "Caché de recursos invalidada." };
-  } catch(e) {
+  } catch (e) {
     return { exito: false, error: e.toString() };
   }
 }
 
 /**
- * Establece el año de gestión activa para todo el ecosistema.
+ * Establece el año de gestión activa para todo el ecosistema y lo propaga al manifiesto compartido en Drive.
  * @param {number|string} anio Gestión lectiva (ej. 2027).
+ * @param {string} [fechaInicioOpcional] Fecha ISO opcional de inicio (ej. "2027-02-01").
  */
-function CBSC_EstablecerGestionActiva(anio) {
-  var a = String(anio || new Date().getFullYear()).trim();
+function CBSC_EstablecerGestionActiva(anio, fechaInicioOpcional) {
+  var a = CBSC_NormalizarAnioGestion_(anio) || CBSC_GetGestionDefaults_().ANIO_DEFECTO;
+  var fechaInicio = (fechaInicioOpcional && /^\d{4}-\d{2}-\d{2}$/.test(String(fechaInicioOpcional).trim()))
+    ? String(fechaInicioOpcional).trim()
+    : CBSC_ObtenerFechaInicioGestion(a);
+
   var props = PropertiesService.getScriptProperties();
   props.setProperty("GESTION_ACTIVA_CBSC", a);
+  if (fechaInicioOpcional && /^\d{4}-\d{2}-\d{2}$/.test(fechaInicio)) {
+    props.setProperty("FECHA_INICIO_GESTION_" + a, fechaInicio);
+  }
+
+  var propagadoDrive = false;
+  try {
+    var manifiesto = CBSC_ObtenerManifiestoCompartido_(true) || {
+      gestionActiva: a,
+      fechaInicioGestion: fechaInicio,
+      overrides: {},
+      gestiones: {}
+    };
+    manifiesto.gestionActiva = a;
+    manifiesto.fechaInicioGestion = fechaInicio;
+    if (!manifiesto.gestiones || typeof manifiesto.gestiones !== "object") manifiesto.gestiones = {};
+    if (!manifiesto.gestiones[a] || typeof manifiesto.gestiones[a] !== "object") {
+      manifiesto.gestiones[a] = {};
+    }
+    manifiesto.gestiones[a].fechaInicio = fechaInicio;
+    var gRes = CBSC_GuardarManifiestoCompartido_(manifiesto);
+    propagadoDrive = Boolean(gRes && gRes.exito);
+  } catch (eM) {}
+
   CBSC_InvalidarCacheRecursos();
-  return { exito: true, gestionActiva: a };
+  return { exito: true, gestionActiva: a, fechaInicioGestion: fechaInicio, propagadoDrive: propagadoDrive };
 }
 
 

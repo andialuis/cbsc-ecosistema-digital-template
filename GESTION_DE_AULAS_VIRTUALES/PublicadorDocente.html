@@ -1660,14 +1660,14 @@
     if (contMensual) {
       // Filtrar estrictamente meses: Enero y Diciembre excluidos (sin clases / receso de vacaciones)
       var meses = (p.logrosMensuales || []).filter(function(m) {
-        return m.mesClave !== '2026-01' && m.mesClave !== '2026-12';
+        return !/-01$|-12$/.test(String(m.mesClave || ''));
       });
       if (contadorMeses) contadorMeses.textContent = meses.length + (meses.length === 1 ? ' mes registrado' : ' meses registrados');
 
       if (meses.length > 0) {
         var htmlM = '';
         meses.forEach(function(m) {
-          var esFebrero = (m.mesClave === '2026-02');
+          var esFebrero = /-02$/.test(String(m.mesClave || ''));
           var esMencion = (m.puestoNivel === 4 || (m.distincion && m.distincion.toLowerCase().includes('mención')));
           var tieneDiploma = (!esFebrero && !esMencion && m.tieneDiploma && m.diplomaId);
 
@@ -1832,9 +1832,9 @@
           // La mención honorífica (4º puesto) no tiene carta ni diploma
           if (c.puesto === 4 || (c.puestoTexto && c.puestoTexto.toLowerCase().includes('mención'))) return;
           // Febrero, Enero y Diciembre no emiten diplomas
-          if (c.mesClave === '2026-02' || c.mesClave === '2026-01' || c.mesClave === '2026-12') return;
+          if (/-(01|02|12)$/.test(String(c.mesClave || ''))) return;
           // El diploma acumulado de gestión es exclusivo de fin de año
-          if (c.mesClave === "ACUMULADO_2026" && mesActualNum < 11) return;
+          if (/^ACUMULADO(_\d{4})?$/.test(String(c.mesClave || "")) && mesActualNum < 11) return;
           var idKey = (c.mesClave + '_' + c.categoriaCorta + '_' + c.nivel).toLowerCase();
           if (!idsVistos.has(idKey)) {
             idsVistos.add(idKey);

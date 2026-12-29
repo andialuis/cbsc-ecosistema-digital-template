@@ -5595,9 +5595,12 @@ function inicializarHojasNuevas() {
 function obtenerEstudiantesActivos() {
   const cacheado = cacheGet("activos_v3");
   if (cacheado) return cacheado;
-  const nombre = String(getConfigValue("HOJA_ACTIVOS", "Estudiantes_Activos_2026")).trim();
+  const anioAdm = (typeof getAdmisionesAnioProceso_ === "function") ? parseInt(getAdmisionesAnioProceso_(), 10) : 2027;
+  const anioPrevio = String((isNaN(anioAdm) ? 2027 : anioAdm) - 1);
+  const colCursoPrevio = "Curso " + anioPrevio;
+  const nombre = String(getConfigValue("HOJA_ACTIVOS", "Estudiantes_Activos_" + anioPrevio)).trim();
   const hoja = getOrCreateSheet(nombre, [
-    "Nombre", "Curso 2026", "Paralelo", "Correo Padre", "Correo Madre", "Celular", "Confirmado"
+    "Nombre", colCursoPrevio, "Paralelo", "Correo Padre", "Correo Madre", "Celular", "Confirmado"
   ]);
   const data = hoja.getDataRange().getValues();
   if (data.length < 2) { cacheSet("activos_v3", [], 300); return []; }
@@ -5611,7 +5614,7 @@ function obtenerEstudiantesActivos() {
     .map(function(r) {
       return {
         nombre: val(r, map, "Nombre") || "",
-        curso: val(r, map, "Curso 2026") || "",
+        curso: val(r, map, colCursoPrevio) || val(r, map, "Curso 2026") || "",
         paralelo: val(r, map, "Paralelo") || "",
         grupo: calcularGrupoFamiliar(val(r, map, "Correo Padre"), val(r, map, "Correo Madre"), val(r, map, "Celular"), "")
       };

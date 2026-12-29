@@ -398,7 +398,7 @@
         <div class="report-title">Informe Holístico de Rendimiento</div>
         <div class="report-meta">
             <span class="meta-chip meta-tri"><?= (String(datos.tri) === '2' || datos.trimestre === '2DO TRIMESTRE') ? '2DO' : ((String(datos.tri) === '3' || datos.trimestre === '3ER TRIMESTRE') ? '3ER' : '1ER') ?> TRIMESTRE</span>
-            <span class="meta-chip meta-gest">GESTIÓN <?= datos.gestion || '2026' ?></span>
+            <span class="meta-chip meta-gest">GESTIÓN <?= datos.gestion || (typeof CBSC_ObtenerGestionActiva === 'function' ? CBSC_ObtenerGestionActiva() : '2027') ?></span>
             <span class="meta-chip meta-internal">🔒 EXPEDIENTE INTERNO</span>
         </div>
     </div>

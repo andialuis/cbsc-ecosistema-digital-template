@@ -697,9 +697,9 @@
       app.appId = "CONVIVENCIA";
       app.appNombre = "Convivencia y Acompañamiento Formativo";
       app.moduloBadge = "Convivencia y Ley 548";
-      app.introHtml = "¡Hola! Estás en el <strong>Sistema de Convivencia y Acompañamiento Formativo CBSC</strong>. Conozco las pautas del Reglamento 2026, la resolución pacífica de conflictos y las medidas pedagógicas restaurativas.";
+      app.introHtml = "¡Hola! Estás en el <strong>Sistema de Convivencia y Acompañamiento Formativo CBSC</strong>. Conozco las pautas del Reglamento vigente, la resolución pacífica de conflictos y las medidas pedagógicas restaurativas.";
       app.chips = [
-        { q: "¿Cómo clasifica el CBSC las faltas leves, graves, muy graves y gravísimas?", l: "⚖️ Clasificación 2026" },
+        { q: "¿Cómo clasifica el CBSC las faltas leves, graves, muy graves y gravísimas?", l: "⚖️ Clasificación Vigente" },
         { q: "¿Cuál es el protocolo de acompañamiento formativo y restauración de convivencia?", l: "📋 Protocolo Formativo" },
         { q: "¿Cómo se coordina una reunión colaborativa con la familia?", l: "👨‍👩‍👧 Citar Familia" },
         { q: "¿Dónde consulto el expediente y acuerdos formativos del estudiante?", l: "📂 Expediente Estudiantil" }
@@ -1045,7 +1045,7 @@
         .withFailureHandler(function(err) {
           mostrarTyping(false);
           // Si la función específica no existiera en una app previa, fallback suave a base institucional
-          agregarBurbuja("bot", "Estimado usuario, estamos optimizando la conexión. Base local: El " + appCtx.appNombre + " rige bajo las normativas 2026 del CBSC.", "Base Institucional CBSC");
+          agregarBurbuja("bot", "Estimado usuario, estamos optimizando la conexión. Base local: El " + appCtx.appNombre + " rige bajo las normativas vigentes del CBSC.", "Base Institucional CBSC");
         });
 
       if (typeof google.script.run.enviarMensajeCopilotUniversal === "function") {
@@ -1062,7 +1062,7 @@
         mostrarTyping(false);
         var respSim = "Hola. Soy **CBSC Copilot** en modo local para **" + appCtx.appNombre + "**. " +
           "En el servidor Apps Script me comunico con **Gemini 2.5 Flash** y la base de conocimiento institucional de Santa Cruz de la Sierra (UTC-4).";
-        if (texto.toLowerCase().indexOf("falta") !== -1) respSim = "Las faltas disciplinarias se tipifican en Leves, Graves, Muy Graves y Gravísimas según el Reglamento CBSC 2026.";
+        if (texto.toLowerCase().indexOf("falta") !== -1) respSim = "Las faltas disciplinarias se tipifican en Leves, Graves, Muy Graves y Gravísimas según el Reglamento CBSC vigente.";
         if (texto.toLowerCase().indexOf("pdc") !== -1 || texto.toLowerCase().indexOf("documento") !== -1) respSim = "La entrega de documentos docentes cuenta con trazabilidad ISO 9001, foliado digital y validación de recibo.";
         if (texto.toLowerCase().indexOf("pase") !== -1 || texto.toLowerCase().indexOf("pasillo") !== -1) respSim = "El Pase de Pasillo Digital mantiene un límite de 7 minutos con alerta preventiva de aforo por curso.";
         agregarBurbuja("bot", respSim, "Simulación Local CBSC");

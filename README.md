@@ -12,22 +12,22 @@
 ## Guía de adopción para otra institución (5 pasos)
 
 1. **Crea tu copia:** pulsa **Use this template → Create a new repository** en GitHub o clona este repositorio.
-2. **Adapta dominio, zona horaria y nombre en 1 comando:**
+2. **Adapta dominio, zona horaria, nombre y gestión académica (2027+) en 1 comando:**
    ```bash
-   python3 scripts/configure_institution.py --domain micolegio.edu.bo --timezone America/La_Paz --name "Mi Colegio"
+   python3 scripts/configure_institution.py --domain micolegio.edu.bo --timezone America/La_Paz --name "Mi Colegio" --year 2027 --start-date 2027-02-01
    ```
    *(Agrega `--dry-run` primero si deseas previsualizar los cambios.)*
 3. **Configura `Script Properties`** en cada proyecto Apps Script según [`.env.example`](.env.example): `INSTITUTION_DOMAIN`, `PADRON_SPREADSHEET_ID`, `CBSC_BRIDGE_SECRET` (idéntico en *Gestión de Aulas Virtuales* y *Convivencia Escolar*) y tu propia `GEMINI_API_KEY`.
 4. **Sincroniza la capa compartida `_SHARED/`** antes de desplegar:
    - Linux/macOS: `./sync-shared.sh`
    - Windows: `.\sync-shared.ps1`
-5. **Verifica y despliega:** ejecuta `python3 scripts/verify_sanitization.py`, copia `.clasp.json.example` como `.clasp.json` en cada módulo y despliega *in-place* con `clasp push && clasp deploy -i <TU_DEPLOYMENT_ID>`.
+5. **Verifica y despliega:** ejecuta `python3 scripts/verify_sanitization.py && node scripts/test_multi_year.js`, copia `.clasp.json.example` como `.clasp.json` en cada módulo y despliega *in-place* con `clasp push && clasp deploy -i <TU_DEPLOYMENT_ID>`.
 
 ---
 
-# 🏛️ Ecosistema Digital CBSC 2026 — Monorepo Institucional
+# 🏛️ Ecosistema Digital CBSC — Monorepo Institucional Multi-Gestión (2027+)
 ### Colegio Británico Santa Cruz &middot; Santa Cruz de la Sierra, Bolivia
-**Gestión Institucional:** Ciclo Lectivo 2026  
+**Gestión Institucional por defecto:** `2027` (inicio `2027-02-01`, totalmente parametrizable para `2028+` vía manifiesto compartido `CBSC_ECOSISTEMA_MANIFIESTO.json` en Drive)  
 **Zona Horaria Oficial:** `America/La_Paz` (UTC-4 — Hora Oficial del Estado Plurinacional de Bolivia)  
 **Stack Principal:** Google Apps Script (V8 Runtime), HTML5, Tailwind CSS / Vanilla CSS (Design System British Modern), Google Sheets API, Google Drive API, Google Classroom API.
 

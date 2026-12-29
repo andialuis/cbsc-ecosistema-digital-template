@@ -62,7 +62,7 @@ function cbscValidarAutenticacionGateway_(e) {
  */
 function cbscObtenerEsquemaDatosCanonico() {
   return {
-    titulo: "CBSC Common Data Model (CDM) 2026",
+    titulo: "CBSC Common Data Model (CDM) " + (typeof CBSC_ObtenerGestionActiva === "function" ? CBSC_ObtenerGestionActiva() : "2027"),
     version: CBSC_DATA_GATEWAY_CONFIG.VERSION,
     colegio: "Colegio Británico Santa Cruz (Santa Cruz de la Sierra, Bolivia)",
     timezone: "America/La_Paz",
@@ -175,7 +175,7 @@ function _exportarPadronGateway_(formato, filtros) {
       nombre_completo: String(r[idxNom] || '').trim(),
       curso: curso,
       turno: String(r[idxTur] || 'MAÑANA').trim().toUpperCase(),
-      ciclo_lectivo: "2026",
+      ciclo_lectivo: (typeof CBSC_ObtenerGestionActiva === "function" ? CBSC_ObtenerGestionActiva() : "2027"),
       institucion: "Colegio Británico Santa Cruz"
     });
 

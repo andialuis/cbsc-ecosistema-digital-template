@@ -1322,7 +1322,7 @@
                       <span id="badgeDocPdfStatus" class="badge-status-neutral" style="font-size:0.75rem; padding:2px 8px; border-radius:10px;">Requiere Paso 1</span>
                     </div>
                     <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px; line-height:1.35;">
-                      Exporta el Google Doc a PDF final con sello de inalterabilidad, alojándolo en la carpeta protegida de PDFs Oficiales 2026.
+                      Exporta el Google Doc a PDF final con sello de inalterabilidad, alojándolo en la carpeta protegida de PDFs Oficiales.
                     </p>
                   </div>
                   <div style="display:flex; flex-direction:column; gap:8px; margin-top:6px;">
@@ -1391,7 +1391,7 @@
   <div class="modal-overlay" id="modalLectura">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 id="modalIsoCode">CIR-CBSC-2026-000</h3>
+        <h3 id="modalIsoCode">CIR-CBSC-000</h3>
         <button class="btn-icon" onclick="cerrarModal('modalLectura')"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="modal-body">
@@ -2445,7 +2445,7 @@
       else if (nivel.includes("Primaria")) niv = "PRI";
       else if (nivel.includes("Secundaria")) niv = "SEC";
 
-      const preview = prefijo + "-CBSC-" + em + "-" + niv + "-2026-###";
+      const preview = prefijo + "-CBSC-" + em + "-" + niv + "-" + String(window.CBSC_GESTION_ACTIVA || new Date().getFullYear()) + "-###";
       const el = document.getElementById("liveIsoCode");
       if (el) el.innerText = preview;
     }

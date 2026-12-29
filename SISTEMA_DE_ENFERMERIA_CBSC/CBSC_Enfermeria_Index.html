@@ -1397,7 +1397,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
           <div>
             <h2 style="font-size: 1.15rem; font-weight: 800; color: #FFFFFF; margin: 0;">
-              <i class="fa-solid fa-file-shield" style="color: var(--cbsc-gold);"></i> Ficha Médica Oficial y Consentimiento Legal 2026
+              <i class="fa-solid fa-file-shield" style="color: var(--cbsc-gold);"></i> Ficha Médica Oficial y Consentimiento Legal
             </h2>
             <p style="font-size: 0.78rem; color: #CBD5E1; margin-top: 4px;">
               Formulario de carácter obligatorio para padres o tutores legales &middot; Bioseguridad y Salud Escolar CBSC
@@ -1805,7 +1805,7 @@
   </div>
 
   <footer>
-    <p>&copy; 2026 Colegio Británico Santa Cruz &middot; Santa Cruz de la Sierra, Bolivia &middot; CBSC Care Enfermería</p>
+    <p>&copy; Colegio Británico Santa Cruz &middot; Santa Cruz de la Sierra, Bolivia &middot; CBSC Care Enfermería</p>
   </footer>
 
   <!-- Toast Notification Container -->
@@ -2446,7 +2446,7 @@
 
     /**
      * ==============================================================
-     * CONTROLADOR DE MÓDULOS & PESTAÑAS (ENFERMERÍA CBSC 2026)
+     * CONTROLADOR DE MÓDULOS & PESTAÑAS (ENFERMERÍA CBSC)
      * ==============================================================
      */
     function cambiarModuloEnfermeria(modulo) {
@@ -2869,9 +2869,9 @@
 
     function compartirFormularioWhatsAppGlobal() {
       var url = obtenerUrlActivaFormularioPadres();
-      var msg = "🏥 *SERVICIO DE ENFERMERÍA Y SALUD ESCOLAR — CBSC 2026*\n\n" +
+      var msg = "🏥 *SERVICIO DE ENFERMERÍA Y SALUD ESCOLAR — CBSC*\n\n" +
                 "Estimados Padres de Familia y Tutores Legales:\n" +
-                "Por protocolo de bioseguridad y salud estudiantil, solicitamos completar la *Ficha Médica y Autorización de Emergencia 2026* de su hijo(a) en el siguiente formulario oficial:\n\n" +
+                "Por protocolo de bioseguridad y salud estudiantil, solicitamos completar la *Ficha Médica y Autorización de Emergencia* de su hijo(a) en el siguiente formulario oficial:\n\n" +
                 "👉 " + url + "\n\n" +
                 "Sus respuestas actualizan automáticamente el Kárdex Clínico de Enfermería y el Sistema de Seguimiento Holístico del colegio. ¡Muchas gracias!";
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
@@ -2879,7 +2879,7 @@
 
     function compartirRecordatorioCursoWhatsApp(curso, pendientes) {
       var url = obtenerUrlActivaFormularioPadres();
-      var msg = "🏥 *RECORDATORIO DE FICHA MÉDICA ESCOLAR — CURSO " + curso + " (CBSC 2026)*\n\n" +
+      var msg = "🏥 *RECORDATORIO DE FICHA MÉDICA ESCOLAR — CURSO " + curso + " (CBSC)*\n\n" +
                 "Estimados Padres de Familia de *" + curso + "*:\n" +
                 "Aún tenemos *" + pendientes + " fichas médicas pendientes de registro* en el curso. Por favor completen el Formulario Oficial de Enfermería (alergias, grupo sanguíneo, medicamentos contraindicados y teléfonos de emergencia):\n\n" +
                 "👉 " + url + "\n\n" +
@@ -2897,8 +2897,8 @@
       if (telLimpio.length === 8) telLimpio = "591" + telLimpio;
 
       var msg = est.fichaRecolectada
-        ? "🏥 *Enfermería CBSC 2026*\nEstimado tutor de *" + est.nombre + "* (" + est.curso + "), nos comunicamos del Servicio de Enfermería del Colegio Británico Santa Cruz."
-        : "🏥 *SOLICITUD DE FICHA MÉDICA OBLIGATORIA — CBSC 2026*\n\nEstimado Padre/Madre o Tutor de *" + est.nombre + "* (" + est.curso + "):\nLe solicitamos amablemente completar el Formulario Oficial de Salud y Alergias para Enfermería:\n\n👉 " + url + "\n\nMuchas gracias.";
+        ? "🏥 *Enfermería CBSC*\nEstimado tutor de *" + est.nombre + "* (" + est.curso + "), nos comunicamos del Servicio de Enfermería del Colegio Británico Santa Cruz."
+        : "🏥 *SOLICITUD DE FICHA MÉDICA OBLIGATORIA — CBSC*\n\nEstimado Padre/Madre o Tutor de *" + est.nombre + "* (" + est.curso + "):\nLe solicitamos amablemente completar el Formulario Oficial de Salud y Alergias para Enfermería:\n\n👉 " + url + "\n\nMuchas gracias.";
 
       var waUrl = telLimpio.length >= 10
         ? "https://wa.me/" + telLimpio + "?text=" + encodeURIComponent(msg)

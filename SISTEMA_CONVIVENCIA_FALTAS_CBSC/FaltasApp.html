@@ -804,7 +804,7 @@ html, body {
     <div class="logo-crest">⚖️</div>
     <div>
       <h1>Convivencia y Acompañamiento</h1>
-      <p>Colegio Británico Santa Cruz — CBSC 2026</p>
+      <p>Colegio Británico Santa Cruz — CBSC</p>
     </div>
   </div>
   <div id="cbsc-header-actions" class="header-right header-actions">
@@ -942,19 +942,19 @@ html, body {
           <div class="cbsc-step-header">
             <span class="cbsc-step-badge">2</span>
             <span>Tipificación y Nivel de Falta</span>
-            <span class="cbsc-info-icon" title="Clasifique la gravedad según el Art. 3 del Reglamento Disciplinario CBSC 2026. Esto habilita las conductas y medidas aplicables.">i</span>
+            <span class="cbsc-info-icon" title="Clasifique la gravedad según el Art. 3 del Reglamento Disciplinario CBSC. Esto habilita las conductas y medidas aplicables.">i</span>
           </div>
 
-          <!-- SELECCIÓN DE NIVEL (Art. 3, Reglamento CBSC 2026) -->
+          <!-- SELECCIÓN DE NIVEL (Art. 3, Reglamento CBSC) -->
           <div class="form-group full" style="margin-bottom:16px;">
-            <label>📋 Nivel de la Falta — Art. 3, Reglamento Disciplinario CBSC 2026 *</label>
+            <label>📋 Nivel de la Falta — Art. 3, Reglamento Disciplinario CBSC *</label>
             <div class="nivel-selector" id="nivel-selector">
 
               <label class="nivel-card nivel-leve" onclick="seleccionarNivel('LEVE',this)">
                 <input type="radio" name="nivel" value="LEVE"/>
                 <div class="nivel-icon">🟡</div>
                 <div class="nivel-nom">Nivel I — Falta Leve</div>
-                <div class="nivel-sub">Art. 4, Reglamento CBSC 2026</div>
+                <div class="nivel-sub">Art. 4, Reglamento CBSC</div>
                 <div class="nivel-san">Amonestación verbal + acción restaurativa inmediata</div>
               </label>
 
@@ -962,7 +962,7 @@ html, body {
                 <input type="radio" name="nivel" value="GRAVE"/>
                 <div class="nivel-icon">🟠</div>
                 <div class="nivel-nom">Nivel II — Falta Grave</div>
-                <div class="nivel-sub">Art. 5, Reglamento CBSC 2026</div>
+                <div class="nivel-sub">Art. 5, Reglamento CBSC</div>
                 <div class="nivel-san">Amonestación escrita + citación padres + compromiso conductual</div>
               </label>
 
@@ -970,7 +970,7 @@ html, body {
                 <input type="radio" name="nivel" value="MUY GRAVE"/>
                 <div class="nivel-icon">🔴</div>
                 <div class="nivel-nom">Nivel III — Falta Muy Grave</div>
-                <div class="nivel-sub">Art. 6, Reglamento CBSC 2026</div>
+                <div class="nivel-sub">Art. 6, Reglamento CBSC</div>
                 <div class="nivel-san">Suspensión 1-5 días + acciones restaurativas integrales + notif. DNA</div>
               </label>
 
@@ -1043,7 +1043,7 @@ html, body {
 
           <!-- MEDIDA APLICADA -->
           <div class="form-group full" style="margin-bottom: 14px;">
-            <label>⚖️ Medida Pedagógica y Restaurativa de Convivencia (según Art. 8, Reglamento CBSC 2026)</label>
+            <label>⚖️ Medida Pedagógica y Restaurativa de Convivencia (según Art. 8, Reglamento CBSC)</label>
             <textarea id="txt-medida" rows="3" placeholder="Se autocompleta con la sugerencia reglamentaria al seleccionar la conducta. Puede ajustarse para mayor pertinencia."></textarea>
           </div>
 
@@ -1087,7 +1087,7 @@ html, body {
     <div style="background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.4);border-radius:var(--radius-sm);padding:14px 18px;font-size:.82rem;color:var(--text-muted);">
       <i class="fa-solid fa-circle-info" style="color:var(--gold);"></i>
       <strong style="color:var(--text);">Aviso Legal:</strong> Este registro forma parte del Expediente Oficial de Convivencia y Acompañamiento del estudiante de acuerdo al
-      <strong>Reglamento Disciplinario Estudiantil CBSC 2026, Art. 3-9</strong> y al
+      <strong>Reglamento Disciplinario Estudiantil CBSC, Art. 3-9</strong> y al
       <strong>Protocolo de Prevención de Violencia — MINEDU Bolivia (Ley 548, Ley 348, Ley 1636, Ley 045)</strong>.
       Los datos ingresados pueden ser presentados ante la Dirección Distrital de Educación y autoridades competentes.
     </div>
@@ -1176,7 +1176,7 @@ html, body {
         </div>
         <div class="reportes-toolbar">
           <input type="month" id="inp-mes" onchange="cargarReporte()"/>
-          <button class="btn btn-sm btn-outline" onclick="cargarReporteTodoElAno()" title="Ver estadísticas acumuladas de toda la gestión 2026">
+          <button class="btn btn-sm btn-outline" onclick="cargarReporteTodoElAno()" title="Ver estadísticas acumuladas de toda la gestión">
             <i class="fa-solid fa-calendar-days"></i> Todo el Año
           </button>
           <button class="btn btn-sm btn-primary" onclick="cargarReporte()" title="Actualizar estadísticas">
@@ -2063,7 +2063,7 @@ function cargarReporte() {
 
 function cargarReporteTodoElAno() {
   document.getElementById('inp-mes').value = '';
-  document.getElementById('mes-display').textContent = 'Toda la Gestión 2026';
+  document.getElementById('mes-display').textContent = 'Toda la Gestión';
   document.getElementById('kpi-total').textContent = '…';
   document.getElementById('kpi-leve').textContent = '…';
   document.getElementById('kpi-grave').textContent = '…';

@@ -314,7 +314,7 @@ function ejecutarGeminiFunctionCalling_(mensajeUsuario, contextoApp, historial, 
     "2. `consultarInasistenciasYLicencias(grado, nivel, paralelo, periodo)`: Para verificar inasistencias y licencias en registros oficiales de asistencia de aula (indicar grado exacto: '6' para 6to, '5' para 5to).\n" +
     "3. `consultarNotasYReprobados(grado, materia, trimestre)`: Para identificar estudiantes con requerimiento de apoyo pedagógico prioritario (calificación menor a 51 pts) o asignaturas que requieren adaptaciones curriculares DUA.\n" +
     "4. `buscarEstudiantePadron(termino)`: Para matrícula, cursos, paralelos o fichas del Padrón Central Nube.\n" +
-    "5. `consultarReglamentoYProtocolos(tema)`: Para tipificación de situaciones de convivencia (Arts. 18-21 del Reglamento 2026), prevención del acoso escolar, pases de pasillo de 7 min, portería o enfermería.\n" +
+    "5. `consultarReglamentoYProtocolos(tema)`: Para tipificación de situaciones de convivencia (Arts. 18-21 del Reglamento vigente), prevención del acoso escolar, pases de pasillo de 7 min, portería o enfermería.\n" +
     "6. `consultarDocumentosDocentesISO(tipoDocumento)`: Para entregas de PDC, informes pedagógicos y foliado bajo norma ISO 9001.\n" +
     "7. `sugerirEstrategiaPedagogicaDUA(principioDUA, materia, necesidad)`: Para generar orientaciones pedagógicas inclusivas basadas en el Diseño Universal para el Aprendizaje (Compromiso, Representación, Acción/Expresión) y Aprendizaje Basado en Desafíos (CBL).\n" +
     "8. `consultarTutorDeCurso(curso)`: Para consultar quién es el Tutor(a) de Curso sincronizado en todo el ecosistema (o si está 'Pendiente de registrar').\n\n" +
@@ -329,7 +329,7 @@ function ejecutarGeminiFunctionCalling_(mensajeUsuario, contextoApp, historial, 
   var toolDeclarations = [
     {
       name: "consultarTutorDeCurso",
-      description: "Consulta quién es el Docente Tutor(a) de un curso específico sincronizado en todo el Ecosistema CBSC 2026 (Inicial, Primaria y Secundaria), o devuelve 'Pendiente de registrar' si aún no tiene tutor asignado.",
+      description: "Consulta quién es el Docente Tutor(a) de un curso específico sincronizado en todo el Ecosistema CBSC (Inicial, Primaria y Secundaria), o devuelve 'Pendiente de registrar' si aún no tiene tutor asignado.",
       parameters: {
         type: "OBJECT",
         properties: {
@@ -343,7 +343,7 @@ function ejecutarGeminiFunctionCalling_(mensajeUsuario, contextoApp, historial, 
     },
     {
       name: "consultarHorarioDocente",
-      description: "Consulta el horario de atención a padres, entrevistas, materias dictadas, cursos asignados, tutoría y datos de contacto de un docente del CBSC. Busca en el Directorio Docente Oficial 2026 y en el formulario de registro en vivo.",
+      description: "Consulta el horario de atención a padres, entrevistas, materias dictadas, cursos asignados, tutoría y datos de contacto de un docente del CBSC. Busca en el Directorio Docente Oficial y en el formulario de registro en vivo.",
       parameters: {
         type: "OBJECT",
         properties: {
@@ -418,7 +418,7 @@ function ejecutarGeminiFunctionCalling_(mensajeUsuario, contextoApp, historial, 
     },
     {
       name: "consultarReglamentoYProtocolos",
-      description: "Consulta el Reglamento Oficial de Convivencia y Disciplina CBSC 2026, tipificación de faltas (Arts. 18 a 21: leves, graves, muy graves, gravísimas), protocolos ante bullying, citación a padres y normativas de pases de pasillo y portería.",
+      description: "Consulta el Reglamento Oficial de Convivencia y Disciplina CBSC, tipificación de faltas (Arts. 18 a 21: leves, graves, muy graves, gravísimas), protocolos ante bullying, citación a padres y normativas de pases de pasillo y portería.",
       parameters: {
         type: "OBJECT",
         properties: {
@@ -648,7 +648,7 @@ function ejecutarHerramientaCBSC_(nombreFuncion, args) {
 }
 
 /**
- * Tool 0: Consulta Tutor(a) de Curso sincronizado en todo el Ecosistema CBSC 2026.
+ * Tool 0: Consulta Tutor(a) de Curso sincronizado en todo el Ecosistema CBSC.
  */
 function ejecutarConsultarTutorDeCurso_(curso) {
   if (!curso) return { error: "No se especificó el curso a consultar." };
@@ -663,7 +663,7 @@ function ejecutarConsultarTutorDeCurso_(curso) {
       correoTutor: info.tutorEmail || "",
       telefonoTutor: info.tutorTelefono || "",
       horarioEntrevistas: info.entrevistas || "",
-      fuente: "Registro Central Sincronizado _TUTORES_CURSOS_2026"
+      fuente: "Registro Central Sincronizado _TUTORES_CURSOS_" + (typeof CBSC_ObtenerGestionActiva === "function" ? CBSC_ObtenerGestionActiva() : "2027")
     };
   }
   return {
@@ -732,7 +732,7 @@ function ejecutarConsultarHorarioDocente_(nombre) {
   return {
     encontrado: false,
     nombreConsultado: nombre,
-    mensaje: "No encontré al docente '" + nombre + "' en el Directorio Docente Oficial 2026. Te sugiero verificar la ortografía del nombre o coordinar con Secretaría Académica para confirmar la asignación vigente."
+    mensaje: "No encontré al docente '" + nombre + "' en el Directorio Docente Oficial. Te sugiero verificar la ortografía del nombre o coordinar con Secretaría Académica para confirmar la asignación vigente."
   };
 }
 
@@ -902,7 +902,7 @@ function ejecutarConsultarNotasYReprobados_(nivel, grado, materia, trimestre) {
   return {
     gradoFiltrado: g ? (g + "to") : "Todos",
     materiaFiltrada: matClave || "Todas las asignaturas",
-    trimestre: trimestre || "2do Trimestre 2026",
+    trimestre: trimestre || ("2do Trimestre " + (typeof CBSC_ObtenerGestionActiva === "function" ? CBSC_ObtenerGestionActiva() : "2027")),
     totalEstudiantesConAlerta: filtrados.length,
     estudiantes: filtrados.map(function(s) {
       return {
@@ -1022,7 +1022,7 @@ function ejecutarConsultarReglamento_(tema) {
   // Consulta directa por artículos normativos
   if (t.indexOf("art") !== -1 || t.indexOf("18") !== -1 || t.indexOf("19") !== -1 || t.indexOf("20") !== -1 || t.indexOf("21") !== -1) {
     return {
-      marcoNormativo: "Reglamento Interno de Convivencia y Disciplina Escolar CBSC 2026",
+      marcoNormativo: "Reglamento Interno de Convivencia y Disciplina Escolar CBSC",
       articulosDisciplinarios: {
         art18: "Art. 18 - Faltas Leves: Atrasos injustificados, uso incompleto del uniforme institucional, olvido ocasional de materiales pedagógicos, distracciones leves en aula. Procedimiento: Amonestación verbal, diálogo reflexivo formativo y registro interno.",
         art19: "Art. 19 - Faltas Graves: Salida del aula sin Pase de Pasillo Digital, reincidencia en faltas leves (más de 3), desobediencia o desacato al personal docente, uso no autorizado de celular o pantallas en clase. Procedimiento: Registro formal en la App de Convivencia, notificación a Coordinación de Nivel y Gabinete Psicológico, citación formal a padres de familia y firma de acta de compromiso formativo.",
@@ -1054,7 +1054,7 @@ function ejecutarConsultarReglamento_(tema) {
       articulo: "Arts. 20 y 21 - Situaciones Muy Graves y de Atención Prioritaria",
       categoria: "Situaciones Muy Graves y de Atención Prioritaria",
       ejemplos: "Acoso escolar (bullying), agresiones verbales o físicas severas, daño deliberado de bienes del colegio, deshonestidad académica en exámenes oficiales o ingreso de sustancias prohibidas.",
-      protocolo: "Intervención inmediata y coordinada de Dirección y Gabinete Psicológico, apertura de expediente de acompañamiento con código foliado, reunión prioritaria con la familia y aplicación de medidas pedagógicas restaurativas según el Reglamento CBSC 2026 y Ley 548."
+      protocolo: "Intervención inmediata y coordinada de Dirección y Gabinete Psicológico, apertura de expediente de acompañamiento con código foliado, reunión prioritaria con la familia y aplicación de medidas pedagógicas restaurativas según el Reglamento CBSC vigente y Ley 548."
     };
   }
   if (t.indexOf("pasillo") !== -1 || t.indexOf("pase") !== -1) {
@@ -1075,7 +1075,7 @@ function ejecutarConsultarReglamento_(tema) {
   }
   return {
     institucion: "Colegio Británico Santa Cruz",
-    reglamento: "Reglamento Interno de Convivencia y Disciplina Escolar 2026",
+    reglamento: "Reglamento Interno de Convivencia y Disciplina Escolar vigente",
     articulosPrincipales: "Art. 18 (Faltas Leves), Art. 19 (Faltas Graves), Art. 20 (Faltas Muy Graves), Art. 21 (Faltas Gravísimas y Protocolo Anti-Bullying).",
     sedes: "Santa Cruz de la Sierra, Bolivia"
   };
@@ -1135,7 +1135,7 @@ function ejecutarSugerirEstrategiaDUA_(principioDUA, materia, necesidad) {
   }
 
   return {
-    marcoInstitucional: "Marco Pedagógico DUA y CBL Colegio Británico Santa Cruz 2026",
+    marcoInstitucional: "Marco Pedagógico DUA y CBL Colegio Británico Santa Cruz",
     principioSeleccionado: principioNombre,
     asignatura: m,
     necesidadAtendida: n,
@@ -1154,7 +1154,7 @@ function obtenerRespuestaBaseInstitucionalCBSC_(mensaje, appId, appNombre, horaS
   // CONVIVENCIA Y ACOMPAÑAMIENTO FORMATIVO
   if (m.indexOf("falta") !== -1 || m.indexOf("convivencia") !== -1 || m.indexOf("disciplina") !== -1 || m.indexOf("sanci") !== -1 || m.indexOf("reglamento") !== -1 || appId === "CONVIVENCIA") {
     if (m.indexOf("leve") !== -1 || m.indexOf("clasific") !== -1 || m.indexOf("tipo") !== -1) {
-      return "⚖️ **Clasificación Formativa de Situaciones de Convivencia - Reglamento CBSC 2026:**\n" +
+      return "⚖️ **Clasificación Formativa de Situaciones de Convivencia - Reglamento CBSC vigente:**\n" +
         "• **Situaciones Leves:** Atrasos reiterados, uso incorrecto del uniforme institucional, olvido de útiles o distracciones menores en clase.\n" +
         "• **Situaciones Graves:** Salida del aula sin Pase de Pasillo Digital, reincidencia en faltas leves, desatención a orientaciones pedagógicas o uso de celular no autorizado.\n" +
         "• **Situaciones Muy Graves:** Descalificaciones verbales graves, daño material de instalaciones, conductas deshonestas en evaluaciones o desacato abierto.\n" +
@@ -1174,7 +1174,7 @@ function obtenerRespuestaBaseInstitucionalCBSC_(mensaje, appId, appNombre, horaS
         "• El sistema emite el documento oficial con membrete del Colegio Británico Santa Cruz, código foliado institucional y fecha de audiencia.\n" +
         "• La madre, padre o tutor legal recibe un correo electrónico de confirmación y acompañamiento.";
     }
-    return "⚖️ **Sistema de Convivencia y Acompañamiento Formativo CBSC 2026:**\n" +
+    return "⚖️ **Sistema de Convivencia y Acompañamiento Formativo CBSC:**\n" +
       "Permite el registro oficial, seguimiento formativo y acuerdos restaurativos conforme al Reglamento de Convivencia Escolar y la Ley 548. " +
       "¿Deseas orientación sobre clasificación de situaciones, protocolos de acompañamiento o citación a las familias?";
   }
@@ -1182,7 +1182,7 @@ function obtenerRespuestaBaseInstitucionalCBSC_(mensaje, appId, appNombre, horaS
   // ENTREGA DE DOCUMENTOS DOCENTES ISO
   if (m.indexOf("documento") !== -1 || m.indexOf("pdc") !== -1 || m.indexOf("entrega") !== -1 || m.indexOf("plan") !== -1 || m.indexOf("informe") !== -1 || appId === "DOCUMENTOS") {
     if (m.indexOf("cronograma") !== -1 || m.indexOf("fecha") !== -1 || m.indexOf("limite") !== -1) {
-      return "📅 **Cronograma de Entregas Docentes ISO 2026:**\n" +
+      return "📅 **Cronograma de Entregas Docentes ISO:**\n" +
         "• **Planes de Clase (PDC):** Se entregan los primeros 3 días hábiles antes de iniciar cada ciclo temático.\n" +
         "• **Informes Pedagógicos Bimestrales:** 5 días posteriores al cierre del bimestre escolar.\n" +
         "• **Exámenes y Diagnósticos:** 48 horas previas a la aplicación para validación por Coordinación.\n" +

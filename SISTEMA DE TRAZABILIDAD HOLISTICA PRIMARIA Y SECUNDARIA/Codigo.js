@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * SISTEMA INTEGRADO DE GESTIÓN HOLÍSTICA - CBSC 2026 · Código.gs v15.2 (PRO & ULTRA VELOZ)
+ * SISTEMA INTEGRADO DE GESTIÓN HOLÍSTICA - CBSC · Código.gs v15.2 (PRO & ULTRA VELOZ)
  * ✅ LISTA NUBE: 0=Curso completo | 1=COD_ALU | 2=PATERNO | 3=MATERNO | 4=NOMBRE | 13=Adaptación
  * ✅ BANDERAS EN LISTA: 🔴 REPROBADO (<51) y ⚠️ CONDUCTA (<51) del trimestre vigente (2→3 auto)
  * ✅ HOJA ADMINISTRATIVA: lectura directa por ENCABEZADOS desde 'Estudiantes' (ultra rápido)
@@ -21,6 +21,16 @@ const ID_ASISTENCIA_TT = "TU_GOOGLE_ID_AQUI";
 const ID_ASISTENCIA_SEC_TT = "TU_GOOGLE_ID_AQUI";
 // 🏛️ Master Ledger Centralizado 2026 (Reingeniería de Asistencias CBSC)
 const ID_ASISTENCIA_MASTER_2026 = "TU_GOOGLE_ID_AQUI";
+function obtenerGestionTraz_() {
+  return (typeof CBSC_ObtenerGestionActiva === "function") ? CBSC_ObtenerGestionActiva() : "2027";
+}
+function obtenerIdAsistenciaMaster_() {
+  if (typeof CBSC_ResolverIDRecurso === "function") {
+    var idRes = CBSC_ResolverIDRecurso("MASTER_ASISTENCIAS", ID_ASISTENCIA_MASTER_2026);
+    if (idRes) return idRes;
+  }
+  return ID_ASISTENCIA_MASTER_2026;
+}
 
 const NOMBRE_PESTANA_NOTAS     = "Notas Completas";
 const NOMBRE_PESTANA_APOYO     = "AULA_APOYO";
@@ -467,17 +477,18 @@ function _getDatosPadronEcosistema_() {
     } catch (e4) {}
 
     try {
-      var shCit = ss.getSheetByName("_CITACIONES_ENTREVISTAS_2026");
+      var _anioTraz = obtenerGestionTraz_();
+    var shCit = ss.getSheetByName("_CITACIONES_ENTREVISTAS_" + _anioTraz) || (_anioTraz === "2026" ? ss.getSheetByName("_CITACIONES_ENTREVISTAS_2026") : null);
       if (shCit && shCit.getLastRow() > 1) out.citaciones = shCit.getDataRange().getValues();
     } catch (eCit) {}
 
     try {
-      var shMin = ss.getSheetByName("_MINUTAS_ACUERDOS_2026");
+      var shMin = ss.getSheetByName("_MINUTAS_ACUERDOS_" + _anioTraz) || (_anioTraz === "2026" ? ss.getSheetByName("_MINUTAS_ACUERDOS_2026") : null);
       if (shMin && shMin.getLastRow() > 1) out.minutas = shMin.getDataRange().getValues();
     } catch (eMin) {}
 
     try {
-      var shFileAg = ss.getSheetByName("_FILE_ESTUDIANTE_AGENDA_2026");
+      var shFileAg = ss.getSheetByName("_FILE_ESTUDIANTE_AGENDA_" + _anioTraz) || (_anioTraz === "2026" ? ss.getSheetByName("_FILE_ESTUDIANTE_AGENDA_2026") : null);
       if (shFileAg && shFileAg.getLastRow() > 1) out.fileEstudianteAgenda = shFileAg.getDataRange().getValues();
     } catch (eFileAg) {}
 
@@ -1164,7 +1175,7 @@ function _obtenerHistorialEnfermeriaEstudiante(idAlu, nombre, curso) {
     } else if (res.fichaMedica.tieneCondicionCuidado) {
       res.resumenTexto = "Sin visitas a tópico, pero registra condición médica/alergia en Kárdex Oficial (" + res.fichaMedica.alergias + " / " + res.fichaMedica.condicionesBase + ").";
     } else if (!res.fichaMedica.registrada) {
-      res.resumenTexto = "⏳ Ficha Médica Oficial 2026 pendiente de envío por los padres/tutores (Cobertura del curso: " + res.coberturaCurso.porcentaje + "%).";
+      res.resumenTexto = "⏳ Ficha Médica Oficial pendiente de envío por los padres/tutores (Cobertura del curso: " + res.coberturaCurso.porcentaje + "%).";
     }
   } catch(e) {
     console.error("_obtenerHistorialEnfermeriaEstudiante error: " + e.message);
@@ -1300,7 +1311,7 @@ function _obtenerFilePersonalEstudiante(idAlu, nombre, curso) {
     citaciones: [],
     minutas: [],
     evidenciasAgenda: [],
-    resumenTexto: "Sin citaciones ni actas de entrevista registradas aún en el File Personal 2026."
+    resumenTexto: "Sin citaciones ni actas de entrevista registradas aún en el File Personal."
   };
 
   try {
@@ -1709,7 +1720,7 @@ function _calcularAnaliticaAprendizajeBienestar(res) {
       var cobTxt = (cobCur && cobCur.totalCurso > 0) ? (" · Cobertura del curso: " + cobCur.recolectadas + "/" + cobCur.totalCurso + " (" + cobCur.porcentaje + "%)") : "";
       if (atEnf > 0 || acadEnRiesgo || bienestarEnAlerta) {
         addMecanismo(
-          "warning", "📋", "Ficha Médica Oficial 2026 Pendiente de Envío (Bioseguridad)",
+          "warning", "📋", "Ficha Médica Oficial Pendiente de Envío (Bioseguridad)",
           "Sin confirmación del Formulario de Salud por el tutor legal" + cobTxt,
           "El estudiante registra atenciones o alertas de seguimiento pero aún no cuenta con declaración jurada de alergias, grupo sanguíneo ni medicamentos contraindicados.",
           "Enviar enlace del Google Form Oficial de Enfermería a los padres/tutores desde esta ficha."
@@ -3175,7 +3186,7 @@ function _procesarAsistenciaEnMemoria(db, curso, idAlu) {
     var idBuscadoNorm = idBuscado.replace(/^0+/, "");
 
     // ⚡ 1. PRIORIDAD LEDGER MASTER 2026: Consultar VISTA_ACUMULADOS en el Master Centralizado
-    var dMaster = readSheetValues(ID_ASISTENCIA_MASTER_2026, "VISTA_ACUMULADOS");
+    var dMaster = readSheetValues(obtenerIdAsistenciaMaster_(), "VISTA_ACUMULADOS");
     if (dMaster && dMaster.length > 1) {
       for (var m = 1; m < dMaster.length; m++) {
         var rowM = dMaster[m];
@@ -3188,7 +3199,7 @@ function _procesarAsistenciaEnMemoria(db, curso, idAlu) {
           res.estado = safeStr(rowM[8]) || "Normal";
           res.seguimiento = safeStr(rowM[9]) || res.seguimiento;
           res.firma = safeStr(rowM[10]) || res.firma;
-          res.linkRegistro = "https://docs.google.com/spreadsheets/d/" + ID_ASISTENCIA_MASTER_2026 + "/edit";
+          res.linkRegistro = "https://docs.google.com/spreadsheets/d/" + obtenerIdAsistenciaMaster_() + "/edit";
           return res;
         }
       }
@@ -4144,7 +4155,7 @@ function generarInformeDirectivoDocs(filtroNivel, criterioRep, opciones) {
     var mapAsistencia = {};
     try {
       // 1. Intentar primero desde el Master Ledger Centralizado 2026 (1 sola lectura global)
-      var dMaster = readSheetValues(ID_ASISTENCIA_MASTER_2026, 'VISTA_ACUMULADOS');
+      var dMaster = readSheetValues(obtenerIdAsistenciaMaster_(), 'VISTA_ACUMULADOS');
       if (dMaster && dMaster.length > 1) {
         for (var m = 1; m < dMaster.length; m++) {
           var rowM = dMaster[m];
@@ -4551,7 +4562,7 @@ function generarInformeDirectivoDocs(filtroNivel, criterioRep, opciones) {
       if (header) {
         var parsH = header.getParagraphs();
         var pHead = parsH.length ? parsH[0] : header.appendParagraph(' ');
-        pHead.setText("COLEGIO BRITÁNICO SANTA CRUZ · SISTEMA DE GESTIÓN PARA ORGANIZACIONES EDUCATIVAS (ISO 21001:2018 / ISO 9001:2015)\nINFORME DIRECTIVO DE TRAZABILIDAD ACADÉMICA Y CRITICIDAD · REGISTRO: CBSC - ISO 21001 - DIR - 2026 · CONFIDENCIAL");
+        pHead.setText("COLEGIO BRITÁNICO SANTA CRUZ · SISTEMA DE GESTIÓN PARA ORGANIZACIONES EDUCATIVAS (ISO 21001:2018 / ISO 9001:2015)\nINFORME DIRECTIVO DE TRAZABILIDAD ACADÉMICA Y CRITICIDAD · REGISTRO: CBSC - ISO 21001 - DIR · CONFIDENCIAL");
         _formatearTexto(pHead, { font: 'Arial', size: 7.5, color: '#64748B', align: DocumentApp.HorizontalAlignment.CENTER });
       }
     } catch (eH) {
@@ -4587,7 +4598,7 @@ function generarInformeDirectivoDocs(filtroNivel, criterioRep, opciones) {
 
     // Cuadro de Control Documental y Metadatos ISO 21001
     var tablaIsoControl = body.appendTable([
-      ['CÓDIGO DE REGISTRO ISO:', 'CBSC - ISO 21001 - DIR - 2026', 'VERSIÓN DOCUMENTAL:', '2.0 (Oficial Vigente)'],
+      ['CÓDIGO DE REGISTRO ISO:', 'CBSC - ISO 21001 - DIR', 'VERSIÓN DOCUMENTAL:', '2.0 (Oficial Vigente)'],
       ['PROCESO DE GESTIÓN:', 'PE-04: Trazabilidad, Evaluación Integral y Apoyo Pedagógico', 'FECHA DE CORTE / EMISIÓN:', fechaHoy],
       ['POBLACIÓN EN SEGUIMIENTO:', filtroNivel + ' (' + listaDirectiva.length + ' Estudiantes Identificados)', 'CRITERIO DE SELECCIÓN:', (criterioRep === 'AMBOS' ? 'Reprobación Persistente (2 o más Trimestres)' : 'Alerta Temprana Integral (1T, 2T o 3T)')],
       ['CLASIFICACIÓN DOCUMENTAL:', 'CONFIDENCIAL / USO EXCLUSIVO DE DIRECCIÓN', 'NORMA DE REFERENCIA:', 'ISO 21001:2018 (Cláusulas 8.5, 9.1, 10.2)'],
@@ -6119,7 +6130,7 @@ function _corregirTextoSecretaria(text) {
     [/\btampoco\s+participo\b/gi, 'tampoco participó'],
     [/\bapoyo\s+complementarios\b/gi, 'apoyo complementario'],
     [/\bISO21001\b/g, 'ISO 21001'],
-    [/\bCBSC-ISO21001-DIR-2026\b/g, 'CBSC - ISO 21001 - DIR - 2026'],
+    [/\bCBSC-ISO21001-DIR-2026\b/g, 'CBSC - ISO 21001 - DIR'],
     [/\bgenrando\b/gi, 'generando'],
     [/\bgenrado\b/gi, 'generado'],
     [/\bavanze\b/gi, 'avance'],
@@ -6639,12 +6650,12 @@ function abrirCarpetaDriveInstitucionalCBSC() {
   var urlRoot = "https://drive.google.com/drive/folders/TU_GOOGLE_ID_AQUI";
   var html = HtmlService.createHtmlOutput(
     '<div style="font-family:Arial,sans-serif;padding:18px;text-align:center;">' +
-    '<h3 style="color:#0A2540;margin-top:0;">🏛️ Ecosistema Digital CBSC 2026</h3>' +
+    '<h3 style="color:#0A2540;margin-top:0;">🏛️ Ecosistema Digital CBSC</h3>' +
     '<p style="color:#4B5563;font-size:13px;">La estructura institucional de Google Drive ha sido organizada en 8 ramas oficiales con acceso a Padrón, Asistencias, Trazabilidad, Aula de Apoyo y Documentación.</p>' +
     '<a href="' + urlRoot + '" target="_blank" style="display:inline-block;margin-top:10px;padding:10px 20px;background:#0A2540;color:#D4AF37;text-decoration:none;border-radius:8px;font-weight:bold;font-size:14px;">📁 Abrir Carpeta Maestra en Drive</a>' +
     '</div>'
   ).setWidth(480).setHeight(190);
-  SpreadsheetApp.getUi().showModalDialog(html, 'Google Drive Institucional CBSC 2026');
+  SpreadsheetApp.getUi().showModalDialog(html, 'Google Drive Institucional CBSC');
 }
 
 function mostrarModalDescargasMasivasSheets() {
@@ -6771,7 +6782,7 @@ function construirHTMLActaCompromiso(curso, nombre, idAlu, ficha, opciones) {
   html += '<div class="header">' +
     '<div class="confidencial">SISTEMA INTEGRADO DE GESTIÓN EDUCATIVA · ISO 21001</div>' +
     '<div class="logo-title">COLEGIO BRITÁNICO SANTA CRUZ</div>' +
-    '<div class="subtitle">ACTA FORMAL DE COMPROMISO PEDAGÓGICO Y FORMATIVO (GESTIÓN 2026)</div>' +
+    '<div class="subtitle">ACTA FORMAL DE COMPROMISO PEDAGÓGICO Y FORMATIVO (GESTIÓN ' + obtenerGestionTraz_() + ')</div>' +
     '</div>';
 
   // Ficha estudiante
@@ -7628,12 +7639,12 @@ function _llenarCuerpoDocumentoHolistico(doc, st, ficha, sintesisIA) {
   var pTitle = body.appendParagraph("DOSSIER HOLÍSTICO DE TRAZABILIDAD PEDAGÓGICA");
   pTitle.setFontSize(8).setBold(true).setItalic(true).setForegroundColor("#0A2540").setAlignment(DocumentApp.HorizontalAlignment.CENTER);
 
-  var pSub = body.appendParagraph("EXPEDIENTE DIRECTIVO Y PEDAGÓGICO · CORTE EVALUATIVO TRIMESTRAL (1T / 2T) · GESTIÓN 2026");
+  var pSub = body.appendParagraph("EXPEDIENTE DIRECTIVO Y PEDAGÓGICO · CORTE EVALUATIVO TRIMESTRAL (1T / 2T) · GESTIÓN " + obtenerGestionTraz_() + "");
   pSub.setFontSize(8).setBold(true).setItalic(true).setForegroundColor("#475569").setAlignment(DocumentApp.HorizontalAlignment.CENTER);
 
   if (esEstudianteRetirado) {
     var tRet = body.appendTable([
-      ["⛔ EXPEDIENTE CONGELADO POR RETIRO FORMAL DEL ESTUDIANTE · GESTIÓN 2026\n" +
+      ["⛔ EXPEDIENTE CONGELADO POR RETIRO FORMAL DEL ESTUDIANTE · GESTIÓN " + obtenerGestionTraz_() + "\n" +
        "Condición Oficial: RETIRADO | Motivo: Retiro formal definitivo registrado en Padrón Central CBSC.\n" +
        "El historial curricular, notas previas y asistencias se mantienen inmutables para fines de archivo y certificación legal."]
     ]);
@@ -7650,7 +7661,7 @@ function _llenarCuerpoDocumentoHolistico(doc, st, ficha, sintesisIA) {
     ["Estudiante:", nom, "Código Estudiante:", cod],
     ["Curso y Paralelo:", cur, "Turno:", tur],
     ["Condición Inclusiva (DUA):", adp, "Nivel de Seguimiento:", rie],
-    ["Fecha de Emisión:", fechaHoy, "Control Documental:", "CBSC - ISO 21001 - EXP - 2026 · CONFIDENCIAL"]
+    ["Fecha de Emisión:", fechaHoy, "Control Documental:", "CBSC - ISO 21001 - EXP · CONFIDENCIAL"]
   ]);
   tFicha.setBorderColor("#CBD5E1").setBorderWidth(1);
   for (var r = 0; r < 4; r++) {
@@ -8150,7 +8161,7 @@ function _resolverCarpetaCursoDrive(curso, turno, idCarpetaRaizOpt) {
           var cName = safeStr(getVal(vals[r], mapH, ["CURSO"]));
           var cAnio = safeStr(getVal(vals[r], mapH, ["AÑO","ANIO"]));
           var cUrl  = safeStr(getVal(vals[r], mapH, ["ENLACE A CARPETA PARA DESCARGAR PDFS","ENLACE","URL"]));
-          if (cUrl && coincideCursoFlexible(cName, curso) && (cAnio === "2026" || !cAnio)) {
+          if (cUrl && coincideCursoFlexible(cName, curso) && (cAnio === obtenerGestionTraz_() || !cAnio)) {
             var mId = cUrl.match(/[-\w]{25,}/);
             if (mId) {
               try {
@@ -8974,7 +8985,7 @@ function construirHTMLInformePadres(curso, nombre, idAlu, ficha, opciones) {
   html += '<div class="header">' +
     '<h1 class="inst-title">Colegio Británico Santa Cruz</h1>' +
     '<div class="doc-title">Informe Pedagógico y Formativo para la Familia</div>' +
-    '<div class="doc-sub">Acompañamiento Integral y Trazabilidad · Gestión Escolar 2026</div>' +
+    '<div class="doc-sub">Acompañamiento Integral y Trazabilidad · Gestión Escolar ' + obtenerGestionTraz_() + '</div>' +
     '</div>';
 
   // Ficha de Datos del Estudiante (Columnas con separación amplia y sin sobreposición)
@@ -9893,7 +9904,7 @@ function obtenerDatasetInvestigacionAnalitica(filtros) {
     // 5. Pre-indexación Segura de Asistencia (Ledger Master 2026 + Fallback)
     var mapAsistencia = {};
     try {
-      var dMaster = readSheetValues(ID_ASISTENCIA_MASTER_2026, "VISTA_ACUMULADOS");
+      var dMaster = readSheetValues(obtenerIdAsistenciaMaster_(), "VISTA_ACUMULADOS");
       if (dMaster && dMaster.length > 1) {
         for (var m = 1; m < dMaster.length; m++) {
           var rowM = dMaster[m];

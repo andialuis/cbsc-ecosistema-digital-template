@@ -1,3 +1,7 @@
+function obtenerGestionInicial_() {
+  return (typeof CBSC_ObtenerGestionActiva === 'function') ? CBSC_ObtenerGestionActiva() : '2027';
+}
+
 /**
  * ============================================================================
  * SISTEMA DE INFORMES HOLÍSTICOS - COLEGIO BRITÁNICO SANTA CRUZ 2026
@@ -1457,7 +1461,7 @@ function generarPDFCursoCompleto(curso, tipo, tri) {
 
     var trimestreTexto = tri === '2' ? '2DO TRIMESTRE' : (tri === '3' ? '3ER TRIMESTRE' : '1ER TRIMESTRE');
     var estudiantesConDatos = [];
-    var gestion = '2026', maestraCurso = '', directoraCurso = '';
+    var gestion = obtenerGestionInicial_(), maestraCurso = '', directoraCurso = '';
     for (var i = 0; i < estudiantes.length; i++) {
       var datos = getDatosHolisticos(curso, estudiantes[i].fila, tri);
       if (datos) {
@@ -1548,7 +1552,7 @@ function generarRegistroCentralizador(curso, tri) {
     for (var n = 0; n < filas.length; n++) filas[n].nro = n + 1;
 
     var template = HtmlService.createTemplateFromFile('RegistroCentralizador');
-    template.curso = curso; template.tri = tri; template.gestion = '2026';
+    template.curso = curso; template.tri = tri; template.gestion = obtenerGestionInicial_();
     template.filas = filas; template.maestra = maestraCurso; template.directora = directoraCurso;
     template.fechaEmision = formatearFecha(new Date());
 
@@ -1630,7 +1634,7 @@ function obtenerDatosRegistroManual(cursoNombre, tri) {
   return {
     curso: cursoNombre,
     tri: String(tri || '1'),
-    gestion: '2026',
+    gestion: obtenerGestionInicial_(),
     maestra: personal.maestra,
     directora: personal.directora,
     fechaEmision: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy'),
@@ -1652,7 +1656,7 @@ function generarPDFRegistroManual(cursoNombre, tri) {
     template.estudiantes = datos.estudiantes;
     var htmlContent = template.evaluate().getContent();
     var blob = Utilities.newBlob(htmlContent, 'text/html').getAs('application/pdf');
-    blob.setName('Planilla_Manual_' + String(cursoNombre).replace(/[^a-zA-Z0-9]+/g, '_') + '_T' + datos.tri + '_2026.pdf');
+    blob.setName('Planilla_Manual_' + String(cursoNombre).replace(/[^a-zA-Z0-9]+/g, '_') + '_T' + datos.tri + '_' + obtenerGestionInicial_() + '.pdf');
     var file = obtenerCarpetaInformes().createFile(blob);
     try {
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -2392,7 +2396,7 @@ function calcularAnaliticaAprendizaje(t1, t2, t3, filtroIndices) {
 // 8. GESTIÓN DE EXPEDIENTES Y TRAZABILIDAD
 // ============================================================================
 function obtenerCarpetaInformes() {
-  var nombreCarpeta = 'Informes PDF Nivel Inicial - 2026';
+  var nombreCarpeta = 'Informes PDF Nivel Inicial - ' + obtenerGestionInicial_();
   var carpetas = DriveApp.getFoldersByName(nombreCarpeta);
   var folder = carpetas.hasNext() ? carpetas.next() : DriveApp.getRootFolder().createFolder(nombreCarpeta);
   try {
@@ -2418,7 +2422,7 @@ function uploadTrazFile(fileData, fileName, curso, nombreEstudiante, codEstudian
     var contentType = (splitData[0].match(/:(.*?);/) || [])[1] || 'application/pdf';
     var blob = Utilities.newBlob(Utilities.base64Decode(splitData[1]), contentType, fileName);
 
-    var nombreCarpeta = 'Expedientes Trazabilidad - Inicial 2026';
+    var nombreCarpeta = 'Expedientes Trazabilidad - Inicial ' + obtenerGestionInicial_();
     var carpetas = DriveApp.getFoldersByName(nombreCarpeta);
     var carpeta = carpetas.hasNext() ? carpetas.next() : DriveApp.getRootFolder().createFolder(nombreCarpeta);
     var subCarpetas = carpeta.getFoldersByName(curso);
@@ -2499,7 +2503,7 @@ function generarInformePuentePDF(curso, fila) {
     template.datos = datos;
     var htmlContent = template.evaluate().getContent();
     var blob = Utilities.newBlob(htmlContent, 'text/html').getAs('application/pdf');
-    blob.setName('Informe_Puente_Transicion_' + String(datos.nombre).replace(/[^a-zA-Z0-9]+/g, '_') + '_2026.pdf');
+    blob.setName('Informe_Puente_Transicion_' + String(datos.nombre).replace(/[^a-zA-Z0-9]+/g, '_') + '_' + obtenerGestionInicial_() + '.pdf');
     var file = obtenerCarpetaInformes().createFile(blob);
     try {
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -3151,7 +3155,7 @@ function generarSugerenciaCriterioIA(params) {
 
     var systemPrompt = [
       '<rol_institucional>',
-      'Eres la Asistente Pedagógica Senior del Nivel Inicial (3 a 5 años) del Colegio Británico Santa Cruz, Gestión 2026.',
+      'Eres la Asistente Pedagógica Senior del Nivel Inicial (3 a 5 años) del Colegio Británico Santa Cruz, Gestión ' + obtenerGestionInicial_() + '.',
       'Redactas valoraciones cualitativas formativas para informes holísticos trimestrales, bajo el Modelo Sociocomunitario Productivo (Ley 070) y el Diseño Universal para el Aprendizaje (DUA).',
       '</rol_institucional>',
       '<marco_pedagogico>',
@@ -3398,7 +3402,7 @@ function generarConclusionNivelIA(params) {
 
     var systemPrompt = [
       '<rol_institucional>',
-      'Eres la Coordinadora Pedagógica General del Nivel Inicial del Colegio Británico Santa Cruz (Gestión 2026).',
+      'Eres la Coordinadora Pedagógica General del Nivel Inicial del Colegio Británico Santa Cruz (Gestión ' + obtenerGestionInicial_() + ').',
       'Tu función es redactar el dictamen institucional de "Conclusión Pedagógica de Nivel" para el informe trimestral oficial.',
       '</rol_institucional>',
       '<guardrails_institucionales>',
@@ -3411,7 +3415,7 @@ function generarConclusionNivelIA(params) {
     var userPrompt = [
       '<expediente_trimestral>',
       'Estudiante: ' + nombre + ' (' + curso + ')',
-      'Período: ' + tri + 'º Trimestre 2026',
+      'Período: ' + tri + 'º Trimestre ' + obtenerGestionInicial_(),
       'Alerta o Condición: ' + condicion,
       'Criterio General Evaluado: ' + criterio,
       'Conducta Formativa: ' + conducta,
@@ -3479,7 +3483,7 @@ function generarComentarioDireccionIA(params) {
     var userPrompt = [
       '<resumen_pedagogico>',
       'Estudiante: ' + nombre + ' (' + curso + ')',
-      'Trimestre: ' + tri + 'º Trimestre 2026',
+      'Trimestre: ' + tri + 'º Trimestre ' + obtenerGestionInicial_(),
       'Síntesis del Criterio y Avances: ' + criterio + ' ' + conclusion,
       '</resumen_pedagogico>',
       '<instrucciones_redaccion>',
@@ -3535,7 +3539,7 @@ function generarSintesisTrazabilidadIA(params) {
 
     var systemPrompt = [
       '<rol_institucional>',
-      'Eres la Especialista Pedagógica y de Gabinete del Nivel Inicial del Colegio Británico Santa Cruz (Gestión 2026).',
+      'Eres la Especialista Pedagógica y de Gabinete del Nivel Inicial del Colegio Británico Santa Cruz (Gestión ' + obtenerGestionInicial_() + ').',
       'Tu misión es sintetizar el expediente anual de trazabilidad del estudiante a partir del historial longitudinal de los 3 trimestres (1T, 2T, 3T) y de la analítica adaptativa de Habilidades Palanca (IELS - OCDE).',
       '</rol_institucional>',
       '<guardrails_longitudinales>',
