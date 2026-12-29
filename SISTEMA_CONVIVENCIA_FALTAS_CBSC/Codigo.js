@@ -61,7 +61,7 @@ function doGet(e) {
       emailSesion = p.email || p.user || p.correo || "";
     }
     emailSesion = String(emailSesion || "").trim().toLowerCase();
-    var esDominioInstitucional = emailSesion.indexOf("@colegiobritanico.edu.bo") !== -1 || emailSesion.indexOf("@britanico.edu.bo") !== -1;
+    var esDominioInstitucional = emailSesion.emailSesion.indexOf("@tu-colegio.edu.bo") !== -1;
     var esSuperAdmin = emailSesion === "personal.05@tu-colegio.edu.bo" || 
                        emailSesion === "personal.06@tu-colegio.edu.bo" || 
                        emailSesion === "direccion@tu-colegio.edu.bo";
@@ -70,7 +70,7 @@ function doGet(e) {
       if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
         return CBSC_Auth_renderAccesoDenegado(
           "CBSC — Convivencia & Disciplina",
-          "Para acceder al Sistema de Convivencia y Registro de Faltas, debes conectar tu cuenta institucional @colegiobritanico.edu.bo.",
+          "Para acceder al Sistema de Convivencia y Registro de Faltas, debes conectar tu cuenta institucional @tu-colegio.edu.bo.",
           emailSesion
         );
       }

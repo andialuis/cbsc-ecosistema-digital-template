@@ -712,7 +712,7 @@
           </div>
           <div class="form-control-item">
             <label for="cfg-dominio">Dominio Institucional Permitido</label>
-            <input type="text" id="cfg-dominio" class="form-input" value="@colegiobritanico.edu.bo">
+            <input type="text" id="cfg-dominio" class="form-input" value="@tu-colegio.edu.bo">
           </div>
           <div class="form-control-item" style="grid-column: 1 / -1;">
             <label for="cfg-padron">URL del Padrón Central de Estudiantes (Google Sheets)</label>
@@ -983,7 +983,7 @@
         <div class="card-header-bar">
           <div>
             <h2><i class="fa-brands fa-google" style="color: #EA4335;"></i> Google Workspace for Education &middot; Administración de Dominio</h2>
-            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Gestión de cuentas institucionales (@colegiobritanico.edu.bo), restablecimiento de contraseñas, grupos de distribución y sincronización con el Padrón Central.</p>
+            <p style="font-size: 0.82rem; color: var(--cbsc-muted);">Gestión de cuentas institucionales (@tu-colegio.edu.bo), restablecimiento de contraseñas, grupos de distribución y sincronización con el Padrón Central.</p>
           </div>
           <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             <button class="btn-primary" id="btn-google-nuevo-usuario">
@@ -1022,7 +1022,7 @@
             <div id="stat-padron-total" style="font-size: 1.6rem; font-weight: 700; color: var(--cbsc-navy); margin-top: 0.25rem;">--</div>
           </div>
           <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid #10B981;">
-            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Con Cuenta @colegiobritanico.edu.bo</div>
+            <div style="font-size: 0.75rem; color: var(--cbsc-muted); font-weight: 600; text-transform: uppercase;">Con Cuenta @tu-colegio.edu.bo</div>
             <div id="stat-padron-con-cuenta" style="font-size: 1.6rem; font-weight: 700; color: #10B981; margin-top: 0.25rem;">--</div>
           </div>
           <div class="stat-mini-card" style="background: white; border: 1px solid var(--cbsc-border); border-radius: var(--radius-md); padding: 1rem; border-left: 4px solid #F59E0B;">
@@ -1039,7 +1039,7 @@
         <div class="search-bar-row">
           <div class="search-input-wrapper">
             <i class="fa-solid fa-magnifying-glass search-icon"></i>
-            <input type="text" id="filtro-cuentas-google" class="search-input" placeholder="Buscar por nombre, email @colegiobritanico.edu.bo o unidad organizativa...">
+            <input type="text" id="filtro-cuentas-google" class="search-input" placeholder="Buscar por nombre, email @tu-colegio.edu.bo o unidad organizativa...">
           </div>
         </div>
 
@@ -1618,7 +1618,7 @@
             <input type="email" id="usr-email" class="form-input" placeholder="ejemplo@tu-colegio.edu.bo"
               oninput="validarFormularioUsuarioModal(); dirAutocomplete(this.value); programarSincronizacionCuentaModal(this.value);"
               autocomplete="off" style="flex: 1; min-width: 210px;">
-            <button type="button" id="btn-usr-sincronizar-cuenta" onclick="sincronizarCuentaInstitucionalModal(true)" title="Vincular datos y foto de su cuenta institucional @colegiobritanico.edu.bo"
+            <button type="button" id="btn-usr-sincronizar-cuenta" onclick="sincronizarCuentaInstitucionalModal(true)" title="Vincular datos y foto de su cuenta institucional @tu-colegio.edu.bo"
               style="padding: 0 0.7rem; border: 1px solid #93C5FD; border-radius: var(--radius-sm); background: #EFF6FF; color: #1D4ED8; font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 0.35rem;">
               <i class="fa-solid fa-arrows-rotate"></i> <span>Vincular Cuenta</span>
             </button>
@@ -1629,7 +1629,7 @@
           </div>
           <!-- Dropdown sugerencias Directorio Google -->
           <div id="dir-autocomplete-dropdown" style="display:none; position:absolute; top:100%; left:0; right:0; z-index:9999; background:#fff; border:1px solid var(--cbsc-border); border-radius: var(--radius-sm); box-shadow: 0 8px 24px rgba(0,0,0,0.15); max-height:220px; overflow-y:auto;"></div>
-          <small id="hint-usr-email" class="validation-hint hint-neutral">Al ingresar el correo @colegiobritanico.edu.bo se vinculan los datos y foto de su cuenta.</small>
+          <small id="hint-usr-email" class="validation-hint hint-neutral">Al ingresar el correo @tu-colegio.edu.bo se vinculan los datos y foto de su cuenta.</small>
         </div>
 
         <!-- Panel de Datos Vinculados de Cuenta Institucional y Doble Fotografía (Foto Cuenta Google + Foto Carnet Ficha) -->
@@ -1655,7 +1655,7 @@
               <div style="min-width: 0; flex: 1;">
                 <div style="font-size: 0.7rem; font-weight: 700; color: #1D4ED8; text-transform: uppercase;">Foto 1 · Cuenta Google</div>
                 <div id="usr-lbl-foto-cuenta" style="font-size: 0.78rem; font-weight: 600; color: #1E293B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Sin foto de cuenta</div>
-                <div id="usr-sub-foto-cuenta" style="font-size: 0.68rem; color: #64748B;">Perfil @colegiobritanico.edu.bo</div>
+                <div id="usr-sub-foto-cuenta" style="font-size: 0.68rem; color: #64748B;">Perfil @tu-colegio.edu.bo</div>
               </div>
             </div>
 
@@ -1768,7 +1768,7 @@
           <label for="gusr-email">Correo Institucional Deseado (*)</label>
           <div style="display: flex; align-items: center; gap: 0.25rem;">
             <input type="text" id="gusr-email" class="form-input" placeholder="mateo.vargas" style="flex: 1;">
-            <span style="font-size: 0.85rem; font-weight: 700; color: var(--cbsc-navy); padding: 0.5rem 0.6rem; background: #F1F5F9; border-radius: 6px; border: 1px solid var(--cbsc-border);">@colegiobritanico.edu.bo</span>
+            <span style="font-size: 0.85rem; font-weight: 700; color: var(--cbsc-navy); padding: 0.5rem 0.6rem; background: #F1F5F9; border-radius: 6px; border: 1px solid var(--cbsc-border);">@tu-colegio.edu.bo</span>
           </div>
         </div>
         <div class="form-group-item">
@@ -1851,7 +1851,7 @@
           <label for="ggrp-email">Dirección de Correo del Grupo (*)</label>
           <div style="display: flex; align-items: center; gap: 0.25rem;">
             <input type="text" id="ggrp-email" class="form-input" placeholder="docentes.primaria" style="flex: 1;">
-            <span style="font-size: 0.85rem; font-weight: 700; color: var(--cbsc-navy); padding: 0.5rem 0.6rem; background: #F1F5F9; border-radius: 6px; border: 1px solid var(--cbsc-border);">@colegiobritanico.edu.bo</span>
+            <span style="font-size: 0.85rem; font-weight: 700; color: var(--cbsc-navy); padding: 0.5rem 0.6rem; background: #F1F5F9; border-radius: 6px; border: 1px solid var(--cbsc-border);">@tu-colegio.edu.bo</span>
           </div>
         </div>
         <div class="form-group-item">

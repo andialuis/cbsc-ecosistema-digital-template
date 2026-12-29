@@ -51,4 +51,4 @@ PASE_DE_PASILLO_DIGITAL/
 SUBIR_A_GOOGLE.bat
 ```
 * **Tipo:** Aplicación Web.
-* **Acceso:** Usuarios del dominio `@britanico.edu.bo`.
+* **Acceso:** Usuarios del dominio `@tu-colegio.edu.bo`.

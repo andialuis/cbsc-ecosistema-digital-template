@@ -71,7 +71,7 @@ var CBSC_CONFIG = {
       nombre: "Consola Super Administrador CBSC",
       categoria: "gobernanza_admin",
       categoriaNombre: "Gobernanza y Super Admin",
-      descripcion: "Panel de control maestro para gestionar usuarios @colegiobritanico.edu.bo, roles, interruptores de apps (toggles ON/OFF), organizador de carpetas Drive y pestañas de hojas maestras, y auditoría continua.",
+      descripcion: "Panel de control maestro para gestionar usuarios @tu-colegio.edu.bo, roles, interruptores de apps (toggles ON/OFF), organizador de carpetas Drive y pestañas de hojas maestras, y auditoría continua.",
       icono: "crown",
       badge: "Super Admin",
       badgeColor: "#DC2626",

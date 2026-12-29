@@ -1057,7 +1057,7 @@
   function compartirWhatsAppIndividual(materiaEnc, curso, codigo, enlaceEnc) {
     const materia = decodeURIComponent(materiaEnc);
     const enlace = decodeURIComponent(enlaceEnc);
-    const mensaje = `🏫 *COLEGIO BRITÁNICO SANTA CRUZ*\n🎓 *Clase Virtual de Google Classroom 2026*\n\n📘 *Materia:* ${materia}\n📚 *Curso:* ${curso}\n🔑 *Código de Clase:* ${codigo}\n🔗 *Enlace directo:* ${enlace}\n\n_Para unirte, inicia sesión con tu cuenta institucional @colegiobritanico.edu.bo e ingresa el código._`;
+    const mensaje = `🏫 *COLEGIO BRITÁNICO SANTA CRUZ*\n🎓 *Clase Virtual de Google Classroom 2026*\n\n📘 *Materia:* ${materia}\n📚 *Curso:* ${curso}\n🔑 *Código de Clase:* ${codigo}\n🔗 *Enlace directo:* ${enlace}\n\n_Para unirte, inicia sesión con tu cuenta institucional @tu-colegio.edu.bo e ingresa el código._`;
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(mensaje)}`;
     window.open(url, '_blank');
   }
@@ -1101,7 +1101,7 @@ ${cuerpoCursos}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━
 ℹ️ *Instrucciones para Familias:*
-1. Acceder siempre desde la cuenta institucional del estudiante (@colegiobritanico.edu.bo).
+1. Acceder siempre desde la cuenta institucional del estudiante (@tu-colegio.edu.bo).
 2. Abrir la App Google Classroom o visitar: https://classroom.google.com
 3. Presionar el botón '+' y seleccionar 'Unirse a una clase'.
 4. Escribir el código correspondiente.

@@ -1288,7 +1288,7 @@
       if (btnProfe) {
         btnProfe.addEventListener("click", function() {
           var actual = localStorage.getItem("cbsc_active_user") || localStorage.getItem("cbsc_pasillo_user") || "";
-          var nuevo = prompt("Cambiar cuenta institucional o docente (@britanico.edu.bo):", actual);
+          var nuevo = prompt("Cambiar cuenta institucional o docente (@tu-colegio.edu.bo):", actual);
           if (nuevo !== null && nuevo.trim()) {
             try {
               localStorage.setItem("cbsc_pasillo_user", nuevo.trim());

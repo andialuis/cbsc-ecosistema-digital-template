@@ -32,7 +32,7 @@ function doGet(e) {
       if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
         return CBSC_Auth_renderAccesoDenegado(
           "Sistema de Admisiones 2027",
-          "Para acceder al Sistema de Gestión de Admisiones 2027, debes conectar tu cuenta institucional autorizada (@colegiobritanico.edu.bo).",
+          "Para acceder al Sistema de Gestión de Admisiones 2027, debes conectar tu cuenta institucional autorizada (@tu-colegio.edu.bo).",
           usuario.email || ""
         );
       }

@@ -710,7 +710,7 @@ function generarIcsContent(nombre, codigo, curso, fechaStr, horaStr, lugar, obs,
     return Utilities.formatDate(d, ZONA_HORARIA, "yyyyMMdd'T'HHmmss");
   };
   const stamp = Utilities.formatDate(new Date(), "UTC", "yyyyMMdd'T'HHmmss'Z'");
-  const uid = "adm-" + codigo + "-" + inicio.getTime() + "@colegiobritanico.edu.bo";
+  const uid = "adm-" + codigo + "-" + inicio.getTime() + "@tu-colegio.edu.bo";
 
   const escapeIcs = function(t) {
     return String(t || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");

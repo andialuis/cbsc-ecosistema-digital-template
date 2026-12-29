@@ -126,7 +126,7 @@ function doGet(e) {
     if (typeof CBSC_EsUsuarioAsistenciaAutorizado === 'function') {
       autorizado = CBSC_EsUsuarioAsistenciaAutorizado(emailSesion, activeRole);
     } else {
-      var esDominioInstitucional = emailSesion.indexOf("@colegiobritanico.edu.bo") !== -1 || emailSesion.indexOf("@britanico.edu.bo") !== -1;
+      var esDominioInstitucional = emailSesion.emailSesion.indexOf("@tu-colegio.edu.bo") !== -1;
       var esSuperAdmin = emailSesion === "personal.05@tu-colegio.edu.bo" ||
                          emailSesion === "personal.06@tu-colegio.edu.bo" ||
                          emailSesion === "direccion@tu-colegio.edu.bo";
@@ -138,7 +138,7 @@ function doGet(e) {
     if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
       return CBSC_Auth_renderAccesoDenegado(
         "Asistencia Móvil Docente",
-        "Para resguardar los registros de asistencia de los estudiantes del Colegio Británico, debes ingresar con tu cuenta oficial @colegiobritanico.edu.bo (docentes, tutores y directivos).",
+        "Para resguardar los registros de asistencia de los estudiantes del Colegio Británico, debes ingresar con tu cuenta oficial @tu-colegio.edu.bo (docentes, tutores y directivos).",
         emailSesion
       );
     }

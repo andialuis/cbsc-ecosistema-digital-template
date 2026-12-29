@@ -12,7 +12,7 @@ Plataforma Web unificada para docentes, directivos, coordinadores, gabinete psic
 * **Departamento:** Santa Cruz
 * **Zona Horaria IANA:** `America/La_Paz` (UTC-4 - Hora Oficial del Estado Plurinacional de Bolivia)
 * **Ciclo Lectivo:** 2026
-* **Dominio Institucional:** `@colegiobritanico.edu.bo` (alias secundario compatible: `@britanico.edu.bo`)
+* **Dominio Institucional:** `@tu-colegio.edu.bo` (alias secundario compatible: `@tu-colegio.edu.bo`)
 
 ---
 

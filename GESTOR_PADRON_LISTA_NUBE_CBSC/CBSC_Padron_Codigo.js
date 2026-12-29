@@ -133,16 +133,16 @@ function esUsuarioAutorizado(email) {
   var prefix = em.split('@')[0];
   var dom = em.split('@')[1] || '';
 
-  // Admite ambos dominios institucionales (@britanico.edu.bo y @colegiobritanico.edu.bo)
+  // Admite ambos dominios institucionales (@tu-colegio.edu.bo y @tu-colegio.edu.bo)
   for (var i = 0; i < USUARIOS_AUTORIZADOS_PADRON.length; i++) {
     var aut = USUARIOS_AUTORIZADOS_PADRON[i].trim().toLowerCase();
     var autPrefix = aut.split('@')[0];
     if (em === aut) return true;
-    if (prefix === autPrefix && (dom === 'britanico.edu.bo' || dom === 'colegiobritanico.edu.bo')) return true;
+    if (prefix === autPrefix && (dom === 'tu-colegio.edu.bo' || dom === 'tu-colegio.edu.bo')) return true;
   }
 
   // Si tiene sesión con dominio institucional oficial, se autoriza acceso de consulta
-  if (dom === 'britanico.edu.bo' || dom === 'colegiobritanico.edu.bo') {
+  if (dom === 'tu-colegio.edu.bo' || dom === 'tu-colegio.edu.bo') {
     return true;
   }
   return false;
@@ -163,7 +163,7 @@ function doGet(e) {
   if (!emailParaEvaluar || !esUsuarioAutorizado(emailParaEvaluar)) {
     return CBSC_Auth_renderAccesoDenegado(
       'Gestor de Padrón y Novedades',
-      'Para administrar la Nómina Oficial del Colegio Británico Santa Cruz, debes conectar tu cuenta autorizada (@colegiobritanico.edu.bo).',
+      'Para administrar la Nómina Oficial del Colegio Británico Santa Cruz, debes conectar tu cuenta autorizada (@tu-colegio.edu.bo).',
       emailParaEvaluar
     );
   }

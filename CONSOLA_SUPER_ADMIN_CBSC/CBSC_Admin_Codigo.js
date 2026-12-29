@@ -79,14 +79,14 @@ var APPS_BASE = [
 
 /**
  * Normaliza cualquier variante de dominio institucional al dominio canónico oficial
- * (@colegiobritanico.edu.bo), garantizando compatibilidad total tanto si el usuario escribe
- * @colegiobritanico.edu.bo como el alias secundario @britanico.edu.bo.
+ * (@tu-colegio.edu.bo), garantizando compatibilidad total tanto si el usuario escribe
+ * @tu-colegio.edu.bo como el alias secundario @tu-colegio.edu.bo.
  */
 function normalizarEmailInstitucional(email) {
   if (!email || typeof email !== "string") return "";
   var limpio = email.trim().toLowerCase();
-  if (limpio.indexOf("@britanico.edu.bo") !== -1) {
-    limpio = limpio.replace("@britanico.edu.bo", "@colegiobritanico.edu.bo");
+  if (limpio.indexOf("@tu-colegio.edu.bo") !== -1) {
+    limpio = limpio;
   }
   return limpio;
 }
@@ -215,7 +215,7 @@ function doGet(e) {
     emailSesion = e.parameter.email || e.parameter.user || e.parameter.correo || "";
   }
   emailSesion = String(emailSesion || "").trim().toLowerCase();
-  var esDominioInstitucional = emailSesion.indexOf("@colegiobritanico.edu.bo") !== -1 || emailSesion.indexOf("@britanico.edu.bo") !== -1;
+  var esDominioInstitucional = emailSesion.emailSesion.indexOf("@tu-colegio.edu.bo") !== -1;
   var esSuperAdmin = emailSesion === "personal.05@tu-colegio.edu.bo" || 
                      emailSesion === "personal.06@tu-colegio.edu.bo" || 
                      emailSesion === "direccion@tu-colegio.edu.bo";
@@ -224,7 +224,7 @@ function doGet(e) {
     if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
       return CBSC_Auth_renderAccesoDenegado(
         "Consola de Super Administrador CBSC",
-        "Para acceder a la Consola de Administración Global, debes conectar tu cuenta autorizada @colegiobritanico.edu.bo.",
+        "Para acceder a la Consola de Administración Global, debes conectar tu cuenta autorizada @tu-colegio.edu.bo.",
         emailSesion
       );
     }
@@ -1024,7 +1024,7 @@ function generarRespuestaOfflineCBSC(msg, pases, visitas, aj) {
     return "Estamos en la ciudad de Santa Cruz de la Sierra, Bolivia. Operamos bajo la Hora Oficial de Bolivia (UTC-4, America/La_Paz).";
   }
   if (m.indexOf("google") !== -1 || m.indexOf("correo") !== -1 || m.indexOf("password") !== -1 || m.indexOf("contraseña") !== -1) {
-    return "Como Super Administrador puedes crear cuentas @colegiobritanico.edu.bo, restablecer contraseñas y crear grupos desde la pestaña 'Google Workspace Admin' de esta consola.";
+    return "Como Super Administrador puedes crear cuentas @tu-colegio.edu.bo, restablecer contraseñas y crear grupos desde la pestaña 'Google Workspace Admin' de esta consola.";
   }
 
   return "Hola. Soy CBSC Copilot, el asistente institucional del Colegio Británico Santa Cruz. " +
@@ -1046,7 +1046,7 @@ function adminListarUsuariosGoogle(query, maxResults) {
   try {
     var props = PropertiesService.getScriptProperties();
     var ajustes = cargarAjustesGlobales(props);
-    var dominio = (ajustes.dominioInstitucional || "@colegiobritanico.edu.bo").replace("@", "");
+    var dominio = (ajustes.dominioInstitucional || "@tu-colegio.edu.bo").replace("@", "");
 
     // Si Google Admin Directory API está activo en Apps Script
     if (typeof AdminDirectory !== "undefined" && AdminDirectory.Users) {
@@ -1231,7 +1231,7 @@ function adminListarGruposGoogle() {
   try {
     var props = PropertiesService.getScriptProperties();
     var ajustes = cargarAjustesGlobales(props);
-    var dominio = (ajustes.dominioInstitucional || "@colegiobritanico.edu.bo").replace("@", "");
+    var dominio = (ajustes.dominioInstitucional || "@tu-colegio.edu.bo").replace("@", "");
 
     if (typeof AdminDirectory !== "undefined" && AdminDirectory.Groups) {
       var grupos = AdminDirectory.Groups.list({ domain: dominio, maxResults: 50 });
@@ -1319,7 +1319,7 @@ function adminSincronizarPadronConGoogleWorkspace() {
       var correo = "";
       for (var c = 0; c < row.length; c++) {
         var celda = (row[c] || "").toString().toLowerCase();
-        if (celda.indexOf("@colegiobritanico.edu.bo") !== -1 || celda.indexOf("@britanico.edu.bo") !== -1) {
+        if (celda.celda.indexOf("@tu-colegio.edu.bo") !== -1) {
           correo = celda;
           break;
         }
@@ -1490,7 +1490,7 @@ function cargarAjustesGlobales(props) {
     zonaHoraria: "America/La_Paz",
     zonaHorariaEtiqueta: "Hora Oficial de Bolivia (Sede Santa Cruz de la Sierra, UTC-4)",
     cicloLectivo: "2026",
-    dominioInstitucional: "@colegiobritanico.edu.bo",
+    dominioInstitucional: "@tu-colegio.edu.bo",
     padronMasterUrl: "https://docs.google.com/spreadsheets/d/" + CBSC_IDS_MAESTROS.LISTA_NUBE_PADRON + "/edit?gid=161399527#gid=161399527",
     emailSoporte: "tecnologia@tu-colegio.edu.bo",
     geminiApiKey: "",
@@ -1969,7 +1969,7 @@ function guardarMapaCuentasGoogleMeta_(props, mapa) {
 
 /**
  * Obtiene o crea un archivo auxiliar interno en Drive para resolver displayName y photoLink
- * de cualquier cuenta institucional @colegiobritanico.edu.bo vía Drive API v3 sin enviar notificación.
+ * de cualquier cuenta institucional @tu-colegio.edu.bo vía Drive API v3 sin enviar notificación.
  */
 function obtenerArchivoResolverIdentidadDrive_(props) {
   var p = props || PropertiesService.getScriptProperties();
@@ -1999,7 +1999,7 @@ function obtenerArchivoResolverIdentidadDrive_(props) {
 }
 
 /**
- * Resuelve los datos oficiales de una cuenta de Google Workspace (@colegiobritanico.edu.bo):
+ * Resuelve los datos oficiales de una cuenta de Google Workspace (@tu-colegio.edu.bo):
  * nombre oficial de cuenta (nombreCuenta), fotografía de perfil de Google (fotoCuentaUrl) y unidad organizativa (ou).
  */
 function resolverDatosCuentaGoogle_(email, forzarRefresco) {
@@ -2098,7 +2098,7 @@ function resolverDatosCuentaGoogle_(email, forzarRefresco) {
  * originalmente con un correo personal (@gmail.com) o sin correo, vinculándolo al correo institucional.
  */
 function vincularCorreoInstitucionalEnHojaPerfiles_(emailInstitucional, nombreDocente, emailFormularioAnterior) {
-  if (!emailInstitucional || emailInstitucional.indexOf("@colegiobritanico.edu.bo") === -1) return 0;
+  if (!emailInstitucional || emailInstitucional.indexOf("@tu-colegio.edu.bo") === -1) return 0;
   var claveNomBuscada = normalizarClaveDocente_(nombreDocente);
   var emailAnt = (emailFormularioAnterior || "").toLowerCase().trim();
   if (!claveNomBuscada && !emailAnt) return 0;
@@ -2150,7 +2150,7 @@ function vincularCorreoInstitucionalEnHojaPerfiles_(emailInstitucional, nombreDo
 
 /**
  * Endpoint público para el modal de Vincular / Modificar Usuario:
- * Al ingresar o seleccionar un correo institucional (@colegiobritanico.edu.bo),
+ * Al ingresar o seleccionar un correo institucional (@tu-colegio.edu.bo),
  * resuelve y vincula los datos de su cuenta Google (nombre oficial + foto de cuenta)
  * y los combina con su Ficha Docente (foto carnet, cursos, materias, tutoría, teléfono),
  * permitiendo visualizar y gestionar hasta dos fotografías para la misma persona.
@@ -2355,8 +2355,8 @@ function obtenerPerfilesPersonal(filtros) {
         if (fechaEnvio) prev.fechaEnvio = fechaEnvio;
         if (rawNom && nombre.length >= (prev.nombre || "").length) prev.nombre = nombre;
         if (email) {
-          var prevEsInst = prev.email && prev.email.indexOf("@colegiobritanico.edu.bo") !== -1;
-          var nuevoEsInst = email.indexOf("@colegiobritanico.edu.bo") !== -1;
+          var prevEsInst = prev.email && prev.email.indexOf("@tu-colegio.edu.bo") !== -1;
+          var nuevoEsInst = email.indexOf("@tu-colegio.edu.bo") !== -1;
           if (!prev.email || nuevoEsInst || !prevEsInst) {
             if (prev.email && prev.email !== email) prev.emailFormulario = prev.email;
             prev.email = email;
@@ -2424,7 +2424,7 @@ function obtenerPerfilesPersonal(filtros) {
       }
 
       var usuarioRbac = mapaUsuarios[cEmail] || (cNom ? mapaUsuariosPorNombre[cNom] : null) || null;
-      if (usuarioRbac && usuarioRbac.email && (!cEmail || cEmail.indexOf("@colegiobritanico.edu.bo") === -1)) {
+      if (usuarioRbac && usuarioRbac.email && (!cEmail || cEmail.indexOf("@tu-colegio.edu.bo") === -1)) {
         p.emailFormulario = p.email;
         p.email = usuarioRbac.email;
         cEmail = normalizarEmailInstitucional(usuarioRbac.email);
@@ -2569,7 +2569,7 @@ function obtenerMiniaturasPerfilesBatch(fileIds, emailsInstitucionales) {
       var limEmails = Math.min(emailsInstitucionales.length, 8);
       for (var j = 0; j < limEmails; j++) {
         var em = normalizarEmailInstitucional(emailsInstitucionales[j]);
-        if (!em || em.indexOf("@colegiobritanico.edu.bo") === -1) continue;
+        if (!em || em.indexOf("@tu-colegio.edu.bo") === -1) continue;
         try {
           var infoCta = resolverDatosCuentaGoogle_(em, false);
           if (infoCta && (infoCta.fotoCuentaUrl || infoCta.nombreCuenta)) {
@@ -3867,7 +3867,7 @@ function buscarEnDirectorioGoogle(query) {
     if (!query || query.trim().length < 2) return { exito: true, usuarios: [] };
     var props = PropertiesService.getScriptProperties();
     var ajustes = cargarAjustesGlobales(props);
-    var dominio = (ajustes.dominioInstitucional || '@colegiobritanico.edu.bo').replace('@', '');
+    var dominio = (ajustes.dominioInstitucional || '@tu-colegio.edu.bo').replace('@', '');
     var queryNorm = query.trim().toLowerCase();
 
     // --- MODO REAL: Admin SDK Directory ---
@@ -3904,8 +3904,8 @@ function buscarEnDirectorioGoogle(query) {
     }).slice(0, 15);
 
     // Si el usuario escribió un correo institucional o prefijo específico que aún no está en lista, resolverlo en vivo en Google Workspace
-    var candidatoEmail = queryNorm.indexOf('@') !== -1 ? normalizarEmailInstitucional(queryNorm) : (queryNorm.replace(/\s+/g, '') + '@colegiobritanico.edu.bo');
-    if (candidatoEmail.indexOf('@colegiobritanico.edu.bo') !== -1 && coincidencias.length < 3) {
+    var candidatoEmail = queryNorm.indexOf('@') !== -1 ? normalizarEmailInstitucional(queryNorm) : (queryNorm.replace(/\s+/g, '') + '@tu-colegio.edu.bo');
+    if (candidatoEmail.indexOf('@tu-colegio.edu.bo') !== -1 && coincidencias.length < 3) {
       var yaEsta = coincidencias.some(function(c) { return (c.email || '').toLowerCase() === candidatoEmail; });
       if (!yaEsta) {
         var infoLive = resolverDatosCuentaGoogle_(candidatoEmail, false);
@@ -3937,7 +3937,7 @@ function listarTodosUsuariosDirectorio(ouFilter) {
   try {
     var props = PropertiesService.getScriptProperties();
     var ajustes = cargarAjustesGlobales(props);
-    var dominio = (ajustes.dominioInstitucional || '@colegiobritanico.edu.bo').replace('@', '');
+    var dominio = (ajustes.dominioInstitucional || '@tu-colegio.edu.bo').replace('@', '');
 
     if (typeof AdminDirectory !== 'undefined' && AdminDirectory.Users) {
       try {

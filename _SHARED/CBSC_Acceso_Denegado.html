@@ -261,7 +261,7 @@
   <div class="card-acceso">
     <div class="cabecera">
       <div class="logo-box">
-        <img src="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png" alt="CBSC Logo" onerror="this.style.display='none'">
+        <img src="https://tu-colegio.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png" alt="CBSC Logo" onerror="this.style.display='none'">
       </div>
       <h3>Colegio Británico</h3>
       <p id="tituloModulo"><?= (typeof tituloApp !== 'undefined' && tituloApp) ? tituloApp : 'Ecosistema Digital CBSC 2026' ?></p>
@@ -274,12 +274,12 @@
       </div>
 
       <div class="alerta-motivo">
-        <?= (typeof mensajeMotivo !== 'undefined' && mensajeMotivo) ? mensajeMotivo : 'Para resguardar la privacidad y bienestar de nuestros estudiantes, esta herramienta requiere acceso con tu correo oficial @colegiobritanico.edu.bo. Elige una de las soluciones siguientes para continuar con tu trabajo:' ?>
+        <?= (typeof mensajeMotivo !== 'undefined' && mensajeMotivo) ? mensajeMotivo : 'Para resguardar la privacidad y bienestar de nuestros estudiantes, esta herramienta requiere acceso con tu correo oficial @tu-colegio.edu.bo. Elige una de las soluciones siguientes para continuar con tu trabajo:' ?>
       </div>
 
       <div class="seccion-cuenta">
         <div class="seccion-cuenta-label">Cuenta activa en este navegador:</div>
-        <span class="badge-correo <?= (typeof emailUsuario !== 'undefined' && emailUsuario && emailUsuario.indexOf('@colegiobritanico.edu.bo') !== -1) ? '' : 'badge-invalido' ?>">
+        <span class="badge-correo <?= (typeof emailUsuario !== 'undefined' && emailUsuario && emailUsuario.indexOf('@tu-colegio.edu.bo') !== -1) ? '' : 'badge-invalido' ?>">
           <?= (typeof emailUsuario !== 'undefined' && emailUsuario) ? emailUsuario : 'Esperando identificación de cuenta Google' ?>
         </span>
       </div>
@@ -294,7 +294,7 @@
         <div class="grupo-botones-cuenta">
           <button type="button" class="btn-accion btn-principal" onclick="elegirOtraCuentaGoogle()">
             <i class="fa-solid fa-arrows-rotate"></i>
-            <span>Conectar con mi cuenta @colegiobritanico.edu.bo</span>
+            <span>Conectar con mi cuenta @tu-colegio.edu.bo</span>
           </button>
 
           <button type="button" class="btn-accion btn-secundario" onclick="cerrarSesionGoogle()">

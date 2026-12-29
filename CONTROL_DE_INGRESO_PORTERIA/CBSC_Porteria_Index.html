@@ -1480,7 +1480,7 @@
       if (btnOp) {
         btnOp.addEventListener("click", function() {
           var actual = localStorage.getItem("cbsc_active_user") || localStorage.getItem("cbsc_porteria_user") || "";
-          var nuevo = prompt("Cambiar cuenta de operador o garita (@britanico.edu.bo):", actual);
+          var nuevo = prompt("Cambiar cuenta de operador o garita (@tu-colegio.edu.bo):", actual);
           if (nuevo !== null && nuevo.trim()) {
             try {
               localStorage.setItem("cbsc_porteria_user", nuevo.trim());

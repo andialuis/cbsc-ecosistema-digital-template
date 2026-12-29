@@ -4,7 +4,7 @@
      ==============================================================
      Proporciona el modal y utilidades para que cualquier usuario
      con múltiples cuentas de Google en su navegador pueda conmutar
-     fácilmente a su cuenta institucional @colegiobritanico.edu.bo.
+     fácilmente a su cuenta institucional @tu-colegio.edu.bo.
 -->
 
 <style>
@@ -252,7 +252,7 @@
     <div class="cbsc-account-header">
       <button type="button" class="cbsc-account-btn-close" onclick="cerrarSelectorCuentaGoogleCBSC()" aria-label="Cerrar">&times;</button>
       <div class="cbsc-account-logo-box">
-        <img src="https://colegiobritanico.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png" alt="CBSC Logo" onerror="this.style.display='none'">
+        <img src="https://tu-colegio.edu.bo/wp-content/uploads/2024/08/cropped-britanico-logo.png" alt="CBSC Logo" onerror="this.style.display='none'">
       </div>
       <h3 id="cbsc-account-modal-title">Colegio Británico Santa Cruz</h3>
       <p>Gestor de Sesión Multi-Cuenta Google Workspace</p>
@@ -290,7 +290,7 @@
         </div>
 
         <div class="cbsc-account-tips">
-          <strong>¿Cómo funciona?</strong> La primera opción te conecta con tu correo institucional <code>@colegiobritanico.edu.bo</code>. La segunda cierra las sesiones de este navegador (úsala solo si la anterior no cambia de cuenta).
+          <strong>¿Cómo funciona?</strong> La primera opción te conecta con tu correo institucional <code>@tu-colegio.edu.bo</code>. La segunda cierra las sesiones de este navegador (úsala solo si la anterior no cambia de cuenta).
         </div>
 
         <!-- Selector rápido por índice de cuenta Google activa (authuser) -->
@@ -490,7 +490,7 @@
 
       if (email && email.indexOf('@') !== -1) {
         valEl.textContent = email;
-        valEl.style.color = email.toLowerCase().indexOf('@colegiobritanico.edu.bo') !== -1 ? '#0A2540' : '#DC2626';
+        valEl.style.color = email.toLowerCase().indexOf('@tu-colegio.edu.bo') !== -1 ? '#0A2540' : '#DC2626';
       } else {
         valEl.textContent = 'No se detectó ninguna cuenta de Google activa';
         valEl.style.color = '#DC2626';

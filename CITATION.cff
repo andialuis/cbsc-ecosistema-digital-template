@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Si utilizas esta plantilla arquitectónica escolar en tu institución, investigación o proyecto, cítala con los metadatos siguientes."
+type: software
+title: "Plantilla de Ecosistema Digital Escolar Federado (Google Apps Script)"
+authors:
+  - family-names: "Andia Valverde"
+    given-names: "Luis Alfredo"
+    orcid: "https://orcid.org/0009-0000-7426-666X"
+version: "1.0.0"
+date-released: "2026-12-29"
+url: "https://github.com/andialuis/cbsc-ecosistema-digital-template"
+repository-code: "https://github.com/andialuis/cbsc-ecosistema-digital-template"
+license: MIT
+keywords:
+  - "google-apps-script"
+  - "gestion-escolar"
+  - "google-workspace"
+  - "edtech"
+  - "arquitectura-software"
+  - "plantilla"

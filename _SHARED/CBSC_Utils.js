@@ -36,13 +36,25 @@ var MAPA_ALIAS_CORREOS_DOCENTES_CBSC = {
 };
 
 /**
+ * Obtiene el dominio institucional configurado en Script Properties (INSTITUTION_DOMAIN).
+ */
+function CBSC_ObtenerDominioInstitucional_() {
+  try {
+    var d = PropertiesService.getScriptProperties().getProperty('INSTITUTION_DOMAIN');
+    if (d && String(d).trim()) {
+      return String(d).trim().toLowerCase().replace(/^@/, '');
+    }
+  } catch (errDom) {}
+  return 'tu-colegio.edu.bo';
+}
+
+/**
  * Normaliza cualquier email escolar asegurando formato en minúsculas,
  * compatibilidad de dominio institucional y unificación estricta de alias docentes.
  */
 function normalizarEmailInstitucional_(email) {
   if (!email || typeof email !== 'string') return '';
   var clean = email.trim().toLowerCase();
-  clean = clean.replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
   if (typeof MAPA_ALIAS_CORREOS_DOCENTES_CBSC !== 'undefined' && MAPA_ALIAS_CORREOS_DOCENTES_CBSC[clean]) {
     return MAPA_ALIAS_CORREOS_DOCENTES_CBSC[clean];
   }
@@ -3166,7 +3178,7 @@ function obtenerPadronEstudiantesOptimizado(hashVersionCliente) {
  *    o alias institucionales "personal.89@tu-colegio.edu.bo", "docentes@tu-colegio.edu.bo", "tutores@tu-colegio.edu.bo").
  * 3. Docentes registrados en la nómina canónica institucional (DIRECTORIO_OFICIAL_DOCENTES_CBSC y CBSC_DOCENTES_PRIMARIA_CANONICOS).
  * 4. Tutores de curso oficiales registrados en la nómina verificada o pestaña _TUTORES_CURSOS_2026.
- * 5. Usuarios con cuenta institucional activa (@colegiobritanico.edu.bo o @britanico.edu.bo) y rol docente/tutor.
+ * 5. Usuarios con cuenta institucional activa (@tu-colegio.edu.bo o @tu-colegio.edu.bo) y rol docente/tutor.
  *
  * @param {string} email Correo electrónico del usuario activo o recibido por parámetro.
  * @param {string} [activeRole] Rol activo en sesión (ej. 'DOCENTES', 'DIRECTIVOS', 'TUTOR', 'ADMIN').
@@ -3178,7 +3190,7 @@ function CBSC_EsUsuarioAsistenciaAutorizado(email, activeRole, listaExtraUsuario
   var rolNorm = String(activeRole || '').trim().toUpperCase();
   var dom = em.indexOf('@') !== -1 ? em.split('@')[1] : '';
   var prefix = em.indexOf('@') !== -1 ? em.split('@')[0] : em;
-  var esDominioInstitucional = dom === 'colegiobritanico.edu.bo' || dom === 'britanico.edu.bo';
+  var esDominioInstitucional = dom === CBSC_ObtenerDominioInstitucional_();
 
   // 1. Roles administrativos, directivos o de soporte autorizados de forma directa
   var rolesDirectivos = [
@@ -3295,7 +3307,7 @@ function CBSC_EsUsuarioAsistenciaAutorizado(email, activeRole, listaExtraUsuario
     // Si la lectura de la hoja de tutores falla temporalmente, no bloquear
   }
 
-  // 11. Resguardo institucional: cualquier cuenta @colegiobritanico.edu.bo o @britanico.edu.bo
+  // 11. Resguardo institucional: cualquier cuenta @tu-colegio.edu.bo o @tu-colegio.edu.bo
   // tiene permiso para registrar y gestionar asistencia escolar de sus cursos y estudiantes
   if (esDominioInstitucional) {
     return true;
@@ -3330,7 +3342,7 @@ function CBSC_Auth_renderAccesoDenegado(tituloApp, mensajeMotivo, emailUsuario) 
   }
 
   template.tituloApp = tituloApp || 'Colegio Británico Santa Cruz';
-  template.mensajeMotivo = mensajeMotivo || 'No se pudo identificar tu cuenta institucional de Google. Usa "Ingresar con otra cuenta" e inicia sesión con tu correo @colegiobritanico.edu.bo.';
+  template.mensajeMotivo = mensajeMotivo || 'No se pudo identificar tu cuenta institucional de Google. Usa "Ingresar con otra cuenta" e inicia sesión con tu correo @tu-colegio.edu.bo.';
   template.emailUsuario = emailUsuario || (Session.getActiveUser() ? Session.getActiveUser().getEmail() : '');
   template.appUrl = scriptUrl;
 
@@ -4318,7 +4330,8 @@ function CBSC_ObtenerUsuarioEcosistema(email) {
 
   var match = canonicos.find(function(u) { return u.email === em; });
 
-  var esDominioInstitucional = em.indexOf("@colegiobritanico.edu.bo") !== -1 || em.indexOf("@britanico.edu.bo") !== -1;
+  var _domActivo = CBSC_ObtenerDominioInstitucional_();
+  var esDominioInstitucional = em.slice(-(_domActivo.length + 1)) === "@" + _domActivo;
   var roles = match ? match.roles.slice() : [];
   if (roles.length === 0 && esDominioInstitucional) {
     roles.push(CBSC_ROLES.DOCENTE);

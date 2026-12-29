@@ -470,13 +470,13 @@ function obtenerInfoUsuario(paramEmail) {
     if (!email && paramEmail) {
       email = paramEmail;
     }
-    email = String(email || '').trim().toLowerCase().replace('@britanico.edu.bo', '@colegiobritanico.edu.bo');
+    email = String(email || '').trim().toLowerCase();
 
     var esSuperAdmin = email.indexOf("rcrd.03") !== -1 || 
                        email.indexOf("admin.demo") !== -1 || 
                        email.indexOf("luis.andia.valverde") !== -1 || 
                        email.indexOf("directivo.demo") !== -1;
-    var esDominioInstitucional = email.endsWith('@colegiobritanico.edu.bo');
+    var esDominioInstitucional = email.endsWith('@tu-colegio.edu.bo');
 
     // Validación de dominio institucional o superadmin
     if (!email || (!esDominioInstitucional && !esSuperAdmin)) {
@@ -487,7 +487,7 @@ function obtenerInfoUsuario(paramEmail) {
         cursos: '',
         estudiante: '',
         esSuperAdmin: false,
-        mensajeError: 'Para acceder al Sistema de Trazabilidad de Nivel Inicial debes identificarte con tu correo oficial @colegiobritanico.edu.bo.'
+        mensajeError: 'Para acceder al Sistema de Trazabilidad de Nivel Inicial debes identificarte con tu correo oficial @tu-colegio.edu.bo.'
       };
     }
     var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -550,7 +550,7 @@ function abrirPanelInteractivo() {
       '<h2 style="color: #e11d48; margin-bottom: 15px;">Acceso Restringido</h2>' +
       '<div style="background: #fef3c7; border: 1px solid #f59e0b; padding: 15px; border-radius: 8px; margin: 15px 0;">' +
       '<p style="color: #92400e; font-size: 14px; margin-bottom: 8px;"><strong>Debes ingresar con tu correo institucional:</strong></p>' +
-      '<p style="color: #92400e; font-size: 18px; font-weight: bold; margin: 5px 0;">@colegiobritanico.edu.bo</p>' +
+      '<p style="color: #92400e; font-size: 18px; font-weight: bold; margin: 5px 0;">@tu-colegio.edu.bo</p>' +
       '</div>' +
       '<p style="color: #64748b; font-size: 12px;">Cuenta actual: ' + (userInfo.email || 'No disponible') + '</p>' +
       '</div>'
@@ -598,7 +598,7 @@ function CBSC_Auth_renderAccesoDenegado(tituloApp, mensajeMotivo, emailUsuario) 
     scriptUrl = "https://script.google.com/macros/s/TU_DEPLOYMENT_ID_AQUI/exec";
   }
   template.tituloApp = tituloApp || 'Sistema de Trazabilidad Nivel Inicial';
-  template.mensajeMotivo = mensajeMotivo || 'Debes acceder con tu correo institucional @colegiobritanico.edu.bo.';
+  template.mensajeMotivo = mensajeMotivo || 'Debes acceder con tu correo institucional @tu-colegio.edu.bo.';
   template.emailUsuario = emailUsuario || '';
   template.appUrl = scriptUrl;
   return template.evaluate()
@@ -622,7 +622,7 @@ function doGet(e) {
       if (typeof CBSC_Auth_renderAccesoDenegado === 'function') {
         return CBSC_Auth_renderAccesoDenegado(
           'Sistema de Trazabilidad Nivel Inicial',
-          userInfo.mensajeError || 'Debes acceder con tu correo institucional @colegiobritanico.edu.bo. Selecciona una de tus cuentas Google o escribe tu correo institucional.',
+          userInfo.mensajeError || 'Debes acceder con tu correo institucional @tu-colegio.edu.bo. Selecciona una de tus cuentas Google o escribe tu correo institucional.',
           userInfo.email !== 'Sin correo detectado' ? userInfo.email : ''
         );
       }
